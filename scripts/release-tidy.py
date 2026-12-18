@@ -105,7 +105,8 @@ def main(argv: list[str]) -> int:
             renames[a["name"]] = target
             print(f"rename {a['name']} -> {target}")
             if not dry:
-                gh("api", "-X", "PATCH", f"repos/{repo}/releases/assets/{a['id']}", "-f", f"name={target}")
+                # The label is what the release page shows (tauri-action sets it to the old name).
+                gh("api", "-X", "PATCH", f"repos/{repo}/releases/assets/{a['id']}", "-f", f"name={target}", "-f", f"label={target}")
 
     # The files as they are named now (or will be, in a dry run).
     by_name = {renames.get(a["name"], a["name"]): a for a in assets}

@@ -46,7 +46,7 @@ tauri-plugin-updater = "2"
 sys-locale = "0.3"
 
 [target.'cfg(windows)'.dependencies]
-windows-version = "0.1"
+windows-version = "0.101"
 
 [profile.release]
 # Small and fast: one codegen unit, LTO, symbols stripped, abort on panic.
