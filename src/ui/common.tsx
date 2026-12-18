@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Note } from "./icons"
-import { imageUrl } from "../lib/format"
+import { cachedImage, imageUrl } from "../lib/format"
+import { peek, subscribe } from "../lib/cache"
 
 /**
  * Remote artwork. While it loads, or when there is none, a quiet tile of the
@@ -18,7 +19,7 @@ export function Art({ src, className, alt = "", round, name }: { src: string | n
       </span>
     )
   }
-  const props = { src: url, alt, loading: "lazy" as const, decoding: "async" as const, referrerPolicy: "no-referrer" as const, draggable: false, onError: () => setFailed(true) }
+  const props = { src: cachedImage(url) ?? url, alt, loading: "lazy" as const, decoding: "async" as const, referrerPolicy: "no-referrer" as const, draggable: false, onError: () => setFailed(true) }
   // YouTube's 4:3 thumbnails carry black bars; a clipping frame zooms past them.
   if (/\/vi\/[^/]+\/(hqdefault|sddefault|0)\.jpg/.test(url)) {
     return (
@@ -182,21 +183,64 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
   )
 }
 
-/** Data loading with cancellation-on-change and a retry handle. */
-export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]) {
-  const [state, setState] = useState<{ data: T | null; error: unknown; loading: boolean }>({ data: null, error: null, loading: true })
+/**
+ * Data loading with cancellation-on-change and a retry handle.
+ *
+ * With a cache `key` (see cacheKeys in lib/api), what is saved for it is shown
+ * at once, without a spinner, and replaced when a newer answer arrives; a
+ * failed refresh then leaves the saved data on screen instead of an error.
+ */
+export function useAsync<T>(fn: () => Promise<T>, deps: unknown[], key?: string) {
+  const [state, setState] = useState<{ data: T | null; error: unknown; loading: boolean }>(() => {
+    const saved = key ? (peek<T>(key) ?? null) : null
+    return { data: saved, error: null, loading: saved == null }
+  })
   const [nonce, setNonce] = useState(0)
   useEffect(() => {
     let alive = true
-    setState((s) => ({ data: s.data, error: null, loading: true }))
+    const saved = key ? (peek<T>(key) ?? null) : undefined
+    setState((s) => {
+      const data = saved === undefined ? s.data : saved
+      return { data, error: null, loading: data == null }
+    })
+    const off = key ? subscribe(key, (v) => alive && setState({ data: v as T, error: null, loading: false })) : undefined
     fn().then(
       (data) => alive && setState({ data, error: null, loading: false }),
-      (error) => alive && setState({ data: null, error, loading: false }),
+      (error) => alive && setState((s) => (key && s.data != null ? { ...s, loading: false } : { data: null, error, loading: false })),
     )
     return () => {
       alive = false
+      off?.()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...deps, nonce])
+  }, [...deps, key, nonce])
   return { ...state, retry: () => setNonce((n) => n + 1) }
+}
+
+/**
+ * Keeps something on screen while it animates out. `mounted` says whether to
+ * render it, `shown` whether it is in its open state (one frame after
+ * mounting, so the opening is animated too).
+ */
+export function usePresence(open: boolean, exitMs: number) {
+  const [mounted, setMounted] = useState(open)
+  const [shown, setShown] = useState(open)
+  useEffect(() => {
+    if (open) {
+      setMounted(true)
+      // Two frames: the closed state must be painted before the transition starts.
+      let second = 0
+      const first = requestAnimationFrame(() => {
+        second = requestAnimationFrame(() => setShown(true))
+      })
+      return () => {
+        cancelAnimationFrame(first)
+        cancelAnimationFrame(second)
+      }
+    }
+    setShown(false)
+    const timer = setTimeout(() => setMounted(false), exitMs)
+    return () => clearTimeout(timer)
+  }, [open, exitMs])
+  return { mounted, shown }
 }

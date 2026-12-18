@@ -17,6 +17,9 @@ import {
   toggleRadio,
 } from "../player/player"
 import { uiStore, togglePanel, setNowPlaying } from "./ui"
+import { adStore } from "../player/ads"
+import { planStore, showPremium } from "../lib/plan"
+import { navigate } from "../lib/app"
 import { Art, Slider } from "./common"
 import { Heart, Mini, Next, Pause, Play, Prev, Quote, QueueIcon, Radio, Repeat, Shuffle, Volume } from "./icons"
 
@@ -26,12 +29,30 @@ export function PlayerBar() {
   const ui = useStore(uiStore)
   const track = s.index >= 0 ? s.queue[s.index] : null
   const liked = !!(track?.videoId && s.liked[track.videoId])
+  const ad = useStore(adStore)
+  const plan = useStore(planStore)
+  const playing = ad ? !ad.paused : s.playing
 
   return (
     <footer className="player-bar">
       <div className="np">
-        {!track && <img className="np-idle" src="/brand-wave.png" alt="" draggable={false} />}
-        {track && (
+        {!track && !ad && <img className="np-idle" src="/brand-wave.png" alt="" draggable={false} />}
+        {ad && (
+          <div className="np-ad" role="status" aria-live="polite">
+            <span className="ad-badge">{t.adLabel}</span>
+            <div className="np-text">
+              <div className="np-title">{t.adPlaying}</div>
+              {showPremium(plan) ? (
+                <button className="link-btn" onClick={() => navigate({ name: "premium" })}>
+                  {t.adUpsell}
+                </button>
+              ) : (
+                <div className="np-artist">{t.adThanks}</div>
+              )}
+            </div>
+          </div>
+        )}
+        {track && !ad && (
           <>
             <button className="np-art-btn" aria-label={t.nowPlaying} onClick={() => setNowPlaying(!ui.nowPlaying)}>
               <Art className="np-art" src={track.artwork} />
@@ -54,20 +75,20 @@ export function PlayerBar() {
           <button className={`icon-btn dim ${s.shuffle ? "on" : ""}`} aria-label={t.shuffle} aria-pressed={s.shuffle} onClick={toggleShuffle}>
             <Shuffle size={17} />
           </button>
-          <button className="icon-btn" aria-label={t.previous} disabled={!track} onClick={() => void previous()}>
+          <button className="icon-btn" aria-label={t.previous} disabled={!track || !!ad} onClick={() => void previous()}>
             <Prev size={19} />
           </button>
-          <button className={`play-btn ${s.loading ? "loading" : ""}`} aria-label={s.playing ? t.pause : t.play} disabled={!track} onClick={toggle}>
-            {s.loading && !s.playing ? <span className="spinner" /> : s.playing ? <Pause size={24} /> : <Play size={24} />}
+          <button className={`play-btn ${s.loading && !ad ? "loading" : ""}`} aria-label={playing ? t.pause : t.play} disabled={!track && !ad} onClick={toggle}>
+            {s.loading && !s.playing && !ad ? <span className="spinner" /> : playing ? <Pause size={24} /> : <Play size={24} />}
           </button>
-          <button className="icon-btn" aria-label={t.next} disabled={!track} onClick={() => void next()}>
+          <button className="icon-btn" aria-label={t.next} disabled={!track || !!ad} onClick={() => void next()}>
             <Next size={19} />
           </button>
           <button className={`icon-btn dim ${s.repeat !== "off" ? "on" : ""}`} aria-label={t.repeat} onClick={cycleRepeat}>
             <Repeat size={17} one={s.repeat === "one"} />
           </button>
         </div>
-        <Timeline />
+        {ad ? <AdTimeline remaining={ad.remaining} duration={ad.duration} /> : <Timeline />}
       </div>
 
       <div className="extras">
@@ -94,6 +115,21 @@ export function PlayerBar() {
         </button>
       </div>
     </footer>
+  )
+}
+
+/** The ad's progress: it cannot be skipped or seeked. */
+function AdTimeline({ remaining, duration }: { remaining: number; duration: number }) {
+  const t = useT()
+  const elapsed = Math.max(0, duration - remaining)
+  return (
+    <div className="timeline ad">
+      <span>{formatTime(elapsed)}</span>
+      <div className="ad-progress" role="progressbar" aria-label={t.adPlaying} aria-valuemin={0} aria-valuemax={duration} aria-valuenow={elapsed}>
+        <div style={{ width: `${duration ? (elapsed / duration) * 100 : 0}%` }} />
+      </div>
+      <span>{formatTime(duration)}</span>
+    </div>
   )
 }
 

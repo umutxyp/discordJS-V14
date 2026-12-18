@@ -6,23 +6,31 @@ import { trackKey } from "../lib/format"
 import type { Lyrics, Track } from "../lib/types"
 import { playerStore, timeStore, jumpTo, removeFromQueue, clearUpcoming, seek } from "../player/player"
 import { uiStore, openTrackMenu } from "./ui"
-import { Art } from "./common"
+import { Art, usePresence } from "./common"
 import { Close, Radio } from "./icons"
 
 export function SidePanel() {
   const t = useT()
   const panel = useStore(uiStore, (s) => s.panel)
   const nowOpen = useStore(uiStore, (s) => s.nowPlaying)
-  if (!panel || nowOpen) return null
+  const open = !!panel && !nowOpen
+  const { mounted, shown } = usePresence(open, 320)
+  // While it slides shut, keep showing what it showed.
+  const last = useRef(panel)
+  if (panel) last.current = panel
+  const view = panel ?? last.current
+  if (!mounted || !view) return null
   return (
-    <aside className="side-panel">
-      <div className="side-head">
-        <h3>{panel === "queue" ? t.queue : t.lyrics}</h3>
-        <button className="icon-btn" aria-label={t.close} onClick={() => uiStore.set((s) => ({ ...s, panel: null }))}>
-          <Close size={16} />
-        </button>
+    <aside className={`side-panel ${shown ? "open" : ""}`} aria-hidden={!open}>
+      <div className="side-inner">
+        <div className="side-head">
+          <h3>{view === "queue" ? t.queue : t.lyrics}</h3>
+          <button className="icon-btn" aria-label={t.close} onClick={() => uiStore.set((s) => ({ ...s, panel: null }))}>
+            <Close size={16} />
+          </button>
+        </div>
+        <div className="side-body scroll">{view === "queue" ? <QueueList /> : <LyricsView />}</div>
       </div>
-      <div className="side-body scroll">{panel === "queue" ? <QueueList /> : <LyricsView />}</div>
     </aside>
   )
 }

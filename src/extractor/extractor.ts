@@ -24,6 +24,7 @@ interface Request {
   id: number
   videoId: string
   prefer: "opus" | "aac"
+  maxKbps?: number
 }
 
 /** Clients that hand out audio-only formats without signing in, best first. */
@@ -45,7 +46,7 @@ function session(): Promise<Innertube> {
   return yt
 }
 
-async function resolve({ videoId, prefer }: Request) {
+async function resolve({ videoId, prefer, maxKbps = 0 }: Request) {
   const innertube = await session()
   const errors: string[] = []
   for (const client of CLIENTS) {
@@ -55,7 +56,10 @@ async function resolve({ videoId, prefer }: Request) {
         errors.push(`${client}: ${info.playability_status?.status ?? "unplayable"}`)
         continue
       }
-      const audio = (info.streaming_data?.adaptive_formats ?? []).filter((f) => f.has_audio && !f.has_video && f.content_length)
+      const all = (info.streaming_data?.adaptive_formats ?? []).filter((f) => f.has_audio && !f.has_video && f.content_length)
+      // The plan's quality cap (kbps, 0 = none), with some slack for VBR; the lowest stream if none fits.
+      const fits = maxKbps ? all.filter((f) => (f.bitrate ?? 0) <= maxKbps * 1150) : all
+      const audio = fits.length ? fits : all.sort((a, b) => (a.bitrate ?? 0) - (b.bitrate ?? 0)).slice(0, 1)
       const wantWebm = prefer === "opus"
       const pick =
         audio.filter((f) => f.mime_type.includes(wantWebm ? "audio/webm" : "audio/mp4")).sort((a, b) => (b.bitrate ?? 0) - (a.bitrate ?? 0))[0] ??

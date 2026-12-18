@@ -12,6 +12,7 @@ fn main() {
             "api_request",
             // streams and the on-disk cache
             "resolve_stream",
+            "set_quality_cap",
             "media_prepare",
             "media_status",
             "cache_info",

@@ -8,6 +8,9 @@ import { t } from "../lib/i18n"
 import type { RepeatMode, Track } from "../lib/types"
 import { AudioEngine, normalizeGainDb } from "./engine"
 import { analyzeCapture, featuresOf } from "../analysis/features"
+import { adPlaying, adStore, playAdIfDue, toggleAd } from "./ads"
+import { planStore } from "../lib/plan"
+import { EQ_PRESETS } from "./dsp"
 
 /**
  * The player: queue, transport, radio, and everything that reports what's
@@ -134,15 +137,20 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
   announce(track)
 
   try {
+    // An ad, when one is due, plays while the song is being prepared.
+    loadingBehindAd = true
+    const ad = playAdIfDue(track.videoId)
     const videoId = await ensureVideoId(track)
     if (token !== loadToken) return
     if (!videoId) throw new Error("unavailable")
     const prepared = await ipc.mediaPrepare(videoId, prefer)
+    await ad
+    loadingBehindAd = false
     if (token !== loadToken) return
     const settings = settingsStore.get()
     currentLoudness = prepared.loudnessDb
     const gainDb = settings?.normalize ? normalizeGainDb(prepared.loudnessDb) : 0
-    const fadeSec = opts.fade && settings ? settings.crossfadeSec : 0
+    const fadeSec = opts.fade && settings ? crossfadeSec() : 0
     set({ downloaded: prepared.cached ? 1 : 0 })
     if (prepared.durationSec && !track.duration) set({ duration: prepared.durationSec })
     played.add(videoId)
@@ -153,6 +161,7 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     set({ loading: false, playing: autoplay && !engine.paused })
     void maybeRefill()
   } catch (err) {
+    loadingBehindAd = false
     if (token !== loadToken) return
     const code = errorCode(err)
     if (import.meta.env.DEV) console.error("[player]", track.title, code)
@@ -301,7 +310,7 @@ function watchEnding(position: number, duration: number) {
       })
     }
   }
-  const fade = settingsStore.get()?.crossfadeSec ?? 0
+  const fade = crossfadeSec()
   if (fade > 0 && nextTrack && !crossfadeArmed && remaining <= fade && remaining > 0.5 && playerStore.get().repeat !== "one") {
     crossfadeArmed = true
     reportListen(true)
@@ -454,21 +463,45 @@ export function jumpTo(i: number) {
 }
 
 export async function play() {
+  if (adPlaying()) return toggleAd()
   if (!currentTrack()) return
   if (engine.duration === 0 && !playerStore.get().loading) return loadIndex(playerStore.get().index)
   await engine.play().catch(() => {})
 }
 
 export function pause() {
+  if (adPlaying()) return toggleAd()
   engine.pause()
 }
 
+// ── Ads ─────────────────────────────────────────────────────────────────────
+// The music stops while an ad plays. An ad between songs is followed by the
+// next song; one that interrupted a song (the server asked for it) resumes it.
+
+let loadingBehindAd = false
+let resumeAfterAd = false
+let adWasOn = false
+adStore.subscribe(() => {
+  const on = adStore.get() !== null
+  if (on === adWasOn) return
+  adWasOn = on
+  if (on) {
+    resumeAfterAd = !engine.paused && !loadingBehindAd
+    engine.pause()
+  } else if (resumeAfterAd) {
+    resumeAfterAd = false
+    void engine.play().catch(() => {})
+  }
+})
+
 export function toggle() {
+  if (adPlaying()) return toggleAd()
   if (playerStore.get().playing) pause()
   else void play()
 }
 
 export async function next() {
+  if (adPlaying()) return
   reportListen(false)
   const { index, queue, repeat } = playerStore.get()
   if (index + 1 < queue.length) return loadIndex(index + 1)
@@ -479,6 +512,7 @@ export async function next() {
 }
 
 export async function previous() {
+  if (adPlaying()) return
   if (engine.position > 3) {
     seek(0)
     return
@@ -489,6 +523,7 @@ export async function previous() {
 }
 
 export function seek(sec: number) {
+  if (adPlaying()) return
   // A jump in the middle of a tempo/key measurement would spoil it: drop it,
   // it is tried again from the next quiet stretch past the 20 s mark.
   if (capturing) {
@@ -581,10 +616,17 @@ export function markLiked(ids: string[]) {
 let currentLoudness: number | null = null
 let normalizeOn: boolean | null = null
 
+/** Crossfade, when the plan includes it. */
+function crossfadeSec(): number {
+  return planStore.get().limits.crossfade ? (settingsStore.get()?.crossfadeSec ?? 0) : 0
+}
+
 export function applyAudioSettings() {
   const s = settingsStore.get()
   if (!s) return
-  engine.setEq(s.eqEnabled, s.eqBands)
+  // Without custom EQ in the plan, the presets still work; hand-set bands play flat.
+  const bands = planStore.get().limits.customEq || s.eqPreset in EQ_PRESETS ? s.eqBands : EQ_PRESETS.flat
+  engine.setEq(s.eqEnabled, bands)
   if (normalizeOn !== null && normalizeOn !== s.normalize) engine.setTrackGain(s.normalize ? normalizeGainDb(currentLoudness) : 0)
   normalizeOn = s.normalize
   if (!playerStore.get().muted) engine.setVolume(s.volume)
@@ -592,6 +634,14 @@ export function applyAudioSettings() {
 }
 
 settingsStore.subscribe(applyAudioSettings)
+planStore.subscribe(applyAudioSettings)
+
+// A smaller cache allowance in the plan shrinks the setting to fit it.
+planStore.subscribe(() => {
+  const cap = planStore.get().limits.cacheLimitMb
+  const s = settingsStore.get()
+  if (s && s.cacheLimitMb > cap) void updateSettings({ cacheLimitMb: cap })
+})
 
 const timers: Record<string, number> = {}
 function debounce(key: string, fn: () => void, ms: number) {

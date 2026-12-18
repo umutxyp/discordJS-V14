@@ -15,6 +15,7 @@
     "allow-auth-sign-out",
     "allow-api-request",
     "allow-resolve-stream",
+    "allow-set-quality-cap",
     "allow-media-prepare",
     "allow-media-status",
     "allow-cache-info",

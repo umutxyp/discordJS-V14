@@ -12,6 +12,7 @@ mod auth_page;
 mod controls;
 mod error;
 mod extractor;
+mod images;
 mod media;
 mod presence;
 mod settings;
@@ -30,6 +31,7 @@ pub struct AppState {
     pub auth: auth::AuthState,
     pub settings: settings::SettingsStore,
     pub media: Arc<media::MediaManager>,
+    pub images: Arc<images::ImageCache>,
     pub extractor: extractor::ExtractorBridge,
     pub updater: updater::UpdaterState,
 }
@@ -53,6 +55,12 @@ pub fn run() {
                 .with_state_flags(StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED)
                 .build(),
         )
+        .register_asynchronous_uri_scheme_protocol("img", |ctx, request, responder| {
+            let app = ctx.app_handle().clone();
+            tauri::async_runtime::spawn(async move {
+                responder.respond(images::serve(app, request).await);
+            });
+        })
         .register_asynchronous_uri_scheme_protocol("media", |ctx, request, responder| {
             let app = ctx.app_handle().clone();
             tauri::async_runtime::spawn(async move {
@@ -69,7 +77,9 @@ pub fn run() {
                 .https_only(true)
                 .connect_timeout(Duration::from_secs(10))
                 .build()?;
+            // Audio is already compressed; asking for gzip would only blur byte counts and ranges.
             let media_http = reqwest::Client::builder()
+                .no_gzip()
                 .user_agent(MEDIA_USER_AGENT)
                 .https_only(true)
                 .connect_timeout(Duration::from_secs(10))
@@ -81,6 +91,7 @@ pub fn run() {
                 auth: auth::AuthState::default(),
                 settings,
                 media,
+                images: Arc::new(images::ImageCache::new(&handle)),
                 extractor: extractor::ExtractorBridge::default(),
                 updater: updater::UpdaterState::default(),
             });
@@ -140,6 +151,7 @@ pub fn run() {
             auth::auth_sign_out,
             api::api_request,
             extractor::resolve_stream,
+            extractor::set_quality_cap,
             extractor::extract_reply,
             media::media_prepare,
             media::media_status,

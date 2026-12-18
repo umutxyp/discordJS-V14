@@ -7,7 +7,7 @@
 //! waits for the answer; every answer is checked before it is used.
 
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -50,6 +50,9 @@ pub struct ExtractorBridge {
     ready_tx: watch::Sender<bool>,
     /// Resolved streams, reused until shortly before their URL expires.
     cache: Mutex<HashMap<String, (StreamInfo, u64)>>,
+    /// Highest audio bitrate to pick, in kbps (0: the best there is). Set from
+    /// the account's plan (`set_quality_cap`); the server decides the plan.
+    max_kbps: AtomicU32,
 }
 
 impl Default for ExtractorBridge {
@@ -59,6 +62,7 @@ impl Default for ExtractorBridge {
             pending: Mutex::new(HashMap::new()),
             ready_tx: watch::channel(false).0,
             cache: Mutex::new(HashMap::new()),
+            max_kbps: AtomicU32::new(0),
         }
     }
 }
@@ -116,7 +120,8 @@ impl ExtractorBridge {
             return Err(AppError::InvalidInput);
         }
         let prefer = if prefer == "aac" { "aac" } else { "opus" };
-        let cache_key = format!("{video_id}:{prefer}");
+        let max_kbps = self.max_kbps.load(Ordering::Relaxed);
+        let cache_key = format!("{video_id}:{prefer}:{max_kbps}");
         if !refresh {
             if let Ok(cache) = self.cache.lock() {
                 if let Some((info, expires)) = cache.get(&cache_key) {
@@ -143,7 +148,7 @@ impl ExtractorBridge {
         let id = self.next_id.fetch_add(1, Ordering::Relaxed);
         let (tx, rx) = oneshot::channel();
         self.pending.lock().map_err(|_| AppError::Internal)?.insert(id, tx);
-        app.emit_to("extractor", "extract:request", json!({ "id": id, "videoId": video_id, "prefer": prefer }))?;
+        app.emit_to("extractor", "extract:request", json!({ "id": id, "videoId": video_id, "prefer": prefer, "maxKbps": max_kbps }))?;
 
         let outcome = tokio::time::timeout(REQUEST_TIMEOUT, rx).await;
         if let Ok(mut pending) = self.pending.lock() {
@@ -151,9 +156,9 @@ impl ExtractorBridge {
         }
         let info = match outcome {
             Ok(Ok(Ok(info))) => info,
-            Ok(Ok(Err(reason))) => {
+            Ok(Ok(Err(_reason))) => {
                 #[cfg(debug_assertions)]
-                eprintln!("[extractor] {video_id}: {reason}");
+                eprintln!("[extractor] {video_id}: {_reason}");
                 return Err(AppError::Unavailable);
             }
             _ => {
@@ -189,6 +194,19 @@ pub async fn resolve_stream(app: AppHandle, state: State<'_, AppState>, video_id
         .extractor
         .resolve_with_preference(&app, &video_id, prefer.as_deref().unwrap_or("opus"), false)
         .await
+}
+
+/// The audio quality the plan allows: `None` for the best, otherwise a cap
+/// between 32 and 512 kbps.
+#[tauri::command]
+pub fn set_quality_cap(state: State<'_, AppState>, kbps: Option<u32>) -> AppResult<()> {
+    let value = match kbps {
+        None => 0,
+        Some(k) if (32..=512).contains(&k) => k,
+        Some(_) => return Err(AppError::InvalidInput),
+    };
+    state.extractor.max_kbps.store(value, Ordering::Relaxed);
+    Ok(())
 }
 
 /// The extractor window's only way to talk back.

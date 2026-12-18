@@ -1,5 +1,6 @@
 import { createStore } from "../lib/store"
-import { api } from "../lib/api"
+import { api, cacheKeys } from "../lib/api"
+import { onWipe, peek, subscribe } from "../lib/cache"
 import type { PlaylistSummary, Track } from "../lib/types"
 
 /** Layout state of the main window. */
@@ -17,7 +18,9 @@ export function setNowPlaying(open: boolean) {
 }
 
 /** The listener's playlists — shown in the sidebar and in "Add to playlist". */
-export const myPlaylistsStore = createStore<PlaylistSummary[] | null>(null)
+export const myPlaylistsStore = createStore<PlaylistSummary[] | null>(peek<PlaylistSummary[]>(cacheKeys.playlists()) ?? null)
+subscribe(cacheKeys.playlists(), (v) => myPlaylistsStore.set(v as PlaylistSummary[]))
+onWipe(() => myPlaylistsStore.set(null))
 
 export async function loadMyPlaylists() {
   try {

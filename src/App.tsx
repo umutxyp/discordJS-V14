@@ -16,6 +16,8 @@ import { Settings } from "./pages/Settings"
 import { UpdateCard } from "./ui/UpdateCard"
 import { AnnouncementBar } from "./ui/AnnouncementBar"
 import { startAnnouncements } from "./lib/announcements"
+import { Premium } from "./pages/Premium"
+import { refreshPlan } from "./lib/plan"
 
 export function App() {
   const auth = useStore(authStore)
@@ -28,6 +30,17 @@ export function App() {
 function Main() {
   const t = useT()
   const nav = useStore(navStore)
+  // The plan (Premium mode, ads, limits): now, every 10 minutes, and on focus.
+  useEffect(() => {
+    void refreshPlan()
+    const timer = setInterval(() => void refreshPlan(), 10 * 60_000)
+    const onFocus = () => void refreshPlan()
+    window.addEventListener("focus", onFocus)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener("focus", onFocus)
+    }
+  }, [])
   const offline = useStore(authStore, (s) => s.offline)
   const route = nav.stack[nav.index]
   useShortcuts()
@@ -54,6 +67,9 @@ function Main() {
       break
     case "settings":
       page = <Settings />
+      break
+    case "premium":
+      page = <Premium />
       break
   }
 

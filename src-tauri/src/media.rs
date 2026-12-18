@@ -565,6 +565,7 @@ pub fn cache_info(state: State<'_, AppState>) -> CacheInfo {
 #[tauri::command]
 pub fn cache_clear(state: State<'_, AppState>) -> CacheInfo {
     state.media.clear();
+    state.images.clear();
     state.media.info()
 }
 

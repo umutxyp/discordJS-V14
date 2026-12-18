@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client"
 import { listen } from "@tauri-apps/api/event"
 import { invoke } from "@tauri-apps/api/core"
 import { detectPlatform } from "../lib/app"
-import { artworkAt } from "../lib/format"
+import { artworkAt, cachedImage } from "../lib/format"
 import type { Track } from "../lib/types"
 import { Expand, Heart, Next, Pause, Play, Prev } from "../ui/icons"
 import { setLanguage, useT } from "../lib/i18n"
@@ -54,9 +54,9 @@ function Mini() {
 
   return (
     <div className="mini" data-tauri-drag-region>
-      {art && <img className="mini-bg" src={art} alt="" referrerPolicy="no-referrer" />}
+      {art && <img className="mini-bg" src={cachedImage(art) ?? art} alt="" referrerPolicy="no-referrer" />}
       <div className="mini-art" data-tauri-drag-region>
-        {art ? <img src={art} alt="" referrerPolicy="no-referrer" draggable={false} /> : <img src="/brand-wave.png" alt="" className="logo" />}
+        {art ? <img src={cachedImage(art) ?? art} alt="" referrerPolicy="no-referrer" draggable={false} /> : <img src="/brand-wave.png" alt="" className="logo" />}
       </div>
       <div className="mini-body" data-tauri-drag-region>
         <div className="mini-text" data-tauri-drag-region>

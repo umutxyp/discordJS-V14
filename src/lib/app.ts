@@ -4,6 +4,7 @@ import { ipc, errorCode } from "./ipc"
 import { langStore, setLanguage, t } from "./i18n"
 import { invoke } from "@tauri-apps/api/core"
 import { imageUrl } from "./format"
+import { clearCache, setCacheOwner } from "./cache"
 import type { AuthStatus, Settings } from "./types"
 
 /** App-wide state that isn't the player: who is signed in, settings, toasts, navigation. */
@@ -20,6 +21,14 @@ export async function refreshAuth() {
 }
 
 listen("auth:changed", () => void refreshAuth())
+
+// Saved answers belong to the signed-in listener: wipe them when nobody is signed in, or someone else is.
+authStore.subscribe(() => {
+  const a = authStore.get()
+  if (!a.ready) return
+  if (!a.signedIn) clearCache()
+  else if (a.user?.id) setCacheOwner(a.user.id)
+})
 
 export const settingsStore = createStore<Settings | null>(null)
 
@@ -75,6 +84,7 @@ export type Route =
   | { name: "playlist"; id: string }
   | { name: "recent" }
   | { name: "settings" }
+  | { name: "premium" }
 
 interface NavState {
   stack: Route[]

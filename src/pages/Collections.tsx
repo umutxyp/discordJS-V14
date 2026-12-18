@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 import { useStore } from "../lib/store"
 import { plural, useT } from "../lib/i18n"
-import { api } from "../lib/api"
+import { api, cacheKeys } from "../lib/api"
 import { langStore } from "../lib/i18n"
 import { shuffle } from "../lib/format"
 import type { Track } from "../lib/types"
@@ -80,7 +80,7 @@ function Collection({
 
 export function Liked() {
   const t = useT()
-  const { data, loading, error, retry } = useAsync(() => api.liked(), [])
+  const { data, loading, error, retry } = useAsync(() => api.liked(), [], cacheKeys.liked())
   useEffect(() => {
     if (data) markLiked(data.map((x) => x.videoId).filter(Boolean) as string[])
   }, [data])
@@ -120,7 +120,7 @@ export function Recent() {
 
 export function PlaylistPage({ id }: { id: string }) {
   const t = useT()
-  const { data, loading, error, retry } = useAsync(() => api.playlist(id), [id])
+  const { data, loading, error, retry } = useAsync(() => api.playlist(id), [id], cacheKeys.playlist(id))
   return (
     <Collection
       title={data?.name ?? ""}

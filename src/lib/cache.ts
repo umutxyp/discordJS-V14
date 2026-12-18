@@ -1,0 +1,225 @@
+/**
+ * Answers from Beatra, kept so pages open instantly and the server is asked
+ * only when something may have changed.
+ *
+ * - fresh: younger than `fresh` ms, the saved answer is used as is.
+ * - stale: older, but younger than `keep` ms; it is shown at once and a new one
+ *   is fetched in the background (subscribers get it when it arrives).
+ * - otherwise the request waits for the server.
+ *
+ * Two identical requests at the same moment share one network call. Entries
+ * with `persist` are also saved in localStorage (within a size budget, oldest
+ * dropped first) so they survive a restart. Everything is the signed-in
+ * listener's own data, and it is wiped on sign-out or when the account changes.
+ */
+
+interface Entry {
+  v: unknown
+  t: number
+}
+
+export interface CachePolicy {
+  fresh: number
+  keep: number
+  persist?: boolean
+}
+
+const PREFIX = "beatra:c:"
+const OWNER_KEY = "beatra:c-owner"
+const BUDGET = 3 * 1024 * 1024
+const MAX_ENTRY = 400 * 1024
+const MAX_MEMORY = 300
+
+const memory = new Map<string, Entry>()
+const inflight = new Map<string, Promise<unknown>>()
+const listeners = new Map<string, Set<(value: unknown) => void>>()
+/** Bumped on every wipe, so an answer that was on its way for the old account is dropped. */
+let generation = 0
+const wipeListeners = new Set<() => void>()
+
+/** Calls `fn` whenever the cache is wiped (sign-out, another account). */
+export function onWipe(fn: () => void) {
+  wipeListeners.add(fn)
+}
+
+export const MINUTE = 60_000
+export const HOUR = 60 * MINUTE
+export const DAY = 24 * HOUR
+
+function storage(): Storage | null {
+  try {
+    return typeof localStorage === "undefined" ? null : localStorage
+  } catch {
+    return null
+  }
+}
+
+function load(key: string): Entry | undefined {
+  const hit = memory.get(key)
+  if (hit) {
+    // Map order is the LRU order.
+    memory.delete(key)
+    memory.set(key, hit)
+    return hit
+  }
+  const raw = storage()?.getItem(PREFIX + key)
+  if (!raw) return undefined
+  try {
+    const entry = JSON.parse(raw) as Entry
+    if (typeof entry?.t !== "number") return undefined
+    remember(key, entry)
+    return entry
+  } catch {
+    storage()?.removeItem(PREFIX + key)
+    return undefined
+  }
+}
+
+function remember(key: string, entry: Entry) {
+  memory.delete(key)
+  memory.set(key, entry)
+  while (memory.size > MAX_MEMORY) memory.delete(memory.keys().next().value as string)
+}
+
+/** Saved entries, oldest first, with their sizes. */
+function savedEntries(store: Storage): { key: string; t: number; size: number }[] {
+  const out: { key: string; t: number; size: number }[] = []
+  for (let i = 0; i < store.length; i++) {
+    const k = store.key(i)
+    if (!k?.startsWith(PREFIX)) continue
+    const raw = store.getItem(k) ?? ""
+    const m = raw.match(/"t":(\d+)/)
+    out.push({ key: k, t: m ? Number(m[1]) : 0, size: raw.length * 2 })
+  }
+  return out.sort((a, b) => a.t - b.t)
+}
+
+function save(key: string, entry: Entry) {
+  const store = storage()
+  if (!store) return
+  let raw: string
+  try {
+    raw = JSON.stringify(entry)
+  } catch {
+    return
+  }
+  if (raw.length * 2 > MAX_ENTRY) return
+  const write = () => store.setItem(PREFIX + key, raw)
+  try {
+    write()
+  } catch {
+    // Full: make room by dropping the oldest quarter, then try once more.
+    const all = savedEntries(store)
+    all.slice(0, Math.max(1, Math.ceil(all.length / 4))).forEach((e) => store.removeItem(e.key))
+    try {
+      write()
+    } catch {
+      return
+    }
+  }
+  if (Math.random() < 0.1) enforceBudget(store)
+}
+
+function enforceBudget(store: Storage) {
+  const all = savedEntries(store)
+  let total = all.reduce((sum, e) => sum + e.size, 0)
+  for (const e of all) {
+    if (total <= BUDGET) break
+    store.removeItem(e.key)
+    total -= e.size
+  }
+}
+
+function put(key: string, value: unknown, persist: boolean | undefined) {
+  const entry = { v: value, t: Date.now() }
+  remember(key, entry)
+  if (persist) save(key, entry)
+  listeners.get(key)?.forEach((fn) => fn(value))
+}
+
+function fetchOnce<T>(key: string, policy: CachePolicy, loader: () => Promise<T>): Promise<T> {
+  const running = inflight.get(key)
+  if (running) return running as Promise<T>
+  const gen = generation
+  const p = loader()
+    .then((value) => {
+      if (gen === generation) put(key, value, policy.persist)
+      return value
+    })
+    .finally(() => inflight.delete(key))
+  inflight.set(key, p)
+  return p
+}
+
+/** The answer for `key`, from the cache when it is recent enough (see the module comment). */
+export function cached<T>(key: string, policy: CachePolicy, loader: () => Promise<T>): Promise<T> {
+  const entry = load(key)
+  const age = entry ? Date.now() - entry.t : Infinity
+  if (entry && age < policy.fresh) return Promise.resolve(entry.v as T)
+  if (entry && age < policy.keep) {
+    fetchOnce(key, policy, loader).catch(() => {})
+    return Promise.resolve(entry.v as T)
+  }
+  return fetchOnce(key, policy, loader)
+}
+
+/** What is saved for `key` right now, however old (for a first paint without a spinner). */
+export function peek<T>(key: string, keep = Infinity): T | undefined {
+  const entry = load(key)
+  return entry && Date.now() - entry.t < keep ? (entry.v as T) : undefined
+}
+
+/** How old the saved answer for `key` is, in ms (Infinity when there is none). */
+export function ageOf(key: string): number {
+  const entry = load(key)
+  return entry ? Date.now() - entry.t : Infinity
+}
+
+/** Calls `fn` whenever a new answer for `key` arrives. */
+export function subscribe(key: string, fn: (value: unknown) => void): () => void {
+  let set = listeners.get(key)
+  if (!set) listeners.set(key, (set = new Set()))
+  set.add(fn)
+  return () => {
+    set!.delete(fn)
+    if (!set!.size) listeners.delete(key)
+  }
+}
+
+/** Forgets every entry whose key starts with `prefix`; the next request asks the server. */
+export function invalidate(prefix: string) {
+  for (const k of [...memory.keys()]) if (k.startsWith(prefix)) memory.delete(k)
+  const store = storage()
+  if (!store) return
+  const keys: string[] = []
+  for (let i = 0; i < store.length; i++) {
+    const k = store.key(i)
+    if (k?.startsWith(PREFIX + prefix)) keys.push(k)
+  }
+  keys.forEach((k) => store.removeItem(k))
+}
+
+/** Wipes everything (sign-out). */
+export function clearCache() {
+  generation++
+  memory.clear()
+  inflight.clear()
+  invalidate("")
+  storage()?.removeItem(OWNER_KEY)
+  wipeListeners.forEach((fn) => fn())
+}
+
+/** Call with the signed-in account; a different account than last time starts with an empty cache. */
+export function setCacheOwner(userId: string) {
+  const store = storage()
+  if (!store) return
+  const previous = store.getItem(OWNER_KEY)
+  if (previous && previous !== userId) {
+    generation++
+    memory.clear()
+    inflight.clear()
+    invalidate("")
+    wipeListeners.forEach((fn) => fn())
+  }
+  if (previous !== userId) store.setItem(OWNER_KEY, userId)
+}

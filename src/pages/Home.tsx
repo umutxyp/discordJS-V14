@@ -1,6 +1,6 @@
 import { useStore } from "../lib/store"
 import { useT } from "../lib/i18n"
-import { api } from "../lib/api"
+import { api, cacheKeys } from "../lib/api"
 import { navigate } from "../lib/app"
 import { langStore } from "../lib/i18n"
 import type { Track } from "../lib/types"
@@ -11,7 +11,7 @@ import { ArtistCard, PlaylistCard, ShelfSkeleton, TrackCard } from "../ui/Cards"
 export function Home() {
   const t = useT()
   const lang = useStore(langStore)
-  const { data, loading, error, retry } = useAsync(() => api.home(), [lang])
+  const { data, loading, error, retry } = useAsync(() => api.home(), [lang], cacheKeys.home())
 
   return (
     <Page title={t.home}>

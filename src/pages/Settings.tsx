@@ -4,7 +4,8 @@ import { useStore } from "../lib/store"
 import { fill, useT, LANGUAGES } from "../lib/i18n"
 import { ipc } from "../lib/ipc"
 import { formatBytes } from "../lib/format"
-import { authStore, settingsStore, updateSettings, toast } from "../lib/app"
+import { authStore, navigate, settingsStore, updateSettings, toast } from "../lib/app"
+import { planStore, showPremium } from "../lib/plan"
 import type { CacheInfo } from "../lib/types"
 import { EQ_FREQUENCIES, EQ_PRESETS } from "../player/engine"
 import { Page } from "../ui/Shell"
@@ -18,6 +19,14 @@ export function Settings() {
   const t = useT()
   const s = useStore(settingsStore)
   const user = useStore(authStore, (a) => a.user)
+  const plan = useStore(planStore)
+  const limits = plan.limits
+  /** A feature the plan leaves out, with a way to Premium when it is on sale here. */
+  const lockNote = showPremium(plan) ? (
+    <button className="premium-lock" onClick={() => navigate({ name: "premium" })}>
+      {t.premiumBadge}
+    </button>
+  ) : null
   const [cache, setCache] = useState<CacheInfo | null>(null)
   const [version, setVersion] = useState("")
   const update = useStore(updateStore)
@@ -50,11 +59,12 @@ export function Settings() {
                 <div className="s-text">
                   <div style={{ fontWeight: 650 }}>{user.name}</div>
                   <div className="s-hint">
-                    {t.signedInAs} · {user.plan.isPremium ? t.premium : t.free}
+                    {t.signedInAs}
+                    {plan.premium || user.plan.isPremium ? ` · ${t.premium}` : plan.monetized ? ` · ${t.free}` : ""}
                   </div>
                 </div>
-                {!user.plan.isPremium && (
-                  <button className="btn primary" onClick={() => void ipc.openExternal(user.links.premium)}>
+                {showPremium(plan) && (
+                  <button className="btn primary" onClick={() => navigate({ name: "premium" })}>
                     {t.getPremium}
                   </button>
                 )}
@@ -87,8 +97,14 @@ export function Settings() {
             </div>
             <div className="setting">
               <div className="s-text">{t.crossfade}</div>
-              <span style={{ color: "var(--text-2)", minWidth: 90, textAlign: "right" }}>{s.crossfadeSec ? `${s.crossfadeSec} ${t.seconds}` : t.crossfadeOff}</span>
-              <input className="range" type="range" min={0} max={12} step={1} value={s.crossfadeSec} onChange={(e) => void updateSettings({ crossfadeSec: Number(e.target.value) })} />
+              {limits.crossfade ? (
+                <>
+                  <span style={{ color: "var(--text-2)", minWidth: 90, textAlign: "right" }}>{s.crossfadeSec ? `${s.crossfadeSec} ${t.seconds}` : t.crossfadeOff}</span>
+                  <input className="range" type="range" min={0} max={12} step={1} value={s.crossfadeSec} onChange={(e) => void updateSettings({ crossfadeSec: Number(e.target.value) })} />
+                </>
+              ) : (
+                lockNote ?? <span style={{ color: "var(--text-2)" }}>{t.crossfadeOff}</span>
+              )}
             </div>
             <div className="setting">
               <div className="s-text">{t.equalizer}</div>
@@ -113,7 +129,13 @@ export function Settings() {
                   {!(s.eqPreset in EQ_PRESETS) && <option value="custom">{t.presets.custom}</option>}
                 </select>
               </div>
-              <div className="eq">
+              {!limits.customEq && (
+                <div className="setting">
+                  <div className="s-hint">{t.customEqPremium}</div>
+                  {lockNote}
+                </div>
+              )}
+              <div className={`eq ${limits.customEq ? "" : "disabled-block"}`} aria-disabled={!limits.customEq}>
                 {EQ_FREQUENCIES.map((f, i) => (
                   <div className="band" key={f}>
                     <span>{s.eqBands[i] > 0 ? "+" : ""}{s.eqBands[i]}</span>
@@ -137,7 +159,9 @@ export function Settings() {
               </div>
               <Segmented
                 value={String(s.cacheLimitMb)}
-                options={[1024, 2048, 5120, 10240].map((mb) => ({ value: String(mb), label: formatBytes(mb * 1024 * 1024) }))}
+                options={[1024, 2048, 5120, 10240, 20480]
+                  .filter((mb) => mb <= Math.max(limits.cacheLimitMb, 1024))
+                  .map((mb) => ({ value: String(mb), label: formatBytes(mb * 1024 * 1024) }))}
                 onChange={(v) => void updateSettings({ cacheLimitMb: Number(v) }).then(() => ipc.cacheInfo().then(setCache))}
               />
             </div>

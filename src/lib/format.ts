@@ -1,3 +1,4 @@
+import { convertFileSrc } from "@tauri-apps/api/core"
 import type { Track } from "./types"
 
 const YT_ID = /^[A-Za-z0-9_-]{11}$/
@@ -17,6 +18,48 @@ export function imageUrl(value: unknown): string | null {
   if (v.startsWith("//")) return `https:${v}`
   if (v.startsWith("/")) return SITE + v
   return /^https:\/\//i.test(v) ? v : null
+}
+
+/** Image hosts the app keeps on disk (mirrors host_allowed in src-tauri/src/images.rs). */
+const IMAGE_HOSTS = new Set([
+  "beatra.app",
+  "www.beatra.app",
+  "i.ytimg.com",
+  "img.youtube.com",
+  "yt3.ggpht.com",
+  "cdn.discordapp.com",
+  "media.discordapp.net",
+  "cdn-images.dzcdn.net",
+  "e-cdns-images.dzcdn.net",
+  "i.scdn.co",
+  "mosaic.scdn.co",
+  "image-cdn-fa.spotifycdn.com",
+  "image-cdn-ak.spotifycdn.com",
+  "pickasso.spotifycdn.com",
+  "lastfm.freetls.fastly.net",
+])
+const IMAGE_SHARDS = /^(?:i\d{1,2}\.ytimg\.com|(?:lh|yt)\d{1,2}\.googleusercontent\.com|[ia]\d{1,2}\.sndcdn\.com|is\d{1,2}-ssl\.mzstatic\.com)$/
+
+function base64Url(text: string): string {
+  let bin = ""
+  for (const b of new TextEncoder().encode(text)) bin += String.fromCharCode(b)
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
+}
+
+/**
+ * The address to show a picture from: pictures on the known image hosts go
+ * through the app's disk cache (img: scheme), so each is downloaded once.
+ */
+export function cachedImage(url: string | null | undefined): string | null {
+  if (!url) return null
+  if (!url.startsWith("https://") || !("__TAURI_INTERNALS__" in window)) return url
+  try {
+    const u = new URL(url)
+    if (u.port || u.username || !(IMAGE_HOSTS.has(u.hostname) || IMAGE_SHARDS.test(u.hostname))) return url
+    return convertFileSrc(base64Url(u.href), "img")
+  } catch {
+    return url
+  }
 }
 
 export function isVideoId(v: unknown): v is string {

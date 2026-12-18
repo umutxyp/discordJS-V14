@@ -5,6 +5,7 @@ import { ipc } from "../lib/ipc"
 import { authStore, navStore, navigate, goBack, goForward, currentRoute, detectPlatform } from "../lib/app"
 import { myPlaylistsStore, loadMyPlaylists } from "./ui"
 import { Art } from "./common"
+import { planStore, showPremium } from "../lib/plan"
 import { ChevronLeft, ChevronRight, Clock, Close, Gear, Heart, Home, ListMusic, Search } from "./icons"
 
 const platform = detectPlatform()
@@ -15,6 +16,7 @@ export function Sidebar() {
   const route = nav.stack[nav.index]
   const user = useStore(authStore, (s) => s.user)
   const playlists = useStore(myPlaylistsStore)
+  const offerPremium = useStore(planStore, (p) => showPremium(p))
   const [q, setQ] = useState("")
 
   useEffect(() => {
@@ -57,6 +59,7 @@ export function Sidebar() {
       </form>
       {item(route.name === "home", <Home size={18} />, t.home, () => navigate({ name: "home" }))}
       {item(route.name === "search", <Search size={18} />, t.search, () => navigate({ name: "search", q: q.trim() }))}
+      {offerPremium && item(route.name === "premium", <span className="nav-star" aria-hidden="true">★</span>, t.premium, () => navigate({ name: "premium" }))}
 
       <div className="nav-section">{t.library}</div>
       {item(route.name === "liked", <Heart size={18} />, t.likedSongs, () => navigate({ name: "liked" }))}
