@@ -1,0 +1,161 @@
+# Guida all'uso di Beatra
+
+Questa guida spiega come installare Beatra, accedere e trovare le impostazioni che si cercano più spesso. Le voci in **grassetto** sono esattamente quelle che vedi nell'app.
+
+## Cos'è Beatra
+
+Beatra è l'app desktop per la tua libreria di [Beatra](https://beatra.app). Le tue playlist, i brani che ti piacciono, la cronologia di ascolto e la radio sono gli stessi che usi sul web e su Discord.
+
+La differenza principale rispetto al player web: i brani che ascolti vengono conservati sul computer. Così la qualità è più alta, la riproduzione parte subito e i brani già ascoltati continuano a funzionare anche offline.
+
+Beatra funziona su:
+
+- Windows 10 e 11
+- macOS 11 (Big Sur) o successivo
+- Linux: Ubuntu 22.04, Debian 12, Fedora 36 o successivi (qualsiasi distribuzione con WebKitGTK 4.1)
+
+![La schermata Home di Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)
+
+## Installazione
+
+Scarica il file per il tuo sistema dalla [pagina delle release](https://github.com/umutxyp/beatra-player/releases/latest).
+
+| Sistema | File |
+|---|---|
+| Windows | Programma di installazione `.exe` (oppure `.msi`, se preferisci) |
+| macOS, Apple silicon (M1 e successivi) | `.dmg` con `aarch64` nel nome |
+| macOS, Intel | `.dmg` con `x64` nel nome |
+| Linux | `.AppImage`, `.deb` (Ubuntu, Debian) o `.rpm` (Fedora) |
+
+**macOS.** Le build potrebbero non essere ancora autenticate (notarizzate) da Apple. Se macOS dice che l'app non può essere aperta, fai clic destro (o Ctrl-clic) su Beatra nella cartella Applicazioni, scegli **Apri** e conferma. In alternativa vai in **Impostazioni di Sistema → Privacy e sicurezza** e fai clic su **Apri comunque**. Basta farlo una volta.
+
+**Windows.** Se SmartScreen mostra "PC protetto da Windows", fai clic su **Ulteriori informazioni** e poi su **Esegui comunque**.
+
+**AppImage su Linux.** Rendi il file eseguibile prima di avviarlo:
+
+```sh
+chmod +x Beatra_*.AppImage
+./Beatra_*.AppImage
+```
+
+## Accesso
+
+1. Fai clic su **Continua con Discord**. Il browser si apre su beatra.app.
+2. Approva l'accesso da lì.
+3. Torna su Beatra. L'app rileva l'accesso da sola.
+
+L'accesso avviene su beatra.app, nel browser: la tua password di Discord non arriva mai all'app.
+
+Se chiudi la scheda del browser o premi Annulla sul sito, Beatra smette di aspettare e ti dice cos'è successo, invece di restare in attesa all'infinito. Se hai chiuso la scheda per sbaglio, usa **Riapri il browser** nell'app. Puoi anche premere **Annulla** nell'app in qualsiasi momento.
+
+Per uscire, apri **Impostazioni → Account** e fai clic su **Esci**. Se dal sito esci da tutti i dispositivi, viene disconnessa anche l'app desktop.
+
+![La schermata di benvenuto con il pulsante Continua con Discord](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.png)
+
+## Ascoltare musica
+
+- **Cerca** trova brani e artisti. Puoi anche scrivere un'atmosfera, per esempio "guidare di notte sotto la pioggia".
+- **Playlist**, **Brani che ti piacciono** e **Ascoltati di recente** si trovano nella tua **Libreria**. Le playlist si creano su beatra.app o su Discord.
+- **Coda**: su qualsiasi brano trovi **Riproduci dopo** e **Aggiungi alla coda**. **Riproduzione casuale** e **Ripeti** sono nella barra del player.
+- **Radio**: quando la coda finisce, la radio continua con dei consigli. Puoi anche avviarla da un brano con **Avvia radio**. Preferisce brani il cui tempo e la cui tonalità si collegano bene al precedente.
+- **Testo**: compare per i brani che ce l'hanno, sincronizzato con la musica quando disponibile.
+- **In riproduzione**: apri la vista a tutta finestra dalla barra del player.
+- **Mini player**: una finestrella per quando vuoi la musica a portata di mano senza ingombro. Attiva **Mantieni il mini player in primo piano** in **Impostazioni → Generali** per tenerlo sopra le altre finestre.
+- I **tasti multimediali** della tastiera funzionano, così come i controlli di riproduzione del sistema (per esempio il Centro di Controllo su macOS o il pannello multimediale su Windows).
+- **Icona nell'area di notifica / barra dei menu**: con **Continua la riproduzione quando chiudi la finestra** attivo, chiudendo la finestra la musica continua e Beatra resta nell'area di notifica o nella barra dei menu. Dall'icona puoi scegliere **Mostra Beatra** o **Esci da Beatra**.
+- **Notifiche**: attiva **Mostra una notifica al cambio di brano** se vuoi un avviso a ogni nuovo brano.
+- **Apri Beatra all'accesso** avvia l'app insieme al computer.
+
+![Una playlist in Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+
+## Audio
+
+Tutto questo si trova in **Impostazioni → Audio**.
+
+- **Normalizza volume** riproduce ogni brano a un volume simile, così non devi regolarlo da un brano all'altro.
+- **Dissolvenza incrociata** fonde un brano con il successivo, da 0 a 12 secondi. A 0 compare **Disattivata (senza pause)**: i brani si susseguono senza silenzi e senza sovrapporsi.
+- L'**Equalizzatore** ha 10 bande. Scegli un **Preset** (**Neutro**, **Bassi potenziati**, **Alti potenziati**, **Voce**, **Elettronica**, **Acustica**) oppure regola tu le bande: in quel caso il preset diventa **Personalizzato**. Quando alzi delle bande, Beatra abbassa automaticamente il livello generale per evitare distorsioni.
+
+**Tempo (BPM) e tonalità.** Mentre un brano è in riproduzione, Beatra ne misura il tempo e la tonalità sul tuo computer. Analizza circa 30 secondi di audio, a partire dal ventesimo secondo. Il risultato compare nella vista In riproduzione (per esempio "120 BPM · A minore"). A Beatra vengono inviati solo questi numeri, mai l'audio, e servono alla radio e ai consigli per scegliere brani che stanno bene insieme.
+
+## Cache offline
+
+I brani che ascolti vengono salvati sul computer, così partono subito e si possono ascoltare offline. In **Impostazioni → Archiviazione → Cache offline** scegli quanto spazio possono occupare: 1, 2, 5 o 10 GB. Quando si raggiunge il limite, vengono eliminati per primi i brani ascoltati meno di recente.
+
+La stessa sezione mostra quanto spazio è occupato e quanti brani sono salvati. **Svuota cache** elimina tutti i brani salvati in un colpo solo. Nient'altro viene toccato: i brani verranno semplicemente scaricati di nuovo la prossima volta che li ascolti.
+
+## Aggiornamenti
+
+**Aggiorna automaticamente** è attivo di default. Le nuove versioni si scaricano in background, vengono verificate con la firma del progetto prima dell'installazione e vengono usate al prossimo avvio di Beatra. Quando un aggiornamento è pronto puoi premere **Riavvia** per usarlo subito, oppure **Più tardi**.
+
+- Per disattivarlo, vai in **Impostazioni → Aggiornamenti** e disattiva **Aggiorna automaticamente**.
+- **Cerca aggiornamenti** controlla subito.
+- Se un aggiornamento non va a buon fine, Beatra mostra **Riprova** e un link alla **Pagina di download**, da cui puoi scaricare a mano l'ultima versione.
+
+## Avvisi
+
+In caso di disservizio o di novità importanti, Beatra mostra un breve avviso in cima alla finestra e a volte anche una notifica di sistema. Dopo averlo letto puoi chiuderlo.
+
+## Lingua
+
+Beatra si avvia nella lingua del computer, se è una delle 30 supportate; altrimenti in inglese. Per cambiarla apri **Impostazioni → Generali → Lingua**. **Sistema** vuol dire "usa la lingua del computer".
+
+## Privacy in breve
+
+Cosa esce dal tuo computer:
+
+- L'accesso, che passa da beatra.app.
+- Le azioni sulla libreria e gli ascolti (mi piace, modifiche alle playlist, cronologia di ascolto), come sul player web.
+- I valori di tempo e tonalità dei brani che ascolti.
+- Una volta al minuto: un ID di installazione anonimo (un valore casuale, non collegato al tuo account), la versione dell'app e la famiglia del sistema operativo (Windows, macOS o Linux). Serve solo a contare le installazioni e quante app sono online.
+- I controlli degli aggiornamenti su GitHub.
+- I controlli degli avvisi, che includono versione dell'app, sistema operativo e lingua, per mostrare l'avviso giusto.
+
+Niente pubblicità e nessuno strumento di analisi di terze parti. Leggi l'[Informativa sulla privacy](https://beatra.app/privacy) completa e i [Termini di utilizzo](https://beatra.app/terms).
+
+## Premium
+
+Premium si acquista sul sito, non nell'app. **Impostazioni → Account → Passa a Premium** apre beatra.app. Il tuo piano è indicato in **Impostazioni → Account**, accanto al tuo nome.
+
+## Risoluzione dei problemi e domande frequenti
+
+### Un brano non parte o si interrompe
+
+Prova un altro brano e controlla la connessione. I brani provengono da una fonte esterna, quindi un singolo brano può diventare non disponibile. Se succede sempre con lo stesso brano, segnalalo (vedi sotto).
+
+### "Accesso non completato"
+
+Riprova. Verifica di avere un browser predefinito impostato e che si apra quando fai clic su **Continua con Discord**. Se la scheda è stata chiusa, usa **Riapri il browser**.
+
+### L'app non si avvia su Linux
+
+Beatra ha bisogno di WebKitGTK 4.1, incluso in Ubuntu 22.04, Debian 12, Fedora 36 e versioni successive. Se l'app si apre ma i brani non vengono riprodotti, installa i plugin di GStreamer; per esempio su Ubuntu o Debian:
+
+```sh
+sudo apt install gstreamer1.0-plugins-good
+```
+
+### Dove vengono salvati i miei dati?
+
+Le impostazioni e la cache dei brani si trovano nelle cartelle dei dati delle app del sistema, con il nome `app.beatra.desktop`:
+
+| Sistema | Impostazioni | Cache dei brani |
+|---|---|---|
+| Windows | `%APPDATA%\app.beatra.desktop` | `%LOCALAPPDATA%\app.beatra.desktop` |
+| macOS | `~/Library/Application Support/app.beatra.desktop` | `~/Library/Caches/app.beatra.desktop` |
+| Linux | `~/.config/app.beatra.desktop` e `~/.local/share/app.beatra.desktop` | `~/.cache/app.beatra.desktop` |
+
+L'accesso viene conservato nell'archivio sicuro delle credenziali del sistema: Portachiavi su macOS, Gestione credenziali su Windows e Secret Service (GNOME Keyring o KWallet) su Linux.
+
+### Come elimino tutto?
+
+1. **Impostazioni → Account → Esci**.
+2. **Impostazioni → Archiviazione → Svuota cache**.
+3. Disinstalla Beatra nel modo consueto per il tuo sistema.
+4. Elimina le cartelle `app.beatra.desktop` elencate sopra.
+
+### Come segnalo un bug?
+
+Apri una segnalazione su [GitHub Issues](https://github.com/umutxyp/beatra-player/issues). Indica il tuo sistema, la versione di Beatra (la trovi in **Impostazioni → Info**) e cosa stavi facendo prima che comparisse il problema.
+
+I problemi di sicurezza non vanno pubblicati nelle segnalazioni pubbliche. Segnalali in privato come descritto in [SECURITY.md](https://github.com/umutxyp/beatra-player/blob/main/SECURITY.md).

@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/umutxyp/beatra-player/releases/latest">Download</a> ·
-  <a href="https://github.com/umutxyp/beatra-player/wiki">User guide (30 languages)</a> ·
+  <a href="docs/guide/README.md">User guide (30 languages)</a> ·
   <a href="SECURITY.md">Security</a> ·
   <a href="https://beatra.app/privacy">Privacy</a>
 </p>
@@ -69,7 +69,7 @@ won't open the first time, right-click it and choose **Open**. On Windows, choos
 **More info → Run anyway** in SmartScreen. Every update is still signed with the
 project's own key and checked before it is installed.
 
-The [user guide](https://github.com/umutxyp/beatra-player/wiki) explains sign-in,
+The [user guide](docs/guide/README.md) explains sign-in,
 settings, the cache and troubleshooting in 30 languages.
 
 ## Privacy

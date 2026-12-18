@@ -1,0 +1,161 @@
+# Användarguide för Beatra
+
+Den här guiden går igenom hur du installerar Beatra, loggar in och hittar de inställningar du troligen letar efter. Text i **fetstil** är exakt de ord du ser i appen.
+
+## Vad Beatra är
+
+Beatra är skrivbordsappen för ditt bibliotek på [Beatra](https://beatra.app). Dina spellistor, gillade låtar, lyssningshistorik och radio är desamma som du använder på webben och i Discord.
+
+Den stora skillnaden mot webbspelaren: låtar du spelar sparas på datorn. Det ger högre kvalitet, uppspelning som startar direkt, och låtar du redan har lyssnat på fungerar även när du är offline.
+
+Beatra fungerar på:
+
+- Windows 10 och 11
+- macOS 11 (Big Sur) eller senare
+- Linux: Ubuntu 22.04, Debian 12, Fedora 36 eller senare (allt som har WebKitGTK 4.1)
+
+![Beatras startsida](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)
+
+## Installation
+
+Ladda ner filen för ditt system från [sidan Releases](https://github.com/umutxyp/beatra-player/releases/latest).
+
+| System | Fil |
+|---|---|
+| Windows | `.exe`-installerare (eller `.msi` om du föredrar det) |
+| macOS, Apple silicon (M1 och senare) | `.dmg` med `aarch64` i namnet |
+| macOS, Intel | `.dmg` med `x64` i namnet |
+| Linux | `.AppImage`, `.deb` (Ubuntu, Debian) eller `.rpm` (Fedora) |
+
+**macOS.** Versionerna är kanske inte notariserade av Apple ännu. Om macOS säger att appen inte kan öppnas högerklickar du (eller Ctrl-klickar) på Beatra i Program, väljer ”Öppna” och bekräftar. Du kan också gå till ”Systeminställningar → Integritet och säkerhet” och klicka på ”Öppna ändå”. Det behöver du bara göra en gång.
+
+**Windows.** Om SmartScreen varnar att Windows har skyddat datorn klickar du på ”Mer information” och sedan ”Kör ändå”.
+
+**Linux AppImage.** Gör filen körbar innan du startar den:
+
+```sh
+chmod +x Beatra_*.AppImage
+./Beatra_*.AppImage
+```
+
+## Logga in
+
+1. Klicka på **Fortsätt med Discord**. Webbläsaren öppnas på beatra.app.
+2. Godkänn inloggningen där.
+3. Gå tillbaka till Beatra. Appen känner av inloggningen av sig själv.
+
+Inloggningen sker på beatra.app i webbläsaren, så ditt Discord-lösenord når aldrig appen.
+
+Om du stänger fliken i webbläsaren eller trycker på Avbryt på webbplatsen slutar Beatra vänta och talar om vad som hände. Appen blir inte stående och väntar i all evighet. Om fliken stängdes av misstag använder du **Öppna webbläsaren igen** i appen. Du kan också trycka på **Avbryt** i appen när som helst.
+
+För att logga ut öppnar du **Inställningar → Konto** och klickar på **Logga ut**. Om du loggar ut från alla enheter på webbplatsen loggas även skrivbordsappen ut.
+
+![Välkomstskärmen med knappen Fortsätt med Discord](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.png)
+
+## Spela musik
+
+- **Sök** hittar låtar och artister. Du kan också skriva en stämning, till exempel ”nattlig bilfärd i regnet”.
+- **Spellistor**, **Gillade låtar** och **Nyligen spelat** finns i ditt **Bibliotek**. Spellistor skapar du på beatra.app eller i Discord.
+- **Kö**: använd **Spela härnäst** eller **Lägg till i kö** på valfri låt. **Blanda** och **Upprepa** finns i spelarfältet.
+- **Radio**: när kön tar slut fortsätter radion med rekommendationer. Du kan också starta den från en låt med **Starta radio**. Den föredrar låtar vars tempo och tonart följer naturligt på den föregående.
+- **Låttext**: visas för låtar som har det, tidssynkad där det finns.
+- **Spelas nu**: öppna helfönstervyn från spelarfältet.
+- **Minispelare**: ett litet fönster för när du vill ha musiken ur vägen. Slå på **Håll minispelaren överst** under **Inställningar → Allmänt** så ligger den ovanför andra fönster.
+- **Medieknapparna** på tangentbordet fungerar, liksom systemets egna uppspelningskontroller (till exempel Kontrollcenter på macOS eller mediepanelen i Windows).
+- **Ikon i systemfältet / menyraden**: när **Fortsätt spela när fönstret stängs** är på fortsätter musiken när du stänger fönstret, och Beatra ligger kvar i systemfältet eller menyraden. Använd **Visa Beatra** eller **Avsluta Beatra** från ikonen.
+- **Notiser**: slå på **Visa en notis när låten byts** om du vill få en för varje ny låt.
+- **Öppna Beatra vid inloggning** startar appen tillsammans med datorn.
+
+![En spellista i Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+
+## Ljud
+
+Allt detta finns under **Inställningar → Ljud**.
+
+- **Normalisera volymen** spelar alla låtar med ungefär samma ljudstyrka, så att du slipper ändra volymen mellan spåren.
+- **Crossfade** tonar över från en låt till nästa, mellan 0 och 12 sekunder. På 0 står det **Av (sömlöst)**: låtarna följer direkt på varandra utan paus och utan överlapp.
+- **Equalizer** har 10 band. Välj en **Förinställning** (**Platt**, **Mer bas**, **Mer diskant**, **Sång**, **Elektroniskt**, **Akustiskt**) eller dra i banden själv, så byts förinställningen till **Anpassad**. När du höjer band sänker Beatra den totala nivån automatiskt så att ljudet inte förvrängs.
+
+**Tempo (BPM) och tonart.** Medan en låt spelas mäter Beatra dess tempo och tonart på din dator. Analysen använder ungefär 30 sekunder ljud, med start efter de första 20 sekunderna. Resultatet visas i vyn Spelas nu (till exempel ”120 BPM · A-moll”). Bara dessa siffror skickas till Beatra, aldrig något ljud, och de hjälper radion och rekommendationerna att välja låtar som passar ihop.
+
+## Offlinecache
+
+Låtar du spelar sparas på datorn så att de startar direkt och kan spelas offline. Under **Inställningar → Lagring → Offlinecache** väljer du hur mycket utrymme som får användas: 1, 2, 5 eller 10 GB. När gränsen är nådd tas de låtar som spelades för längst tid sedan bort först.
+
+Samma avsnitt visar hur mycket som används och hur många låtar som är sparade. **Rensa cache** tar bort alla sparade låtar på en gång. Inget annat påverkas; låtarna laddas helt enkelt ner igen nästa gång du spelar dem.
+
+## Uppdateringar
+
+**Uppdatera automatiskt** är på som standard. Nya versioner laddas ner i bakgrunden, kontrolleras mot projektets signatur innan de installeras och börjar användas nästa gång Beatra startar. När en uppdatering är klar kan du trycka på **Starta om** för att använda den direkt, eller **Senare**.
+
+- För att stänga av detta går du till **Inställningar → Uppdateringar** och slår av **Uppdatera automatiskt**.
+- **Sök efter uppdateringar** kontrollerar direkt.
+- Om en uppdatering misslyckas visar Beatra **Försök igen** och en länk till **Nedladdningssida**, där du kan hämta den senaste versionen manuellt.
+
+## Meddelanden
+
+Vid ett avbrott eller viktiga nyheter visar Beatra ett kort meddelande högst upp i fönstret. Ibland kommer även en systemnotis. Du kan stänga meddelandet när du har läst det.
+
+## Språk
+
+Beatra startar på datorns språk om det är något av de 30 språk som stöds, annars på engelska. För att byta öppnar du **Inställningar → Allmänt → Språk**. **System** betyder ”följ datorns språk”.
+
+## Integritet i korthet
+
+Det här lämnar din dator:
+
+- Inloggningen, som går via beatra.app.
+- Det du gör i biblioteket och det du spelar (gillamarkeringar, ändringar i spellistor, lyssningshistorik), precis som i webbspelaren.
+- Tempo- och tonartsvärden för låtar du spelar.
+- En gång i minuten: ett anonymt installations-ID (ett slumpmässigt värde som inte är kopplat till ditt konto), appens version och typ av operativsystem (Windows, macOS eller Linux). Det används bara för att räkna installationer och hur många appar som är online.
+- Uppdateringskontroller mot GitHub.
+- Kontroller av meddelanden, som innehåller appversion, operativsystem och språk så att rätt meddelande visas.
+
+Det finns inga annonser och ingen analys från tredje part. Läs hela [integritetspolicyn](https://beatra.app/privacy) och [användarvillkoren](https://beatra.app/terms).
+
+## Premium
+
+Premium köps på webbplatsen, inte i appen. **Inställningar → Konto → Skaffa Premium** öppnar beatra.app. Din plan visas under **Inställningar → Konto** bredvid ditt namn.
+
+## Felsökning och vanliga frågor
+
+### En låt spelas inte eller stannar halvvägs
+
+Prova en annan låt och kontrollera anslutningen. Låtarna kommer från en tredjepartskälla, så en viss låt kan bli otillgänglig. Om det händer om och om igen med samma låt får du gärna rapportera det (se nedan).
+
+### ”Inloggningen slutfördes inte”
+
+Försök igen. Kontrollera att du har en standardwebbläsare inställd och att den öppnas när du klickar på **Fortsätt med Discord**. Om fliken stängdes använder du **Öppna webbläsaren igen**.
+
+### Appen startar inte på Linux
+
+Beatra behöver WebKitGTK 4.1, som ingår i Ubuntu 22.04, Debian 12, Fedora 36 och senare. Om appen öppnas men låtarna inte spelas installerar du GStreamer-pluginen, till exempel på Ubuntu eller Debian:
+
+```sh
+sudo apt install gstreamer1.0-plugins-good
+```
+
+### Var sparas mina data?
+
+Inställningar och låtcache sparas i systemets mappar för appdata, under namnet `app.beatra.desktop`:
+
+| System | Inställningar | Låtcache |
+|---|---|---|
+| Windows | `%APPDATA%\app.beatra.desktop` | `%LOCALAPPDATA%\app.beatra.desktop` |
+| macOS | `~/Library/Application Support/app.beatra.desktop` | `~/Library/Caches/app.beatra.desktop` |
+| Linux | `~/.config/app.beatra.desktop` och `~/.local/share/app.beatra.desktop` | `~/.cache/app.beatra.desktop` |
+
+Inloggningen sparas i systemets säkra lagring för inloggningsuppgifter: Nyckelringen på macOS, Autentiseringshanteraren på Windows och Secret Service (GNOME Keyring eller KWallet) på Linux.
+
+### Hur tar jag bort allt?
+
+1. **Inställningar → Konto → Logga ut**.
+2. **Inställningar → Lagring → Rensa cache**.
+3. Avinstallera Beatra på det sätt som gäller för ditt system.
+4. Radera mapparna `app.beatra.desktop` som listas ovan.
+
+### Hur rapporterar jag en bugg?
+
+Skapa ett ärende på [GitHub Issues](https://github.com/umutxyp/beatra-player/issues). Ange ditt system, Beatra-versionen (visas under **Inställningar → Om**) och vad du gjorde innan problemet uppstod.
+
+Säkerhetsproblem ska inte rapporteras i offentliga ärenden. Rapportera dem privat enligt [SECURITY.md](https://github.com/umutxyp/beatra-player/blob/main/SECURITY.md).
