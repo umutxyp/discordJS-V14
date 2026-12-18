@@ -33,7 +33,7 @@
     "category": "Music",
     "shortDescription": "Beatra music player",
     "longDescription": "Beatra for Windows, macOS and Linux: your Beatra library, playlists, radio and lyrics in a fast native player.",
-    "copyright": "\u00a9 Beatra",
+    "copyright": "© Beatra",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -47,6 +47,32 @@
     "windows": {
       "webviewInstallMode": {
         "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "languages": [
+          "English",
+          "Turkish",
+          "German",
+          "French",
+          "Spanish",
+          "Italian",
+          "Portuguese",
+          "Russian",
+          "Ukrainian",
+          "Polish",
+          "Dutch",
+          "Swedish",
+          "Norwegian",
+          "Japanese",
+          "Korean",
+          "SimpChinese",
+          "TradChinese",
+          "Vietnamese",
+          "Arabic",
+          "Farsi"
+        ],
+        "displayLanguageSelector": false,
+        "installMode": "currentUser"
       }
     },
     "linux": {

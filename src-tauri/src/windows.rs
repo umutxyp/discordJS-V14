@@ -51,7 +51,41 @@ pub fn create_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     builder.build()
 }
 
+fn mini_position_file(app: &AppHandle) -> Option<std::path::PathBuf> {
+    app.path().app_data_dir().ok().map(|d| d.join("mini-position.json"))
+}
+
+/// Where the person left the mini player, kept for the next time it opens.
+pub fn remember_mini(app: &AppHandle, mini: &WebviewWindow) {
+    if let (Ok(pos), Some(path)) = (mini.outer_position(), mini_position_file(app)) {
+        if let Some(dir) = path.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        let _ = std::fs::write(path, format!("[{},{}]", pos.x, pos.y));
+    }
+}
+
+/// The remembered spot, if it is still on one of the screens.
+fn remembered_mini(app: &AppHandle, mini: &WebviewWindow) -> Option<tauri::PhysicalPosition<i32>> {
+    let text = std::fs::read_to_string(mini_position_file(app)?).ok()?;
+    let [x, y]: [i32; 2] = serde_json::from_str(&text).ok()?;
+    let size = mini.outer_size().ok()?;
+    let fits = app.available_monitors().ok()?.iter().any(|m| {
+        let a = m.work_area();
+        x >= a.position.x
+            && y >= a.position.y
+            && x + size.width as i32 <= a.position.x + a.size.width as i32
+            && y + size.height as i32 <= a.position.y + a.size.height as i32
+    });
+    fits.then(|| tauri::PhysicalPosition::new(x, y))
+}
+
+/// Where the person left it, else the bottom-right corner of the main window's screen.
 fn place_mini(app: &AppHandle, mini: &WebviewWindow) {
+    if let Some(pos) = remembered_mini(app, mini) {
+        let _ = mini.set_position(pos);
+        return;
+    }
     let monitor = app
         .get_webview_window("main")
         .and_then(|m| m.current_monitor().ok().flatten())
@@ -69,6 +103,7 @@ fn place_mini(app: &AppHandle, mini: &WebviewWindow) {
 pub fn toggle_mini(app: &AppHandle) -> AppResult<()> {
     if let Some(mini) = app.get_webview_window("mini") {
         if mini.is_visible().unwrap_or(false) {
+            remember_mini(app, &mini);
             mini.hide()?;
             show_main(app);
         } else {

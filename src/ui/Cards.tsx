@@ -1,7 +1,7 @@
 import type { ArtistSummary, PlaylistSummary, Track } from "../lib/types"
 import { plural, useT } from "../lib/i18n"
 import { navigate } from "../lib/app"
-import { playTracks, startRadio } from "../player/player"
+import { cancelWarm, playTracks, startRadio, warm } from "../player/player"
 import { openTrackMenu } from "./ui"
 import { Art } from "./common"
 import { Play, Radio } from "./icons"
@@ -9,7 +9,13 @@ import { Play, Radio } from "./icons"
 export function TrackCard({ track, list, index, context }: { track: Track; list: Track[]; index: number; context: string }) {
   const t = useT()
   return (
-    <div className="card" onDoubleClick={() => playTracks(list, index)} onContextMenu={(e) => openTrackMenu(e, track, `${context}:${index}`)}>
+    <div
+      className="card"
+      onDoubleClick={() => playTracks(list, index)}
+      onMouseEnter={() => warm(track)}
+      onMouseLeave={cancelWarm}
+      onContextMenu={(e) => openTrackMenu(e, track, `${context}:${index}`)}
+    >
       <div className="art">
         <Art src={track.artwork} />
         <button className="play-fab" aria-label={t.play} onClick={() => playTracks(list, index)}>

@@ -93,6 +93,30 @@ async function ensureVideoId(track: Track): Promise<string | null> {
   return id
 }
 
+// ── Warming ─────────────────────────────────────────────────────────────────
+// When the pointer rests on a song for a moment, its stream is looked up in the
+// background (a few KB, no download). Clicking it then skips the slowest step.
+
+const warmed = new Set<string>()
+let warmTimer = 0
+
+export function warm(track: Track) {
+  window.clearTimeout(warmTimer)
+  warmTimer = window.setTimeout(() => {
+    const key = trackKey(track)
+    if (warmed.has(key)) return
+    if (warmed.size > 300) warmed.clear()
+    warmed.add(key)
+    void ensureVideoId(track).then((id) => {
+      if (id) void ipc.resolveStream(id, prefer).catch(() => warmed.delete(key))
+    })
+  }, 180)
+}
+
+export function cancelWarm() {
+  window.clearTimeout(warmTimer)
+}
+
 async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boolean } = {}) {
   const autoplay = opts.autoplay ?? true
   const { queue } = playerStore.get()

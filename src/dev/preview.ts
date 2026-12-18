@@ -88,7 +88,7 @@ const settings = {
   autoUpdate: true,
 }
 
-const user = { id: "1", name: "Preview", avatar: null, plan: { tier: "free", isPremium: false }, links: { premium: "", account: "" } }
+const user = { id: "1", name: "Alex Morgan", avatar: null, plan: { tier: "free", isPremium: false }, links: { premium: "", account: "" } }
 
 export function installPreview() {
   // #preview/<page>?lang=en shows that language (screenshots for the README).

@@ -226,9 +226,10 @@ async fn fetch_me(state: &AppState, app: &AppHandle) -> AppResult<Value> {
 
 // ── loopback listener ────────────────────────────────────────────────────────
 
-fn callback_page(title: &str, message: &str) -> String {
+fn callback_page(lang: &str, title: &str, message: &str) -> String {
+    let dir = if crate::auth_page::is_rtl(lang) { "rtl" } else { "ltr" };
     format!(
-        "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">\
+        "<!doctype html><html lang=\"{lang}\" dir=\"{dir}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">\
 <title>{title}</title><style>html,body{{margin:0;height:100%;background:#05060a;color:#f5f5f7;\
 font:15px -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}}main{{height:100%;display:grid;place-items:center}}\
 div{{text-align:center;max-width:360px;padding:24px}}h1{{font-size:20px;margin:0 0 8px}}p{{color:#a1a1aa;margin:0}}</style></head>\
@@ -271,6 +272,11 @@ async fn wait_for_code(listener: TcpListener, expected_state: &str) -> AppResult
             continue;
         }
         let head = String::from_utf8_lossy(&buf[..len]);
+        let accept = head
+            .lines()
+            .find_map(|l| l.split_once(':').filter(|(k, _)| k.trim().eq_ignore_ascii_case("accept-language")).map(|(_, v)| v.trim().to_string()))
+            .unwrap_or_default();
+        let (lang, text) = crate::auth_page::pick(&accept);
         let mut parts = head.lines().next().unwrap_or("").split_whitespace();
         let (method, target) = (parts.next().unwrap_or(""), parts.next().unwrap_or(""));
         if method != "GET" || !target.starts_with("/callback?") {
@@ -283,15 +289,15 @@ async fn wait_for_code(listener: TcpListener, expected_state: &str) -> AppResult
         };
         let get = |k: &str| url.query_pairs().find(|(key, _)| key == k).map(|(_, v)| v.into_owned());
         if get("state").as_deref() != Some(expected_state) {
-            respond(&mut stream, "400 Bad Request", &callback_page("Beatra", "This sign-in link is not for this window.")).await;
+            respond(&mut stream, "400 Bad Request", &callback_page(lang, "Beatra", text.other_window)).await;
             continue;
         }
         if let Some(error) = get("error") {
             if error == "access_denied" {
-                respond(&mut stream, "200 OK", &callback_page("Sign-in cancelled", "You can close this tab.")).await;
+                respond(&mut stream, "200 OK", &callback_page(lang, text.cancelled_title, text.close_tab)).await;
                 return Err(AppError::SignInDenied);
             }
-            respond(&mut stream, "200 OK", &callback_page("Beatra", "Something went wrong. Try again from the app.")).await;
+            respond(&mut stream, "200 OK", &callback_page(lang, "Beatra", text.failed)).await;
             return Err(AppError::SignInFailed);
         }
         match get("code") {
@@ -299,13 +305,13 @@ async fn wait_for_code(listener: TcpListener, expected_state: &str) -> AppResult
                 respond(
                     &mut stream,
                     "200 OK",
-                    &callback_page("You're signed in", "You can close this tab and go back to Beatra."),
+                    &callback_page(lang, text.done_title, text.done_text),
                 )
                 .await;
                 return Ok(code);
             }
             _ => {
-                respond(&mut stream, "400 Bad Request", &callback_page("Beatra", "Something went wrong. Try again from the app.")).await;
+                respond(&mut stream, "400 Bad Request", &callback_page(lang, "Beatra", text.failed)).await;
                 return Err(AppError::SignInFailed);
             }
         }

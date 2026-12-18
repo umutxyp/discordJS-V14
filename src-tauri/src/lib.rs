@@ -8,6 +8,7 @@
 mod announcements;
 mod api;
 mod auth;
+mod auth_page;
 mod controls;
 mod error;
 mod extractor;
@@ -122,6 +123,9 @@ pub fn run() {
                     }
                     "mini" => {
                         api.prevent_close();
+                        if let Some(mini) = window.app_handle().get_webview_window("mini") {
+                            windows::remember_mini(window.app_handle(), &mini);
+                        }
                         let _ = window.hide();
                         controls::show_main(window.app_handle());
                     }

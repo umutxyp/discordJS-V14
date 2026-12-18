@@ -3,7 +3,7 @@ import { useStore } from "../lib/store"
 import { formatTime, trackKey } from "../lib/format"
 import { useT } from "../lib/i18n"
 import type { Track } from "../lib/types"
-import { playerStore, playTracks, like, toggle, currentTrack } from "../player/player"
+import { playerStore, playTracks, like, toggle, currentTrack, warm, cancelWarm } from "../player/player"
 import { menuStore, openTrackMenu } from "./ui"
 import { Art } from "./common"
 import { Heart, More, Play } from "./icons"
@@ -69,6 +69,8 @@ const Row = memo(function Row({
       className={`track-row ${isCurrent ? "current" : ""} ${menuOpen ? "menu-open" : ""}`}
       role="listitem"
       onDoubleClick={onPlay}
+      onMouseEnter={() => warm(track)}
+      onMouseLeave={cancelWarm}
       onContextMenu={(e) => openTrackMenu(e, track, rowKey)}
     >
       <div className="t-num">

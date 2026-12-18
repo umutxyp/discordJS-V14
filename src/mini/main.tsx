@@ -6,6 +6,7 @@ import { detectPlatform } from "../lib/app"
 import { artworkAt } from "../lib/format"
 import type { Track } from "../lib/types"
 import { Expand, Heart, Next, Pause, Play, Prev } from "../ui/icons"
+import { setLanguage, useT } from "../lib/i18n"
 import "./mini.css"
 
 /**
@@ -25,6 +26,7 @@ interface MiniState {
 const send = (action: string, value: number | null = null) => void invoke("player_command", { action, value }).catch(() => {})
 
 function Mini() {
+  const t = useT()
   const [s, setS] = useState<MiniState>({ track: null, playing: false, loading: false, position: 0, duration: 0, liked: false })
   const [at, setAt] = useState({ pos: 0, stamp: performance.now() })
   const [, tick] = useState(0)
@@ -66,19 +68,19 @@ function Mini() {
           </div>
         </div>
         <div className="mini-controls">
-          <button aria-label="Like" className={s.liked ? "on" : ""} disabled={!s.track} onClick={() => send("like")}>
+          <button aria-label={s.liked ? t.liked : t.like} className={s.liked ? "on" : ""} disabled={!s.track} onClick={() => send("like")}>
             <Heart size={16} filled={s.liked} />
           </button>
-          <button aria-label="Previous" disabled={!s.track} onClick={() => send("previous")}>
+          <button aria-label={t.previous} disabled={!s.track} onClick={() => send("previous")}>
             <Prev size={18} />
           </button>
-          <button aria-label={s.playing ? "Pause" : "Play"} className="mini-play" disabled={!s.track} onClick={() => send("toggle")}>
+          <button aria-label={s.playing ? t.pause : t.play} className="mini-play" disabled={!s.track} onClick={() => send("toggle")}>
             {s.playing ? <Pause size={18} /> : <Play size={18} style={{ marginLeft: 2 }} />}
           </button>
-          <button aria-label="Next" disabled={!s.track} onClick={() => send("next")}>
+          <button aria-label={t.next} disabled={!s.track} onClick={() => send("next")}>
             <Next size={18} />
           </button>
-          <button aria-label="Open Beatra" onClick={() => void invoke("mini_toggle").catch(() => {})}>
+          <button aria-label={t.showBeatra} onClick={() => void invoke("mini_toggle").catch(() => {})}>
             <Expand size={15} />
           </button>
         </div>
@@ -99,4 +101,8 @@ function Mini() {
 
 document.documentElement.dataset.platform = detectPlatform()
 if (!import.meta.env.DEV) window.addEventListener("contextmenu", (e) => e.preventDefault())
+// The mini player speaks the app's language too (Settings → Language, or the system's).
+void invoke<{ language: string }>("settings_get")
+  .then((settings) => setLanguage(settings.language))
+  .catch(() => setLanguage("auto"))
 createRoot(document.getElementById("root")!).render(<Mini />)

@@ -20,6 +20,8 @@ export const ipc = {
   api: <T = any>(method: "GET" | "POST" | "PATCH" | "DELETE", path: string, opts: { query?: Record<string, string>; body?: unknown } = {}) =>
     invoke<ApiResponse<T>>("api_request", { method, path, query: opts.query ?? null, body: opts.body ?? null }),
 
+  /** Find a song's stream without downloading it (cached in Rust until the URL expires). */
+  resolveStream: (videoId: string, prefer: "opus" | "aac") => invoke<unknown>("resolve_stream", { videoId, prefer }),
   mediaPrepare: (videoId: string, prefer: "opus" | "aac") => invoke<Prepared>("media_prepare", { videoId, prefer }),
   cacheInfo: () => invoke<CacheInfo>("cache_info"),
   cacheClear: () => invoke<CacheInfo>("cache_clear"),
