@@ -71,7 +71,14 @@ jobs:
           Stop-Process -Id $app.Id -Force
           Get-Process Beatra -ErrorAction SilentlyContinue | Stop-Process -Force
           $u = Join-Path $env:LOCALAPPDATA 'Beatra\uninstall.exe'
-          if (Test-Path $u) { Start-Process $u -ArgumentList '/S' -Wait }
+          if (-not (Test-Path $u)) { throw "no uninstaller at $u" }
+          Start-Process $u -ArgumentList '/S' -Wait
+          # An NSIS uninstaller copies itself away and returns at once: wait for the real work.
+          $deadline = (Get-Date).AddSeconds(90)
+          while ((Test-Path $exe) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 2 }
+          if (Test-Path $exe) { throw "the uninstaller left $exe behind" }
+          while ((Test-Path 'HKCU:\Software\Beatra\Beatra') -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 2 }
+          "Uninstalled"
       - name: MSI installs and the app starts
         if: matrix.arch == 'x64'
         shell: pwsh
@@ -79,13 +86,21 @@ jobs:
           $msi = Get-ChildItem dl -Filter '*.msi' | Select-Object -First 1
           $p = Start-Process msiexec.exe -ArgumentList "/i `"$($msi.FullName)`" /qn /l*v msi.log" -Wait -PassThru
           if ($p.ExitCode -ne 0) { Get-Content msi.log -Tail 40; throw "msiexec exited with $($p.ExitCode)" }
-          $exe = @("$env:ProgramFiles\Beatra\Beatra.exe", "$env:LOCALAPPDATA\Programs\Beatra\Beatra.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
-          if (-not $exe) { throw 'Beatra.exe not found after the MSI install' }
+          # Where it went: the folder the MSI chose, as its log says.
+          $m = Select-String -Path msi.log -Pattern "INSTALLDIR property.*'([A-Za-z]:\\[^']*)'" | Select-Object -Last 1
+          $dir = if ($m) { $m.Matches[0].Groups[1].Value.TrimEnd('\') } else { '' }
+          $exe = @("$dir\Beatra.exe", "$env:ProgramFiles\Beatra\Beatra.exe", "$env:LOCALAPPDATA\Beatra\Beatra.exe") | Where-Object { $_ -ne '\Beatra.exe' -and (Test-Path $_) } | Select-Object -First 1
+          if (-not $exe) { Select-String -Path msi.log -Pattern 'INSTALLDIR|Beatra\.exe' | Select-Object -Last 20; throw "Beatra.exe not found after the MSI install (INSTALLDIR '$dir')" }
           $app = Start-Process $exe -PassThru
           Start-Sleep -Seconds 25
           if ($app.HasExited) { throw "Beatra exited after start with code $($app.ExitCode)" }
           "Beatra (MSI) is running from $exe"
           Stop-Process -Id $app.Id -Force
+          Get-Process Beatra -ErrorAction SilentlyContinue | Stop-Process -Force
+          $p = Start-Process msiexec.exe -ArgumentList "/x `"$($msi.FullName)`" /qn" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "MSI uninstall exited with $($p.ExitCode)" }
+          if (Test-Path $exe) { throw "the MSI uninstall left $exe behind" }
+          "MSI uninstalled"
 
   linux:
     strategy:
