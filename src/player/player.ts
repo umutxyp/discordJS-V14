@@ -829,13 +829,16 @@ export async function next() {
 
 export async function previous() {
   if (adPlaying()) return
-  if (out().position > 3) {
+  const { index, loading } = playerStore.get()
+  // More than 3 s into a song, Previous starts it again (a second press goes
+  // back). While the next song is still loading, the deck still holds the one
+  // before, and its position says nothing: go back at once.
+  if (!loading && out().duration > 0 && out().position > 3) {
     seek(0)
     return
   }
-  const { index } = playerStore.get()
   if (index > 0) return loadIndex(index - 1)
-  seek(0)
+  if (!loading) seek(0)
 }
 
 export function seek(sec: number) {
