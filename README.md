@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/umutxyp/beatra-player/releases/latest">Download</a> ·
+  <a href="https://beatra.app/desktop">Download</a> ·
   <a href="docs/guide/README.md">User guide (30 languages)</a> ·
   <a href="SECURITY.md">Security</a> ·
   <a href="https://beatra.app/privacy">Privacy</a>
@@ -56,7 +56,8 @@ idles at a fraction of the memory of an Electron app.
 
 ## Download
 
-Get the latest version from [Releases](https://github.com/umutxyp/beatra-player/releases/latest):
+Get the latest version for your system at [beatra.app/desktop](https://beatra.app/desktop),
+or pick a file from [Releases](https://github.com/umutxyp/beatra-player/releases/latest):
 
 | System | File |
 | --- | --- |
@@ -65,8 +66,10 @@ Get the latest version from [Releases](https://github.com/umutxyp/beatra-player/
 | Linux (x86_64 and ARM64) | `Beatra-<version>-Linux-<arch>.AppImage` · `.deb` · `.rpm` (needs WebKitGTK 4.1: Ubuntu 22.04, Debian 12, Fedora 36 or newer) |
 
 Installers are not code-signed by Apple or Microsoft yet. On macOS, if the app
-won't open the first time, right-click it and choose **Open**. On Windows, choose
-**More info → Run anyway** in SmartScreen. Every update is still signed with the
+won't open the first time, go to **System Settings → Privacy & Security** and
+choose **Open Anyway** (on macOS 14 and older, right-clicking the app and
+choosing **Open** also works). On Windows, choose **More info → Run anyway** in
+SmartScreen. Every update is still signed with the
 project's own key and checked before it is installed.
 
 The [user guide](docs/guide/README.md) explains sign-in,

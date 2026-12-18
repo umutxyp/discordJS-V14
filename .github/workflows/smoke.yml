@@ -1,0 +1,210 @@
+# Installs a release's files the way users do and checks the app starts, on
+# every system it is built for: Windows (setup and MSI, x64 and ARM64), Linux
+# (.deb, AppImage, .rpm, x86_64 and ARM64) and macOS (Apple silicon and Intel).
+# Run it on a draft before publishing: Actions → smoke → Run workflow → tag.
+#
+# Only reads: it downloads the release (drafts need the write scope to be
+# seen) and uses no secrets.
+name: smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to test (for example v0.1.0)
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ inputs.tag }}
+  REPO: ${{ github.repository }}
+
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            arch: x64
+          - runner: windows-11-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: write
+    timeout-minutes: 20
+    steps:
+      - name: Download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCH: ${{ matrix.arch }}
+        shell: pwsh
+        # Through the REST API: not every Windows image has the gh CLI.
+        run: |
+          $v = $env:TAG.TrimStart('v')
+          $h = @{ Authorization = "Bearer $env:GH_TOKEN"; 'X-GitHub-Api-Version' = '2022-11-28' }
+          $release = (Invoke-RestMethod -Headers $h "https://api.github.com/repos/$env:REPO/releases?per_page=30") | Where-Object { $_.tag_name -eq $env:TAG } | Select-Object -First 1
+          if (-not $release) { throw "no release $env:TAG" }
+          $names = @("Beatra-$v-Windows-$env:ARCH-Setup.exe")
+          if ($env:ARCH -eq 'x64') { $names += "Beatra-$v-Windows-x64.msi" }
+          New-Item -ItemType Directory dl | Out-Null
+          foreach ($n in $names) {
+            $asset = $release.assets | Where-Object { $_.name -eq $n }
+            if (-not $asset) { throw "$n is not in the release" }
+            Invoke-WebRequest -Headers ($h + @{ Accept = 'application/octet-stream' }) $asset.url -OutFile (Join-Path dl $n)
+          }
+          Get-ChildItem dl
+      - name: Setup installs and the app starts
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dl -Filter '*-Setup.exe' | Select-Object -First 1
+          $p = Start-Process $setup.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "setup exited with $($p.ExitCode)" }
+          $exe = Join-Path $env:LOCALAPPDATA 'Beatra\Beatra.exe'
+          if (-not (Test-Path $exe)) { Get-ChildItem $env:LOCALAPPDATA -Recurse -Filter Beatra.exe -ErrorAction SilentlyContinue | Select-Object -First 3; throw "Beatra.exe not found at $exe" }
+          $app = Start-Process $exe -PassThru
+          Start-Sleep -Seconds 25
+          if ($app.HasExited) { throw "Beatra exited after start with code $($app.ExitCode)" }
+          "Beatra is running (pid $($app.Id), $([math]::Round($app.WorkingSet64/1MB)) MB)"
+          Stop-Process -Id $app.Id -Force
+          Get-Process Beatra -ErrorAction SilentlyContinue | Stop-Process -Force
+          $u = Join-Path $env:LOCALAPPDATA 'Beatra\uninstall.exe'
+          if (Test-Path $u) { Start-Process $u -ArgumentList '/S' -Wait }
+      - name: MSI installs and the app starts
+        if: matrix.arch == 'x64'
+        shell: pwsh
+        run: |
+          $msi = Get-ChildItem dl -Filter '*.msi' | Select-Object -First 1
+          $p = Start-Process msiexec.exe -ArgumentList "/i `"$($msi.FullName)`" /qn /l*v msi.log" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content msi.log -Tail 40; throw "msiexec exited with $($p.ExitCode)" }
+          $exe = @("$env:ProgramFiles\Beatra\Beatra.exe", "$env:LOCALAPPDATA\Programs\Beatra\Beatra.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $exe) { throw 'Beatra.exe not found after the MSI install' }
+          $app = Start-Process $exe -PassThru
+          Start-Sleep -Seconds 25
+          if ($app.HasExited) { throw "Beatra exited after start with code $($app.ExitCode)" }
+          "Beatra (MSI) is running from $exe"
+          Stop-Process -Id $app.Id -Force
+
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            deb: amd64
+            appimage: x86_64
+            rpm: x86_64
+          - runner: ubuntu-22.04-arm
+            deb: arm64
+            appimage: arm64
+            rpm: arm64
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: write
+    timeout-minutes: 25
+    steps:
+      - name: Download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${TAG#v}"
+          gh release download "$TAG" -R "$REPO" -D dl \
+            -p "Beatra-$v-Linux-${{ matrix.deb }}.deb" \
+            -p "Beatra-$v-Linux-${{ matrix.appimage }}.AppImage" \
+            -p "Beatra-$v-Linux-${{ matrix.rpm }}.rpm"
+          ls -la dl
+      - name: Headless display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb dbus-x11 libfuse2
+      - name: .deb installs with its dependencies and the app starts
+        run: |
+          deb=$(ls dl/*.deb)
+          dpkg-deb -f "$deb" Package Version Depends
+          sudo apt-get install -y "./$deb"
+          pkg=$(dpkg-deb -f "$deb" Package)
+          bin=$(dpkg -L "$pkg" | grep '^/usr/bin/' | head -1)
+          test -x "$bin"
+          set +e
+          xvfb-run -a dbus-run-session -- timeout 25 "$bin" > app.log 2>&1
+          code=$?
+          set -e
+          tail -20 app.log
+          # 124: still running when the timeout stopped it, which is the pass.
+          test "$code" = 124 || { echo "Beatra exited early with $code"; exit 1; }
+          sudo apt-get remove -y "$pkg"
+      - name: AppImage starts
+        run: |
+          img=$(ls dl/*.AppImage)
+          chmod +x "$img"
+          set +e
+          xvfb-run -a dbus-run-session -- timeout 25 "$img" > appimage.log 2>&1
+          code=$?
+          set -e
+          tail -20 appimage.log
+          test "$code" = 124 || { echo "AppImage exited early with $code"; exit 1; }
+      - name: .rpm installs with its dependencies (Fedora)
+        run: |
+          cat > rpm-check.sh <<'SH'
+          set -eu
+          rpm=$(ls /dl/*.rpm)
+          dnf install -y "$rpm" > /tmp/dnf.log 2>&1 || { tail -40 /tmp/dnf.log; exit 1; }
+          bin=$(rpm -ql "$(rpm -qp "$rpm")" | grep '^/usr/bin/' | head -1)
+          test -x "$bin"
+          if ldd "$bin" | grep 'not found'; then exit 1; fi
+          echo "$bin: installed, every library found"
+          SH
+          docker run --rm -v "$PWD/dl:/dl:ro" -v "$PWD/rpm-check.sh:/rpm-check.sh:ro" fedora:latest bash /rpm-check.sh
+
+  macos:
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    timeout-minutes: 20
+    steps:
+      - name: Download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${TAG#v}"
+          gh release download "$TAG" -R "$REPO" -D dl -p "Beatra-$v-macOS-arm64.dmg" -p "Beatra-$v-macOS-x64.dmg" -p "Beatra-$v-macOS-arm64.app.tar.gz" -p "Beatra-$v-macOS-x64.app.tar.gz"
+          ls -la dl
+      - name: Disk images, signatures and architectures
+        run: |
+          for arch in arm64 x64; do
+            dmg=$(ls dl/*-macOS-$arch.dmg)
+            hdiutil verify "$dmg"
+            mnt=$(mktemp -d)
+            hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" >/dev/null
+            test -L "$mnt/Applications"
+            rm -rf "Beatra-$arch.app"
+            ditto "$mnt/Beatra.app" "Beatra-$arch.app"
+            hdiutil detach "$mnt" >/dev/null
+            # A bundle whose signature does not cover its resources is "damaged"
+            # to Gatekeeper once downloaded, with no way to allow it.
+            codesign --verify --deep --strict -v "Beatra-$arch.app"
+            want=$([ "$arch" = x64 ] && echo x86_64 || echo arm64)
+            lipo -archs "Beatra-$arch.app/Contents/MacOS/Beatra" | grep -qx "$want"
+            /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "Beatra-$arch.app/Contents/Info.plist" | grep -qx "${TAG#v}"
+            # The update archive carries the same, valid bundle.
+            rm -rf upd && mkdir upd && tar -xzf dl/*-macOS-$arch.app.tar.gz -C upd
+            codesign --verify --deep --strict "upd/Beatra.app"
+            echo "macOS $arch: image, signature, architecture and version are right"
+          done
+      - name: Gatekeeper sees an unnotarized app, not a damaged one
+        run: |
+          xattr -w com.apple.quarantine "0081;$(printf %x "$(date +%s)");Safari;$(uuidgen)" Beatra-arm64.app
+          out=$(syspolicy_check distribution Beatra-arm64.app 2>&1 || true)
+          echo "$out"
+          if echo "$out" | grep -qi "no resources but signature\|Codesign Error"; then echo "the bundle signature is broken"; exit 1; fi
+          xattr -d com.apple.quarantine Beatra-arm64.app
+      - name: The app starts (Apple silicon)
+        run: |
+          ./Beatra-arm64.app/Contents/MacOS/Beatra > app.log 2>&1 &
+          pid=$!
+          sleep 25
+          kill -0 "$pid" || { cat app.log; echo "Beatra exited early"; exit 1; }
+          echo "Beatra is running (pid $pid)"
+          kill "$pid"
