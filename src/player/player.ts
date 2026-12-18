@@ -138,8 +138,11 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
   }
   const token = ++loadToken
   crossfadeArmed = false
-  set({ index, loading: true, position: 0, duration: track.duration, downloaded: 0 })
-  timeStore.set({ position: 0, duration: track.duration })
+  // The song the app was closed on starts again where it was left.
+  const startAt = resumeAt && resumeAt.index === index ? resumeAt.position : 0
+  resumeAt = null
+  set({ index, loading: true, position: startAt, duration: track.duration, downloaded: 0 })
+  timeStore.set({ position: startAt, duration: track.duration })
   announce(track)
 
   try {
@@ -169,13 +172,13 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
       broken = ""
       // YouTube's own length of this very file: macOS misreads some files' headers.
       // (Not the catalog's song length: a video can run longer than the song.)
-      await engine.load(mediaUrl(videoId), { gainDb, fadeSec, autoplay, durationSec: prepared.durationSec })
+      await engine.load(mediaUrl(videoId), { gainDb, fadeSec, autoplay, startAt, durationSec: prepared.durationSec })
     } else {
       // The last resort: YouTube's own player, so the song plays all the same.
       engine.stop()
       usingRemote = true
       set({ downloaded: 0 })
-      await remote.load(videoId, { autoplay })
+      await remote.load(videoId, { autoplay, startAt })
     }
     if (token !== loadToken) return
     failures = 0
@@ -497,22 +500,156 @@ authStore.subscribe(() => {
   if (!a.ready) return
   const id = a.signedIn ? (a.user?.id ?? account) : ""
   if (id === null) return
-  if (account !== null && id !== account) stopEverything()
+  // Only a real sign-out or a switch of accounts forgets the saved session (a
+  // start that first reports "signed out" and then the account keeps it).
+  if (account !== null && id !== account) stopEverything(account !== "")
   account = id
+  if (!restored && id) restoreSession(id)
 })
 
-function stopEverything() {
+function stopEverything(forget = true) {
   ++loadToken
   cancelWarm()
   engine.stop()
   remote.stop()
   usingRemote = false
   stopAd()
+  resumeAt = null
+  if (forget) forgetSession()
   playerStore.set({ ...playerStore.get(), queue: [], index: -1, playing: false, loading: false, position: 0, duration: 0, downloaded: 0, liked: {} })
   timeStore.set({ position: 0, duration: 0 })
   pushControls(false)
   broadcast(true)
 }
+
+// ── Picking up where the listener left off ──────────────────────────────────
+// The queue (with what was already played), the song on the deck, how far into
+// it, and shuffle/repeat/radio are kept on this computer for the signed-in
+// account, so closing Beatra and opening it again continues from there. Nothing
+// starts playing by itself: Play resumes the song at the saved second.
+
+const SESSION_KEY = "beatra.session.v1"
+/** Played songs kept before the current one, and songs kept after it. */
+const KEEP_BEFORE = 100
+const KEEP_AFTER = 400
+
+interface SavedSession {
+  account: string
+  queue: Track[]
+  index: number
+  position: number
+  shuffle: boolean
+  repeat: RepeatMode
+  radio: boolean
+}
+
+/** The saved second of the restored song, used when it is first loaded. */
+let resumeAt: { index: number; position: number } | null = null
+/** Saving starts only once the saved session (if any) was read back. */
+let restored = false
+
+const str = (v: unknown) => (typeof v === "string" ? v : null)
+function cleanTrack(v: unknown): Track | null {
+  if (!v || typeof v !== "object") return null
+  const o = v as Record<string, unknown>
+  const title = str(o.title)
+  if (!title) return null
+  const track: Track = {
+    videoId: str(o.videoId),
+    trackId: str(o.trackId),
+    songId: str(o.songId),
+    title,
+    artist: str(o.artist),
+    duration: typeof o.duration === "number" && Number.isFinite(o.duration) && o.duration > 0 ? o.duration : 0,
+    artwork: str(o.artwork),
+  }
+  if (o.radio === true) track.radio = true
+  return track
+}
+
+function saveSession() {
+  if (!restored || !account) return
+  const s = playerStore.get()
+  try {
+    if (s.index < 0 || !s.queue[s.index]) {
+      localStorage.removeItem(SESSION_KEY)
+      return
+    }
+    const from = Math.max(0, s.index - KEEP_BEFORE)
+    const pending = resumeAt && resumeAt.index === s.index ? resumeAt.position : null
+    const saved: SavedSession = {
+      account,
+      queue: s.queue.slice(from, s.index + 1 + KEEP_AFTER),
+      index: s.index - from,
+      position: Math.max(0, Math.floor(pending ?? timeStore.get().position)),
+      shuffle: s.shuffle,
+      repeat: s.repeat,
+      radio: s.radio,
+    }
+    localStorage.setItem(SESSION_KEY, JSON.stringify(saved))
+  } catch {
+    // Storage full or unavailable: the session is simply not kept.
+  }
+}
+
+function forgetSession() {
+  try {
+    localStorage.removeItem(SESSION_KEY)
+  } catch {
+    // nothing to forget
+  }
+}
+
+function restoreSession(id: string) {
+  restored = true
+  if (playerStore.get().index >= 0) return
+  let saved: Partial<SavedSession> | null = null
+  try {
+    saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null")
+  } catch {
+    saved = null
+  }
+  if (!saved || saved.account !== id || !Array.isArray(saved.queue)) return
+  const queue = saved.queue.map(cleanTrack).filter((x): x is Track => x !== null)
+  if (!queue.length) return
+  const index = Math.min(Math.max(0, Math.floor(Number(saved.index) || 0)), queue.length - 1)
+  const track = queue[index]
+  let position = Number(saved.position)
+  if (!Number.isFinite(position) || position < 1 || (track.duration > 0 && position > track.duration - 3)) position = 0
+  resumeAt = position ? { index, position } : null
+  const repeat: RepeatMode = saved.repeat === "all" || saved.repeat === "one" ? saved.repeat : "off"
+  playerStore.set((p) => ({
+    ...p,
+    queue,
+    index,
+    position,
+    duration: track.duration,
+    playing: false,
+    loading: false,
+    downloaded: 0,
+    shuffle: saved.shuffle === true,
+    repeat,
+    radio: saved.radio !== false,
+  }))
+  timeStore.set({ position, duration: track.duration })
+  pushControls(false)
+  broadcast(true)
+}
+
+let saveTimer: number | null = null
+playerStore.subscribe(() => {
+  if (saveTimer !== null) return
+  saveTimer = window.setTimeout(() => {
+    saveTimer = null
+    saveSession()
+  }, 800)
+})
+// The position, while a song plays (and once more as the window goes away).
+window.setInterval(() => {
+  if (playerStore.get().playing) saveSession()
+}, 5000)
+window.addEventListener("pagehide", saveSession)
+window.addEventListener("beforeunload", saveSession)
 
 // ── Queue movement ─────────────────────────────────────────────────────────
 
