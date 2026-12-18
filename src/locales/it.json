@@ -192,5 +192,160 @@
   "adLabel": "Annuncio",
   "adPlaying": "La tua musica riprende dopo questo breve annuncio",
   "adUpsell": "Ascolta senza pubblicità con Premium",
-  "adThanks": "La pubblicità mantiene Beatra gratis"
+  "adThanks": "La pubblicità mantiene Beatra gratis",
+  "newPlaylist": "Nuova playlist",
+  "playlistName": "Nome",
+  "playlistNamePlaceholder": "La mia playlist",
+  "playlistDescription": "Descrizione",
+  "publicPlaylist": "Pubblica",
+  "publicPlaylistHint": "Chiunque abbia il link può vederla e ascoltarla.",
+  "create": "Crea",
+  "save": "Salva",
+  "edit": "Modifica",
+  "delete": "Elimina",
+  "editPlaylist": "Modifica playlist",
+  "deletePlaylist": "Elimina playlist",
+  "deletePlaylistConfirm": "“{name}” verrà eliminata definitivamente. L’operazione non può essere annullata.",
+  "playlistCreated": "Playlist creata",
+  "playlistSaved": "Modifiche salvate",
+  "playlistDeleted": "Playlist eliminata",
+  "playlistLimitReached": "Hai raggiunto il limite di playlist del tuo piano",
+  "playlistsEmptyNew": "Non hai ancora playlist. Crea la tua prima.",
+  "removeFromPlaylist": "Rimuovi da questa playlist",
+  "removedFromPlaylist": "Rimosso dalla playlist",
+  "alreadyInPlaylist": "Questo brano è già nella playlist",
+  "topResult": "Risultato migliore",
+  "artists": "Artisti",
+  "moreSongs": "Altri brani",
+  "artistLabel": "Artista",
+  "songLabel": "Brano",
+  "playlistLabel": "Playlist",
+  "popularSongs": "Popolari",
+  "showMore": "Mostra altro",
+  "showLess": "Mostra meno",
+  "similarArtists": "Ai fan piace anche",
+  "featuredIn": "Presente in",
+  "listenerCount": {
+    "one": "{count} ascoltatore",
+    "many": "{count} di ascoltatori",
+    "other": "{count} ascoltatori"
+  },
+  "yourMixes": "I tuoi mix",
+  "madeForYouLabel": "Creato per te",
+  "mixDaily": "Daily Mix {n}",
+  "mixDiscover": "Scopri",
+  "mixRepeat": "In loop",
+  "mixThrowback": "Tuffo nel passato",
+  "mixEnergy": "Carica di energia",
+  "mixChill": "Relax",
+  "mixArtist": "{artist} Mix",
+  "mixWith": "{artists} e altri",
+  "mixGone": "Questo mix è stato aggiornato. I mix di oggi sono nella Home.",
+  "privacyKeys": {
+    "profilePublic": {
+      "label": "Profilo pubblico",
+      "hint": "Consenti agli altri di visualizzare il tuo profilo"
+    },
+    "showLeaderboardPresence": {
+      "label": "Mostra nelle classifiche",
+      "hint": "Appari nelle classifiche e nei ranking pubblici"
+    },
+    "showListeningHistory": {
+      "label": "Condividi cronologia di ascolto",
+      "hint": "Mostra quello che stai ascoltando al momento"
+    },
+    "showServers": {
+      "label": "Mostra server",
+      "hint": "Mostra i server di cui sei membro"
+    },
+    "showHabits": {
+      "label": "Condividi abitudini musicali",
+      "hint": "Mostra le tue preferenze e abitudini musicali"
+    },
+    "showTopTracks": {
+      "label": "Mostra brani principali",
+      "hint": "Mostra i tuoi brani più ascoltati"
+    },
+    "showTopArtists": {
+      "label": "Mostra artisti principali",
+      "hint": "Mostra i tuoi artisti più ascoltati"
+    },
+    "showRecommendations": {
+      "label": "Condividi consigli",
+      "hint": "Consenti agli altri di vedere i tuoi consigli"
+    },
+    "showSummaryPresence": {
+      "label": "Mostra Riepilogo",
+      "hint": "Mostra il tuo riepilogo musicale annuale"
+    },
+    "notifyOnChange": {
+      "label": "Notifica in caso di modifiche",
+      "hint": "Ricevi notifiche quando le impostazioni sulla privacy cambiano"
+    },
+    "showQuizStats": {
+      "label": "Mostra le statistiche del Quiz Musicale",
+      "hint": "Le tue partite al quiz, i punti e la serie della Canzone del giorno sul tuo profilo, e il tuo posto tra i migliori giocatori del quiz di un server"
+    }
+  },
+  "accountDelete": {
+    "title": "Elimina account",
+    "subtitle": "Elimina definitivamente il tuo account Beatra e tutti i dati che conserviamo su di te.",
+    "openButton": "Elimina il mio account",
+    "modalTitle": "Eliminare il tuo account Beatra?",
+    "modalSubtitle": "Leggi con attenzione. L'eliminazione è immediata e non può essere annullata.",
+    "keep": "Mantieni il mio account",
+    "confirmButton": "Elimina definitivamente il mio account",
+    "deleting": "Eliminazione in corso…",
+    "loadError": "Non siamo riusciti a verificare il tuo account. Riprova.",
+    "deleteError": "Si è verificato un problema durante l'eliminazione del tuo account. Riprova.",
+    "blockedIntro": "Hai ancora un abbonamento che può rinnovarsi. Annullalo prima, così non ti verrà addebitato nulla dopo l'eliminazione dell'account, poi torna qui.",
+    "blockerPersonal": "Il tuo abbonamento Premium personale",
+    "blockerGuild": "Premium del server {name}",
+    "blockerCustomBot": "Il tuo abbonamento Custom Bot",
+    "blockerPaypal": "Addebitato tramite PayPal. Puoi annullarlo dalla pagina di gestione degli abbonamenti.",
+    "blockerDiscord": "Addebitato tramite Discord. Annullalo nelle impostazioni degli abbonamenti di Discord.",
+    "deletedTitle": "Cosa verrà eliminato",
+    "itemListening": "La tua cronologia di ascolto da tutti i server e dal web player, insieme a statistiche, classifiche e badge",
+    "itemProfile": "Il tuo profilo, le visualizzazioni del profilo e i dati salvati del tuo profilo Discord",
+    "itemPlaylists": "Le tue playlist e i tuoi riepiloghi, oltre ai tuoi «mi piace» e salvataggi sulle playlist degli altri",
+    "itemSettings": "Le tue preferenze di privacy, lingua e altro",
+    "itemEmails": "I tuoi indirizzi email, le risposte ai sondaggi e la cronologia delle email",
+    "itemSessions": "Le tue sessioni su tutti i dispositivi: verrai disconnesso subito",
+    "retainedTitle": "Cosa conserviamo:",
+    "retainedBody": "fatture e registrazioni dei pagamenti, perché lo richiede la normativa fiscale. Non vengono usate per nient'altro e non riceverai email di marketing da parte nostra.",
+    "confirm": {
+      "permanent": "Capisco che il mio account e i miei dati verranno eliminati definitivamente e non potranno essere recuperati.",
+      "voluntary": "Elimino il mio account di mia spontanea volontà; Beatra non me l'ha chiesto né imposto.",
+      "retained": "Capisco che fatture e registrazioni dei pagamenti vengono conservate come previsto dalla legge."
+    }
+  },
+  "artistNotFound": "Non siamo riusciti a trovare questo artista.",
+  "privacyData": "Privacy e dati",
+  "privacyDataHint": "Chi vede il tuo profilo, una copia dei tuoi dati, eliminare l'account",
+  "privacyVisibility": "Cosa possono vedere gli altri",
+  "privacyAllPublic": "Mostra tutto",
+  "privacyAllPrivate": "Nascondi tutto",
+  "privacySaveFailed": "Impossibile salvare. Riprova.",
+  "viewMyProfile": "Vedi il mio profilo",
+  "open": "Apri",
+  "exportTitle": "Scarica i tuoi dati",
+  "exportHint": "Ti invieremo via email un file con tutto ciò che Beatra conserva su di te.",
+  "exportButton": "Inviami una copia via email",
+  "exportSent": "In arrivo a {email}.",
+  "exportFailed": "Non siamo riusciti a inviarla. Riprova più tardi.",
+  "exportCooldown": "Ne hai appena chiesta una. Riprova tra {minutes} min.",
+  "exportNoEmail": "Il tuo account non ha un indirizzo email a cui inviarla.",
+  "deleteNameLabel": "Per confermare, digita il tuo nome utente: {name}",
+  "deleteNameMismatch": "Non è il tuo nome utente.",
+  "deleteReauth": "Per sicurezza, accedi ancora una volta nel browser, poi premi di nuovo Elimina.",
+  "deleteReauthButton": "Accedi di nuovo",
+  "accountDeleted": "Il tuo account è stato eliminato.",
+  "tooManyTries": "Troppi tentativi. Aspetta un po' e riprova.",
+  "profileLabel": "Profilo",
+  "profilePrivate": "Questo profilo è privato.",
+  "profilePrivateOwn": "Il tuo profilo è privato: solo tu vedi questa pagina.",
+  "profileEmpty": "Ancora niente da mostrare qui.",
+  "profileTopArtists": "Artisti più ascoltati del mese",
+  "profileTopTracks": "Brani più ascoltati del mese",
+  "userNotFound": "Non siamo riusciti a trovare questa persona."
 }

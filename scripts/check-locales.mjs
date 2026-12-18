@@ -26,7 +26,7 @@ for (const file of files) {
       const p = path ? `${path}.${k}` : k
       if (!(k in got)) problems.push(`missing ${p}`)
       else if (typeof v === "object") {
-        if (k === "songCount") {
+        if (k === "songCount" || k === "listenerCount") {
           const cats = new Intl.PluralRules(code).resolvedOptions().pluralCategories
           for (const c of cats) if (typeof got[k]?.[c] !== "string") problems.push(`${p} needs "${c}" (${cats.join("/")})`)
           for (const c of Object.keys(got[k] ?? {})) if (!cats.includes(c)) problems.push(`${p} has unused "${c}"`)

@@ -6,6 +6,11 @@
 # Secrets (repository settings, never in the repository):
 #   TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PASSWORD  – update signing (required)
 #   APPLE_* – optional macOS code signing and notarization
+#
+# Hardening: every action is pinned to a commit, the token is read-only except
+# in the jobs that write the release, checkouts keep no credentials, and the
+# web front end (npm dependencies) is built in a step that never sees the
+# signing key. A manual run is accepted only for a version tag.
 name: release
 
 on:
@@ -14,7 +19,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -24,9 +29,18 @@ jobs:
   check:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v5
+      - name: Only version tags are released
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          case "$REF" in
+            refs/tags/v*) ;;
+            *) echo "Releases are built from version tags only (got $REF)."; exit 1 ;;
+          esac
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - name: Tag matches the app version
-        if: startsWith(github.ref, 'refs/tags/v')
         run: |
           tag="${GITHUB_REF_NAME#v}"
           conf=$(node -p "require('./src-tauri/tauri.conf.json').version")
@@ -34,7 +48,7 @@ jobs:
           pkg=$(node -p "require('./package.json').version")
           echo "tag=$tag tauri.conf=$conf Cargo.toml=$cargo package.json=$pkg"
           test "$tag" = "$conf" && test "$tag" = "$cargo" && test "$tag" = "$pkg"
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
           cache: npm
@@ -45,6 +59,8 @@ jobs:
 
   build:
     needs: check
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -55,33 +71,47 @@ jobs:
             args: --target x86_64-apple-darwin
           - platform: windows-latest
             args: ""
+          - platform: windows-latest
+            args: --target aarch64-pc-windows-msvc --bundles nsis
           - platform: ubuntu-22.04
+            args: ""
+          - platform: ubuntu-22.04-arm
             args: ""
     runs-on: ${{ matrix.platform }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
 
       - name: Linux dependencies
-        if: matrix.platform == 'ubuntu-22.04'
+        if: startsWith(matrix.platform, 'ubuntu')
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdbus-1-dev
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
           cache: npm
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+          toolchain: stable
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || matrix.platform == 'windows-latest' && 'aarch64-pc-windows-msvc' || '' }}
 
-      - uses: swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: src-tauri -> target
 
       - run: npm ci
       - run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      # The web front end is built here, where no signing secret is set, so no
+      # npm package run during the build can read the update key. The signing
+      # step below skips tauri.conf.json's beforeBuildCommand (a null in the
+      # merged config removes it).
+      - name: Build the web front end
+        run: npm run build
 
       # Apple signing is optional. The bundler treats a variable that is set but
       # empty as a certificate to import, so they are only set when configured.
@@ -107,7 +137,7 @@ jobs:
             done
           fi
 
-      - uses: tauri-apps/tauri-action@v0
+      - uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0.6.2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -121,4 +151,23 @@ jobs:
           includeUpdaterJson: true
           # Windows updates install with the NSIS installer (per user, no admin prompt).
           updaterJsonPreferNsis: true
-          args: ${{ matrix.args }}
+          args: ${{ matrix.args }} --config '{"build":{"beforeBuildCommand":null}}'
+
+  # Clear per-platform file names (Beatra-<version>-<OS>-<arch>), latest.json
+  # pointed at them, and the release text from .github/release-notes/<tag>.md.
+  # The release stays a draft until it is published by hand.
+  tidy:
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Rename files and set the notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: python3 scripts/release-tidy.py "$REPOSITORY" "$TAG"

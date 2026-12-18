@@ -5,8 +5,8 @@ import { navigate } from "../lib/app"
 import { langStore } from "../lib/i18n"
 import type { Track } from "../lib/types"
 import { Page } from "../ui/Shell"
-import { useAsync } from "../ui/common"
-import { ArtistCard, PlaylistCard, ShelfSkeleton, TrackCard } from "../ui/Cards"
+import { useAsync, Shelf } from "../ui/common"
+import { ArtistCard, MixCard, PlaylistCard, ShelfSkeleton, TrackCard, openArtist } from "../ui/Cards"
 
 export function Home() {
   const t = useT()
@@ -26,6 +26,7 @@ export function Home() {
         </div>
       ) : (
         <>
+          <MixShelf />
           <TrackShelf title={t.madeForYou} tracks={data?.forYou} loading={loading} context="foryou" />
           <TrackShelf title={t.jumpBackIn} tracks={data?.recent} loading={loading} context="recent" onAll={() => navigate({ name: "recent" })} />
           <TrackShelf title={t.topInYourLanguage} tracks={data?.topSongs} loading={loading} context="top" />
@@ -37,11 +38,11 @@ export function Home() {
               {loading && !data ? (
                 <ShelfSkeleton round />
               ) : (
-                <div className="shelf">
+                <Shelf>
                   {data!.topArtists.map((a) => (
-                    <ArtistCard key={a.id || a.name} artist={a} onOpen={() => navigate({ name: "search", q: a.name })} />
+                    <ArtistCard key={a.id || a.name} artist={a} onOpen={() => openArtist(a)} />
                   ))}
-                </div>
+                </Shelf>
               )}
             </section>
           )}
@@ -53,11 +54,11 @@ export function Home() {
               {loading && !data ? (
                 <ShelfSkeleton />
               ) : (
-                <div className="shelf">
+                <Shelf>
                   {data!.playlists.map((p) => (
                     <PlaylistCard key={p.id} playlist={p} />
                   ))}
-                </div>
+                </Shelf>
               )}
             </section>
           )}
@@ -83,11 +84,35 @@ function TrackShelf({ title, tracks, loading, context, onAll }: { title: string;
       {loading && !tracks ? (
         <ShelfSkeleton />
       ) : (
-        <div className="shelf">
+        <Shelf>
           {tracks!.map((tr, i) => (
             <TrackCard key={`${context}:${i}`} track={tr} list={tracks!} index={i} context={context} />
           ))}
-        </div>
+        </Shelf>
+      )}
+    </section>
+  )
+}
+
+/** "Made for you": the listener's daily mixes, built on the server once a day. */
+function MixShelf() {
+  const t = useT()
+  const lang = useStore(langStore)
+  const { data, loading } = useAsync(() => api.mixes(), [lang], cacheKeys.mixes())
+  if (!loading && !data?.length) return null
+  return (
+    <section className="section">
+      <div className="section-head">
+        <h2>{t.yourMixes}</h2>
+      </div>
+      {loading && !data ? (
+        <ShelfSkeleton />
+      ) : (
+        <Shelf>
+          {data!.map((m) => (
+            <MixCard key={m.id} mix={m} />
+          ))}
+        </Shelf>
       )}
     </section>
   )

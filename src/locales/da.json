@@ -191,5 +191,159 @@
   "adLabel": "Reklame",
   "adPlaying": "Din musik fortsætter efter denne korte reklame",
   "adUpsell": "Lyt uden reklamer med Premium",
-  "adThanks": "Reklamer holder Beatra gratis"
+  "adThanks": "Reklamer holder Beatra gratis",
+  "newPlaylist": "Ny playliste",
+  "playlistName": "Navn",
+  "playlistNamePlaceholder": "Min playliste",
+  "playlistDescription": "Beskrivelse",
+  "publicPlaylist": "Offentlig",
+  "publicPlaylistHint": "Alle med linket kan se og afspille den.",
+  "create": "Opret",
+  "save": "Gem",
+  "edit": "Rediger",
+  "delete": "Slet",
+  "editPlaylist": "Rediger playliste",
+  "deletePlaylist": "Slet playliste",
+  "deletePlaylistConfirm": "»{name}« slettes permanent. Det kan ikke fortrydes.",
+  "playlistCreated": "Playliste oprettet",
+  "playlistSaved": "Ændringer gemt",
+  "playlistDeleted": "Playliste slettet",
+  "playlistLimitReached": "Du har nået din plans grænse for playlister",
+  "playlistsEmptyNew": "Du har ingen playlister endnu. Opret din første.",
+  "removeFromPlaylist": "Fjern fra denne playliste",
+  "removedFromPlaylist": "Fjernet fra playlisten",
+  "alreadyInPlaylist": "Sangen er allerede på playlisten",
+  "topResult": "Topresultat",
+  "artists": "Kunstnere",
+  "moreSongs": "Flere sange",
+  "artistLabel": "Kunstner",
+  "songLabel": "Sang",
+  "playlistLabel": "Playliste",
+  "popularSongs": "Populære",
+  "showMore": "Vis mere",
+  "showLess": "Vis mindre",
+  "similarArtists": "Fans kan også lide",
+  "featuredIn": "Med i",
+  "listenerCount": {
+    "one": "{count} lytter",
+    "other": "{count} lyttere"
+  },
+  "yourMixes": "Dine mix",
+  "madeForYouLabel": "Lavet til dig",
+  "mixDaily": "Daily Mix {n}",
+  "mixDiscover": "Opdag",
+  "mixRepeat": "On Repeat",
+  "mixThrowback": "Tilbageblik",
+  "mixEnergy": "Energiboost",
+  "mixChill": "Chill",
+  "mixArtist": "{artist} Mix",
+  "mixWith": "{artists} og flere",
+  "mixGone": "Dette mix er blevet fornyet. Dagens mix finder du på Hjem.",
+  "privacyKeys": {
+    "profilePublic": {
+      "label": "Offentligt profil",
+      "hint": "Tillad andre at se dit profil"
+    },
+    "showLeaderboardPresence": {
+      "label": "Vis i ranglister",
+      "hint": "Ses i offentlige ranglister og rankings"
+    },
+    "showListeningHistory": {
+      "label": "Del lyttehistorik",
+      "hint": "Vis hvad du lytter til lige nu"
+    },
+    "showServers": {
+      "label": "Vis servere",
+      "hint": "Vis servere du er medlem af"
+    },
+    "showHabits": {
+      "label": "Del musikvaner",
+      "hint": "Vis dine musikpræferencer og vaner"
+    },
+    "showTopTracks": {
+      "label": "Vis topnumre",
+      "hint": "Vis dine mest afspillede numre"
+    },
+    "showTopArtists": {
+      "label": "Vis topkunstnere",
+      "hint": "Vis dine mest lyttede kunstnere"
+    },
+    "showRecommendations": {
+      "label": "Del anbefalinger",
+      "hint": "Tillad andre at se dine anbefalinger"
+    },
+    "showSummaryPresence": {
+      "label": "Vis Opsummering",
+      "hint": "Vis dit årlige musikoversigt"
+    },
+    "notifyOnChange": {
+      "label": "Varsle ved ændringer",
+      "hint": "Modtag notifikationer når privatlivsindstillinger ændres"
+    },
+    "showQuizStats": {
+      "label": "Vis statistik for Musikquiz",
+      "hint": "Dine quizspil, point og stime i Dagens Sang på din profil samt din placering blandt en servers bedste quizspillere"
+    }
+  },
+  "accountDelete": {
+    "title": "Slet konto",
+    "subtitle": "Slet din Beatra-konto og alt, hvad vi har gemt om dig, permanent.",
+    "openButton": "Slet min konto",
+    "modalTitle": "Slet din Beatra-konto?",
+    "modalSubtitle": "Læs det her grundigt. Sletningen sker med det samme og kan ikke fortrydes.",
+    "keep": "Behold min konto",
+    "confirmButton": "Slet min konto permanent",
+    "deleting": "Sletter…",
+    "loadError": "Vi kunne ikke tjekke din konto. Prøv igen.",
+    "deleteError": "Noget gik galt under sletningen af din konto. Prøv igen.",
+    "blockedIntro": "Du har stadig et abonnement, der kan fornyes. Opsig det først, så du ikke bliver opkrævet, når din konto er væk, og kom så tilbage hertil.",
+    "blockerPersonal": "Dit personlige Premium-abonnement",
+    "blockerGuild": "Server-Premium for {name}",
+    "blockerCustomBot": "Dit Custom Bot-abonnement",
+    "blockerPaypal": "Faktureres via PayPal. Du kan opsige det på siden til administration af abonnementer.",
+    "blockerDiscord": "Faktureres via Discord. Opsig det i Discords abonnementsindstillinger.",
+    "deletedTitle": "Det bliver slettet",
+    "itemListening": "Din lyttehistorik fra alle servere og webafspilleren sammen med dine statistikker, ranglister og badges",
+    "itemProfile": "Din profil, profilvisninger og gemte oplysninger fra din Discord-profil",
+    "itemPlaylists": "Dine playlister og opsummeringer samt dine likes og gemte på andres playlister",
+    "itemSettings": "Dine indstillinger for privatliv, sprog og andet",
+    "itemEmails": "Dine e-mailadresser, svar på spørgeundersøgelser og e-mailhistorik",
+    "itemSessions": "Dine sessioner på alle enheder — du bliver logget ud med det samme",
+    "retainedTitle": "Det beholder vi:",
+    "retainedBody": "fakturaer og betalingsoplysninger, fordi skattelovgivningen kræver det. De bruges ikke til andet, og du modtager ingen markedsføringsmails fra os.",
+    "confirm": {
+      "permanent": "Jeg forstår, at min konto og mine data slettes permanent og ikke kan gendannes.",
+      "voluntary": "Jeg sletter min konto af egen fri vilje; Beatra har hverken bedt mig om det eller krævet det.",
+      "retained": "Jeg forstår, at fakturaer og betalingsoplysninger opbevares, som loven kræver."
+    }
+  },
+  "artistNotFound": "Vi kunne ikke finde denne kunstner.",
+  "privacyData": "Privatliv og data",
+  "privacyDataHint": "Hvem der ser din profil, en kopi af dine data, slet din konto",
+  "privacyVisibility": "Hvad andre kan se",
+  "privacyAllPublic": "Vis alt",
+  "privacyAllPrivate": "Skjul alt",
+  "privacySaveFailed": "Kunne ikke gemme. Prøv igen.",
+  "viewMyProfile": "Se min profil",
+  "open": "Åbn",
+  "exportTitle": "Download dine data",
+  "exportHint": "Vi mailer dig en fil med alt, hvad Beatra har gemt om dig.",
+  "exportButton": "Mail mig en kopi",
+  "exportSent": "På vej til {email}.",
+  "exportFailed": "Vi kunne ikke sende den. Prøv igen senere.",
+  "exportCooldown": "Du har lige bedt om en. Prøv igen om {minutes} min.",
+  "exportNoEmail": "Der er ingen e-mailadresse på din konto, vi kan sende den til.",
+  "deleteNameLabel": "Skriv dit brugernavn for at bekræfte: {name}",
+  "deleteNameMismatch": "Det er ikke dit brugernavn.",
+  "deleteReauth": "Af hensyn til din sikkerhed skal du logge ind én gang til i din browser og derefter klikke på slet igen.",
+  "deleteReauthButton": "Log ind igen",
+  "accountDeleted": "Din konto er slettet.",
+  "tooManyTries": "For mange forsøg. Vent lidt, og prøv igen.",
+  "profileLabel": "Profil",
+  "profilePrivate": "Denne profil er privat.",
+  "profilePrivateOwn": "Din profil er privat: Kun du kan se dette.",
+  "profileEmpty": "Der er intet at vise her endnu.",
+  "profileTopArtists": "Topkunstnere denne måned",
+  "profileTopTracks": "Topsange denne måned",
+  "userNotFound": "Vi kunne ikke finde denne person."
 }

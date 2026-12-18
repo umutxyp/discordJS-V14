@@ -60,9 +60,9 @@ Get the latest version from [Releases](https://github.com/umutxyp/beatra-player/
 
 | System | File |
 | --- | --- |
-| Windows 10 / 11 | `Beatra_<version>_x64-setup.exe` (or the `.msi`) |
-| macOS 11 or newer | `Beatra_<version>_aarch64.dmg` (Apple silicon) · `Beatra_<version>_x64.dmg` (Intel) |
-| Linux | `.AppImage` · `.deb` · `.rpm` (needs WebKitGTK 4.1: Ubuntu 22.04, Debian 12, Fedora 36 or newer) |
+| Windows 10 / 11 | `Beatra-<version>-Windows-x64-Setup.exe` (or the `.msi`) · `Beatra-<version>-Windows-arm64-Setup.exe` (ARM) |
+| macOS 11 or newer | `Beatra-<version>-macOS-arm64.dmg` (Apple silicon) · `Beatra-<version>-macOS-x64.dmg` (Intel) |
+| Linux (x86_64 and ARM64) | `Beatra-<version>-Linux-<arch>.AppImage` · `.deb` · `.rpm` (needs WebKitGTK 4.1: Ubuntu 22.04, Debian 12, Fedora 36 or newer) |
 
 Installers are not code-signed by Apple or Microsoft yet. On macOS, if the app
 won't open the first time, right-click it and choose **Open**. On Windows, choose

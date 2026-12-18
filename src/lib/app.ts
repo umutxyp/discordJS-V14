@@ -22,6 +22,12 @@ export async function refreshAuth() {
 
 listen("auth:changed", () => void refreshAuth())
 
+// Back online: look again (and again every 30 s while the banner is up).
+window.addEventListener("online", () => void refreshAuth())
+setInterval(() => {
+  if (authStore.get().offline) void refreshAuth()
+}, 30_000)
+
 // Saved answers belong to the signed-in listener: wipe them when nobody is signed in, or someone else is.
 authStore.subscribe(() => {
   const a = authStore.get()
@@ -47,15 +53,52 @@ export async function loadSettings() {
   return s
 }
 
-export async function updateSettings(patch: Partial<Settings>) {
+let settingsSeq = 0
+let held: Partial<Settings> = {}
+let heldSince: Settings | null = null
+let heldTimer: ReturnType<typeof setTimeout> | undefined
+
+/**
+ * Changes settings: on screen at once, saved by the app. `debounce` holds the
+ * save until the changes stop (a dragged equalizer knob), so the disk is not
+ * written on every pointer move. Only the latest answer is applied.
+ */
+export async function updateSettings(patch: Partial<Settings>, opts: { debounce?: number } = {}) {
   const prev = settingsStore.get()
   if (prev) settingsStore.set({ ...prev, ...patch })
+  if (opts.debounce) {
+    if (!heldTimer) heldSince = prev
+    held = { ...held, ...patch }
+    clearTimeout(heldTimer)
+    heldTimer = setTimeout(() => {
+      const p = held
+      const before = heldSince
+      held = {}
+      heldSince = null
+      heldTimer = undefined
+      void save(p, before)
+    }, opts.debounce)
+    return
+  }
+  // Anything held goes along with this save.
+  const before = heldTimer ? heldSince : prev
+  clearTimeout(heldTimer)
+  heldTimer = undefined
+  const all = { ...held, ...patch }
+  held = {}
+  heldSince = null
+  await save(all, before)
+}
+
+async function save(patch: Partial<Settings>, before: Settings | null) {
+  const seq = ++settingsSeq
   try {
     const s = await ipc.settingsSet(patch)
-    settingsStore.set(s)
+    // Changes still held for saving stay on screen.
+    if (seq === settingsSeq) settingsStore.set({ ...s, ...held })
     if (patch.language) setLanguage(s.language)
   } catch (e) {
-    settingsStore.set(prev)
+    if (seq === settingsSeq) settingsStore.set(before)
     toast(errorCode(e))
   }
 }
@@ -85,6 +128,10 @@ export type Route =
   | { name: "recent" }
   | { name: "settings" }
   | { name: "premium" }
+  | { name: "privacy" }
+  | { name: "user"; id: string }
+  | { name: "artist"; id: string; title?: string; image?: string | null }
+  | { name: "mix"; id: string }
 
 interface NavState {
   stack: Route[]
@@ -120,9 +167,9 @@ export function currentRoute(): Route {
 }
 
 /** Which desktop look to use: native vibrancy on macOS, Mica/Acrylic on Windows, solid on Linux. */
-export function detectPlatform(): "macos" | "windows" | "linux" {
-  const ua = navigator.userAgent
-  if (/Mac OS X|Macintosh/.test(ua)) return "macos"
-  if (/Windows/.test(ua)) return "windows"
-  return "linux"
+export { detectPlatform } from "./platform"
+
+/** Opens a link in the system browser; says so when that did not work. */
+export function openLink(url: string) {
+  ipc.openExternal(url).catch(() => toast(t().somethingWrong))
 }

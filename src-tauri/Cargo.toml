@@ -25,11 +25,6 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = ["tray-icon", "image-png", "macos-private-api"] }
 tauri-plugin-opener = "2"
 tauri-plugin-notification = "2"
-# unsafe-headers: lets the extractor drop the Origin header the plugin adds by
-# default (YouTube refuses requests from a foreign web origin). Only the
-# extractor window may use this plugin, and only for YouTube API hosts
-# (capabilities/extractor.json).
-tauri-plugin-http = { version = "2", features = ["unsafe-headers"] }
 tauri-plugin-window-state = "2"
 tauri-plugin-autostart = "2"
 tauri-plugin-single-instance = "2"
@@ -45,10 +40,13 @@ rand = "0.8"
 thiserror = "2"
 log = "0.4"
 keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
-souvlaki = "0.8"
+souvlaki = "0.9"
 gethostname = "0.5"
 tauri-plugin-updater = "2"
 sys-locale = "0.3"
+
+[target.'cfg(windows)'.dependencies]
+windows-version = "0.1"
 
 [profile.release]
 # Small and fast: one codegen unit, LTO, symbols stripped, abort on panic.

@@ -3,12 +3,13 @@ import { createStore } from "../lib/store"
 import { ipc, mediaUrl, errorCode } from "../lib/ipc"
 import { api, ApiError } from "../lib/api"
 import { trackKey, shuffle as shuffled } from "../lib/format"
-import { settingsStore, toast, updateSettings } from "../lib/app"
+import { authStore, settingsStore, toast, updateSettings } from "../lib/app"
 import { t } from "../lib/i18n"
-import type { RepeatMode, Track } from "../lib/types"
-import { AudioEngine, normalizeGainDb } from "./engine"
+import type { Prepared, RepeatMode, Track } from "../lib/types"
+import { AudioEngine, normalizeGainDb, type EngineEvent } from "./engine"
+import { RemoteDeck } from "./remote"
 import { analyzeCapture, featuresOf } from "../analysis/features"
-import { adPlaying, adStore, playAdIfDue, toggleAd } from "./ads"
+import { adPlaying, adStore, playAdIfDue, stopAd, toggleAd } from "./ads"
 import { planStore } from "../lib/plan"
 import { EQ_PRESETS } from "./dsp"
 
@@ -60,6 +61,11 @@ engine.onCapture((msg) => {
   if (msg.id === capturing) capturing = null
   analyzeCapture(msg)
 })
+const remote = new RemoteDeck()
+/** The song is playing in the last-resort embed (see remote.ts), not the engine. */
+let usingRemote = false
+/** Whichever of the two is playing the current song. */
+const out = () => (usingRemote ? remote : engine)
 const sessionId = crypto.randomUUID()
 const prefer = AudioEngine.preferredCodec()
 
@@ -143,22 +149,35 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     const videoId = await ensureVideoId(track)
     if (token !== loadToken) return
     if (!videoId) throw new Error("unavailable")
-    const prepared = await ipc.mediaPrepare(videoId, prefer)
+    const prepared = await prepareNative(videoId)
     await ad
     loadingBehindAd = false
     if (token !== loadToken) return
-    const settings = settingsStore.get()
-    currentLoudness = prepared.loudnessDb
-    const gainDb = settings?.normalize ? normalizeGainDb(prepared.loudnessDb) : 0
-    const fadeSec = opts.fade && settings ? crossfadeSec() : 0
-    set({ downloaded: prepared.cached ? 1 : 0 })
-    if (prepared.durationSec && !track.duration) set({ duration: prepared.durationSec })
     played.add(videoId)
     listen_ = { track, seconds: 0, lastTick: 0 }
-    await engine.load(mediaUrl(videoId), { gainDb, fadeSec, autoplay })
+    if (prepared) {
+      const settings = settingsStore.get()
+      currentLoudness = prepared.loudnessDb
+      const gainDb = settings?.normalize ? normalizeGainDb(prepared.loudnessDb) : 0
+      const fadeSec = opts.fade && settings && !usingRemote ? crossfadeSec() : 0
+      set({ downloaded: prepared.cached ? 1 : 0 })
+      if (prepared.durationSec && !track.duration) set({ duration: prepared.durationSec })
+      if (usingRemote) {
+        remote.stop()
+        usingRemote = false
+      }
+      broken = ""
+      await engine.load(mediaUrl(videoId), { gainDb, fadeSec, autoplay })
+    } else {
+      // The last resort: YouTube's own player, so the song plays all the same.
+      engine.stop()
+      usingRemote = true
+      set({ downloaded: 0 })
+      await remote.load(videoId, { autoplay })
+    }
     if (token !== loadToken) return
     failures = 0
-    set({ loading: false, playing: autoplay && !engine.paused })
+    set({ loading: false, playing: autoplay && !out().paused })
     void maybeRefill()
   } catch (err) {
     loadingBehindAd = false
@@ -179,6 +198,62 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
   }
 }
 
+// ── The last resort ─────────────────────────────────────────────────────────
+// A song the app cannot fetch itself (this network is being refused, say)
+// plays in YouTube's embedded player instead. After a failure, songs go
+// straight there for a while, and each is still tried the normal way in the
+// background: the first that works brings the normal way back for the next.
+
+/** How long a song may take to start the normal way before the embed takes over. */
+const NATIVE_WAIT_MS = 12_000
+const NATIVE_RETRY_MS = 5 * 60_000
+let nativeDownUntil = 0
+/** A song whose download broke off: when its buffer runs out, the embed carries on. */
+let broken = ""
+let rescuing = false
+
+async function prepareNative(videoId: string): Promise<Prepared | null> {
+  const attempt = ipc.mediaPrepare(videoId, prefer)
+  attempt.then(() => (nativeDownUntil = 0), () => undefined)
+  if (Date.now() < nativeDownUntil) return null
+  let timer = 0
+  const timeout = new Promise<null>((resolve) => (timer = window.setTimeout(() => resolve(null), NATIVE_WAIT_MS)))
+  const prepared = await Promise.race([attempt.catch((e) => {
+    if (import.meta.env.DEV) console.warn("[player] normal playback failed:", errorCode(e))
+    return null
+  }), timeout])
+  clearTimeout(timer)
+  if (!prepared) nativeDownUntil = Date.now() + NATIVE_RETRY_MS
+  return prepared
+}
+
+/** The current song broke off in the engine: carry on in the embed from the same spot. */
+async function rescue() {
+  const track = currentTrack()
+  const id = track?.videoId
+  if (!id || usingRemote || rescuing) return
+  rescuing = true
+  nativeDownUntil = Date.now() + NATIVE_RETRY_MS
+  const token = loadToken
+  const at = engine.position
+  const autoplay = !engine.paused || playerStore.get().playing
+  try {
+    engine.stop()
+    usingRemote = true
+    broken = ""
+    set({ loading: true, downloaded: 0 })
+    await remote.load(id, { startAt: at, autoplay })
+    if (token === loadToken) set({ loading: false, playing: autoplay })
+  } catch {
+    if (token !== loadToken) return
+    set({ loading: false, playing: false })
+    toast(t().unavailable)
+    void advance(true)
+  } finally {
+    rescuing = false
+  }
+}
+
 function announce(track: Track) {
   const { playing } = playerStore.get()
   void ipc.notifyTrack(track.title, track.artist).catch(() => {})
@@ -192,7 +267,7 @@ function reportListen(finished: boolean) {
   const { track, seconds } = listen_
   listen_ = { track: null, seconds: 0, lastTick: 0 }
   if (!track?.videoId || seconds < 1) return
-  void api.trackPlayed(track, seconds, !finished, engine.position, sessionId).catch(() => {})
+  void api.trackPlayed(track, seconds, !finished, out().position, sessionId).catch(() => {})
 }
 
 let lastControls = ""
@@ -204,7 +279,7 @@ function pushControls(playing: boolean) {
     artist: track?.artist ?? null,
     artwork: track?.artwork ?? null,
     duration: playerStore.get().duration || track?.duration || 0,
-    position: engine.position,
+    position: out().position,
     playing,
     stopped: !track,
   }
@@ -226,7 +301,7 @@ function broadcast(force = false) {
       track,
       playing: s.playing,
       loading: s.loading,
-      position: engine.position,
+      position: out().position,
       duration: s.duration,
       liked: track?.videoId ? !!s.liked[track.videoId] : false,
     })
@@ -236,12 +311,21 @@ function broadcast(force = false) {
 // ── Engine events ──────────────────────────────────────────────────────────
 
 engine.on((type) => {
+  if (!usingRemote) onOutput(type)
+})
+remote.on((type) => {
+  if (usingRemote) onOutput(type)
+})
+
+function onOutput(type: EngineEvent) {
+  const o = out()
   switch (type) {
     case "time": {
-      const position = engine.position
-      const duration = engine.duration || playerStore.get().duration
+      const position = o.position
+      const duration = o.duration || playerStore.get().duration
       timeStore.set({ position, duration })
-      if (!engine.paused) {
+      if (broken && broken === currentTrack()?.videoId && !usingRemote && engine.bufferedAhead < 3) void rescue()
+      if (!o.paused) {
         const now = performance.now()
         if (listen_.lastTick) listen_.seconds += Math.min(2, (now - listen_.lastTick) / 1000)
         listen_.lastTick = now
@@ -265,22 +349,28 @@ engine.on((type) => {
       break
     case "waiting":
       listen_.lastTick = 0
+      if (broken && broken === currentTrack()?.videoId && !usingRemote) void rescue()
       break
     case "loaded":
-      if (engine.duration) set({ duration: engine.duration })
+      if (o.duration) set({ duration: o.duration })
       break
     case "ended":
       reportListen(true)
       void advance(true)
       break
     case "error":
-      if (import.meta.env.DEV) console.error("[player] audio element error", engine.errorDetail)
+      if (import.meta.env.DEV) console.error("[player] playback error", usingRemote ? "(embed)" : engine.errorDetail)
       if (playerStore.get().loading) return
+      // The engine failed mid-song: the embed carries on from the same spot.
+      if (!usingRemote && currentTrack()?.videoId) {
+        void rescue()
+        return
+      }
       toast(t().unavailable)
       void advance(true)
       break
   }
-})
+}
 
 /**
  * Tempo/key: listen to 30 s from the 20 s mark (past most intros), once per
@@ -288,7 +378,7 @@ engine.on((type) => {
  */
 function maybeAnalyze(position: number, duration: number) {
   const id = currentTrack()?.videoId
-  if (!id || capturing || engine.paused || position < 20 || (duration && duration < 60)) return
+  if (!id || usingRemote || capturing || engine.paused || position < 20 || (duration && duration < 60)) return
   if (featuresOf(id) || analyzed.has(id)) return
   analyzed.add(id)
   if (engine.startCapture(id, 30)) capturing = id
@@ -306,12 +396,12 @@ function watchEnding(position: number, duration: number) {
     if (prefetchedFor !== key) {
       prefetchedFor = key
       void ensureVideoId(nextTrack).then((id) => {
-        if (id) void ipc.mediaPrepare(id, prefer).catch(() => {})
+        if (id) void ipc.mediaPrepare(id, prefer).then(() => (nativeDownUntil = 0), () => {})
       })
     }
   }
   const fade = crossfadeSec()
-  if (fade > 0 && nextTrack && !crossfadeArmed && remaining <= fade && remaining > 0.5 && playerStore.get().repeat !== "one") {
+  if (fade > 0 && !usingRemote && Date.now() >= nativeDownUntil && nextTrack && !crossfadeArmed && remaining <= fade && remaining > 0.5 && playerStore.get().repeat !== "one") {
     crossfadeArmed = true
     reportListen(true)
     void loadIndex(next!, { fade: true })
@@ -323,7 +413,10 @@ listen<{ videoId: string; downloaded: number; total: number }>("media:progress",
 })
 
 listen<{ videoId: string }>("media:error", ({ payload }) => {
-  if (payload.videoId === currentTrack()?.videoId && engine.bufferedAhead < 1) toast(t().unavailable)
+  if (payload.videoId !== currentTrack()?.videoId || usingRemote) return
+  // The download broke off: play what is here, then let the embed carry on.
+  broken = payload.videoId
+  if (engine.bufferedAhead < 3 && !playerStore.get().loading) void rescue()
 })
 
 listen<{ action: string; value: number | null }>("controls:action", ({ payload }) => {
@@ -335,7 +428,33 @@ listen<{ action: string; value: number | null }>("controls:action", ({ payload }
   else if (action === "previous") void previous()
   else if (action === "seek" && typeof value === "number") seek(value)
   else if (action === "like") void like()
+  else if (action === "sync") broadcast(true)
 })
+
+// Signing out (or another account signing in) ends the music and forgets the
+// queue and the hearts: they belong to the account that was signed in.
+let account: string | null = null
+authStore.subscribe(() => {
+  const a = authStore.get()
+  if (!a.ready) return
+  const id = a.signedIn ? (a.user?.id ?? account) : ""
+  if (id === null) return
+  if (account !== null && id !== account) stopEverything()
+  account = id
+})
+
+function stopEverything() {
+  ++loadToken
+  cancelWarm()
+  engine.stop()
+  remote.stop()
+  usingRemote = false
+  stopAd()
+  playerStore.set({ ...playerStore.get(), queue: [], index: -1, playing: false, loading: false, position: 0, duration: 0, downloaded: 0, liked: {} })
+  timeStore.set({ position: 0, duration: 0 })
+  pushControls(false)
+  broadcast(true)
+}
 
 // ── Queue movement ─────────────────────────────────────────────────────────
 
@@ -350,9 +469,9 @@ function upcomingIndex(): number | null {
 async function advance(auto: boolean) {
   const { repeat, index } = playerStore.get()
   if (auto && repeat === "one") {
-    engine.seek(0)
+    void out().seek(0)
     listen_ = { track: currentTrack(), seconds: 0, lastTick: 0 }
-    await engine.play().catch(() => {})
+    await out().play().catch(() => {})
     return
   }
   const nextIndex = upcomingIndex()
@@ -361,6 +480,8 @@ async function advance(auto: boolean) {
     const after = playerStore.get()
     if (after.index + 1 < after.queue.length) return loadIndex(after.index + 1)
     engine.stop()
+    remote.stop()
+    usingRemote = false
     set({ playing: false })
     pushControls(false)
     broadcast(true)
@@ -465,13 +586,13 @@ export function jumpTo(i: number) {
 export async function play() {
   if (adPlaying()) return toggleAd()
   if (!currentTrack()) return
-  if (engine.duration === 0 && !playerStore.get().loading) return loadIndex(playerStore.get().index)
-  await engine.play().catch(() => {})
+  if (out().duration === 0 && !playerStore.get().loading) return loadIndex(playerStore.get().index)
+  await out().play().catch(() => {})
 }
 
 export function pause() {
   if (adPlaying()) return toggleAd()
-  engine.pause()
+  out().pause()
 }
 
 // ── Ads ─────────────────────────────────────────────────────────────────────
@@ -486,11 +607,11 @@ adStore.subscribe(() => {
   if (on === adWasOn) return
   adWasOn = on
   if (on) {
-    resumeAfterAd = !engine.paused && !loadingBehindAd
-    engine.pause()
+    resumeAfterAd = !out().paused && !loadingBehindAd
+    out().pause()
   } else if (resumeAfterAd) {
     resumeAfterAd = false
-    void engine.play().catch(() => {})
+    void out().play().catch(() => {})
   }
 })
 
@@ -513,7 +634,7 @@ export async function next() {
 
 export async function previous() {
   if (adPlaying()) return
-  if (engine.position > 3) {
+  if (out().position > 3) {
     seek(0)
     return
   }
@@ -531,13 +652,14 @@ export function seek(sec: number) {
     analyzed.delete(capturing)
     capturing = null
   }
-  engine.seek(sec)
+  void out().seek(sec)
   pushControls(playerStore.get().playing)
   broadcast(true)
 }
 
 export function setVolume(v: number) {
   engine.setVolume(v)
+  remote.setVolume(v)
   set({ volume: v, muted: false })
   debounce("vol", () => void updateSettings({ volume: v }), 600)
 }
@@ -545,6 +667,7 @@ export function setVolume(v: number) {
 export function toggleMute() {
   const { muted, volume } = playerStore.get()
   engine.setVolume(muted ? volume : 0)
+  remote.setVolume(muted ? volume : 0)
   set({ muted: !muted })
 }
 
@@ -586,7 +709,7 @@ export async function like(track: Track | null = currentTrack()) {
   playerStore.set((s) => ({ ...s, liked: { ...s.liked, [id]: !was } }))
   broadcast(true)
   try {
-    await api.feedback(id, was ? "dislike" : "like", Math.round(engine.position))
+    await api.feedback(id, was ? "dislike" : "like", Math.round(out().position))
     if (!was) toast(t().likedToast)
   } catch {
     playerStore.set((s) => ({ ...s, liked: { ...s.liked, [id]: was } }))
@@ -598,7 +721,7 @@ export async function notForMe(track: Track) {
   const id = await ensureVideoId(track)
   if (!id) return
   playerStore.set((s) => ({ ...s, liked: { ...s.liked, [id]: false } }))
-  await api.feedback(id, "dislike", track === currentTrack() ? Math.round(engine.position) : 0).catch(() => {})
+  await api.feedback(id, "dislike", track === currentTrack() ? Math.round(out().position) : 0).catch(() => {})
   toast(t().dislikedToast)
   if (track === currentTrack()) void next()
 }
@@ -629,7 +752,10 @@ export function applyAudioSettings() {
   engine.setEq(s.eqEnabled, bands)
   if (normalizeOn !== null && normalizeOn !== s.normalize) engine.setTrackGain(s.normalize ? normalizeGainDb(currentLoudness) : 0)
   normalizeOn = s.normalize
-  if (!playerStore.get().muted) engine.setVolume(s.volume)
+  if (!playerStore.get().muted) {
+    engine.setVolume(s.volume)
+    remote.setVolume(s.volume)
+  }
   set({ volume: s.volume })
 }
 
@@ -650,3 +776,19 @@ function debounce(key: string, fn: () => void, ms: number) {
 }
 
 window.addEventListener("beforeunload", () => reportListen(false))
+
+// Development aid (BEATRA_SELFTEST=ui:<id>): play a song muted and report
+// which output carries it. Not in release builds.
+if (import.meta.env.DEV) {
+  void listen<string>("selftest:play", ({ payload }) => {
+    if (!playerStore.get().muted) toggleMute()
+    playTracks([{ videoId: payload, trackId: null, songId: null, title: "selftest", artist: null, duration: 0, artwork: null }], 0, { radio: false })
+    let ticks = 0
+    const timer = window.setInterval(() => {
+      const o = out()
+      const s = playerStore.get()
+      console.warn(`[selftest] ${usingRemote ? "embed" : "engine"} pos=${o.position.toFixed(1)} dur=${o.duration.toFixed(0)} store=${s.duration} paused=${o.paused} playing=${s.playing} loading=${s.loading} index=${s.index} err=${engine.errorDetail} ${engine.debugState}`)
+      if (++ticks >= 8) clearInterval(timer)
+    }, 3000)
+  })
+}

@@ -6,6 +6,7 @@ import { authStore, navStore, navigate, goBack, goForward, currentRoute, detectP
 import { myPlaylistsStore, loadMyPlaylists } from "./ui"
 import { Art } from "./common"
 import { planStore, showPremium } from "../lib/plan"
+import { openCreatePlaylist } from "./Dialog"
 import { ChevronLeft, ChevronRight, Clock, Close, Gear, Heart, Home, ListMusic, Search } from "./icons"
 
 const platform = detectPlatform()
@@ -17,6 +18,7 @@ export function Sidebar() {
   const user = useStore(authStore, (s) => s.user)
   const playlists = useStore(myPlaylistsStore)
   const offerPremium = useStore(planStore, (p) => showPremium(p))
+  const plan = useStore(planStore)
   const [q, setQ] = useState("")
 
   useEffect(() => {
@@ -47,6 +49,7 @@ export function Sidebar() {
       >
         <Search size={15} />
         <input
+          maxLength={200}
           value={q}
           placeholder={t.search}
           spellCheck={false}
@@ -67,7 +70,12 @@ export function Sidebar() {
       {item(route.name === "playlists", <ListMusic size={18} />, t.playlists, () => navigate({ name: "playlists" }))}
 
       <div className="nav-list scroll">
-        {playlists && playlists.length > 0 && <div className="nav-section">{t.playlists}</div>}
+        <div className="nav-section with-action">
+          <span>{t.playlists}</span>
+          <button className="nav-add" aria-label={t.newPlaylist} title={t.newPlaylist} onClick={() => openCreatePlaylist()}>
+            +
+          </button>
+        </div>
         {playlists?.map((p) => (
           <button key={p.id} className={`nav-item ${route.name === "playlist" && route.id === p.id ? "active" : ""}`} onClick={() => navigate({ name: "playlist", id: p.id })}>
             <Art className="pl-thumb" src={p.image} />
@@ -81,7 +89,8 @@ export function Sidebar() {
           <Art className="avatar" src={user.avatar} round name={user.name} />
           <div className="meta">
             <div className="name">{user.name}</div>
-            <div className="plan">{user.plan.isPremium ? t.premium : t.free}</div>
+            {/* As in Settings: "Free" only where there is a Premium to have. */}
+            {(plan.premium || user.plan.isPremium || plan.monetized) && <div className="plan">{plan.premium || user.plan.isPremium ? t.premium : t.free}</div>}
           </div>
           <Gear size={15} style={{ color: "var(--text-3)" }} />
         </button>
@@ -91,11 +100,16 @@ export function Sidebar() {
 }
 
 /** Window buttons on Windows/Linux, where the window has no native title bar. */
-export function WindowControls() {
+/**
+ * Minimize, maximize and close on Windows and Linux (macOS has its own).
+ * `fixed`: pinned to the window's corner above everything, wherever the
+ * person is (a side panel or Now Playing open).
+ */
+export function WindowControls({ fixed }: { fixed?: boolean }) {
   const t = useT()
   if (platform === "macos") return null
   return (
-    <div className="winctl no-drag">
+    <div className={`winctl no-drag ${fixed ? "fixed" : ""}`}>
       <button aria-label={t.minimize} onClick={() => void ipc.windowAction("minimize")}>
         <svg width="10" height="10" viewBox="0 0 10 10">
           <path d="M0 5h10" stroke="currentColor" />
@@ -141,7 +155,6 @@ export function Page({ title, children, flush }: { title?: string; children: Rea
           {title}
         </div>
         <div className="spacer" data-tauri-drag-region />
-        <WindowControls />
       </div>
       <div className="page scroll" ref={ref} onScroll={(e) => setSolid((e.target as HTMLElement).scrollTop > 40)}>
         {flush ? children : <div className="page-inner">{children}</div>}

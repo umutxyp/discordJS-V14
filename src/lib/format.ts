@@ -147,8 +147,10 @@ export function formatBytes(bytes: number): string {
 /** Larger artwork where the CDN allows it (YouTube thumbnails). */
 export function artworkAt(url: string | null, size: "sm" | "lg"): string | null {
   if (!url) return null
-  if (size === "lg" && /\/vi\/[^/]+\/(mq|sd)default\.jpg/.test(url)) {
-    return url.replace(/(mq|hq|sd)default\.jpg/, "hqdefault.jpg")
+  // mq (320px) is too soft for the big cover; hq (480px) always exists. sd
+  // (640px), when given, is already sharper and stays.
+  if (size === "lg" && /\/vi\/[^/]+\/mqdefault\.jpg/.test(url)) {
+    return url.replace(/mqdefault\.jpg/, "hqdefault.jpg")
   }
   return url
 }

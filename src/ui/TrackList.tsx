@@ -1,3 +1,4 @@
+import { ArtistLink } from "./Cards"
 import { memo } from "react"
 import { useStore } from "../lib/store"
 import { formatTime, trackKey } from "../lib/format"
@@ -68,7 +69,11 @@ const Row = memo(function Row({
     <div
       className={`track-row ${isCurrent ? "current" : ""} ${menuOpen ? "menu-open" : ""}`}
       role="listitem"
-      onDoubleClick={onPlay}
+      onDoubleClick={(e) => {
+        // The buttons, the cover and the title already act on a single click.
+        if ((e.target as Element).closest("button, a, .t-main")) return
+        onPlay()
+      }}
       onMouseEnter={() => warm(track)}
       onMouseLeave={cancelWarm}
       onContextMenu={(e) => openTrackMenu(e, track, rowKey)}
@@ -85,15 +90,21 @@ const Row = memo(function Row({
         ) : (
           <span className="n">{index + 1}</span>
         )}
-        <button className="hover-play icon-btn" aria-label={t.play} onClick={onPlay}>
+        <button className="hover-play icon-btn" aria-label={t.play} onClick={(e) => e.detail <= 1 && onPlay()}>
           <Play size={16} />
         </button>
       </div>
-      <div className="t-main">
+      {/* The cover and title play on one click; the rest of the row on a double click. */}
+      {/* e.detail: the second click of a double click must not pause what the first started. */}
+      <div className="t-main" onClick={(e) => e.detail <= 1 && onPlay()}>
         {showArt && <Art className="t-art" src={track.artwork} />}
         <div className="t-text">
           <div className="t-title">{track.title}</div>
-          {track.artist && <div className="t-artist">{track.artist}</div>}
+          {track.artist && (
+            <div className="t-artist">
+              <ArtistLink line={track.artist} />
+            </div>
+          )}
         </div>
       </div>
       <button className={`icon-btn t-like ${liked ? "on" : ""}`} aria-label={liked ? t.liked : t.like} onClick={() => void like(track)}>

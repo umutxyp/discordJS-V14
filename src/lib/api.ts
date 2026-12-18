@@ -1,9 +1,9 @@
 import { ipc } from "./ipc"
 import { adRequired } from "../player/ads"
 import { imageUrl, normalizeTrack, normalizeTracks } from "./format"
-import type { HomeData, Lyrics, PlaylistDetail, PlaylistSummary, Track, User } from "./types"
+import type { UserProfile, ArtistDetail, ArtistSummary, HomeData, Lyrics, Mix, MixKind, PlaylistDetail, PlaylistSummary, SearchResults, Track, User } from "./types"
 import { langStore } from "./i18n"
-import { ageOf, cached, invalidate, peek, DAY, MINUTE } from "./cache"
+import { ageOf, cached, invalidate, markStale, peek, DAY, HOUR, MINUTE } from "./cache"
 
 /** A non-2xx answer from Beatra, with what the server said. */
 export class ApiError extends Error {
@@ -35,6 +35,82 @@ function playlistSummary(p: any): PlaylistSummary | null {
     trackCount: Number(p.trackCount ?? p.tracks?.length ?? 0) || 0,
     owner: p.owner || p.ownerUsername || null,
   }
+}
+
+// The characters the app lets into an API path (src-tauri/src/api.rs), which
+// every server id (artists, mixes, users, playlists) is made of.
+const ID = /^[A-Za-z0-9_-]{1,80}$/
+const MIX_KINDS: MixKind[] = ["daily", "discover", "repeat", "throwback", "energy", "chill", "artist"]
+
+function artistSummary(a: any): ArtistSummary | null {
+  if (!a || typeof a.name !== "string" || !a.name.trim()) return null
+  const id = a.id != null ? String(a.id) : ""
+  return { id: ID.test(id) ? id : "", name: a.name.trim().slice(0, 120), image: imageUrl(a.image) }
+}
+const artistList = (v: unknown, max: number) => (Array.isArray(v) ? (v.map(artistSummary).filter(Boolean) as ArtistSummary[]).slice(0, max) : [])
+const playlistList = (v: unknown, max: number) => (Array.isArray(v) ? (v.map(playlistSummary).filter(Boolean) as PlaylistSummary[]).slice(0, max) : [])
+
+function parseMix(m: any): Mix | null {
+  if (!m || typeof m.id !== "string" || !ID.test(m.id) || !MIX_KINDS.includes(m.kind)) return null
+  const tracks = normalizeTracks(m.tracks).slice(0, 100)
+  if (!tracks.length) return null
+  const covers = (Array.isArray(m.covers) ? m.covers : []).map(imageUrl).filter(Boolean).slice(0, 4) as string[]
+  return {
+    id: m.id,
+    kind: m.kind,
+    index: Number.isInteger(m.index) && m.index > 0 && m.index < 100 ? m.index : 1,
+    seedArtists: (Array.isArray(m.seedArtists) ? m.seedArtists : []).filter((x: unknown) => typeof x === "string" && x.trim()).map((x: string) => x.trim().slice(0, 80)).slice(0, 3),
+    covers: covers.length ? covers : (tracks.map((t) => t.artwork).filter(Boolean).slice(0, 4) as string[]),
+    tracks,
+  }
+}
+
+async function loadSearchAll(q: string, retried = false): Promise<SearchResults> {
+  const res = await ipc.api("GET", "/api/desktop/v1/search", { query: { q, locale: langStore.get() } })
+  if (res.status === 404) {
+    // Server without the unified search yet: the older catalogue + wide search.
+    const old = await loadSearch(q)
+    const songs = [...old.songs, ...old.more]
+    return { top: songs[0] ? { type: "song", song: songs[0] } : null, artists: [], songs, playlists: [] }
+  }
+  if (res.status === 402 && res.data?.error === "ad_required" && !retried) {
+    // Once: if the server still wants an ad after one, it is an error.
+    await adRequired()
+    return loadSearchAll(q, true)
+  }
+  if (res.status < 200 || res.status >= 300) throw new ApiError(res.status, res.data)
+  const d = res.data ?? {}
+  let top: SearchResults["top"] = null
+  const tr = d.top
+  if (tr?.type === "artist") {
+    const a = artistSummary(tr.artist)
+    if (a) top = { type: "artist", artist: a }
+  } else if (tr?.type === "song") {
+    const song = normalizeTrack(tr.song)
+    if (song) top = { type: "song", song }
+  } else if (tr?.type === "playlist") {
+    const pl = playlistSummary(tr.playlist)
+    if (pl) top = { type: "playlist", playlist: pl }
+  }
+  return { top, artists: artistList(d.artists, 12), songs: normalizeTracks(d.songs).slice(0, 40), playlists: playlistList(d.playlists, 12) }
+}
+
+function parsePrivacy(d: any): { settings: Record<string, boolean>; keys: string[] } {
+  const raw = d?.settings && typeof d.settings === "object" ? d.settings : {}
+  const settings: Record<string, boolean> = {}
+  for (const [k, v] of Object.entries(raw)) if (/^[a-zA-Z]{1,40}$/.test(k) && typeof v === "boolean") settings[k] = v
+  const keys = (Array.isArray(d?.keys) ? d.keys : Object.keys(settings)).filter((k: unknown) => typeof k === "string" && k in settings)
+  return { settings, keys }
+}
+
+/** Playlist names: one line, no control characters, at most 100 characters. */
+function cleanName(name: string): string {
+  return name.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100)
+}
+
+/** The plan's playlist limit was reached (the server answers 403 for it). */
+export function isPlaylistLimit(e: unknown): boolean {
+  return e instanceof ApiError && e.status === 403 && /limit/i.test(String(e.data?.error ?? ""))
 }
 
 const homeKey = (locale: string) => `home:${locale}`
@@ -106,6 +182,11 @@ async function loadLyrics(t: Track): Promise<Lyrics | null> {
  * (see useAsync). How long each answer counts as current is set below.
  */
 export const cacheKeys = {
+  artist: (id: string) => `artist:${id}`,
+  /** A whole artist page, however it was put together (by id, else by name). */
+  artistPage: (id: string, name?: string) => `artistPage:v2:${id || `n:${(name || "").toLocaleLowerCase().trim().slice(0, 120)}`}`,
+  user: (id: string) => `user:${id}`,
+  mixes: () => `mixes:v2:${langStore.get()}`,
   home: () => homeKey(langStore.get()),
   liked: () => "liked",
   playlists: () => "playlists",
@@ -141,6 +222,125 @@ export const api = {
   search: (q: string) => {
     const key = q.trim().toLocaleLowerCase()
     return cached(`search:${key}`, { fresh: 10 * MINUTE, keep: 10 * MINUTE }, () => loadSearch(q))
+  },
+
+  /** Spotify-style search: the best match (an artist when the words name one), songs, artists, playlists. */
+  searchAll: (q: string) => {
+    const key = q.trim().toLocaleLowerCase()
+    return cached(`search2:${key}`, { fresh: 10 * MINUTE, keep: 10 * MINUTE }, () => loadSearchAll(q.trim()))
+  },
+
+  /** An artist's page. Kept an hour; shown from the saved copy for a week. */
+  artist: (id: string): Promise<ArtistDetail> => {
+    if (!ID.test(id)) return Promise.reject(new ApiError(404, { error: "not_found" }))
+    return cached(`artist:${id}`, { fresh: HOUR, keep: 7 * DAY, persist: true }, async () => {
+      const d = await call("GET", `/api/desktop/v1/artist/${encodeURIComponent(id)}`)
+      const a = artistSummary(d?.artist)
+      if (!a) throw new ApiError(404, { error: "not_found" })
+      return {
+        ...a,
+        id,
+        bio: typeof d.artist.bio === "string" ? d.artist.bio.slice(0, 4000) : null,
+        listeners: Number.isFinite(d.artist.listeners) && d.artist.listeners >= 0 ? Math.round(d.artist.listeners) : null,
+        topSongs: normalizeTracks(d.topSongs).slice(0, 20),
+        songs: normalizeTracks(d.songs).slice(0, 100),
+        similar: artistList(d.similar, 20),
+        playlists: playlistList(d.playlists, 12),
+      }
+    })
+  },
+
+  /**
+   * An artist's page from an id, a name, or both. Without an id the name is
+   * looked up first. Where the server has no artist page yet (or the artist
+   * is not in the catalogue) the page is built from a search for their songs.
+   */
+  /**
+   * Saved on the device: a page seen before opens at once and is refreshed
+   * quietly when older than an hour. `image` is the picture the card that
+   * opened it showed, for when the server has none.
+   */
+  artistPage: (id: string, name?: string, image?: string | null): Promise<ArtistDetail> =>
+    cached(cacheKeys.artistPage(id, name), { fresh: HOUR, keep: 7 * DAY, persist: true }, async () => {
+      const page = await loadArtistPage(id, name)
+      return page.image || !image ? page : { ...page, image }
+    }),
+
+  // ── Account and privacy (same rules as the website, through Beatra's API) ──
+
+  async privacy(): Promise<{ settings: Record<string, boolean>; keys: string[] }> {
+    const d = await call("GET", "/api/desktop/v1/account/privacy")
+    return parsePrivacy(d)
+  },
+
+  async setPrivacy(patch: { settings?: Record<string, boolean>; mode?: "public" | "private" }) {
+    const body: Record<string, unknown> = {}
+    if (patch.mode) body.mode = patch.mode
+    if (patch.settings) body.settings = Object.fromEntries(Object.entries(patch.settings).filter(([k, v]) => /^[a-zA-Z]{1,40}$/.test(k) && typeof v === "boolean"))
+    return parsePrivacy(await call("PATCH", "/api/desktop/v1/account/privacy", { body }))
+  },
+
+  /** Emails a copy of the account's data. */
+  async exportData(): Promise<{ emailSent: boolean; email: string }> {
+    const d = await call("POST", "/api/desktop/v1/account/export", { body: {} })
+    return { emailSent: d?.emailSent === true, email: typeof d?.email === "string" ? d.email.slice(0, 120) : "" }
+  },
+
+  async deleteInfo(): Promise<{ confirmations: string[]; blockers: unknown[]; username: string }> {
+    const d = await call("GET", "/api/desktop/v1/account/delete")
+    return {
+      confirmations: (Array.isArray(d?.confirmations) ? d.confirmations : []).filter((c: unknown) => typeof c === "string" && /^[a-z_]{1,30}$/.test(c)),
+      blockers: Array.isArray(d?.blockers) ? d.blockers : [],
+      username: typeof d?.username === "string" ? d.username.slice(0, 100) : "",
+    }
+  },
+
+  deleteAccount: (confirmations: string[], username: string) =>
+    call("POST", "/api/desktop/v1/account/delete", { body: { confirmations: Object.fromEntries(confirmations.map((c) => [c, true])), username: username.trim().slice(0, 100) } }),
+
+  /** Someone's public profile (only what their privacy settings allow). */
+  user: (id: string): Promise<UserProfile> => {
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) return Promise.reject(new ApiError(404, { error: "not_found" }))
+    return cached(cacheKeys.user(id), { fresh: 5 * MINUTE, keep: DAY, persist: true }, async () => {
+      const d = await call("GET", `/api/desktop/v1/user/${encodeURIComponent(id)}`)
+      const u = d?.user ?? {}
+      if (typeof u.name !== "string") throw new ApiError(404, { error: "not_found" })
+      return {
+        id,
+        name: u.name.slice(0, 100),
+        avatar: imageUrl(u.avatar),
+        isPremium: u.isPremium === true,
+        public: d.public === true,
+        playlists: playlistList(d.playlists, 30),
+        topArtists: artistList(d.topArtists, 12),
+        topTracks: normalizeTracks(d.topTracks).slice(0, 12),
+        recent: normalizeTracks(d.recent).slice(0, 12),
+      }
+    })
+  },
+
+  /** The listener's own mixes, made once a day on the server. Kept 6 hours, shown from the saved copy for 2 days. */
+  mixes: (): Promise<Mix[]> => {
+    const locale = langStore.get()
+    // Made once a day on the server (and cached there); asked again hourly so a
+    // new day's mixes show up soon after midnight. A failure is never saved.
+    return cached(cacheKeys.mixes(), { fresh: HOUR, keep: 2 * DAY, persist: true }, async () => {
+      const res = await ipc.api("GET", "/api/desktop/v1/mixes", { query: { locale } })
+      if (res.status < 200 || res.status >= 300) throw new ApiError(res.status, res.data)
+      return (Array.isArray(res.data?.mixes) ? res.data.mixes : []).map(parseMix).filter(Boolean).slice(0, 16) as Mix[]
+    })
+  },
+
+  async mix(id: string): Promise<Mix> {
+    const saved = (await api.mixes().catch(() => [] as Mix[])).find((m) => m.id === id)
+    if (saved) return saved
+    if (!ID.test(id)) throw new ApiError(404, { error: "not_found" })
+    return cached(`mix:${id}`, { fresh: 6 * HOUR, keep: 2 * DAY, persist: true }, async () => {
+      const d = await call("GET", `/api/desktop/v1/mixes/${encodeURIComponent(id)}`, { query: { locale: langStore.get() } })
+      const mix = parseMix(d?.mix)
+      if (!mix) throw new ApiError(404, { error: "not_found" })
+      return mix
+    })
   },
 
   /** A catalogue song without a YouTube id yet → the upload to play. Remembered for a month. */
@@ -186,12 +386,52 @@ export const api = {
         platform: "youtube",
       },
     }).finally(() => {
-      invalidate("playlists")
-      invalidate(`playlist:${playlistId}`)
+      markStale("playlists")
+      markStale(`playlist:${playlistId}`)
     }),
 
+  /** A new playlist of the listener's; returns its summary. 403 "limit" when the plan allows no more. */
+  async createPlaylist(name: string, isPublic = false, description = ""): Promise<PlaylistSummary> {
+    try {
+      const data = await call("POST", "/api/playlists", { body: { name: cleanName(name), isPublic, description: description.trim().slice(0, 300) } })
+      const p = data?.playlist ?? {}
+      const summary = playlistSummary({ ...p, id: p.id ?? p._id })
+      if (!summary) throw new ApiError(500, { error: "bad_response" })
+      return summary
+    } finally {
+      markStale("playlists")
+    }
+  },
+
+  updatePlaylist: (id: string, patch: { name?: string; description?: string; isPublic?: boolean }) =>
+    call("PATCH", `/api/playlists/${encodeURIComponent(id)}`, {
+      body: {
+        ...(patch.name !== undefined ? { name: cleanName(patch.name) } : {}),
+        ...(patch.description !== undefined ? { description: patch.description.trim().slice(0, 300) } : {}),
+        ...(patch.isPublic !== undefined ? { isPublic: patch.isPublic } : {}),
+      },
+    }).finally(() => {
+      markStale("playlists")
+      markStale(`playlist:${id}`)
+    }),
+
+  deletePlaylist: (id: string) =>
+    call("DELETE", `/api/playlists/${encodeURIComponent(id)}`).finally(() => {
+      markStale("playlists")
+      markStale(`playlist:${id}`)
+    }),
+
+  removeFromPlaylist: (id: string, index: number) =>
+    call("DELETE", `/api/playlists/${encodeURIComponent(id)}/tracks`, { body: { trackIndex: index } }).finally(() => {
+      markStale("playlists")
+      markStale(`playlist:${id}`)
+    }),
+
+  movePlaylistTrack: (id: string, from: number, to: number) =>
+    call("PATCH", `/api/playlists/${encodeURIComponent(id)}/tracks`, { body: { from, to } }).finally(() => markStale(`playlist:${id}`)),
+
   feedback: (videoId: string, kind: "like" | "dislike", listen = 0) =>
-    call("POST", "/api/web-player/feedback", { body: { videoId, kind, listen } }).finally(() => invalidate("liked")),
+    call("POST", "/api/web-player/feedback", { body: { videoId, kind, listen } }).finally(() => markStale("liked")),
 
   /** Lyrics rarely change: kept for 30 days (a song without lyrics is asked again after a day). */
   lyrics: (t: Track): Promise<Lyrics | null> => {
@@ -215,7 +455,35 @@ export const api = {
         skipPosition: Math.round(position),
         sessionId,
       },
+    }).then((r) => {
+      // "Recently played" and the picks on Home follow every play.
+      markStale("home:")
+      return r
     }),
 }
 
 export { normalizeTrack }
+
+async function loadArtistPage(id: string, name?: string): Promise<ArtistDetail> {
+  const same = (a: string, b: string) => a.toLocaleLowerCase().trim() === b.toLocaleLowerCase().trim()
+  let realId = id
+  if (!realId && name) {
+    const r = await api.searchAll(name).catch(() => null)
+    const hit = r?.top?.type === "artist" && same(r.top.artist.name, name) ? r.top.artist : r?.artists.find((a) => same(a.name, name))
+    if (hit?.id) realId = hit.id
+  }
+  if (realId) {
+    try {
+      return await api.artist(realId)
+    } catch (e) {
+      // A real "no such artist" with no name to fall back on: say so.
+      if (!(e instanceof ApiError && e.status === 404) || !name) throw e
+    }
+  }
+  if (!name) throw new ApiError(404, { error: "not_found" })
+  const r = await api.searchAll(name)
+  const songs = r.songs.filter((t) => (t.artist || "").toLocaleLowerCase().includes(name.toLocaleLowerCase()))
+  if (!songs.length) throw new ApiError(404, { error: "not_found" })
+  const image = r.top?.type === "artist" && same(r.top.artist.name, name) ? r.top.artist.image : (r.artists.find((a) => same(a.name, name))?.image ?? null)
+  return { id: realId, name, image, bio: null, listeners: null, topSongs: songs.slice(0, 10), songs: songs.slice(10), similar: r.artists.filter((a) => !same(a.name, name)).slice(0, 12), playlists: r.playlists.slice(0, 8) }
+}

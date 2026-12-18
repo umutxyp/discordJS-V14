@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useStore } from "../lib/store"
-import { fill, useT } from "../lib/i18n"
-import { ipc } from "../lib/ipc"
-import { navigate, toast } from "../lib/app"
+import { fill, langStore, useT } from "../lib/i18n"
+import { navigate, toast, openLink } from "../lib/app"
 import { planStore, refreshPlan, safeCheckoutUrl, showPremium } from "../lib/plan"
 import { Page } from "../ui/Shell"
 import { Segmented } from "../ui/common"
@@ -74,7 +73,8 @@ export function Premium() {
   const amount = chosen === "yearly" ? pkg.yearly : pkg.monthly
   const money = (v: string) => {
     try {
-      return new Intl.NumberFormat(undefined, { style: "currency", currency: pkg.currency }).format(Number(v))
+      // In the app's language, not the system's.
+      return new Intl.NumberFormat(langStore.get(), { style: "currency", currency: pkg.currency }).format(Number(v))
     } catch {
       return `${v} ${pkg.currency}`
     }
@@ -97,7 +97,7 @@ export function Premium() {
     u.searchParams.set("period", chosen)
     waitUntil.current = Date.now() + 15 * 60_000
     setWaiting(true)
-    void ipc.openExternal(u.href)
+    openLink(u.href)
   }
 
   return (

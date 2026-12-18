@@ -90,6 +90,7 @@
       "endpoints": [
         "https://github.com/umutxyp/beatra-player/releases/latest/download/latest.json"
       ],
+      "requireSignedVersion": true,
       "windows": {
         "installMode": "passive"
       }

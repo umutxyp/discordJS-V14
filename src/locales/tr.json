@@ -191,5 +191,159 @@
   "adLabel": "Reklam",
   "adPlaying": "Müziğin bu kısa reklamdan sonra devam edecek",
   "adUpsell": "Premium ile reklamsız dinle",
-  "adThanks": "Reklamlar Beatra'yı ücretsiz tutar"
+  "adThanks": "Reklamlar Beatra'yı ücretsiz tutar",
+  "newPlaylist": "Yeni çalma listesi",
+  "playlistName": "Ad",
+  "playlistNamePlaceholder": "Çalma listem",
+  "playlistDescription": "Açıklama",
+  "publicPlaylist": "Herkese açık",
+  "publicPlaylistHint": "Bağlantıya sahip herkes görüp çalabilir.",
+  "create": "Oluştur",
+  "save": "Kaydet",
+  "edit": "Düzenle",
+  "delete": "Sil",
+  "editPlaylist": "Çalma listesini düzenle",
+  "deletePlaylist": "Çalma listesini sil",
+  "deletePlaylistConfirm": "“{name}” kalıcı olarak silinecek. Bu işlem geri alınamaz.",
+  "playlistCreated": "Çalma listesi oluşturuldu",
+  "playlistSaved": "Değişiklikler kaydedildi",
+  "playlistDeleted": "Çalma listesi silindi",
+  "playlistLimitReached": "Planındaki çalma listesi sınırına ulaştın",
+  "playlistsEmptyNew": "Henüz çalma listen yok. İlkini oluştur.",
+  "removeFromPlaylist": "Bu listeden çıkar",
+  "removedFromPlaylist": "Listeden çıkarıldı",
+  "alreadyInPlaylist": "Bu şarkı zaten listede",
+  "topResult": "En iyi sonuç",
+  "artists": "Sanatçılar",
+  "moreSongs": "Diğer şarkılar",
+  "artistLabel": "Sanatçı",
+  "songLabel": "Şarkı",
+  "playlistLabel": "Çalma listesi",
+  "popularSongs": "Popüler",
+  "showMore": "Daha fazla göster",
+  "showLess": "Daha az göster",
+  "similarArtists": "Hayranları bunları da seviyor",
+  "featuredIn": "Yer aldığı listeler",
+  "listenerCount": {
+    "one": "{count} dinleyici",
+    "other": "{count} dinleyici"
+  },
+  "yourMixes": "Sana özel mixler",
+  "madeForYouLabel": "Sana özel",
+  "mixDaily": "Günlük Mix {n}",
+  "mixDiscover": "Keşfet",
+  "mixRepeat": "Tekrar tekrar",
+  "mixThrowback": "Geçmişe dönüş",
+  "mixEnergy": "Enerji",
+  "mixChill": "Sakin",
+  "mixArtist": "{artist} Mix",
+  "mixWith": "{artists} ve daha fazlası",
+  "mixGone": "Bu mix yenilendi. Bugünün mixleri ana sayfada.",
+  "artistNotFound": "Bu sanatçı bulunamadı.",
+  "privacyKeys": {
+    "profilePublic": {
+      "label": "Genel Profil",
+      "hint": "Başkalarının profilinizi görmesine izin ver"
+    },
+    "showLeaderboardPresence": {
+      "label": "Sıralamada Göster",
+      "hint": "Genel sıralamalar ve derecelendirmelerde görün"
+    },
+    "showListeningHistory": {
+      "label": "Dinleme Geçmişini Paylaş",
+      "hint": "Şu anda dinlediğiniz şarkıları göster"
+    },
+    "showServers": {
+      "label": "Sunucuları Göster",
+      "hint": "Üyesi olduğunuz sunucuları göster"
+    },
+    "showHabits": {
+      "label": "Müzik Alışkanlıklarını Paylaş",
+      "hint": "Müzik tercihlerinizi ve alışkanlıklarınızı göster"
+    },
+    "showTopTracks": {
+      "label": "En Çok Dinlenen Şarkıları Göster",
+      "hint": "Sizin en çok dinlediğiniz şarkıları göster"
+    },
+    "showTopArtists": {
+      "label": "En Çok Dinlenen Sanatçıları Göster",
+      "hint": "Sizin en çok dinlediğiniz sanatçıları göster"
+    },
+    "showRecommendations": {
+      "label": "Önerileri Paylaş",
+      "hint": "Başkalarının önerilerinizi görmesine izin ver"
+    },
+    "showSummaryPresence": {
+      "label": "Özeti Göster",
+      "hint": "Yıllık müzik özetini göster"
+    },
+    "notifyOnChange": {
+      "label": "Değişiklikleri Bildir",
+      "hint": "Gizlilik ayarları değiştiğinde bildirim al"
+    },
+    "showQuizStats": {
+      "label": "Müzik Quiz istatistiklerini göster",
+      "hint": "Profilinde quiz oyunların, puanların ve Günün Şarkısı serin; sunucuların en iyi quiz oyuncuları arasındaki yerin"
+    }
+  },
+  "accountDelete": {
+    "title": "Hesabı sil",
+    "subtitle": "Beatra hesabınızı ve hakkınızda tuttuğumuz her şeyi kalıcı olarak silin.",
+    "openButton": "Hesabımı sil",
+    "modalTitle": "Beatra hesabınız silinsin mi?",
+    "modalSubtitle": "Lütfen dikkatlice okuyun. Silme işlemi hemen gerçekleşir ve geri alınamaz.",
+    "keep": "Hesabımı koru",
+    "confirmButton": "Hesabımı kalıcı olarak sil",
+    "deleting": "Siliniyor…",
+    "loadError": "Hesabınızı kontrol edemedik. Lütfen tekrar deneyin.",
+    "deleteError": "Hesabınız silinirken bir sorun oluştu. Lütfen tekrar deneyin.",
+    "blockedIntro": "Hâlâ yenilenebilecek bir aboneliğiniz var. Hesabınız silindikten sonra sizden ücret alınmaması için önce bu aboneliği iptal edin, ardından buraya geri dönün.",
+    "blockerPersonal": "Kişisel Premium aboneliğiniz",
+    "blockerGuild": "{name} sunucusunun Premium aboneliği",
+    "blockerCustomBot": "Custom Bot aboneliğiniz",
+    "blockerPaypal": "PayPal üzerinden faturalanıyor. Abonelik yönetimi sayfasından iptal edebilirsiniz.",
+    "blockerDiscord": "Discord üzerinden faturalanıyor. Discord'un abonelik ayarlarından iptal edin.",
+    "deletedTitle": "Neler silinecek",
+    "itemListening": "Tüm sunuculardaki ve web oynatıcıdaki dinleme geçmişiniz; istatistikleriniz, sıralamalarınız ve rozetlerinizle birlikte",
+    "itemProfile": "Profiliniz, profil görüntülenmeleriniz ve kayıtlı Discord profil bilgileriniz",
+    "itemPlaylists": "Çalma listeleriniz ve özetleriniz; başkalarının çalma listelerindeki beğenileriniz ve kaydettikleriniz",
+    "itemSettings": "Gizlilik, dil ve diğer tercihleriniz",
+    "itemEmails": "E-posta adresleriniz, anket yanıtlarınız ve e-posta geçmişiniz",
+    "itemSessions": "Tüm cihazlardaki oturumlarınız — hemen çıkış yapılır",
+    "retainedTitle": "Neleri saklıyoruz:",
+    "retainedBody": "vergi mevzuatı gerektirdiği için faturalar ve ödeme kayıtları. Başka hiçbir amaçla kullanılmaz ve bizden pazarlama e-postası almazsınız.",
+    "confirm": {
+      "permanent": "Hesabımın ve verilerimin kalıcı olarak silineceğini ve geri getirilemeyeceğini anlıyorum.",
+      "voluntary": "Hesabımı kendi isteğimle siliyorum; Beatra bunu benden istemedi ya da zorunlu kılmadı.",
+      "retained": "Fatura ve ödeme kayıtlarının yasal zorunluluk gereği saklanacağını anlıyorum."
+    }
+  },
+  "privacyData": "Gizlilik ve veriler",
+  "privacyDataHint": "Profilini kimin göreceği, verilerinin bir kopyası, hesabını silmek",
+  "privacyVisibility": "Başkalarının görebildikleri",
+  "privacyAllPublic": "Hepsini göster",
+  "privacyAllPrivate": "Hepsini gizle",
+  "privacySaveFailed": "Kaydedilemedi. Tekrar dene.",
+  "viewMyProfile": "Profilimi gör",
+  "open": "Aç",
+  "exportTitle": "Verilerini indir",
+  "exportHint": "Beatra'nın senin hakkında tuttuğu her şeyi bir dosya olarak e-postana göndeririz.",
+  "exportButton": "Kopyasını e-postama gönder",
+  "exportSent": "{email} adresine gönderiliyor.",
+  "exportFailed": "Gönderemedik. Biraz sonra tekrar dene.",
+  "exportCooldown": "Az önce istedin. {minutes} dk sonra tekrar dene.",
+  "exportNoEmail": "Hesabında gönderebileceğimiz bir e-posta adresi yok.",
+  "deleteNameLabel": "Onaylamak için kullanıcı adını yaz: {name}",
+  "deleteNameMismatch": "Bu senin kullanıcı adın değil.",
+  "deleteReauth": "Güvenliğin için tarayıcıda bir kez daha giriş yap, sonra yeniden sil'e bas.",
+  "deleteReauthButton": "Yeniden giriş yap",
+  "accountDeleted": "Hesabın silindi.",
+  "tooManyTries": "Çok fazla deneme oldu. Biraz bekleyip tekrar dene.",
+  "profileLabel": "Profil",
+  "profilePrivate": "Bu profil gizli.",
+  "profilePrivateOwn": "Profilin gizli: bunu yalnızca sen görüyorsun.",
+  "profileEmpty": "Burada henüz gösterilecek bir şey yok.",
+  "profileTopArtists": "Bu ayın en çok dinlenen sanatçıları",
+  "profileTopTracks": "Bu ayın en çok dinlenen şarkıları",
+  "userNotFound": "Bu kişiyi bulamadık."
 }

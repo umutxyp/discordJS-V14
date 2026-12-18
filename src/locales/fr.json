@@ -192,5 +192,160 @@
   "adLabel": "Pub",
   "adPlaying": "Ta musique reprend après cette courte pub",
   "adUpsell": "Écoute sans pub avec Premium",
-  "adThanks": "La pub permet à Beatra de rester gratuit"
+  "adThanks": "La pub permet à Beatra de rester gratuit",
+  "newPlaylist": "Nouvelle playlist",
+  "playlistName": "Nom",
+  "playlistNamePlaceholder": "Ma playlist",
+  "playlistDescription": "Description",
+  "publicPlaylist": "Publique",
+  "publicPlaylistHint": "Toute personne disposant du lien peut la voir et l’écouter.",
+  "create": "Créer",
+  "save": "Enregistrer",
+  "edit": "Modifier",
+  "delete": "Supprimer",
+  "editPlaylist": "Modifier la playlist",
+  "deletePlaylist": "Supprimer la playlist",
+  "deletePlaylistConfirm": "« {name} » sera supprimée définitivement. Cette action est irréversible.",
+  "playlistCreated": "Playlist créée",
+  "playlistSaved": "Modifications enregistrées",
+  "playlistDeleted": "Playlist supprimée",
+  "playlistLimitReached": "Tu as atteint la limite de playlists de ton abonnement",
+  "playlistsEmptyNew": "Tu n’as pas encore de playlist. Crée ta première.",
+  "removeFromPlaylist": "Retirer de cette playlist",
+  "removedFromPlaylist": "Retiré de la playlist",
+  "alreadyInPlaylist": "Ce titre est déjà dans la playlist",
+  "topResult": "Meilleur résultat",
+  "artists": "Artistes",
+  "moreSongs": "Plus de titres",
+  "artistLabel": "Artiste",
+  "songLabel": "Titre",
+  "playlistLabel": "Playlist",
+  "popularSongs": "Populaires",
+  "showMore": "Afficher plus",
+  "showLess": "Afficher moins",
+  "similarArtists": "Les fans aiment aussi",
+  "featuredIn": "Présent dans",
+  "listenerCount": {
+    "one": "{count} auditeur",
+    "many": "{count} d’auditeurs",
+    "other": "{count} auditeurs"
+  },
+  "yourMixes": "Tes mix",
+  "madeForYouLabel": "Conçu pour toi",
+  "mixDaily": "Daily Mix {n}",
+  "mixDiscover": "Découvertes",
+  "mixRepeat": "En boucle",
+  "mixThrowback": "Souvenirs",
+  "mixEnergy": "Coup de boost",
+  "mixChill": "Chill",
+  "mixArtist": "{artist} Mix",
+  "mixWith": "{artists} et plus",
+  "mixGone": "Ce mix a été renouvelé. Les mix du jour sont sur l’accueil.",
+  "privacyKeys": {
+    "profilePublic": {
+      "label": "Profil public",
+      "hint": "Permettez à d'autres de voir votre profil"
+    },
+    "showLeaderboardPresence": {
+      "label": "Afficher dans les classements",
+      "hint": "Apparaître dans les classements et les classements publics"
+    },
+    "showListeningHistory": {
+      "label": "Partager l'historique d'écoute",
+      "hint": "Montrez ce que vous écoutez actuellement"
+    },
+    "showServers": {
+      "label": "Afficher les serveurs",
+      "hint": "Montrez les serveurs dont vous êtes membre"
+    },
+    "showHabits": {
+      "label": "Partager les habitudes musicales",
+      "hint": "Affichez vos préférences et habitudes musicales"
+    },
+    "showTopTracks": {
+      "label": "Afficher les meilleurs morceaux",
+      "hint": "Affichez vos morceaux les plus joués"
+    },
+    "showTopArtists": {
+      "label": "Afficher les meilleurs artistes",
+      "hint": "Affichez vos artistes les plus écoutés"
+    },
+    "showRecommendations": {
+      "label": "Partager les recommandations",
+      "hint": "Permettez à d'autres de voir vos recommandations"
+    },
+    "showSummaryPresence": {
+      "label": "Afficher Résumé",
+      "hint": "Affichez votre résumé musical annuel"
+    },
+    "notifyOnChange": {
+      "label": "Notifier en cas de modification",
+      "hint": "Recevez des notifications en cas de modification des paramètres de confidentialité"
+    },
+    "showQuizStats": {
+      "label": "Afficher les statistiques du Quiz Musical",
+      "hint": "Tes parties de quiz, tes points et ta série de la Chanson du jour sur ton profil, et ta place parmi les meilleurs joueurs du quiz d'un serveur"
+    }
+  },
+  "accountDelete": {
+    "title": "Supprimer le compte",
+    "subtitle": "Supprimez définitivement votre compte Beatra et toutes les données que nous détenons à votre sujet.",
+    "openButton": "Supprimer mon compte",
+    "modalTitle": "Supprimer votre compte Beatra ?",
+    "modalSubtitle": "Veuillez lire attentivement. La suppression est immédiate et irréversible.",
+    "keep": "Conserver mon compte",
+    "confirmButton": "Supprimer définitivement mon compte",
+    "deleting": "Suppression…",
+    "loadError": "Impossible de vérifier votre compte. Veuillez réessayer.",
+    "deleteError": "Un problème est survenu lors de la suppression de votre compte. Veuillez réessayer.",
+    "blockedIntro": "Vous avez encore un abonnement susceptible d'être renouvelé. Résiliez-le d'abord pour ne plus être débité une fois votre compte supprimé, puis revenez ici.",
+    "blockerPersonal": "Votre abonnement Premium personnel",
+    "blockerGuild": "Premium du serveur {name}",
+    "blockerCustomBot": "Votre abonnement Custom Bot",
+    "blockerPaypal": "Facturé via PayPal. Vous pouvez le résilier depuis la page de gestion des abonnements.",
+    "blockerDiscord": "Facturé via Discord. Résiliez-le dans les paramètres d'abonnement de Discord.",
+    "deletedTitle": "Ce qui sera supprimé",
+    "itemListening": "Votre historique d'écoute sur tous les serveurs et dans le lecteur web, avec vos statistiques, classements et badges",
+    "itemProfile": "Votre profil, ses vues et les informations de profil Discord enregistrées",
+    "itemPlaylists": "Vos playlists et récapitulatifs, ainsi que vos « j'aime » et enregistrements sur les playlists des autres",
+    "itemSettings": "Vos préférences de confidentialité, de langue et autres",
+    "itemEmails": "Vos adresses e-mail, réponses aux sondages et historique d'e-mails",
+    "itemSessions": "Vos sessions sur tous les appareils — vous serez déconnecté immédiatement",
+    "retainedTitle": "Ce que nous conservons :",
+    "retainedBody": "les factures et justificatifs de paiement, car la législation fiscale l'exige. Ils ne servent à rien d'autre et vous ne recevrez aucun e-mail marketing de notre part.",
+    "confirm": {
+      "permanent": "Je comprends que mon compte et mes données seront supprimés définitivement et ne pourront pas être récupérés.",
+      "voluntary": "Je supprime mon compte de mon plein gré ; Beatra ne me l'a ni demandé ni imposé.",
+      "retained": "Je comprends que les factures et justificatifs de paiement sont conservés conformément à la loi."
+    }
+  },
+  "artistNotFound": "Impossible de trouver cet artiste.",
+  "privacyData": "Confidentialité et données",
+  "privacyDataHint": "Qui voit ton profil, une copie de tes données, supprimer ton compte",
+  "privacyVisibility": "Ce que les autres peuvent voir",
+  "privacyAllPublic": "Tout afficher",
+  "privacyAllPrivate": "Tout masquer",
+  "privacySaveFailed": "Impossible d'enregistrer. Réessaie.",
+  "viewMyProfile": "Voir mon profil",
+  "open": "Ouvrir",
+  "exportTitle": "Télécharger tes données",
+  "exportHint": "On t'envoie par e-mail un fichier avec tout ce que Beatra conserve à ton sujet.",
+  "exportButton": "M'envoyer une copie par e-mail",
+  "exportSent": "En route vers {email}.",
+  "exportFailed": "Impossible de l'envoyer. Réessaie plus tard.",
+  "exportCooldown": "Tu viens d'en demander une. Réessaie dans {minutes} min.",
+  "exportNoEmail": "Ton compte n'a aucune adresse e-mail à laquelle l'envoyer.",
+  "deleteNameLabel": "Pour confirmer, saisis ton nom d'utilisateur : {name}",
+  "deleteNameMismatch": "Ce n'est pas ton nom d'utilisateur.",
+  "deleteReauth": "Pour ta sécurité, reconnecte-toi une fois dans ton navigateur, puis clique à nouveau sur Supprimer.",
+  "deleteReauthButton": "Se reconnecter",
+  "accountDeleted": "Ton compte a été supprimé.",
+  "tooManyTries": "Trop de tentatives. Patiente un peu et réessaie.",
+  "profileLabel": "Profil",
+  "profilePrivate": "Ce profil est privé.",
+  "profilePrivateOwn": "Ton profil est privé : il n'y a que toi qui vois ça.",
+  "profileEmpty": "Rien à afficher pour l'instant.",
+  "profileTopArtists": "Artistes les plus écoutés ce mois-ci",
+  "profileTopTracks": "Titres les plus écoutés ce mois-ci",
+  "userNotFound": "Impossible de trouver cette personne."
 }

@@ -88,9 +88,12 @@ pub struct NowPlaying {
 
 #[tauri::command]
 pub fn controls_update(app: AppHandle, now: NowPlaying) {
-    if now.title.len() > 500 || now.key.len() > 200 {
+    if now.title.len() > 500 || now.key.len() > 200 || now.artwork.as_ref().is_some_and(|a| a.len() > 2048) {
         return;
     }
+    // try_from: a huge (but finite) number from a page must not bring the app down.
+    let duration = (now.duration > 0.0).then(|| Duration::try_from_secs_f64(now.duration).ok()).flatten();
+    let handle = app.clone();
     let _ = app.run_on_main_thread(move || {
         CONTROLS.with(|cell| {
             let mut guard = cell.borrow_mut();
@@ -105,18 +108,19 @@ pub fn controls_update(app: AppHandle, now: NowPlaying) {
                 }
             });
             if changed {
-                // Only https artwork, and only from places the app itself shows images from.
-                let cover = now.artwork.as_deref().filter(|u| u.starts_with("https://"));
+                // Title and artist at once; the cover follows when it is on disk.
                 let _ = controls.set_metadata(MediaMetadata {
                     title: Some(&now.title),
                     artist: now.artist.as_deref(),
                     album: None,
-                    cover_url: cover,
-                    duration: (now.duration.is_finite() && now.duration > 0.0).then(|| Duration::from_secs_f64(now.duration)),
+                    cover_url: None,
+                    duration,
                 });
+                if let Some(artwork) = now.artwork.clone() {
+                    spawn_cover(handle.clone(), now.key.clone(), now.title.clone(), now.artist.clone(), duration, artwork);
+                }
             }
-            let progress = (now.position.is_finite() && now.position >= 0.0)
-                .then(|| MediaPosition(Duration::from_secs_f64(now.position)));
+            let progress = Duration::try_from_secs_f64(now.position).ok().map(MediaPosition);
             let playback = if now.stopped {
                 MediaPlayback::Stopped
             } else if now.playing {
@@ -127,4 +131,43 @@ pub fn controls_update(app: AppHandle, now: NowPlaying) {
             let _ = controls.set_playback(playback);
         });
     });
+}
+
+/// Fetches the cover through the image cache (allowed hosts, JPEG/PNG only) and
+/// hands the widget a local file — if the song is still the one playing.
+fn spawn_cover(app: AppHandle, key: String, title: String, artist: Option<String>, duration: Option<Duration>, artwork: String) {
+    tauri::async_runtime::spawn(async move {
+        let images = app.state::<crate::AppState>().images.clone();
+        let Some(path) = images.now_playing_file(&artwork).await else { return };
+        let Some(cover) = cover_url(&path) else { return };
+        let _ = app.run_on_main_thread(move || {
+            if LAST_KEY.with(|k| *k.borrow() != key) {
+                return;
+            }
+            CONTROLS.with(|cell| {
+                if let Some(controls) = cell.borrow_mut().as_mut() {
+                    let _ = controls.set_metadata(MediaMetadata {
+                        title: Some(&title),
+                        artist: artist.as_deref(),
+                        album: None,
+                        cover_url: Some(&cover),
+                        duration,
+                    });
+                }
+            });
+        });
+    });
+}
+
+/// A local file as each platform's widget wants it: Windows' code takes the
+/// bare path after `file://`; macOS and MPRIS want a proper file URL.
+fn cover_url(path: &std::path::Path) -> Option<String> {
+    #[cfg(target_os = "windows")]
+    {
+        Some(format!("file://{}", path.to_str()?))
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        url::Url::from_file_path(path).ok().map(|u| u.to_string())
+    }
 }

@@ -10,7 +10,10 @@ import { Page } from "../ui/Shell"
 import { Art, useAsync } from "../ui/common"
 import { TrackList } from "../ui/TrackList"
 import { PlaylistCard } from "../ui/Cards"
-import { myPlaylistsStore, loadMyPlaylists } from "../ui/ui"
+import { myPlaylistsStore, loadMyPlaylists, myPlaylistsFailedStore } from "../ui/ui"
+import { confirmStore, openCreatePlaylist, openEditPlaylist } from "../ui/Dialog"
+import { authStore, navigate, toast } from "../lib/app"
+import { fill } from "../lib/i18n"
 import { Clock, Heart, ListMusic, Play, Shuffle } from "../ui/icons"
 
 /** Header + actions + list, shared by Liked, Recent and playlists. */
@@ -26,9 +29,10 @@ function Collection({
   retry,
   emptyText,
   context,
+  extra,
 }: {
   title: string
-  owner?: string | null
+  owner?: React.ReactNode
   meta: string
   cover?: string | null
   coverIcon?: React.ReactNode
@@ -38,6 +42,8 @@ function Collection({
   retry: () => void
   emptyText: string
   context: string
+  /** More buttons next to Play and Shuffle (edit, delete…). */
+  extra?: React.ReactNode
 }) {
   const t = useT()
   return (
@@ -55,6 +61,7 @@ function Collection({
             <button className="btn primary wide" disabled={!tracks?.length} onClick={() => tracks && playTracks(shuffle(tracks), 0)}>
               <Shuffle size={13} /> {t.shuffle}
             </button>
+            {extra}
           </div>
         </div>
       </header>
@@ -102,7 +109,7 @@ export function Liked() {
 export function Recent() {
   const t = useT()
   const lang = useStore(langStore)
-  const { data, loading, error, retry } = useAsync(() => api.home().then((h) => h.recent), [lang])
+  const { data, loading, error, retry } = useAsync(() => api.home().then((h) => h.recent), [lang], undefined, "home:")
   return (
     <Collection
       title={t.recentlyPlayed}
@@ -121,10 +128,53 @@ export function Recent() {
 export function PlaylistPage({ id }: { id: string }) {
   const t = useT()
   const { data, loading, error, retry } = useAsync(() => api.playlist(id), [id], cacheKeys.playlist(id))
+  const me = useStore(authStore, (a) => a.user?.id ?? null)
+  const mine = !!data && !!me && data.ownerId === me
+  const extra = mine && data ? (
+    <>
+      <button className="btn" onClick={() => openEditPlaylist(data)}>
+        {t.edit}
+      </button>
+      <button
+        className="btn danger"
+        onClick={() =>
+          confirmStore.set({
+            title: t.deletePlaylist,
+            text: fill(t.deletePlaylistConfirm, { name: data.name }),
+            action: t.delete,
+            danger: true,
+            onConfirm: async () => {
+              try {
+                await api.deletePlaylist(id)
+                toast(t.playlistDeleted)
+                void loadMyPlaylists()
+                navigate({ name: "playlists" })
+              } catch {
+                toast(t.somethingWrong)
+              }
+            },
+          })
+        }
+      >
+        {t.delete}
+      </button>
+    </>
+  ) : null
   return (
     <Collection
+      extra={extra}
       title={data?.name ?? ""}
-      owner={data?.owner}
+      owner={
+        data?.owner ? (
+          data.ownerId ? (
+            <button className="artist-link" onClick={() => navigate({ name: "user", id: data.ownerId! })}>
+              {data.owner}
+            </button>
+          ) : (
+            data.owner
+          )
+        ) : null
+      }
       meta={data ? plural(t.songCount, data.tracks.length) : ""}
       cover={data?.image}
       tracks={data?.tracks ?? null}
@@ -132,7 +182,7 @@ export function PlaylistPage({ id }: { id: string }) {
       error={error}
       retry={retry}
       emptyText={t.empty}
-      context={`pl:${id}`}
+      context={mine ? `own:${id}` : `pl:${id}`}
     />
   )
 }
@@ -140,21 +190,43 @@ export function PlaylistPage({ id }: { id: string }) {
 export function Playlists() {
   const t = useT()
   const playlists = useStore(myPlaylistsStore)
+  const failed = useStore(myPlaylistsFailedStore)
   useEffect(() => {
     void loadMyPlaylists()
   }, [])
   return (
     <Page title={t.playlists}>
-      <h1 className="page-title">{t.playlists}</h1>
+      <div className="page-head">
+        <h1 className="page-title">{t.playlists}</h1>
+        <button className="btn primary" onClick={() => openCreatePlaylist()}>
+          + {t.newPlaylist}
+        </button>
+      </div>
       {playlists == null ? (
-        <div className="empty">{t.loading}</div>
+        failed ? (
+          <div className="empty">
+            <p>{t.somethingWrong}</p>
+            <button type="button" className="btn" onClick={() => void loadMyPlaylists()}>
+              {t.retry}
+            </button>
+          </div>
+        ) : (
+          <div className="empty">{t.loading}</div>
+        )
       ) : playlists.length === 0 ? (
         <div className="empty">
           <ListMusic size={40} />
-          <p>{t.playlistsEmpty}</p>
+          <p>{t.playlistsEmptyNew}</p>
+          <button className="btn primary" onClick={() => openCreatePlaylist()}>
+            {t.newPlaylist}
+          </button>
         </div>
       ) : (
         <div className="grid">
+          <button className="new-playlist-card" onClick={() => openCreatePlaylist()}>
+            <span className="plus" aria-hidden="true">+</span>
+            <span>{t.newPlaylist}</span>
+          </button>
           {playlists.map((p) => (
             <PlaylistCard key={p.id} playlist={p} />
           ))}

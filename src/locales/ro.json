@@ -192,5 +192,160 @@
   "adLabel": "Reclamă",
   "adPlaying": "Muzica ta continuă după această scurtă reclamă",
   "adUpsell": "Ascultă fără reclame cu Premium",
-  "adThanks": "Reclamele țin Beatra gratuită"
+  "adThanks": "Reclamele țin Beatra gratuită",
+  "newPlaylist": "Playlist nou",
+  "playlistName": "Nume",
+  "playlistNamePlaceholder": "Playlistul meu",
+  "playlistDescription": "Descriere",
+  "publicPlaylist": "Public",
+  "publicPlaylistHint": "Oricine are linkul îl poate vedea și asculta.",
+  "create": "Creează",
+  "save": "Salvează",
+  "edit": "Editează",
+  "delete": "Șterge",
+  "editPlaylist": "Editează playlistul",
+  "deletePlaylist": "Șterge playlistul",
+  "deletePlaylistConfirm": "„{name}” va fi șters definitiv. Acțiunea nu poate fi anulată.",
+  "playlistCreated": "Playlist creat",
+  "playlistSaved": "Modificări salvate",
+  "playlistDeleted": "Playlist șters",
+  "playlistLimitReached": "Ai atins limita de playlisturi a planului tău",
+  "playlistsEmptyNew": "Încă nu ai playlisturi. Creează-l pe primul.",
+  "removeFromPlaylist": "Elimină din acest playlist",
+  "removedFromPlaylist": "Eliminată din playlist",
+  "alreadyInPlaylist": "Piesa e deja în playlist",
+  "topResult": "Cel mai bun rezultat",
+  "artists": "Artiști",
+  "moreSongs": "Mai multe piese",
+  "artistLabel": "Artist",
+  "songLabel": "Piesă",
+  "playlistLabel": "Playlist",
+  "popularSongs": "Populare",
+  "showMore": "Arată mai mult",
+  "showLess": "Arată mai puțin",
+  "similarArtists": "Fanii mai ascultă",
+  "featuredIn": "Apare în",
+  "listenerCount": {
+    "one": "{count} ascultător",
+    "few": "{count} ascultători",
+    "other": "{count} de ascultători"
+  },
+  "yourMixes": "Mixurile tale",
+  "madeForYouLabel": "Creat pentru tine",
+  "mixDaily": "Daily Mix {n}",
+  "mixDiscover": "Descoperă",
+  "mixRepeat": "Pe repeat",
+  "mixThrowback": "Amintiri",
+  "mixEnergy": "Doză de energie",
+  "mixChill": "Chill",
+  "mixArtist": "{artist} Mix",
+  "mixWith": "{artists} și alții",
+  "mixGone": "Acest mix a fost reîmprospătat. Mixurile de azi sunt pe Acasă.",
+  "privacyKeys": {
+    "profilePublic": {
+      "label": "Profil public",
+      "hint": "Permite altora să-ți vadă profilul"
+    },
+    "showLeaderboardPresence": {
+      "label": "Arată pe clasamente",
+      "hint": "Apari pe clasamentele și topurile publice"
+    },
+    "showListeningHistory": {
+      "label": "Partajează istoricul de ascultare",
+      "hint": "Arată ce asculți în prezent"
+    },
+    "showServers": {
+      "label": "Afișează serverele",
+      "hint": "Arată serverele din care faci parte"
+    },
+    "showHabits": {
+      "label": "Partajează obiceiurile muzicale",
+      "hint": "Afișează preferințele și obiceiurile tale muzicale"
+    },
+    "showTopTracks": {
+      "label": "Arată piesele de top",
+      "hint": "Afișează piesele tale cele mai redate"
+    },
+    "showTopArtists": {
+      "label": "Arată artiștii de top",
+      "hint": "Afișează artiștii pe care i-ai ascultat cel mai mult"
+    },
+    "showRecommendations": {
+      "label": "Partajează recomandările",
+      "hint": "Permite altora să-ți vadă recomandările"
+    },
+    "showSummaryPresence": {
+      "label": "Arată Summary",
+      "hint": "Afișează recapitularea ta muzicală anuală"
+    },
+    "notifyOnChange": {
+      "label": "Notifică la schimbări",
+      "hint": "Primește notificări când setările de confidențialitate se schimbă"
+    },
+    "showQuizStats": {
+      "label": "Arată statisticile Quiz Muzical",
+      "hint": "Jocurile tale de quiz, punctele și seria Melodiei zilei pe profil, plus locul tău printre cei mai buni jucători de quiz ai unui server"
+    }
+  },
+  "accountDelete": {
+    "title": "Șterge contul",
+    "subtitle": "Șterge definitiv contul tău Beatra și toate datele pe care le păstrăm despre tine.",
+    "openButton": "Șterge-mi contul",
+    "modalTitle": "Ștergi contul Beatra?",
+    "modalSubtitle": "Citește cu atenție. Ștergerea are loc imediat și nu poate fi anulată.",
+    "keep": "Păstrează-mi contul",
+    "confirmButton": "Șterge-mi definitiv contul",
+    "deleting": "Se șterge…",
+    "loadError": "Nu am putut verifica contul tău. Încearcă din nou.",
+    "deleteError": "A apărut o problemă la ștergerea contului. Încearcă din nou.",
+    "blockedIntro": "Ai încă un abonament care se poate reînnoi. Anulează-l mai întâi, ca să nu fii taxat după ștergerea contului, apoi revino aici.",
+    "blockerPersonal": "Abonamentul tău Premium personal",
+    "blockerGuild": "Premium pentru serverul {name}",
+    "blockerCustomBot": "Abonamentul tău Custom Bot",
+    "blockerPaypal": "Facturat prin PayPal. Îl poți anula din pagina de gestionare a abonamentelor.",
+    "blockerDiscord": "Facturat prin Discord. Anulează-l din setările de abonament ale Discord.",
+    "deletedTitle": "Ce se va șterge",
+    "itemListening": "Istoricul tău de ascultare de pe toate serverele și din playerul web, împreună cu statisticile, clasamentele și insignele",
+    "itemProfile": "Profilul tău, vizualizările profilului și datele salvate din profilul tău Discord",
+    "itemPlaylists": "Playlisturile și rezumatele tale, plus aprecierile și salvările tale pe playlisturile altora",
+    "itemSettings": "Preferințele tale de confidențialitate, limbă și altele",
+    "itemEmails": "Adresele tale de e-mail, răspunsurile la sondaje și istoricul e-mailurilor",
+    "itemSessions": "Sesiunile tale de pe toate dispozitivele — vei fi deconectat imediat",
+    "retainedTitle": "Ce păstrăm:",
+    "retainedBody": "facturile și evidențele plăților, deoarece legislația fiscală o cere. Nu sunt folosite în niciun alt scop și nu vei primi e-mailuri de marketing de la noi.",
+    "confirm": {
+      "permanent": "Înțeleg că contul și datele mele vor fi șterse definitiv și nu vor putea fi recuperate.",
+      "voluntary": "Îmi șterg contul din proprie voință; Beatra nu mi-a cerut și nu m-a obligat să fac asta.",
+      "retained": "Înțeleg că facturile și evidențele plăților sunt păstrate conform legii."
+    }
+  },
+  "artistNotFound": "Nu am găsit acest artist.",
+  "privacyData": "Confidențialitate și date",
+  "privacyDataHint": "Cine îți vede profilul, o copie a datelor tale, ștergerea contului",
+  "privacyVisibility": "Ce pot vedea alții",
+  "privacyAllPublic": "Arată tot",
+  "privacyAllPrivate": "Ascunde tot",
+  "privacySaveFailed": "Nu s-a putut salva. Încearcă din nou.",
+  "viewMyProfile": "Vezi profilul meu",
+  "open": "Deschide",
+  "exportTitle": "Descarcă-ți datele",
+  "exportHint": "Îți trimitem pe e-mail un fișier cu tot ce păstrează Beatra despre tine.",
+  "exportButton": "Trimite-mi o copie pe e-mail",
+  "exportSent": "Se trimite la {email}.",
+  "exportFailed": "Nu am putut-o trimite. Încearcă din nou mai târziu.",
+  "exportCooldown": "Tocmai ai cerut una. Încearcă din nou peste {minutes} min.",
+  "exportNoEmail": "Contul tău nu are nicio adresă de e-mail la care s-o trimitem.",
+  "deleteNameLabel": "Pentru confirmare, scrie numele tău de utilizator: {name}",
+  "deleteNameMismatch": "Acesta nu este numele tău de utilizator.",
+  "deleteReauth": "Pentru siguranța ta, conectează-te încă o dată în browser, apoi apasă din nou pe Șterge.",
+  "deleteReauthButton": "Conectează-te din nou",
+  "accountDeleted": "Contul tău a fost șters.",
+  "tooManyTries": "Prea multe încercări. Așteaptă puțin și încearcă din nou.",
+  "profileLabel": "Profil",
+  "profilePrivate": "Acest profil este privat.",
+  "profilePrivateOwn": "Profilul tău este privat: doar tu vezi asta.",
+  "profileEmpty": "Încă nu e nimic de arătat aici.",
+  "profileTopArtists": "Artiștii de top ai lunii",
+  "profileTopTracks": "Piesele de top ale lunii",
+  "userNotFound": "Nu am găsit această persoană."
 }

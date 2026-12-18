@@ -20,14 +20,43 @@ beatra.app, or degrade the service for others.
   (`bdr_…`) live 60 days in the OS keychain, rotate on use, and are stored
   server-side only as SHA-256 hashes. Reuse of a rotated token revokes the
   whole token family.
-- Web views: strict CSP (`connect-src` is IPC only). The hidden stream
-  resolver window alone allows `unsafe-eval`, has network access only to
-  YouTube's API hosts, and may call exactly one command.
-- `api_request` accepts only allow-listed paths and bounded sizes.
+- Web views: strict CSP (`connect-src` is IPC only, pictures only through the
+  app's `img:` cache, no `https:` image sources). Each window has its own
+  capability file with only the commands it needs; no capability grants
+  anything to a remote URL. The app's windows may only show the app's own
+  pages (navigation lock).
+- Hidden stream resolver (`extractor`): runs the YouTube client library and
+  alone allows `unsafe-eval`. It has its own storage (nothing the main window
+  keeps is readable there), a navigation lock, and may call exactly three
+  commands: `extract_reply`, `attest_call` and `yt_fetch`. `yt_fetch` is its
+  only network access: https to three YouTube API hosts, redirects only
+  between them, no cookies, no `Origin`, header filtering, size and time caps.
+  It never sees the Beatra account token; the download itself happens in Rust
+  and only from `*.googlevideo.com`.
+- Hidden `attest` window: shows `https://www.youtube.com/robots.txt` (plain
+  text, no YouTube script) so that YouTube's BotGuard attestation runs on a
+  youtube.com origin, on this device and from its own IP; the proof-of-origin
+  tokens it mints are bound to one video. It has no capabilities, may only
+  show that page, and every value it hands back is re-validated in Rust.
+- Hidden `fallback` window: the last resort when the app cannot fetch a song
+  itself. It shows `https://beatra.app/robots.txt` and hosts YouTube's
+  official embedded player there. No capabilities, a navigation allow-list
+  (that page, YouTube embeds and the Google frames the player loads), and
+  only known states and bounded numbers come back.
+- `media:` protocol: serves only songs the app prepared, with safe range
+  handling; the CORS grant goes only to the app's own origin, and requests
+  from any other origin are refused.
+- `api_request` accepts only allow-listed paths and bounded sizes. The
+  account/API HTTP client follows redirects only within `beatra.app` (tokens
+  travel in request bodies) and gives up after 30 seconds.
 - Updates: checked, downloaded and verified in Rust by the Tauri updater
-  against the minisign public key in `src-tauri/tauri.conf.json`; the private
-  key exists only in this repository's Actions secrets. Releases are built as
-  drafts and reach the update feed only when published.
+  against the minisign public key in `src-tauri/tauri.conf.json`, and the
+  signature must carry the announced version (`requireSignedVersion`), so an
+  old signed build cannot be passed off as a newer one. The private key exists
+  only in this repository's Actions secrets and on the maintainer's machine.
+  Release builds pin every action to a commit, build the web front end in a
+  step that never sees the signing key, and are published as drafts; they
+  reach the update feed only when published by hand.
 - Announcements (`/api/desktop/v1/announcements`): re-validated in Rust before
   the UI sees them (plain text, length limits, direction-override characters
   removed; links only to `beatra.app` or this repository) and rendered as text,

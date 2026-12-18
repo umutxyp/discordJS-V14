@@ -2,6 +2,7 @@ import { createStore } from "../lib/store"
 import { ipc } from "../lib/ipc"
 import { planStore } from "../lib/plan"
 import { settingsStore } from "../lib/app"
+import { langStore } from "../lib/i18n"
 
 /**
  * Short voice ads between songs, only when the server says so: Premium mode on
@@ -68,6 +69,13 @@ export function adPlaying(): boolean {
   return adStore.get() !== null
 }
 
+let cancelAd: (() => void) | null = null
+
+/** Ends a playing ad at once, unheard (the listener signed out, say). */
+export function stopAd() {
+  cancelAd?.()
+}
+
 export function toggleAd() {
   if (!audio) return
   if (audio.paused) void audio.play().catch(() => {})
@@ -75,7 +83,9 @@ export function toggleAd() {
 }
 
 async function run(videoId: string | null): Promise<void> {
-  const res = await ipc.api("POST", "/api/desktop/v1/ad/next", { body: videoId ? { videoId } : {} }).catch(() => null)
+  // The ad is spoken in the app's language (none when there is no recording in it).
+  const body = videoId ? { videoId, locale: langStore.get() } : { locale: langStore.get() }
+  const res = await ipc.api("POST", "/api/desktop/v1/ad/next", { body }).catch(() => null)
   const ad = res && res.status === 200 ? res.data?.ad : null
   if (!ad) {
     // Nothing due on the server's clock (an ad was heard recently, maybe in
@@ -123,9 +133,11 @@ function listen(url: string, duration: number): Promise<boolean> {
       el.removeAttribute("src")
       el.load()
       audio = null
+      cancelAd = null
       adStore.set(null)
       resolve(heard)
     }
+    cancelAd = () => finish(false)
     // However it goes, the music comes back: a stalled ad ends on its own.
     let guard = setTimeout(() => finish(false), (duration + 45) * 1000)
     el.addEventListener("timeupdate", () => {

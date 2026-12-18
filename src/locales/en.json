@@ -191,5 +191,159 @@
   "adLabel": "Ad",
   "adPlaying": "Your music continues after this short ad",
   "adUpsell": "Listen without ads with Premium",
-  "adThanks": "Ads keep Beatra free"
+  "adThanks": "Ads keep Beatra free",
+  "newPlaylist": "New playlist",
+  "playlistName": "Name",
+  "playlistNamePlaceholder": "My playlist",
+  "playlistDescription": "Description",
+  "publicPlaylist": "Public",
+  "publicPlaylistHint": "Anyone with the link can see and play it.",
+  "create": "Create",
+  "save": "Save",
+  "edit": "Edit",
+  "delete": "Delete",
+  "editPlaylist": "Edit playlist",
+  "deletePlaylist": "Delete playlist",
+  "deletePlaylistConfirm": "“{name}” will be deleted for good. This can’t be undone.",
+  "playlistCreated": "Playlist created",
+  "playlistSaved": "Changes saved",
+  "playlistDeleted": "Playlist deleted",
+  "playlistLimitReached": "You’ve reached your plan’s playlist limit",
+  "playlistsEmptyNew": "You have no playlists yet. Create your first one.",
+  "removeFromPlaylist": "Remove from this playlist",
+  "removedFromPlaylist": "Removed from the playlist",
+  "alreadyInPlaylist": "This song is already in the playlist",
+  "topResult": "Top result",
+  "artists": "Artists",
+  "moreSongs": "More songs",
+  "artistLabel": "Artist",
+  "songLabel": "Song",
+  "playlistLabel": "Playlist",
+  "popularSongs": "Popular",
+  "showMore": "Show more",
+  "showLess": "Show less",
+  "similarArtists": "Fans also like",
+  "featuredIn": "Featured in",
+  "listenerCount": {
+    "one": "{count} listener",
+    "other": "{count} listeners"
+  },
+  "yourMixes": "Your mixes",
+  "madeForYouLabel": "Made for you",
+  "mixDaily": "Daily Mix {n}",
+  "mixDiscover": "Discover",
+  "mixRepeat": "On Repeat",
+  "mixThrowback": "Throwback",
+  "mixEnergy": "Energy Boost",
+  "mixChill": "Chill",
+  "mixArtist": "{artist} Mix",
+  "mixWith": "{artists} and more",
+  "mixGone": "This mix has been refreshed. Today's mixes are on Home.",
+  "artistNotFound": "We couldn't find this artist.",
+  "privacyKeys": {
+    "profilePublic": {
+      "label": "Public Profile",
+      "hint": "Allow others to view your profile"
+    },
+    "showLeaderboardPresence": {
+      "label": "Show on Leaderboards",
+      "hint": "Appear on public leaderboards and rankings"
+    },
+    "showListeningHistory": {
+      "label": "Share Listening History",
+      "hint": "Show what you're currently listening to"
+    },
+    "showServers": {
+      "label": "Display Servers",
+      "hint": "Show servers you're a member of"
+    },
+    "showHabits": {
+      "label": "Share Music Habits",
+      "hint": "Display your music preferences and habits"
+    },
+    "showTopTracks": {
+      "label": "Show Top Tracks",
+      "hint": "Display your most played tracks"
+    },
+    "showTopArtists": {
+      "label": "Show Top Artists",
+      "hint": "Display your most listened to artists"
+    },
+    "showRecommendations": {
+      "label": "Share Recommendations",
+      "hint": "Allow others to see your recommendations"
+    },
+    "showSummaryPresence": {
+      "label": "Show Summary",
+      "hint": "Display your yearly music summary"
+    },
+    "notifyOnChange": {
+      "label": "Notify on Changes",
+      "hint": "Receive notifications when privacy settings change"
+    },
+    "showQuizStats": {
+      "label": "Show Music Quiz stats",
+      "hint": "Your quiz games, points and Daily Song streak on your profile, and your place among a server's top quiz players"
+    }
+  },
+  "accountDelete": {
+    "title": "Delete account",
+    "subtitle": "Permanently delete your Beatra account and everything we hold about you.",
+    "openButton": "Delete my account",
+    "modalTitle": "Delete your Beatra account?",
+    "modalSubtitle": "Please read carefully. Deletion happens immediately and cannot be undone.",
+    "keep": "Keep my account",
+    "confirmButton": "Permanently delete my account",
+    "deleting": "Deleting…",
+    "loadError": "We couldn't check your account. Please try again.",
+    "deleteError": "Something went wrong while deleting your account. Please try again.",
+    "blockedIntro": "You still have a subscription that can renew. Cancel it first so you're never charged after your account is gone, then come back here.",
+    "blockerPersonal": "Your personal Premium subscription",
+    "blockerGuild": "Server Premium for {name}",
+    "blockerCustomBot": "Your Custom Bot subscription",
+    "blockerPaypal": "Billed through PayPal. You can cancel it on the subscription management page.",
+    "blockerDiscord": "Billed through Discord. Cancel it in Discord's subscription settings.",
+    "deletedTitle": "What will be deleted",
+    "itemListening": "Your listening history from every server and the web player, along with your stats, rankings and badges",
+    "itemProfile": "Your profile, profile views and saved Discord profile details",
+    "itemPlaylists": "Your playlists and summaries, plus your likes and saves on other people's playlists",
+    "itemSettings": "Your privacy, language and other preferences",
+    "itemEmails": "Your email addresses, survey answers and email history",
+    "itemSessions": "Your sessions on every device — you'll be signed out right away",
+    "retainedTitle": "What we keep:",
+    "retainedBody": "invoices and payment records, because tax law requires it. They're used for nothing else, and you won't receive marketing emails from us.",
+    "confirm": {
+      "permanent": "I understand my account and data will be permanently deleted and can't be recovered.",
+      "voluntary": "I'm deleting my account of my own free will; Beatra did not ask or require me to.",
+      "retained": "I understand that invoices and payment records are kept as required by law."
+    }
+  },
+  "privacyData": "Privacy & data",
+  "privacyDataHint": "Who sees your profile, a copy of your data, deleting your account",
+  "privacyVisibility": "What others can see",
+  "privacyAllPublic": "Show everything",
+  "privacyAllPrivate": "Hide everything",
+  "privacySaveFailed": "Couldn't save that. Try again.",
+  "viewMyProfile": "View my profile",
+  "open": "Open",
+  "exportTitle": "Download your data",
+  "exportHint": "We'll email you a file with everything Beatra keeps about you.",
+  "exportButton": "Email me a copy",
+  "exportSent": "On its way to {email}.",
+  "exportFailed": "We couldn't send it. Try again later.",
+  "exportCooldown": "You just asked for one. Try again in {minutes} min.",
+  "exportNoEmail": "There's no email address on your account to send it to.",
+  "deleteNameLabel": "To confirm, type your username: {name}",
+  "deleteNameMismatch": "That isn't your username.",
+  "deleteReauth": "For your safety, sign in once more in your browser, then press delete again.",
+  "deleteReauthButton": "Sign in again",
+  "accountDeleted": "Your account has been deleted.",
+  "tooManyTries": "Too many tries. Wait a while and try again.",
+  "profileLabel": "Profile",
+  "profilePrivate": "This profile is private.",
+  "profilePrivateOwn": "Your profile is private: only you see this.",
+  "profileEmpty": "Nothing to show here yet.",
+  "profileTopArtists": "Top artists this month",
+  "profileTopTracks": "Top songs this month",
+  "userNotFound": "We couldn't find this person."
 }

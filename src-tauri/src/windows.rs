@@ -12,12 +12,50 @@ use crate::controls::show_main;
 use crate::error::{AppError, AppResult};
 use crate::AppState;
 
+/// The app's own pages (and the blank frames they make); nothing else may load
+/// in its windows.
+pub fn is_app_url(url: &url::Url) -> bool {
+    match url.scheme() {
+        "tauri" => url.host_str() == Some("localhost"),
+        "http" | "https" if url.host_str() == Some("tauri.localhost") => true,
+        "about" => matches!(url.path(), "blank" | "srcdoc"),
+        "http" if cfg!(debug_assertions) => url.host_str() == Some("127.0.0.1") && url.port() == Some(1420),
+        _ => false,
+    }
+}
+
+/// Mica (and Acrylic that keeps up while dragging) exist from Windows 11 on.
+#[cfg(target_os = "windows")]
+fn windows_11() -> bool {
+    windows_version::OsVersion::current().build >= 22000
+}
+
+/// What a window shows behind the page where there is no glass.
+#[cfg(not(target_os = "macos"))]
+const SOLID: tauri::window::Color = tauri::window::Color(28, 28, 30, 255);
+
+/// 1280×820, or less on a small screen, so the title bar never starts off-screen.
+fn main_size(app: &AppHandle) -> (f64, f64) {
+    let (mut w, mut h) = (1280.0, 820.0);
+    if let Ok(Some(monitor)) = app.primary_monitor() {
+        let area = monitor.work_area();
+        let scale = monitor.scale_factor().max(1.0);
+        w = f64::min(w, area.size.width as f64 / scale * 0.92);
+        h = f64::min(h, area.size.height as f64 / scale * 0.92);
+    }
+    (w.max(720.0), h.max(520.0))
+}
+
 pub fn create_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
+    let (width, height) = main_size(app);
     let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
         .title("Beatra")
-        .inner_size(1280.0, 820.0)
+        .inner_size(width, height)
         .min_inner_size(720.0, 520.0)
-        .center();
+        .center()
+        // The design is dark; light system themes must not turn the glass light.
+        .theme(Some(tauri::Theme::Dark))
+        .on_navigation(is_app_url);
 
     #[cfg(target_os = "macos")]
     let builder = {
@@ -39,14 +77,21 @@ pub fn create_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     let builder = {
         use tauri::utils::config::WindowEffectsConfig;
         use tauri::window::Effect;
-        builder.decorations(false).transparent(true).effects(WindowEffectsConfig {
-            effects: vec![Effect::Mica],
-            ..Default::default()
-        })
+        let builder = builder.decorations(false);
+        if windows_11() {
+            builder.transparent(true).effects(WindowEffectsConfig {
+                effects: vec![Effect::Mica],
+                ..Default::default()
+            })
+        } else {
+            // Windows 10 has no Mica: a solid window, without the white edge
+            // it draws around frameless windows that have a shadow.
+            builder.background_color(SOLID).shadow(false)
+        }
     };
 
     #[cfg(target_os = "linux")]
-    let builder = builder.decorations(false);
+    let builder = builder.decorations(false).background_color(SOLID);
 
     builder.build()
 }
@@ -126,7 +171,9 @@ pub fn toggle_mini(app: &AppHandle) -> AppResult<()> {
         .decorations(false)
         .always_on_top(on_top)
         .skip_taskbar(true)
-        .visible(false);
+        .visible(false)
+        .theme(Some(tauri::Theme::Dark))
+        .on_navigation(is_app_url);
 
     #[cfg(target_os = "macos")]
     let builder = {
@@ -143,11 +190,17 @@ pub fn toggle_mini(app: &AppHandle) -> AppResult<()> {
     let builder = {
         use tauri::utils::config::WindowEffectsConfig;
         use tauri::window::Effect;
-        builder.transparent(true).effects(WindowEffectsConfig {
-            effects: vec![Effect::Acrylic],
-            ..Default::default()
-        })
+        if windows_11() {
+            builder.transparent(true).effects(WindowEffectsConfig {
+                effects: vec![Effect::Mica],
+                ..Default::default()
+            })
+        } else {
+            builder.background_color(SOLID).shadow(false)
+        }
     };
+    #[cfg(target_os = "linux")]
+    let builder = builder.background_color(SOLID);
 
     let mini = builder.build()?;
     place_mini(app, &mini);
@@ -267,7 +320,8 @@ pub fn player_command(app: AppHandle, window: tauri::Window, action: String, val
     if window.label() != "mini" {
         return Err(AppError::Forbidden);
     }
-    const ALLOWED: &[&str] = &["toggle", "play", "pause", "next", "previous", "seek", "like"];
+    // "sync": the mini player just opened and asks for the current state.
+    const ALLOWED: &[&str] = &["toggle", "play", "pause", "next", "previous", "seek", "like", "sync"];
     if !ALLOWED.contains(&action.as_str()) {
         return Err(AppError::InvalidInput);
     }

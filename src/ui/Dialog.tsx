@@ -1,0 +1,211 @@
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import { createStore, useStore } from "../lib/store"
+import { useT } from "../lib/i18n"
+import { api, isPlaylistLimit } from "../lib/api"
+import { navigate, toast } from "../lib/app"
+import { showPremium } from "../lib/plan"
+import type { PlaylistSummary, Track } from "../lib/types"
+import { loadMyPlaylists } from "./ui"
+import { Switch, usePresence } from "./common"
+
+/** A centred sheet over a dimmed window. Escape or a click outside closes it. */
+export function Dialog({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: ReactNode }) {
+  const { mounted, shown } = usePresence(open, 220)
+  const box = useRef<HTMLDivElement>(null)
+  // The latest onClose, without re-running the effect below (it changes on
+  // every render of the caller, and re-running would move the focus).
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+  useEffect(() => {
+    if (!open) return
+    const before = document.activeElement as HTMLElement | null
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeRef.current()
+      // Keep Tab inside the dialog.
+      if (e.key === "Tab" && box.current) {
+        const items = [...box.current.querySelectorAll<HTMLElement>("input, textarea, select, button:not([disabled]), [tabindex]:not([tabindex='-1'])")]
+        if (!items.length) return
+        const first = items[0]
+        const last = items[items.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    // Focus the first field (or the main button) once, when it opens.
+    const first = box.current?.querySelector<HTMLElement>("input, textarea, button.primary")
+    first?.focus()
+    return () => {
+      window.removeEventListener("keydown", onKey)
+      // Give the focus back to what had it.
+      before?.focus?.()
+    }
+  }, [open])
+  if (!mounted) return null
+  return (
+    <div className={`dialog-backdrop ${shown ? "open" : ""}`} onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={box} className="dialog" role="dialog" aria-modal="true" aria-label={title}>
+        <h2>{title}</h2>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+// ── Create / edit a playlist ────────────────────────────────────────────────
+
+interface PlaylistDialogState {
+  mode: "create" | "edit"
+  id?: string
+  name: string
+  description: string
+  isPublic: boolean
+  /** Added right after creating (from a song's "Add to playlist" menu). */
+  addTrack?: Track
+}
+
+export const playlistDialogStore = createStore<PlaylistDialogState | null>(null)
+
+export function openCreatePlaylist(addTrack?: Track) {
+  playlistDialogStore.set({ mode: "create", name: "", description: "", isPublic: false, addTrack })
+}
+
+export function openEditPlaylist(p: { id: string; name: string; description: string; isPublic: boolean }) {
+  playlistDialogStore.set({ mode: "edit", id: p.id, name: p.name, description: p.description, isPublic: p.isPublic })
+}
+
+export function PlaylistDialog() {
+  const t = useT()
+  const state = useStore(playlistDialogStore)
+  const [name, setName] = useState("")
+  const [description, setDescription] = useState("")
+  const [isPublic, setPublic] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const last = useRef(state)
+  if (state) last.current = state
+  const view = state ?? last.current
+
+  useEffect(() => {
+    if (!state) return
+    setName(state.name)
+    setDescription(state.description)
+    setPublic(state.isPublic)
+    setBusy(false)
+  }, [state])
+
+  const close = () => playlistDialogStore.set(null)
+  const valid = name.trim().length > 0 && name.trim().length <= 100
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!state || !valid || busy) return
+    setBusy(true)
+    try {
+      if (state.mode === "create") {
+        const created: PlaylistSummary = await api.createPlaylist(name, isPublic, description)
+        const added = state.addTrack ? await api.addToPlaylist(created.id, state.addTrack).then(() => true, () => false) : false
+        toast(added ? t.addedToPlaylist.replace("{name}", created.name) : t.playlistCreated)
+        close()
+        void loadMyPlaylists()
+        if (!state.addTrack) navigate({ name: "playlist", id: created.id })
+      } else if (state.id) {
+        await api.updatePlaylist(state.id, { name, description, isPublic })
+        toast(t.playlistSaved)
+        close()
+        void loadMyPlaylists()
+      }
+    } catch (err) {
+      setBusy(false)
+      if (isPlaylistLimit(err)) {
+        close()
+        toast(t.playlistLimitReached)
+        if (showPremium()) navigate({ name: "premium" })
+      } else {
+        toast(t.somethingWrong)
+      }
+    }
+  }
+
+  return (
+    <Dialog open={!!state} title={view?.mode === "edit" ? t.editPlaylist : t.newPlaylist} onClose={close}>
+      <form className="dialog-form" onSubmit={submit}>
+        <label className="field">
+          <span>{t.playlistName}</span>
+          <input value={name} maxLength={100} placeholder={t.playlistNamePlaceholder} onChange={(e) => setName(e.target.value)} />
+        </label>
+        <label className="field">
+          <span>{t.playlistDescription}</span>
+          <textarea value={description} maxLength={300} rows={3} onChange={(e) => setDescription(e.target.value)} />
+        </label>
+        <div className="field row">
+          <div>
+            <div>{t.publicPlaylist}</div>
+            <div className="s-hint">{t.publicPlaylistHint}</div>
+          </div>
+          <Switch label={t.publicPlaylist} on={isPublic} onChange={setPublic} />
+        </div>
+        <div className="dialog-actions">
+          <button type="button" className="btn" onClick={close}>
+            {t.cancel}
+          </button>
+          <button type="submit" className="btn primary" disabled={!valid || busy}>
+            {busy ? <span className="spinner small" /> : view?.mode === "edit" ? t.save : t.create}
+          </button>
+        </div>
+      </form>
+    </Dialog>
+  )
+}
+
+// ── Confirm ────────────────────────────────────────────────────────────────
+
+interface ConfirmState {
+  title: string
+  text: string
+  action: string
+  danger?: boolean
+  onConfirm: () => Promise<void> | void
+}
+
+export const confirmStore = createStore<ConfirmState | null>(null)
+
+export function ConfirmDialog() {
+  const t = useT()
+  const state = useStore(confirmStore)
+  const last = useRef(state)
+  if (state) last.current = state
+  const view = state ?? last.current
+  const [busy, setBusy] = useState(false)
+  useEffect(() => setBusy(false), [state])
+  const close = () => confirmStore.set(null)
+  return (
+    <Dialog open={!!state} title={view?.title ?? ""} onClose={close}>
+      <p className="dialog-text">{view?.text}</p>
+      <div className="dialog-actions">
+        <button className="btn" onClick={close}>
+          {t.cancel}
+        </button>
+        <button
+          className={`btn primary ${view?.danger ? "danger-fill" : ""}`}
+          disabled={busy}
+          onClick={async () => {
+            if (!state) return
+            setBusy(true)
+            try {
+              await state.onConfirm()
+            } finally {
+              close()
+            }
+          }}
+        >
+          {view?.action}
+        </button>
+      </div>
+    </Dialog>
+  )
+}

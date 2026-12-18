@@ -177,6 +177,12 @@ export class AudioEngine {
     return this.current.el.paused
   }
 
+  /** The active deck's element state (development diagnostics). */
+  get debugState() {
+    const el = this.current.el
+    return `net=${el.networkState} ready=${el.readyState} src=${el.currentSrc || el.src || "-"} ctx=${this.ctx?.state ?? "none"}`
+  }
+
   /** Seconds of the active song that are buffered ahead of the playhead. */
   get bufferedAhead() {
     const el = this.current.el
@@ -308,8 +314,14 @@ export class AudioEngine {
     this.preamp!.gain.setTargetAtTime(db(eqPreampDb(this.eqEnabled, this.eqBands)), now, 0.03)
   }
 
-  /** opus (WebM) where the web view can decode it, otherwise AAC (MP4). */
+  /**
+   * opus (WebM) where the web view plays it well, otherwise AAC (MP4). On macOS
+   * the web view (WebKit) says it can play WebM, but reading a WebM file as it
+   * downloads it misjudges the length and stops after a few seconds; AAC goes
+   * through the system's own player there and plays to the end.
+   */
   static preferredCodec(): "opus" | "aac" {
+    if (/Macintosh|Mac OS X/.test(navigator.userAgent)) return "aac"
     const probe = document.createElement("audio")
     return probe.canPlayType('audio/webm; codecs="opus"') ? "opus" : "aac"
   }

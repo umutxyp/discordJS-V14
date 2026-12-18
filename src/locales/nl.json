@@ -191,5 +191,159 @@
   "adLabel": "Reclame",
   "adPlaying": "Je muziek gaat verder na deze korte reclame",
   "adUpsell": "Luister zonder reclame met Premium",
-  "adThanks": "Reclame houdt Beatra gratis"
+  "adThanks": "Reclame houdt Beatra gratis",
+  "newPlaylist": "Nieuwe afspeellijst",
+  "playlistName": "Naam",
+  "playlistNamePlaceholder": "Mijn afspeellijst",
+  "playlistDescription": "Beschrijving",
+  "publicPlaylist": "Openbaar",
+  "publicPlaylistHint": "Iedereen met de link kan hem bekijken en afspelen.",
+  "create": "Maken",
+  "save": "Opslaan",
+  "edit": "Bewerken",
+  "delete": "Verwijderen",
+  "editPlaylist": "Afspeellijst bewerken",
+  "deletePlaylist": "Afspeellijst verwijderen",
+  "deletePlaylistConfirm": "‘{name}’ wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
+  "playlistCreated": "Afspeellijst gemaakt",
+  "playlistSaved": "Wijzigingen opgeslagen",
+  "playlistDeleted": "Afspeellijst verwijderd",
+  "playlistLimitReached": "Je hebt de afspeellijstlimiet van je abonnement bereikt",
+  "playlistsEmptyNew": "Je hebt nog geen afspeellijsten. Maak je eerste.",
+  "removeFromPlaylist": "Verwijderen uit deze afspeellijst",
+  "removedFromPlaylist": "Verwijderd uit de afspeellijst",
+  "alreadyInPlaylist": "Dit nummer staat al in de afspeellijst",
+  "topResult": "Topresultaat",
+  "artists": "Artiesten",
+  "moreSongs": "Meer nummers",
+  "artistLabel": "Artiest",
+  "songLabel": "Nummer",
+  "playlistLabel": "Afspeellijst",
+  "popularSongs": "Populair",
+  "showMore": "Meer weergeven",
+  "showLess": "Minder weergeven",
+  "similarArtists": "Fans vinden ook leuk",
+  "featuredIn": "Te horen in",
+  "listenerCount": {
+    "one": "{count} luisteraar",
+    "other": "{count} luisteraars"
+  },
+  "yourMixes": "Jouw mixen",
+  "madeForYouLabel": "Gemaakt voor jou",
+  "mixDaily": "Daily Mix {n}",
+  "mixDiscover": "Ontdekken",
+  "mixRepeat": "On Repeat",
+  "mixThrowback": "Terugblik",
+  "mixEnergy": "Energieboost",
+  "mixChill": "Chill",
+  "mixArtist": "{artist} Mix",
+  "mixWith": "{artists} en meer",
+  "mixGone": "Deze mix is vernieuwd. De mixen van vandaag staan op Home.",
+  "privacyKeys": {
+    "profilePublic": {
+      "label": "Openbaar profiel",
+      "hint": "Sta anderen toe uw profiel te bekijken"
+    },
+    "showLeaderboardPresence": {
+      "label": "Tonen in ranglijsten",
+      "hint": "Verschijn in openbare ranglijsten en rankings"
+    },
+    "showListeningHistory": {
+      "label": "Luistergeschiedenis delen",
+      "hint": "Toon wat u momenteel luistert"
+    },
+    "showServers": {
+      "label": "Servers weergeven",
+      "hint": "Toon de servers waarvan u lid bent"
+    },
+    "showHabits": {
+      "label": "Muziekgewoontes delen",
+      "hint": "Toon uw muziekvoorkeuren en gewoontes"
+    },
+    "showTopTracks": {
+      "label": "Top nummers weergeven",
+      "hint": "Toon uw meest gespeelde nummers"
+    },
+    "showTopArtists": {
+      "label": "Top artiesten weergeven",
+      "hint": "Toon uw meest beluisterde artiesten"
+    },
+    "showRecommendations": {
+      "label": "Aanbevelingen delen",
+      "hint": "Sta anderen toe uw aanbevelingen te zien"
+    },
+    "showSummaryPresence": {
+      "label": "Samenvatting weergeven",
+      "hint": "Toon uw jaarlijkse muziekoverzicht"
+    },
+    "notifyOnChange": {
+      "label": "Melden bij wijzigingen",
+      "hint": "Ontvang meldingen wanneer privacyinstellingen veranderen"
+    },
+    "showQuizStats": {
+      "label": "Muziekquiz-statistieken tonen",
+      "hint": "Je quizspellen, punten en reeks bij het Nummer van de dag op je profiel, en je plek onder de beste quizspelers van een server"
+    }
+  },
+  "accountDelete": {
+    "title": "Account verwijderen",
+    "subtitle": "Verwijder uw Beatra-account en alles wat wij over u bewaren permanent.",
+    "openButton": "Mijn account verwijderen",
+    "modalTitle": "Uw Beatra-account verwijderen?",
+    "modalSubtitle": "Lees dit zorgvuldig. Verwijderen gebeurt direct en kan niet ongedaan worden gemaakt.",
+    "keep": "Account behouden",
+    "confirmButton": "Mijn account permanent verwijderen",
+    "deleting": "Bezig met verwijderen…",
+    "loadError": "We konden uw account niet controleren. Probeer het opnieuw.",
+    "deleteError": "Er ging iets mis bij het verwijderen van uw account. Probeer het opnieuw.",
+    "blockedIntro": "U heeft nog een abonnement dat kan worden verlengd. Zeg het eerst op, zodat u na het verwijderen van uw account niets meer betaalt, en kom daarna hier terug.",
+    "blockerPersonal": "Uw persoonlijke Premium-abonnement",
+    "blockerGuild": "Server-Premium voor {name}",
+    "blockerCustomBot": "Uw Custom Bot-abonnement",
+    "blockerPaypal": "Gefactureerd via PayPal. U kunt het opzeggen op de pagina voor abonnementsbeheer.",
+    "blockerDiscord": "Gefactureerd via Discord. Zeg het op in de abonnementsinstellingen van Discord.",
+    "deletedTitle": "Wat wordt verwijderd",
+    "itemListening": "Uw luistergeschiedenis van alle servers en de webplayer, samen met uw statistieken, ranglijsten en badges",
+    "itemProfile": "Uw profiel, profielweergaven en opgeslagen Discord-profielgegevens",
+    "itemPlaylists": "Uw playlists en overzichten, plus uw likes en opgeslagen items bij playlists van anderen",
+    "itemSettings": "Uw privacy-, taal- en andere voorkeuren",
+    "itemEmails": "Uw e-mailadressen, enquêteantwoorden en e-mailgeschiedenis",
+    "itemSessions": "Uw sessies op alle apparaten — u wordt direct uitgelogd",
+    "retainedTitle": "Wat we bewaren:",
+    "retainedBody": "facturen en betalingsgegevens, omdat de belastingwetgeving dat vereist. Ze worden nergens anders voor gebruikt en u ontvangt geen marketingmails van ons.",
+    "confirm": {
+      "permanent": "Ik begrijp dat mijn account en gegevens permanent worden verwijderd en niet kunnen worden hersteld.",
+      "voluntary": "Ik verwijder mijn account uit eigen beweging; Beatra heeft mij dit niet gevraagd of opgelegd.",
+      "retained": "Ik begrijp dat facturen en betalingsgegevens worden bewaard zoals de wet vereist."
+    }
+  },
+  "artistNotFound": "We konden deze artiest niet vinden.",
+  "privacyData": "Privacy en gegevens",
+  "privacyDataHint": "Wie je profiel ziet, een kopie van je gegevens, je account verwijderen",
+  "privacyVisibility": "Wat anderen kunnen zien",
+  "privacyAllPublic": "Alles tonen",
+  "privacyAllPrivate": "Alles verbergen",
+  "privacySaveFailed": "Opslaan is niet gelukt. Probeer het opnieuw.",
+  "viewMyProfile": "Mijn profiel bekijken",
+  "open": "Openen",
+  "exportTitle": "Je gegevens downloaden",
+  "exportHint": "We mailen je een bestand met alles wat Beatra over je bewaart.",
+  "exportButton": "Mail me een kopie",
+  "exportSent": "Onderweg naar {email}.",
+  "exportFailed": "Versturen is niet gelukt. Probeer het later opnieuw.",
+  "exportCooldown": "Je hebt er net een aangevraagd. Probeer het over {minutes} min. opnieuw.",
+  "exportNoEmail": "Er staat geen e-mailadres op je account om het naartoe te sturen.",
+  "deleteNameLabel": "Typ ter bevestiging je gebruikersnaam: {name}",
+  "deleteNameMismatch": "Dat is niet je gebruikersnaam.",
+  "deleteReauth": "Log voor je veiligheid nog één keer in via je browser en klik daarna opnieuw op Verwijderen.",
+  "deleteReauthButton": "Opnieuw inloggen",
+  "accountDeleted": "Je account is verwijderd.",
+  "tooManyTries": "Te veel pogingen. Wacht even en probeer het opnieuw.",
+  "profileLabel": "Profiel",
+  "profilePrivate": "Dit profiel is privé.",
+  "profilePrivateOwn": "Je profiel is privé: alleen jij ziet dit.",
+  "profileEmpty": "Hier is nog niets te zien.",
+  "profileTopArtists": "Topartiesten deze maand",
+  "profileTopTracks": "Topnummers deze maand",
+  "userNotFound": "We konden deze persoon niet vinden."
 }

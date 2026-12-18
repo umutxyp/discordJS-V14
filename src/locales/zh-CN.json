@@ -190,5 +190,158 @@
   "adLabel": "广告",
   "adPlaying": "短暂广告后，音乐将继续播放",
   "adUpsell": "开通 Premium，畅听无广告",
-  "adThanks": "广告让 Beatra 保持免费"
+  "adThanks": "广告让 Beatra 保持免费",
+  "newPlaylist": "新建歌单",
+  "playlistName": "名称",
+  "playlistNamePlaceholder": "我的歌单",
+  "playlistDescription": "简介",
+  "publicPlaylist": "公开",
+  "publicPlaylistHint": "任何拿到链接的人都能查看和播放。",
+  "create": "创建",
+  "save": "保存",
+  "edit": "编辑",
+  "delete": "删除",
+  "editPlaylist": "编辑歌单",
+  "deletePlaylist": "删除歌单",
+  "deletePlaylistConfirm": "“{name}”将被永久删除，且无法恢复。",
+  "playlistCreated": "歌单已创建",
+  "playlistSaved": "更改已保存",
+  "playlistDeleted": "歌单已删除",
+  "playlistLimitReached": "你已达到当前套餐的歌单数量上限",
+  "playlistsEmptyNew": "你还没有歌单。来创建第一个吧。",
+  "removeFromPlaylist": "从此歌单中移除",
+  "removedFromPlaylist": "已从歌单中移除",
+  "alreadyInPlaylist": "这首歌已在歌单中",
+  "topResult": "最佳结果",
+  "artists": "艺人",
+  "moreSongs": "更多歌曲",
+  "artistLabel": "艺人",
+  "songLabel": "歌曲",
+  "playlistLabel": "歌单",
+  "popularSongs": "热门",
+  "showMore": "显示更多",
+  "showLess": "收起",
+  "similarArtists": "粉丝也喜欢",
+  "featuredIn": "收录于",
+  "listenerCount": {
+    "other": "{count} 位听众"
+  },
+  "yourMixes": "你的专属 Mix",
+  "madeForYouLabel": "为你打造",
+  "mixDaily": "Daily Mix {n}",
+  "mixDiscover": "发现",
+  "mixRepeat": "循环最爱",
+  "mixThrowback": "怀旧时光",
+  "mixEnergy": "能量满满",
+  "mixChill": "放松",
+  "mixArtist": "{artist} Mix",
+  "mixWith": "{artists} 等",
+  "mixGone": "这个 Mix 已更新。今天的 Mix 在首页。",
+  "privacyKeys": {
+    "profilePublic": {
+      "label": "公开个人资料",
+      "hint": "允许其他人查看您的个人资料"
+    },
+    "showLeaderboardPresence": {
+      "label": "在排行榜中显示",
+      "hint": "在公共排行榜和排名中出现"
+    },
+    "showListeningHistory": {
+      "label": "分享收听历史",
+      "hint": "显示您当前正在收听的内容"
+    },
+    "showServers": {
+      "label": "显示服务器",
+      "hint": "显示您是其中成员的服务器"
+    },
+    "showHabits": {
+      "label": "分享音乐习惯",
+      "hint": "显示您的音乐偏好和习惯"
+    },
+    "showTopTracks": {
+      "label": "显示TOP歌曲",
+      "hint": "显示您最常播放的歌曲"
+    },
+    "showTopArtists": {
+      "label": "显示TOP艺术家",
+      "hint": "显示您最常听的艺术家"
+    },
+    "showRecommendations": {
+      "label": "分享推荐",
+      "hint": "允许他人查看您的推荐"
+    },
+    "showSummaryPresence": {
+      "label": "显示总结",
+      "hint": "显示您的年度音乐总结"
+    },
+    "notifyOnChange": {
+      "label": "变更时通知",
+      "hint": "隐私设置更改时接收通知"
+    },
+    "showQuizStats": {
+      "label": "显示音乐猜歌统计",
+      "hint": "在你的个人资料中显示猜歌局数、积分和每日一曲连续天数，以及你在服务器猜歌高手中的排名"
+    }
+  },
+  "accountDelete": {
+    "title": "删除账户",
+    "subtitle": "永久删除您的 Beatra 账户以及我们保存的所有关于您的数据。",
+    "openButton": "删除我的账户",
+    "modalTitle": "要删除您的 Beatra 账户吗？",
+    "modalSubtitle": "请仔细阅读。删除会立即执行，且无法撤销。",
+    "keep": "保留我的账户",
+    "confirmButton": "永久删除我的账户",
+    "deleting": "正在删除…",
+    "loadError": "无法检查您的账户，请重试。",
+    "deleteError": "删除账户时出现问题，请重试。",
+    "blockedIntro": "您仍有可能自动续订的订阅。请先取消订阅，以免账户删除后继续扣费，然后再回到这里。",
+    "blockerPersonal": "您的个人 Premium 订阅",
+    "blockerGuild": "服务器 {name} 的 Premium",
+    "blockerCustomBot": "您的 Custom Bot 订阅",
+    "blockerPaypal": "通过 PayPal 计费。您可以在订阅管理页面取消。",
+    "blockerDiscord": "通过 Discord 计费。请在 Discord 的订阅设置中取消。",
+    "deletedTitle": "将被删除的内容",
+    "itemListening": "您在所有服务器和网页播放器中的收听记录，以及您的统计数据、排名和徽章",
+    "itemProfile": "您的个人资料、资料浏览量以及已保存的 Discord 资料信息",
+    "itemPlaylists": "您的播放列表和总结，以及您对他人播放列表的点赞和收藏",
+    "itemSettings": "您的隐私、语言及其他偏好设置",
+    "itemEmails": "您的电子邮件地址、问卷回答和邮件记录",
+    "itemSessions": "您在所有设备上的会话——您将立即退出登录",
+    "retainedTitle": "我们保留的内容：",
+    "retainedBody": "发票和付款记录，因为税法要求保留。这些记录不会用于任何其他用途，您也不会再收到我们的营销邮件。",
+    "confirm": {
+      "permanent": "我了解我的账户和数据将被永久删除，且无法恢复。",
+      "voluntary": "我是出于个人意愿删除账户的；Beatra 并未要求或强制我这样做。",
+      "retained": "我了解发票和付款记录将依法保留。"
+    }
+  },
+  "artistNotFound": "找不到这位艺人。",
+  "privacyData": "隐私与数据",
+  "privacyDataHint": "谁能看到你的个人资料、获取数据副本、删除账户",
+  "privacyVisibility": "他人可见的内容",
+  "privacyAllPublic": "全部显示",
+  "privacyAllPrivate": "全部隐藏",
+  "privacySaveFailed": "保存失败，请重试。",
+  "viewMyProfile": "查看我的个人资料",
+  "open": "打开",
+  "exportTitle": "下载你的数据",
+  "exportHint": "我们会通过电子邮件发给你一个文件，包含 Beatra 保存的所有关于你的数据。",
+  "exportButton": "通过邮件发送副本",
+  "exportSent": "正在发送至 {email}。",
+  "exportFailed": "发送失败，请稍后重试。",
+  "exportCooldown": "你刚刚已申请过，请在 {minutes} 分钟后重试。",
+  "exportNoEmail": "你的账户没有可接收的电子邮件地址。",
+  "deleteNameLabel": "请输入你的用户名以确认：{name}",
+  "deleteNameMismatch": "用户名不正确。",
+  "deleteReauth": "为了你的安全，请在浏览器中重新登录一次，然后再次点击删除。",
+  "deleteReauthButton": "重新登录",
+  "accountDeleted": "你的账户已删除。",
+  "tooManyTries": "尝试次数过多，请稍后再试。",
+  "profileLabel": "个人资料",
+  "profilePrivate": "此个人资料未公开。",
+  "profilePrivateOwn": "你的个人资料未公开：只有你能看到。",
+  "profileEmpty": "这里暂时没有内容。",
+  "profileTopArtists": "本月热门艺人",
+  "profileTopTracks": "本月热门歌曲",
+  "userNotFound": "找不到此用户。"
 }

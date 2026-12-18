@@ -12,7 +12,7 @@ body,
   height: 100%;
   overflow: hidden;
   background: transparent;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", "Inter", system-ui, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   color: rgba(255, 255, 255, 0.94);
   -webkit-font-smoothing: antialiased;
   user-select: none;
@@ -153,4 +153,14 @@ html[data-platform="linux"] .mini {
   background: #fff;
   border-radius: 0 2px 2px 0;
   transition: width 0.25s linear;
+}
+
+/* Without glass the window is a plain rectangle: square on Linux, and the 8px
+   corners Windows 11 gives frameless windows. */
+html[data-platform="linux"] .mini {
+  border-radius: 0;
+  border: 0;
+}
+html[data-platform="windows"] .mini {
+  border-radius: 8px;
 }

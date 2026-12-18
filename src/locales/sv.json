@@ -191,5 +191,159 @@
   "adLabel": "Reklam",
   "adPlaying": "Din musik fortsätter efter den här korta reklamen",
   "adUpsell": "Lyssna utan reklam med Premium",
-  "adThanks": "Reklamen håller Beatra gratis"
+  "adThanks": "Reklamen håller Beatra gratis",
+  "newPlaylist": "Ny spellista",
+  "playlistName": "Namn",
+  "playlistNamePlaceholder": "Min spellista",
+  "playlistDescription": "Beskrivning",
+  "publicPlaylist": "Offentlig",
+  "publicPlaylistHint": "Alla med länken kan se och spela den.",
+  "create": "Skapa",
+  "save": "Spara",
+  "edit": "Redigera",
+  "delete": "Ta bort",
+  "editPlaylist": "Redigera spellista",
+  "deletePlaylist": "Ta bort spellista",
+  "deletePlaylistConfirm": "”{name}” tas bort för gott. Det går inte att ångra.",
+  "playlistCreated": "Spellistan har skapats",
+  "playlistSaved": "Ändringarna har sparats",
+  "playlistDeleted": "Spellistan har tagits bort",
+  "playlistLimitReached": "Du har nått din plans gräns för spellistor",
+  "playlistsEmptyNew": "Du har inga spellistor än. Skapa din första.",
+  "removeFromPlaylist": "Ta bort från den här spellistan",
+  "removedFromPlaylist": "Borttagen från spellistan",
+  "alreadyInPlaylist": "Låten finns redan i spellistan",
+  "topResult": "Toppresultat",
+  "artists": "Artister",
+  "moreSongs": "Fler låtar",
+  "artistLabel": "Artist",
+  "songLabel": "Låt",
+  "playlistLabel": "Spellista",
+  "popularSongs": "Populära",
+  "showMore": "Visa mer",
+  "showLess": "Visa mindre",
+  "similarArtists": "Fans gillar också",
+  "featuredIn": "Finns med i",
+  "listenerCount": {
+    "one": "{count} lyssnare",
+    "other": "{count} lyssnare"
+  },
+  "yourMixes": "Dina mixar",
+  "madeForYouLabel": "Skapad för dig",
+  "mixDaily": "Daily Mix {n}",
+  "mixDiscover": "Upptäck",
+  "mixRepeat": "On Repeat",
+  "mixThrowback": "Tillbakablick",
+  "mixEnergy": "Energikick",
+  "mixChill": "Chill",
+  "mixArtist": "{artist} Mix",
+  "mixWith": "{artists} med flera",
+  "mixGone": "Den här mixen har förnyats. Dagens mixar hittar du på Hem.",
+  "privacyKeys": {
+    "profilePublic": {
+      "label": "Offentlig profil",
+      "hint": "Tillåt andra att se din profil"
+    },
+    "showLeaderboardPresence": {
+      "label": "Visa i rankingar",
+      "hint": "Visas i offentliga rankningar och toplistor"
+    },
+    "showListeningHistory": {
+      "label": "Dela lyssningshistorik",
+      "hint": "Visa vad du lyssnar på just nu"
+    },
+    "showServers": {
+      "label": "Visa servrar",
+      "hint": "Visa servrar du är medlem i"
+    },
+    "showHabits": {
+      "label": "Dela musikvanor",
+      "hint": "Visa dina musikpreferenser och vanor"
+    },
+    "showTopTracks": {
+      "label": "Visa toppspår",
+      "hint": "Visa dina mest spelade spår"
+    },
+    "showTopArtists": {
+      "label": "Visa toppkonstnärer",
+      "hint": "Visa dina mest lyssnade artister"
+    },
+    "showRecommendations": {
+      "label": "Dela rekommendationer",
+      "hint": "Tillåt andra att se dina rekommendationer"
+    },
+    "showSummaryPresence": {
+      "label": "Visa Sammanfattning",
+      "hint": "Visa din årliga musiksammanfattning"
+    },
+    "notifyOnChange": {
+      "label": "Meddela vid ändringar",
+      "hint": "Få meddelanden när sekretessinställningar ändras"
+    },
+    "showQuizStats": {
+      "label": "Visa statistik för Musikquiz",
+      "hint": "Dina quizspel, poäng och din svit i Dagens låt på profilen, samt din plats bland en servers bästa quizspelare"
+    }
+  },
+  "accountDelete": {
+    "title": "Radera konto",
+    "subtitle": "Radera ditt Beatra-konto och allt vi har sparat om dig permanent.",
+    "openButton": "Radera mitt konto",
+    "modalTitle": "Radera ditt Beatra-konto?",
+    "modalSubtitle": "Läs noga. Raderingen sker direkt och kan inte ångras.",
+    "keep": "Behåll mitt konto",
+    "confirmButton": "Radera mitt konto permanent",
+    "deleting": "Raderar…",
+    "loadError": "Vi kunde inte kontrollera ditt konto. Försök igen.",
+    "deleteError": "Något gick fel när ditt konto skulle raderas. Försök igen.",
+    "blockedIntro": "Du har fortfarande en prenumeration som kan förnyas. Säg upp den först så att du inte debiteras efter att kontot är borta, och kom sedan tillbaka hit.",
+    "blockerPersonal": "Din personliga Premium-prenumeration",
+    "blockerGuild": "Server-Premium för {name}",
+    "blockerCustomBot": "Din Custom Bot-prenumeration",
+    "blockerPaypal": "Faktureras via PayPal. Du kan säga upp den på sidan för prenumerationshantering.",
+    "blockerDiscord": "Faktureras via Discord. Säg upp den i Discords prenumerationsinställningar.",
+    "deletedTitle": "Det här raderas",
+    "itemListening": "Din lyssningshistorik från alla servrar och webbspelaren, tillsammans med din statistik, dina topplistor och märken",
+    "itemProfile": "Din profil, profilvisningar och sparade uppgifter från din Discord-profil",
+    "itemPlaylists": "Dina spellistor och sammanfattningar, samt dina gillanden och sparningar på andras spellistor",
+    "itemSettings": "Dina inställningar för integritet, språk och annat",
+    "itemEmails": "Dina e-postadresser, enkätsvar och din e-posthistorik",
+    "itemSessions": "Dina sessioner på alla enheter — du loggas ut direkt",
+    "retainedTitle": "Det här behåller vi:",
+    "retainedBody": "fakturor och betalningsuppgifter, eftersom skattelagstiftningen kräver det. De används inte till något annat och du får inga marknadsföringsmejl från oss.",
+    "confirm": {
+      "permanent": "Jag förstår att mitt konto och mina data raderas permanent och inte kan återställas.",
+      "voluntary": "Jag raderar mitt konto av egen fri vilja; Beatra har varken bett mig eller krävt det.",
+      "retained": "Jag förstår att fakturor och betalningsuppgifter sparas enligt lag."
+    }
+  },
+  "artistNotFound": "Vi kunde inte hitta den här artisten.",
+  "privacyData": "Integritet och data",
+  "privacyDataHint": "Vem som ser din profil, en kopia av din data, radera ditt konto",
+  "privacyVisibility": "Vad andra kan se",
+  "privacyAllPublic": "Visa allt",
+  "privacyAllPrivate": "Dölj allt",
+  "privacySaveFailed": "Det gick inte att spara. Försök igen.",
+  "viewMyProfile": "Visa min profil",
+  "open": "Öppna",
+  "exportTitle": "Ladda ner din data",
+  "exportHint": "Vi mejlar dig en fil med allt Beatra har sparat om dig.",
+  "exportButton": "Mejla mig en kopia",
+  "exportSent": "På väg till {email}.",
+  "exportFailed": "Vi kunde inte skicka den. Försök igen senare.",
+  "exportCooldown": "Du har nyss begärt en. Försök igen om {minutes} min.",
+  "exportNoEmail": "Det finns ingen e-postadress på ditt konto att skicka den till.",
+  "deleteNameLabel": "Bekräfta genom att skriva ditt användarnamn: {name}",
+  "deleteNameMismatch": "Det är inte ditt användarnamn.",
+  "deleteReauth": "Logga för säkerhets skull in en gång till i webbläsaren och klicka sedan på radera igen.",
+  "deleteReauthButton": "Logga in igen",
+  "accountDeleted": "Ditt konto har raderats.",
+  "tooManyTries": "För många försök. Vänta en stund och försök igen.",
+  "profileLabel": "Profil",
+  "profilePrivate": "Den här profilen är privat.",
+  "profilePrivateOwn": "Din profil är privat: bara du ser det här.",
+  "profileEmpty": "Här finns inget att visa än.",
+  "profileTopArtists": "Toppartister den här månaden",
+  "profileTopTracks": "Topplåtar den här månaden",
+  "userNotFound": "Vi kunde inte hitta den här personen."
 }

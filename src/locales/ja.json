@@ -190,5 +190,158 @@
   "adLabel": "広告",
   "adPlaying": "この短い広告のあと、音楽が再開します",
   "adUpsell": "Premiumなら広告なしで聴けます",
-  "adThanks": "広告のおかげでBeatraは無料です"
+  "adThanks": "広告のおかげでBeatraは無料です",
+  "newPlaylist": "新しいプレイリスト",
+  "playlistName": "名前",
+  "playlistNamePlaceholder": "マイプレイリスト",
+  "playlistDescription": "説明",
+  "publicPlaylist": "公開",
+  "publicPlaylistHint": "リンクを知っている人は誰でも表示・再生できます。",
+  "create": "作成",
+  "save": "保存",
+  "edit": "編集",
+  "delete": "削除",
+  "editPlaylist": "プレイリストを編集",
+  "deletePlaylist": "プレイリストを削除",
+  "deletePlaylistConfirm": "「{name}」は完全に削除されます。この操作は取り消せません。",
+  "playlistCreated": "プレイリストを作成しました",
+  "playlistSaved": "変更を保存しました",
+  "playlistDeleted": "プレイリストを削除しました",
+  "playlistLimitReached": "ご利用のプランのプレイリスト上限に達しました",
+  "playlistsEmptyNew": "プレイリストはまだありません。最初のプレイリストを作成しましょう。",
+  "removeFromPlaylist": "このプレイリストから削除",
+  "removedFromPlaylist": "プレイリストから削除しました",
+  "alreadyInPlaylist": "この曲はすでにプレイリストにあります",
+  "topResult": "トップの検索結果",
+  "artists": "アーティスト",
+  "moreSongs": "その他の曲",
+  "artistLabel": "アーティスト",
+  "songLabel": "曲",
+  "playlistLabel": "プレイリスト",
+  "popularSongs": "人気曲",
+  "showMore": "もっと見る",
+  "showLess": "表示を減らす",
+  "similarArtists": "ファンはこちらも聴いています",
+  "featuredIn": "収録プレイリスト",
+  "listenerCount": {
+    "other": "リスナー{count}人"
+  },
+  "yourMixes": "あなたのMix",
+  "madeForYouLabel": "あなたのために",
+  "mixDaily": "Daily Mix {n}",
+  "mixDiscover": "新しい発見",
+  "mixRepeat": "リピート中",
+  "mixThrowback": "懐かしの曲",
+  "mixEnergy": "エナジーチャージ",
+  "mixChill": "チル",
+  "mixArtist": "{artist} Mix",
+  "mixWith": "{artists}など",
+  "mixGone": "このMixは更新されました。今日のMixはホームにあります。",
+  "privacyKeys": {
+    "profilePublic": {
+      "label": "公開プロフィール",
+      "hint": "他のユーザーがプロフィールを表示できるようにします"
+    },
+    "showLeaderboardPresence": {
+      "label": "ランキングに表示",
+      "hint": "公開ランキングやレーティングに表示されます"
+    },
+    "showListeningHistory": {
+      "label": "リスニング履歴を共有",
+      "hint": "現在聴いている曲を表示します"
+    },
+    "showServers": {
+      "label": "サーバーを表示",
+      "hint": "所属しているサーバーを表示します"
+    },
+    "showHabits": {
+      "label": "音楽の好みを共有",
+      "hint": "音楽の好みと習慣を表示します"
+    },
+    "showTopTracks": {
+      "label": "トップトラックを表示",
+      "hint": "最も再生されたトラックを表示します"
+    },
+    "showTopArtists": {
+      "label": "トップアーティストを表示",
+      "hint": "最も聴いたアーティストを表示します"
+    },
+    "showRecommendations": {
+      "label": "おすすめを共有",
+      "hint": "他のユーザーがおすすめを見られるようにします"
+    },
+    "showSummaryPresence": {
+      "label": "サマリーを表示",
+      "hint": "年間音楽サマリーを表示します"
+    },
+    "notifyOnChange": {
+      "label": "変更時に通知",
+      "hint": "プライバシー設定が変更されたときに通知を受け取ります"
+    },
+    "showQuizStats": {
+      "label": "ミュージッククイズの統計を表示",
+      "hint": "プロフィールにクイズのプレイ数・ポイント・今日の1曲の連続記録、サーバーのクイズ上位プレイヤー内での順位を表示します"
+    }
+  },
+  "accountDelete": {
+    "title": "アカウントを削除",
+    "subtitle": "Beatraアカウントと、当社が保持しているあなたに関するすべてのデータを完全に削除します。",
+    "openButton": "アカウントを削除する",
+    "modalTitle": "Beatraアカウントを削除しますか？",
+    "modalSubtitle": "よくお読みください。削除はすぐに実行され、元に戻すことはできません。",
+    "keep": "アカウントを残す",
+    "confirmButton": "アカウントを完全に削除する",
+    "deleting": "削除中…",
+    "loadError": "アカウントを確認できませんでした。もう一度お試しください。",
+    "deleteError": "アカウントの削除中に問題が発生しました。もう一度お試しください。",
+    "blockedIntro": "更新される可能性のあるサブスクリプションがまだあります。アカウント削除後に請求されないよう、先に解約してから、もう一度この画面に戻ってください。",
+    "blockerPersonal": "個人向けPremiumサブスクリプション",
+    "blockerGuild": "サーバー「{name}」のPremium",
+    "blockerCustomBot": "Custom Botサブスクリプション",
+    "blockerPaypal": "PayPalで請求されています。サブスクリプション管理ページから解約できます。",
+    "blockerDiscord": "Discordで請求されています。Discordのサブスクリプション設定から解約してください。",
+    "deletedTitle": "削除されるもの",
+    "itemListening": "すべてのサーバーとウェブプレイヤーでの再生履歴（統計、ランキング、バッジを含む）",
+    "itemProfile": "プロフィール、プロフィールの閲覧数、保存されたDiscordプロフィール情報",
+    "itemPlaylists": "あなたのプレイリストとサマリー、および他の人のプレイリストへの「いいね」と保存",
+    "itemSettings": "プライバシー、言語などの設定",
+    "itemEmails": "メールアドレス、アンケートの回答、メール履歴",
+    "itemSessions": "すべてのデバイスのセッション（すぐにログアウトされます）",
+    "retainedTitle": "保持されるもの：",
+    "retainedBody": "請求書と支払い記録。税法で保存が義務付けられているためです。それ以外の目的には使用されず、当社からマーケティングメールが届くこともありません。",
+    "confirm": {
+      "permanent": "アカウントとデータが完全に削除され、復元できないことを理解しました。",
+      "voluntary": "自分の意思でアカウントを削除します。Beatraから求められたり強制されたりしたものではありません。",
+      "retained": "請求書と支払い記録が法律に基づいて保持されることを理解しました。"
+    }
+  },
+  "artistNotFound": "このアーティストは見つかりませんでした。",
+  "privacyData": "プライバシーとデータ",
+  "privacyDataHint": "プロフィールの公開範囲、データのコピー、アカウントの削除",
+  "privacyVisibility": "他のユーザーに表示する内容",
+  "privacyAllPublic": "すべて表示",
+  "privacyAllPrivate": "すべて非表示",
+  "privacySaveFailed": "保存できませんでした。もう一度お試しください。",
+  "viewMyProfile": "自分のプロフィールを見る",
+  "open": "開く",
+  "exportTitle": "データをダウンロード",
+  "exportHint": "Beatraが保持しているあなたに関するすべてのデータを、ファイルにしてメールでお送りします。",
+  "exportButton": "コピーをメールで受け取る",
+  "exportSent": "{email} に送信しています。",
+  "exportFailed": "送信できませんでした。しばらくしてからもう一度お試しください。",
+  "exportCooldown": "リクエストを受け付けたばかりです。{minutes}分後にもう一度お試しください。",
+  "exportNoEmail": "アカウントに送信先のメールアドレスが登録されていません。",
+  "deleteNameLabel": "確認のため、ユーザー名を入力してください：{name}",
+  "deleteNameMismatch": "ユーザー名が一致しません。",
+  "deleteReauth": "安全のため、ブラウザでもう一度ログインしてから、再度［削除］を押してください。",
+  "deleteReauthButton": "もう一度ログイン",
+  "accountDeleted": "アカウントを削除しました。",
+  "tooManyTries": "試行回数が多すぎます。しばらく待ってからもう一度お試しください。",
+  "profileLabel": "プロフィール",
+  "profilePrivate": "このプロフィールは非公開です。",
+  "profilePrivateOwn": "あなたのプロフィールは非公開です。この画面はあなたにしか表示されません。",
+  "profileEmpty": "まだ表示できる内容がありません。",
+  "profileTopArtists": "今月のトップアーティスト",
+  "profileTopTracks": "今月のトップトラック",
+  "userNotFound": "このユーザーは見つかりませんでした。"
 }

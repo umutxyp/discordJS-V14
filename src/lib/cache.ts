@@ -16,6 +16,8 @@
 interface Entry {
   v: unknown
   t: number
+  /** Marked stale (markStale): shown, but never counted as fresh. */
+  s?: true
 }
 
 export interface CachePolicy {
@@ -155,7 +157,7 @@ function fetchOnce<T>(key: string, policy: CachePolicy, loader: () => Promise<T>
 export function cached<T>(key: string, policy: CachePolicy, loader: () => Promise<T>): Promise<T> {
   const entry = load(key)
   const age = entry ? Date.now() - entry.t : Infinity
-  if (entry && age < policy.fresh) return Promise.resolve(entry.v as T)
+  if (entry && age < policy.fresh && !entry.s) return Promise.resolve(entry.v as T)
   if (entry && age < policy.keep) {
     fetchOnce(key, policy, loader).catch(() => {})
     return Promise.resolve(entry.v as T)
@@ -197,6 +199,40 @@ export function invalidate(prefix: string) {
     if (k?.startsWith(PREFIX + prefix)) keys.push(k)
   }
   keys.forEach((k) => store.removeItem(k))
+}
+
+const staleListeners = new Set<(prefix: string) => void>()
+
+/** Calls `fn` with the prefix whenever entries are marked stale; returns the unsubscribe. */
+export function onStale(fn: (prefix: string) => void): () => void {
+  staleListeners.add(fn)
+  return () => staleListeners.delete(fn)
+}
+
+/**
+ * Something changed on the server (a play, a like, an edit): entries under
+ * `prefix` stay on screen but count as old, so the next look fetches a new
+ * answer, and pages showing them now refetch at once (see onStale).
+ */
+export function markStale(prefix: string) {
+  for (const [k, e] of memory) if (k.startsWith(prefix)) e.s = true
+  const store = storage()
+  if (store) {
+    const keys: string[] = []
+    for (let i = 0; i < store.length; i++) {
+      const k = store.key(i)
+      if (k?.startsWith(PREFIX + prefix)) keys.push(k)
+    }
+    for (const k of keys) {
+      try {
+        const entry = JSON.parse(store.getItem(k) ?? "") as Entry
+        if (typeof entry?.t === "number") store.setItem(k, JSON.stringify({ v: entry.v, t: entry.t, s: true }))
+      } catch {
+        store.removeItem(k)
+      }
+    }
+  }
+  staleListeners.forEach((fn) => fn(prefix))
 }
 
 /** Wipes everything (sign-out). */

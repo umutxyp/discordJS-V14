@@ -190,5 +190,158 @@
   "adLabel": "Quảng cáo",
   "adPlaying": "Nhạc của bạn sẽ tiếp tục sau quảng cáo ngắn này",
   "adUpsell": "Nghe không quảng cáo với Premium",
-  "adThanks": "Quảng cáo giúp Beatra luôn miễn phí"
+  "adThanks": "Quảng cáo giúp Beatra luôn miễn phí",
+  "newPlaylist": "Danh sách phát mới",
+  "playlistName": "Tên",
+  "playlistNamePlaceholder": "Danh sách phát của tôi",
+  "playlistDescription": "Mô tả",
+  "publicPlaylist": "Công khai",
+  "publicPlaylistHint": "Bất kỳ ai có đường liên kết đều có thể xem và phát.",
+  "create": "Tạo",
+  "save": "Lưu",
+  "edit": "Chỉnh sửa",
+  "delete": "Xóa",
+  "editPlaylist": "Chỉnh sửa danh sách phát",
+  "deletePlaylist": "Xóa danh sách phát",
+  "deletePlaylistConfirm": "“{name}” sẽ bị xóa vĩnh viễn. Bạn không thể hoàn tác.",
+  "playlistCreated": "Đã tạo danh sách phát",
+  "playlistSaved": "Đã lưu thay đổi",
+  "playlistDeleted": "Đã xóa danh sách phát",
+  "playlistLimitReached": "Bạn đã đạt giới hạn danh sách phát của gói",
+  "playlistsEmptyNew": "Bạn chưa có danh sách phát nào. Hãy tạo danh sách đầu tiên.",
+  "removeFromPlaylist": "Xóa khỏi danh sách phát này",
+  "removedFromPlaylist": "Đã xóa khỏi danh sách phát",
+  "alreadyInPlaylist": "Bài hát này đã có trong danh sách phát",
+  "topResult": "Kết quả hàng đầu",
+  "artists": "Nghệ sĩ",
+  "moreSongs": "Thêm bài hát",
+  "artistLabel": "Nghệ sĩ",
+  "songLabel": "Bài hát",
+  "playlistLabel": "Danh sách phát",
+  "popularSongs": "Phổ biến",
+  "showMore": "Xem thêm",
+  "showLess": "Ẩn bớt",
+  "similarArtists": "Người hâm mộ cũng thích",
+  "featuredIn": "Có mặt trong",
+  "listenerCount": {
+    "other": "{count} người nghe"
+  },
+  "yourMixes": "Mix của bạn",
+  "madeForYouLabel": "Dành riêng cho bạn",
+  "mixDaily": "Daily Mix {n}",
+  "mixDiscover": "Khám phá",
+  "mixRepeat": "Nghe đi nghe lại",
+  "mixThrowback": "Hoài niệm",
+  "mixEnergy": "Tăng năng lượng",
+  "mixChill": "Thư giãn",
+  "mixArtist": "{artist} Mix",
+  "mixWith": "{artists} và nhiều hơn nữa",
+  "mixGone": "Mix này đã được làm mới. Các mix hôm nay có ở Trang chủ.",
+  "privacyKeys": {
+    "profilePublic": {
+      "label": "Hồ sơ công khai",
+      "hint": "Cho phép người khác xem hồ sơ của bạn"
+    },
+    "showLeaderboardPresence": {
+      "label": "Hiển thị trên bảng xếp hạng",
+      "hint": "Xuất hiện trên bảng xếp hạng và thứ hạng công khai"
+    },
+    "showListeningHistory": {
+      "label": "Chia sẻ lịch sử nghe nhạc",
+      "hint": "Hiển thị bạn đang nghe gì"
+    },
+    "showServers": {
+      "label": "Hiển thị máy chủ",
+      "hint": "Hiển thị các máy chủ bạn là thành viên"
+    },
+    "showHabits": {
+      "label": "Chia sẻ thói quen nghe nhạc",
+      "hint": "Hiển thị sở thích và thói quen âm nhạc của bạn"
+    },
+    "showTopTracks": {
+      "label": "Hiển thị bài hát hàng đầu",
+      "hint": "Hiển thị các bài hát bạn nghe nhiều nhất"
+    },
+    "showTopArtists": {
+      "label": "Hiển thị nghệ sĩ hàng đầu",
+      "hint": "Hiển thị các nghệ sĩ bạn nghe nhiều nhất"
+    },
+    "showRecommendations": {
+      "label": "Chia sẻ đề xuất",
+      "hint": "Cho phép người khác xem đề xuất của bạn"
+    },
+    "showSummaryPresence": {
+      "label": "Hiển thị Summary",
+      "hint": "Hiển thị bản tóm tắt âm nhạc hàng năm của bạn"
+    },
+    "notifyOnChange": {
+      "label": "Thông báo khi có thay đổi",
+      "hint": "Nhận thông báo khi cài đặt quyền riêng tư thay đổi"
+    },
+    "showQuizStats": {
+      "label": "Hiện thống kê Đố nhạc",
+      "hint": "Số ván đố nhạc, điểm và chuỗi Bài hát mỗi ngày trên hồ sơ của bạn, cùng thứ hạng của bạn trong số người chơi đố nhạc hàng đầu của máy chủ"
+    }
+  },
+  "accountDelete": {
+    "title": "Xóa tài khoản",
+    "subtitle": "Xóa vĩnh viễn tài khoản Beatra và mọi dữ liệu chúng tôi lưu giữ về bạn.",
+    "openButton": "Xóa tài khoản của tôi",
+    "modalTitle": "Xóa tài khoản Beatra của bạn?",
+    "modalSubtitle": "Vui lòng đọc kỹ. Việc xóa diễn ra ngay lập tức và không thể hoàn tác.",
+    "keep": "Giữ tài khoản",
+    "confirmButton": "Xóa vĩnh viễn tài khoản của tôi",
+    "deleting": "Đang xóa…",
+    "loadError": "Không thể kiểm tra tài khoản của bạn. Vui lòng thử lại.",
+    "deleteError": "Đã xảy ra lỗi khi xóa tài khoản của bạn. Vui lòng thử lại.",
+    "blockedIntro": "Bạn vẫn còn một gói đăng ký có thể tự gia hạn. Hãy hủy gói đó trước để không bị tính phí sau khi tài khoản bị xóa, rồi quay lại đây.",
+    "blockerPersonal": "Gói Premium cá nhân của bạn",
+    "blockerGuild": "Premium của máy chủ {name}",
+    "blockerCustomBot": "Gói Custom Bot của bạn",
+    "blockerPaypal": "Thanh toán qua PayPal. Bạn có thể hủy trên trang quản lý gói đăng ký.",
+    "blockerDiscord": "Thanh toán qua Discord. Hãy hủy trong phần cài đặt gói đăng ký của Discord.",
+    "deletedTitle": "Những gì sẽ bị xóa",
+    "itemListening": "Lịch sử nghe nhạc của bạn từ mọi máy chủ và trình phát web, cùng với thống kê, bảng xếp hạng và huy hiệu",
+    "itemProfile": "Hồ sơ của bạn, lượt xem hồ sơ và thông tin hồ sơ Discord đã lưu",
+    "itemPlaylists": "Playlist và bản tổng kết của bạn, cùng lượt thích và lượt lưu của bạn trên playlist của người khác",
+    "itemSettings": "Tùy chọn quyền riêng tư, ngôn ngữ và các tùy chọn khác",
+    "itemEmails": "Địa chỉ email, câu trả lời khảo sát và lịch sử email của bạn",
+    "itemSessions": "Phiên đăng nhập trên mọi thiết bị — bạn sẽ bị đăng xuất ngay",
+    "retainedTitle": "Những gì chúng tôi giữ lại:",
+    "retainedBody": "hóa đơn và hồ sơ thanh toán, vì luật thuế yêu cầu. Chúng không được dùng cho mục đích nào khác và bạn sẽ không nhận email tiếp thị từ chúng tôi.",
+    "confirm": {
+      "permanent": "Tôi hiểu rằng tài khoản và dữ liệu của tôi sẽ bị xóa vĩnh viễn và không thể khôi phục.",
+      "voluntary": "Tôi tự nguyện xóa tài khoản; Beatra không yêu cầu hay bắt buộc tôi làm điều này.",
+      "retained": "Tôi hiểu rằng hóa đơn và hồ sơ thanh toán được lưu giữ theo quy định của pháp luật."
+    }
+  },
+  "artistNotFound": "Không tìm thấy nghệ sĩ này.",
+  "privacyData": "Quyền riêng tư và dữ liệu",
+  "privacyDataHint": "Ai xem được hồ sơ của bạn, bản sao dữ liệu, xóa tài khoản",
+  "privacyVisibility": "Những gì người khác có thể thấy",
+  "privacyAllPublic": "Hiện tất cả",
+  "privacyAllPrivate": "Ẩn tất cả",
+  "privacySaveFailed": "Không lưu được. Hãy thử lại.",
+  "viewMyProfile": "Xem hồ sơ của tôi",
+  "open": "Mở",
+  "exportTitle": "Tải xuống dữ liệu của bạn",
+  "exportHint": "Chúng tôi sẽ gửi qua email một tệp chứa mọi thông tin Beatra lưu về bạn.",
+  "exportButton": "Gửi bản sao qua email",
+  "exportSent": "Đang gửi đến {email}.",
+  "exportFailed": "Không gửi được. Hãy thử lại sau.",
+  "exportCooldown": "Bạn vừa yêu cầu xong. Hãy thử lại sau {minutes} phút.",
+  "exportNoEmail": "Tài khoản của bạn không có địa chỉ email nào để gửi đến.",
+  "deleteNameLabel": "Để xác nhận, hãy nhập tên người dùng của bạn: {name}",
+  "deleteNameMismatch": "Đó không phải tên người dùng của bạn.",
+  "deleteReauth": "Để bảo mật, hãy đăng nhập lại một lần nữa trong trình duyệt, rồi nhấn Xóa lần nữa.",
+  "deleteReauthButton": "Đăng nhập lại",
+  "accountDeleted": "Tài khoản của bạn đã được xóa.",
+  "tooManyTries": "Thử quá nhiều lần. Hãy đợi một lúc rồi thử lại.",
+  "profileLabel": "Hồ sơ",
+  "profilePrivate": "Hồ sơ này ở chế độ riêng tư.",
+  "profilePrivateOwn": "Hồ sơ của bạn ở chế độ riêng tư: chỉ bạn thấy trang này.",
+  "profileEmpty": "Chưa có gì để hiển thị ở đây.",
+  "profileTopArtists": "Nghệ sĩ hàng đầu tháng này",
+  "profileTopTracks": "Bài hát hàng đầu tháng này",
+  "userNotFound": "Không tìm thấy người này."
 }

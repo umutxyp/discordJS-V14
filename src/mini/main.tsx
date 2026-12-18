@@ -2,11 +2,12 @@ import { useEffect, useState } from "react"
 import { createRoot } from "react-dom/client"
 import { listen } from "@tauri-apps/api/event"
 import { invoke } from "@tauri-apps/api/core"
-import { detectPlatform } from "../lib/app"
+import { detectPlatform } from "../lib/platform"
 import { artworkAt, cachedImage } from "../lib/format"
 import type { Track } from "../lib/types"
 import { Expand, Heart, Next, Pause, Play, Prev } from "../ui/icons"
 import { setLanguage, useT } from "../lib/i18n"
+import "@fontsource-variable/inter"
 import "./mini.css"
 
 /**
@@ -36,6 +37,9 @@ function Mini() {
       setS(payload)
       setAt({ pos: payload.position, stamp: performance.now() })
     })
+    // The main window only sends changes: ask for where things stand now
+    // (a paused song sends nothing on its own).
+    void un.then(() => send("sync"))
     return () => {
       void un.then((f) => f())
     }
@@ -100,7 +104,11 @@ function Mini() {
 }
 
 document.documentElement.dataset.platform = detectPlatform()
-if (!import.meta.env.DEV) window.addEventListener("contextmenu", (e) => e.preventDefault())
+// No browser menu on the app's own surfaces; text fields keep Copy and Paste.
+if (!import.meta.env.DEV)
+  window.addEventListener("contextmenu", (e) => {
+    if (!(e.target instanceof Element && e.target.closest("input, textarea, [contenteditable]"))) e.preventDefault()
+  })
 // The mini player speaks the app's language too (Settings → Language, or the system's).
 void invoke<{ language: string }>("settings_get")
   .then((settings) => setLanguage(settings.language))

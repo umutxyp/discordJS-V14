@@ -109,8 +109,20 @@ impl ExtractorBridge {
             .focused(false)
             .skip_taskbar(true)
             .inner_size(200.0, 200.0)
+            // Storage of its own: nothing the main window keeps is readable here.
+            .incognito(true)
+            // Only its own page; it has no reason to go anywhere else.
+            .on_navigation(|url| crate::windows::is_app_url(url))
+            // Hidden web views are throttled by default; resolving must not wait on timers.
+            .background_throttling(tauri::utils::config::BackgroundThrottlingPolicy::Disabled)
             .build()?;
         Ok(window)
+    }
+
+    /// Opens the resolver window ahead of time, so its proof-of-origin token
+    /// is minted in the background before the first song is asked for.
+    pub fn warm(&self, app: &AppHandle) {
+        let _ = self.window(app);
     }
 
     /// Resolve a video's best audio stream. `prefer` is "opus" (WebM) or "aac"
@@ -178,6 +190,10 @@ impl ExtractorBridge {
             eprintln!("[extractor] {video_id}: rejected {} ({} bytes)", info.mime, info.content_length);
             return Err(AppError::Unavailable);
         }
+        // Numbers from YouTube's answer, kept to sensible ranges.
+        let mut info = info;
+        info.duration_sec = info.duration_sec.filter(|d| d.is_finite() && *d > 0.0 && *d <= 86_400.0);
+        info.loudness_db = info.loudness_db.filter(|l| l.is_finite() && (-60.0..=60.0).contains(l));
         if let Ok(mut cache) = self.cache.lock() {
             if cache.len() > 500 {
                 cache.clear();

@@ -190,5 +190,158 @@
   "adLabel": "Iklan",
   "adPlaying": "Musikmu akan berlanjut setelah iklan singkat ini",
   "adUpsell": "Dengarkan tanpa iklan dengan Premium",
-  "adThanks": "Iklan membuat Beatra tetap gratis"
+  "adThanks": "Iklan membuat Beatra tetap gratis",
+  "newPlaylist": "Playlist baru",
+  "playlistName": "Nama",
+  "playlistNamePlaceholder": "Playlist-ku",
+  "playlistDescription": "Deskripsi",
+  "publicPlaylist": "Publik",
+  "publicPlaylistHint": "Siapa pun yang punya link-nya bisa melihat dan memutarnya.",
+  "create": "Buat",
+  "save": "Simpan",
+  "edit": "Edit",
+  "delete": "Hapus",
+  "editPlaylist": "Edit playlist",
+  "deletePlaylist": "Hapus playlist",
+  "deletePlaylistConfirm": "“{name}” akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.",
+  "playlistCreated": "Playlist dibuat",
+  "playlistSaved": "Perubahan disimpan",
+  "playlistDeleted": "Playlist dihapus",
+  "playlistLimitReached": "Kamu sudah mencapai batas playlist paketmu",
+  "playlistsEmptyNew": "Kamu belum punya playlist. Buat yang pertama.",
+  "removeFromPlaylist": "Hapus dari playlist ini",
+  "removedFromPlaylist": "Dihapus dari playlist",
+  "alreadyInPlaylist": "Lagu ini sudah ada di playlist",
+  "topResult": "Hasil teratas",
+  "artists": "Artis",
+  "moreSongs": "Lagu lainnya",
+  "artistLabel": "Artis",
+  "songLabel": "Lagu",
+  "playlistLabel": "Playlist",
+  "popularSongs": "Populer",
+  "showMore": "Tampilkan lebih banyak",
+  "showLess": "Tampilkan lebih sedikit",
+  "similarArtists": "Penggemar juga menyukai",
+  "featuredIn": "Ada di",
+  "listenerCount": {
+    "other": "{count} pendengar"
+  },
+  "yourMixes": "Mix untukmu",
+  "madeForYouLabel": "Dibuat untukmu",
+  "mixDaily": "Daily Mix {n}",
+  "mixDiscover": "Temukan",
+  "mixRepeat": "Diputar Berulang",
+  "mixThrowback": "Nostalgia",
+  "mixEnergy": "Penambah Semangat",
+  "mixChill": "Santai",
+  "mixArtist": "{artist} Mix",
+  "mixWith": "{artists}, dan lainnya",
+  "mixGone": "Mix ini sudah diperbarui. Mix hari ini ada di Beranda.",
+  "privacyKeys": {
+    "profilePublic": {
+      "label": "Profil Publik",
+      "hint": "Izinkan orang lain untuk melihat profil Anda"
+    },
+    "showLeaderboardPresence": {
+      "label": "Tampilkan di Papan Peringkat",
+      "hint": "Muncul di papan peringkat dan peringkat publik"
+    },
+    "showListeningHistory": {
+      "label": "Bagikan Riwayat Mendengarkan",
+      "hint": "Tunjukkan apa yang Anda dengarkan saat ini"
+    },
+    "showServers": {
+      "label": "Tampilkan Server",
+      "hint": "Tunjukkan server tempat Anda menjadi anggota"
+    },
+    "showHabits": {
+      "label": "Bagikan Kebiasaan Musik",
+      "hint": "Tampilkan preferensi dan kebiasaan musik Anda"
+    },
+    "showTopTracks": {
+      "label": "Tampilkan Lagu Teratas",
+      "hint": "Tampilkan lagu yang paling sering Anda putar"
+    },
+    "showTopArtists": {
+      "label": "Tampilkan Artis Teratas",
+      "hint": "Tampilkan artis yang paling sering Anda dengarkan"
+    },
+    "showRecommendations": {
+      "label": "Bagikan Rekomendasi",
+      "hint": "Izinkan orang lain melihat rekomendasi Anda"
+    },
+    "showSummaryPresence": {
+      "label": "Tampilkan Ringkasan",
+      "hint": "Tampilkan ringkasan musik tahunan Anda"
+    },
+    "notifyOnChange": {
+      "label": "Beri Tahu saat Perubahan",
+      "hint": "Terima notifikasi saat pengaturan privasi berubah"
+    },
+    "showQuizStats": {
+      "label": "Tampilkan statistik Kuis Musik",
+      "hint": "Game kuis, poin, dan streak Lagu Harian di profilmu, serta posisimu di antara pemain kuis teratas server"
+    }
+  },
+  "accountDelete": {
+    "title": "Hapus akun",
+    "subtitle": "Hapus akun Beatra Anda dan semua data yang kami simpan tentang Anda secara permanen.",
+    "openButton": "Hapus akun saya",
+    "modalTitle": "Hapus akun Beatra Anda?",
+    "modalSubtitle": "Harap baca dengan saksama. Penghapusan langsung terjadi dan tidak dapat dibatalkan.",
+    "keep": "Pertahankan akun saya",
+    "confirmButton": "Hapus akun saya secara permanen",
+    "deleting": "Menghapus…",
+    "loadError": "Kami tidak dapat memeriksa akun Anda. Silakan coba lagi.",
+    "deleteError": "Terjadi masalah saat menghapus akun Anda. Silakan coba lagi.",
+    "blockedIntro": "Anda masih memiliki langganan yang dapat diperpanjang. Batalkan terlebih dahulu agar Anda tidak ditagih setelah akun dihapus, lalu kembali ke sini.",
+    "blockerPersonal": "Langganan Premium pribadi Anda",
+    "blockerGuild": "Premium server {name}",
+    "blockerCustomBot": "Langganan Custom Bot Anda",
+    "blockerPaypal": "Ditagih melalui PayPal. Anda dapat membatalkannya di halaman pengelolaan langganan.",
+    "blockerDiscord": "Ditagih melalui Discord. Batalkan di pengaturan langganan Discord.",
+    "deletedTitle": "Yang akan dihapus",
+    "itemListening": "Riwayat dengar Anda dari semua server dan pemutar web, beserta statistik, peringkat, dan lencana Anda",
+    "itemProfile": "Profil Anda, jumlah tayangan profil, dan detail profil Discord yang tersimpan",
+    "itemPlaylists": "Playlist dan ringkasan Anda, serta suka dan simpanan Anda di playlist orang lain",
+    "itemSettings": "Preferensi privasi, bahasa, dan lainnya",
+    "itemEmails": "Alamat email, jawaban survei, dan riwayat email Anda",
+    "itemSessions": "Sesi Anda di semua perangkat — Anda akan langsung dikeluarkan",
+    "retainedTitle": "Yang kami simpan:",
+    "retainedBody": "faktur dan catatan pembayaran, karena diwajibkan oleh undang-undang perpajakan. Data ini tidak digunakan untuk hal lain, dan Anda tidak akan menerima email pemasaran dari kami.",
+    "confirm": {
+      "permanent": "Saya memahami bahwa akun dan data saya akan dihapus secara permanen dan tidak dapat dipulihkan.",
+      "voluntary": "Saya menghapus akun atas kemauan sendiri; Beatra tidak meminta atau mewajibkan saya melakukannya.",
+      "retained": "Saya memahami bahwa faktur dan catatan pembayaran disimpan sesuai ketentuan hukum."
+    }
+  },
+  "artistNotFound": "Artis ini tidak ditemukan.",
+  "privacyData": "Privasi & data",
+  "privacyDataHint": "Siapa yang melihat profilmu, salinan datamu, menghapus akunmu",
+  "privacyVisibility": "Yang bisa dilihat orang lain",
+  "privacyAllPublic": "Tampilkan semua",
+  "privacyAllPrivate": "Sembunyikan semua",
+  "privacySaveFailed": "Gagal menyimpan. Coba lagi.",
+  "viewMyProfile": "Lihat profilku",
+  "open": "Buka",
+  "exportTitle": "Unduh datamu",
+  "exportHint": "Kami akan mengirim file berisi semua yang disimpan Beatra tentangmu ke emailmu.",
+  "exportButton": "Kirim salinan ke emailku",
+  "exportSent": "Sedang dikirim ke {email}.",
+  "exportFailed": "Gagal mengirim. Coba lagi nanti.",
+  "exportCooldown": "Kamu baru saja memintanya. Coba lagi dalam {minutes} menit.",
+  "exportNoEmail": "Tidak ada alamat email di akunmu untuk mengirimnya.",
+  "deleteNameLabel": "Untuk konfirmasi, ketik nama penggunamu: {name}",
+  "deleteNameMismatch": "Itu bukan nama penggunamu.",
+  "deleteReauth": "Demi keamananmu, masuk sekali lagi di browser, lalu klik hapus lagi.",
+  "deleteReauthButton": "Masuk lagi",
+  "accountDeleted": "Akunmu telah dihapus.",
+  "tooManyTries": "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.",
+  "profileLabel": "Profil",
+  "profilePrivate": "Profil ini privat.",
+  "profilePrivateOwn": "Profilmu privat: hanya kamu yang melihat ini.",
+  "profileEmpty": "Belum ada yang bisa ditampilkan di sini.",
+  "profileTopArtists": "Artis teratas bulan ini",
+  "profileTopTracks": "Lagu teratas bulan ini",
+  "userNotFound": "Kami tidak dapat menemukan orang ini."
 }

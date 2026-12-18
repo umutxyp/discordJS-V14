@@ -4,13 +4,12 @@ import { useStore } from "../lib/store"
 import { fill, useT, LANGUAGES } from "../lib/i18n"
 import { ipc } from "../lib/ipc"
 import { formatBytes } from "../lib/format"
-import { authStore, navigate, settingsStore, updateSettings, toast } from "../lib/app"
+import { authStore, loadSettings, navigate, settingsStore, updateSettings, toast, openLink } from "../lib/app"
 import { planStore, showPremium } from "../lib/plan"
 import type { CacheInfo } from "../lib/types"
 import { EQ_FREQUENCIES, EQ_PRESETS } from "../player/engine"
 import { Page } from "../ui/Shell"
 import { Art, Segmented, Switch, VSlider } from "../ui/common"
-import { External } from "../ui/icons"
 import { RELEASES_URL, checkForUpdates, restartToUpdate, updateStore, type UpdateStatus } from "../lib/update"
 
 const REPO = "https://github.com/umutxyp/beatra-player"
@@ -36,13 +35,24 @@ export function Settings() {
     void getVersion().then(setVersion, () => {})
   }, [])
 
-  if (!s) return null
+  if (!s)
+    return (
+      <Page title={t.settings}>
+        <div className="empty">
+          <p>{t.somethingWrong}</p>
+          <button type="button" className="btn" onClick={() => void loadSettings().catch(() => {})}>
+            {t.retry}
+          </button>
+        </div>
+      </Page>
+    )
 
   const presetOptions = Object.keys(EQ_PRESETS).map((k) => ({ value: k, label: t.presets[k as keyof typeof t.presets] }))
   const setBand = (i: number, v: number) => {
     const bands = s.eqBands.slice()
     bands[i] = v
-    void updateSettings({ eqBands: bands, eqPreset: "custom" })
+    // Saved once the knob rests; the sound follows at once.
+    void updateSettings({ eqBands: bands, eqPreset: "custom" }, { debounce: 300 })
   }
 
   return (
@@ -70,9 +80,15 @@ export function Settings() {
                 )}
               </div>
               <div className="setting">
-                <div className="s-text">{t.manageAccount}</div>
-                <button className="icon-btn" aria-label={t.manageAccount} onClick={() => void ipc.openExternal(user.links.account)}>
-                  <External size={16} />
+                <div className="s-text">
+                  <div>{t.privacyData}</div>
+                  <div className="s-hint">{t.privacyDataHint}</div>
+                </div>
+                <button className="btn" onClick={() => navigate({ name: "user", id: user.id })}>
+                  {t.viewMyProfile}
+                </button>
+                <button className="btn" onClick={() => navigate({ name: "privacy" })}>
+                  {t.open}
                 </button>
               </div>
               <div className="setting">
@@ -100,7 +116,7 @@ export function Settings() {
               {limits.crossfade ? (
                 <>
                   <span style={{ color: "var(--text-2)", minWidth: 90, textAlign: "right" }}>{s.crossfadeSec ? `${s.crossfadeSec} ${t.seconds}` : t.crossfadeOff}</span>
-                  <input className="range" type="range" min={0} max={12} step={1} value={s.crossfadeSec} onChange={(e) => void updateSettings({ crossfadeSec: Number(e.target.value) })} />
+                  <input className="range" type="range" min={0} max={12} step={1} value={s.crossfadeSec} style={{ "--pct": `${(s.crossfadeSec / 12) * 100}%` } as React.CSSProperties} onChange={(e) => void updateSettings({ crossfadeSec: Number(e.target.value) })} />
                 </>
               ) : (
                 lockNote ?? <span style={{ color: "var(--text-2)" }}>{t.crossfadeOff}</span>
@@ -139,7 +155,7 @@ export function Settings() {
                 {EQ_FREQUENCIES.map((f, i) => (
                   <div className="band" key={f}>
                     <span>{s.eqBands[i] > 0 ? "+" : ""}{s.eqBands[i]}</span>
-                    <VSlider label={`${f} Hz`} value={s.eqBands[i] ?? 0} min={-12} max={12} onChange={(v) => setBand(i, v)} />
+                    <VSlider label={`${f} Hz`} value={s.eqBands[i] ?? 0} min={-12} max={12} disabled={!limits.customEq} onChange={(v) => setBand(i, v)} />
                     <span>{f >= 1000 ? `${f / 1000}k` : f}</span>
                   </div>
                 ))}
@@ -162,7 +178,7 @@ export function Settings() {
                 options={[1024, 2048, 5120, 10240, 20480]
                   .filter((mb) => mb <= Math.max(limits.cacheLimitMb, 1024))
                   .map((mb) => ({ value: String(mb), label: formatBytes(mb * 1024 * 1024) }))}
-                onChange={(v) => void updateSettings({ cacheLimitMb: Number(v) }).then(() => ipc.cacheInfo().then(setCache))}
+                onChange={(v) => void updateSettings({ cacheLimitMb: Number(v) }).then(() => ipc.cacheInfo().then(setCache)).catch(() => {})}
               />
             </div>
             <div className="setting">
@@ -238,7 +254,7 @@ export function Settings() {
                   {t.updateRestart}
                 </button>
               ) : update?.phase === "error" ? (
-                <button className="btn" onClick={() => void ipc.openExternal(RELEASES_URL)}>
+                <button className="btn" onClick={() => openLink(RELEASES_URL)}>
                   {t.updateDownloadPage}
                 </button>
               ) : (
@@ -261,7 +277,7 @@ export function Settings() {
                   {t.version} {version} · {t.openSource}
                 </div>
               </div>
-              <button className="btn" onClick={() => void ipc.openExternal(REPO)}>
+              <button className="btn" onClick={() => openLink(REPO)}>
                 {t.viewSource}
               </button>
             </div>

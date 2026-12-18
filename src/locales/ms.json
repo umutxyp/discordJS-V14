@@ -190,5 +190,158 @@
   "adLabel": "Iklan",
   "adPlaying": "Muzik anda akan bersambung selepas iklan pendek ini",
   "adUpsell": "Dengar tanpa iklan dengan Premium",
-  "adThanks": "Iklan memastikan Beatra kekal percuma"
+  "adThanks": "Iklan memastikan Beatra kekal percuma",
+  "newPlaylist": "Senarai main baharu",
+  "playlistName": "Nama",
+  "playlistNamePlaceholder": "Senarai main saya",
+  "playlistDescription": "Penerangan",
+  "publicPlaylist": "Awam",
+  "publicPlaylistHint": "Sesiapa yang mempunyai pautan boleh melihat dan memainkannya.",
+  "create": "Cipta",
+  "save": "Simpan",
+  "edit": "Edit",
+  "delete": "Padam",
+  "editPlaylist": "Edit senarai main",
+  "deletePlaylist": "Padam senarai main",
+  "deletePlaylistConfirm": "“{name}” akan dipadam selama-lamanya. Tindakan ini tidak boleh dibuat asal.",
+  "playlistCreated": "Senarai main dicipta",
+  "playlistSaved": "Perubahan disimpan",
+  "playlistDeleted": "Senarai main dipadam",
+  "playlistLimitReached": "Anda telah mencapai had senarai main pelan anda",
+  "playlistsEmptyNew": "Anda belum mempunyai senarai main. Cipta yang pertama.",
+  "removeFromPlaylist": "Alih keluar daripada senarai main ini",
+  "removedFromPlaylist": "Dialih keluar daripada senarai main",
+  "alreadyInPlaylist": "Lagu ini sudah ada dalam senarai main",
+  "topResult": "Hasil teratas",
+  "artists": "Artis",
+  "moreSongs": "Lagu lain",
+  "artistLabel": "Artis",
+  "songLabel": "Lagu",
+  "playlistLabel": "Senarai main",
+  "popularSongs": "Popular",
+  "showMore": "Tunjuk lagi",
+  "showLess": "Tunjuk kurang",
+  "similarArtists": "Peminat juga suka",
+  "featuredIn": "Terdapat dalam",
+  "listenerCount": {
+    "other": "{count} pendengar"
+  },
+  "yourMixes": "Mix anda",
+  "madeForYouLabel": "Dibuat untuk anda",
+  "mixDaily": "Daily Mix {n}",
+  "mixDiscover": "Teroka",
+  "mixRepeat": "Main Berulang",
+  "mixThrowback": "Nostalgia",
+  "mixEnergy": "Penaik Semangat",
+  "mixChill": "Santai",
+  "mixArtist": "{artist} Mix",
+  "mixWith": "{artists} dan lagi",
+  "mixGone": "Mix ini telah disegarkan. Mix hari ini ada di Utama.",
+  "privacyKeys": {
+    "profilePublic": {
+      "label": "Profil Awam",
+      "hint": "Benarkan orang lain melihat profil anda"
+    },
+    "showLeaderboardPresence": {
+      "label": "Tunjukkan pada Papan Pendahulu",
+      "hint": "Muncul pada papan pendahulu dan kedudukan awam"
+    },
+    "showListeningHistory": {
+      "label": "Kongsi Sejarah Pendengaran",
+      "hint": "Tunjukkan apa yang sedang anda dengar"
+    },
+    "showServers": {
+      "label": "Paparkan Pelayan",
+      "hint": "Tunjukkan pelayan tempat anda menjadi ahli"
+    },
+    "showHabits": {
+      "label": "Kongsi Tabiat Muzik",
+      "hint": "Paparkan keutamaan dan tabiat muzik anda"
+    },
+    "showTopTracks": {
+      "label": "Tunjukkan Trek Teratas",
+      "hint": "Paparkan trek yang paling kerap anda mainkan"
+    },
+    "showTopArtists": {
+      "label": "Tunjukkan Artis Teratas",
+      "hint": "Paparkan artis yang paling kerap anda dengar"
+    },
+    "showRecommendations": {
+      "label": "Kongsi Cadangan",
+      "hint": "Benarkan orang lain melihat cadangan anda"
+    },
+    "showSummaryPresence": {
+      "label": "Tunjukkan Summary",
+      "hint": "Paparkan rangkuman muzik tahunan anda"
+    },
+    "notifyOnChange": {
+      "label": "Maklumkan Apabila Berubah",
+      "hint": "Terima pemberitahuan apabila tetapan privasi berubah"
+    },
+    "showQuizStats": {
+      "label": "Tunjukkan statistik Kuiz Muzik",
+      "hint": "Permainan kuiz, mata dan streak Lagu Harian anda pada profil, serta kedudukan anda dalam kalangan pemain kuiz teratas pelayan"
+    }
+  },
+  "accountDelete": {
+    "title": "Padam akaun",
+    "subtitle": "Padam akaun Beatra anda dan semua data yang kami simpan tentang anda secara kekal.",
+    "openButton": "Padam akaun saya",
+    "modalTitle": "Padam akaun Beatra anda?",
+    "modalSubtitle": "Sila baca dengan teliti. Pemadaman berlaku serta-merta dan tidak boleh dibatalkan.",
+    "keep": "Kekalkan akaun saya",
+    "confirmButton": "Padam akaun saya secara kekal",
+    "deleting": "Sedang memadam…",
+    "loadError": "Kami tidak dapat menyemak akaun anda. Sila cuba lagi.",
+    "deleteError": "Berlaku masalah semasa memadam akaun anda. Sila cuba lagi.",
+    "blockedIntro": "Anda masih mempunyai langganan yang boleh diperbaharui. Batalkannya dahulu supaya anda tidak dicaj selepas akaun dipadam, kemudian kembali ke sini.",
+    "blockerPersonal": "Langganan Premium peribadi anda",
+    "blockerGuild": "Premium untuk pelayan {name}",
+    "blockerCustomBot": "Langganan Custom Bot anda",
+    "blockerPaypal": "Dibilkan melalui PayPal. Anda boleh membatalkannya di halaman pengurusan langganan.",
+    "blockerDiscord": "Dibilkan melalui Discord. Batalkannya dalam tetapan langganan Discord.",
+    "deletedTitle": "Apa yang akan dipadam",
+    "itemListening": "Sejarah pendengaran anda dari semua pelayan dan pemain web, bersama statistik, kedudukan dan lencana anda",
+    "itemProfile": "Profil anda, paparan profil dan butiran profil Discord yang disimpan",
+    "itemPlaylists": "Senarai main dan ringkasan anda, serta suka dan simpanan anda pada senarai main orang lain",
+    "itemSettings": "Pilihan privasi, bahasa dan lain-lain",
+    "itemEmails": "Alamat e-mel, jawapan tinjauan dan sejarah e-mel anda",
+    "itemSessions": "Sesi anda pada semua peranti — anda akan dilog keluar serta-merta",
+    "retainedTitle": "Apa yang kami simpan:",
+    "retainedBody": "invois dan rekod pembayaran, kerana undang-undang cukai mewajibkannya. Ia tidak digunakan untuk tujuan lain, dan anda tidak akan menerima e-mel pemasaran daripada kami.",
+    "confirm": {
+      "permanent": "Saya faham bahawa akaun dan data saya akan dipadam secara kekal dan tidak boleh dipulihkan.",
+      "voluntary": "Saya memadam akaun atas kehendak sendiri; Beatra tidak meminta atau mewajibkan saya berbuat demikian.",
+      "retained": "Saya faham bahawa invois dan rekod pembayaran disimpan seperti yang dikehendaki oleh undang-undang."
+    }
+  },
+  "artistNotFound": "Artis ini tidak dapat ditemui.",
+  "privacyData": "Privasi & data",
+  "privacyDataHint": "Siapa yang melihat profil anda, salinan data anda, memadam akaun anda",
+  "privacyVisibility": "Perkara yang boleh dilihat orang lain",
+  "privacyAllPublic": "Tunjukkan semua",
+  "privacyAllPrivate": "Sembunyikan semua",
+  "privacySaveFailed": "Tidak dapat disimpan. Cuba lagi.",
+  "viewMyProfile": "Lihat profil saya",
+  "open": "Buka",
+  "exportTitle": "Muat turun data anda",
+  "exportHint": "Kami akan menghantar fail mengandungi semua yang Beatra simpan tentang anda ke e-mel anda.",
+  "exportButton": "E-melkan salinan kepada saya",
+  "exportSent": "Sedang dihantar ke {email}.",
+  "exportFailed": "Kami tidak dapat menghantarnya. Cuba lagi nanti.",
+  "exportCooldown": "Anda baru sahaja memintanya. Cuba lagi dalam {minutes} minit.",
+  "exportNoEmail": "Tiada alamat e-mel pada akaun anda untuk menghantarnya.",
+  "deleteNameLabel": "Untuk mengesahkan, taip nama pengguna anda: {name}",
+  "deleteNameMismatch": "Itu bukan nama pengguna anda.",
+  "deleteReauth": "Demi keselamatan anda, log masuk sekali lagi dalam pelayar, kemudian klik padam semula.",
+  "deleteReauthButton": "Log masuk semula",
+  "accountDeleted": "Akaun anda telah dipadam.",
+  "tooManyTries": "Terlalu banyak percubaan. Tunggu sebentar dan cuba lagi.",
+  "profileLabel": "Profil",
+  "profilePrivate": "Profil ini peribadi.",
+  "profilePrivateOwn": "Profil anda peribadi: hanya anda yang melihat ini.",
+  "profileEmpty": "Belum ada apa-apa untuk ditunjukkan di sini.",
+  "profileTopArtists": "Artis teratas bulan ini",
+  "profileTopTracks": "Lagu teratas bulan ini",
+  "userNotFound": "Kami tidak dapat menemui orang ini."
 }

@@ -115,3 +115,28 @@ test("a full storage drops the oldest entries instead of failing", async () => {
   assert.equal(store.getItem("beatra:c:big:0"), null, "oldest entry was dropped")
   store.quota = Infinity
 })
+
+test("markStale keeps the answer on screen but fetches a new one next time", async () => {
+  clearCache()
+  const { markStale, onStale, DAY } = cache
+  let calls = 0
+  const load = async () => ++calls
+  const policy = { fresh: DAY, keep: 7 * DAY, persist: true }
+  assert.equal(await cached("home:en", policy, load), 1)
+  assert.equal(await cached("other", policy, load), 2)
+  const heard: string[] = []
+  const off = onStale((p) => heard.push(p))
+  markStale("home:")
+  off()
+  assert.deepEqual(heard, ["home:"])
+  // Still there for a first paint, saved copy included…
+  assert.equal(peek("home:en"), 1)
+  assert.match(store.getItem("beatra:c:home:en") ?? "", /"s":true/)
+  // …but the next look shows it at once and refreshes in the background.
+  assert.equal(await cached("home:en", policy, load), 1)
+  await tick()
+  assert.equal(peek("home:en"), 3)
+  // Entries under another prefix are untouched.
+  assert.equal(await cached("other", policy, load), 2)
+  assert.equal(calls, 3)
+})

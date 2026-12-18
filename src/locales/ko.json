@@ -190,5 +190,158 @@
   "adLabel": "광고",
   "adPlaying": "짧은 광고가 끝나면 음악이 계속 재생돼요",
   "adUpsell": "Premium으로 광고 없이 듣기",
-  "adThanks": "광고 덕분에 Beatra를 무료로 즐길 수 있어요"
+  "adThanks": "광고 덕분에 Beatra를 무료로 즐길 수 있어요",
+  "newPlaylist": "새 플레이리스트",
+  "playlistName": "이름",
+  "playlistNamePlaceholder": "내 플레이리스트",
+  "playlistDescription": "설명",
+  "publicPlaylist": "공개",
+  "publicPlaylistHint": "링크가 있는 사람은 누구나 보고 재생할 수 있어요.",
+  "create": "만들기",
+  "save": "저장",
+  "edit": "편집",
+  "delete": "삭제",
+  "editPlaylist": "플레이리스트 편집",
+  "deletePlaylist": "플레이리스트 삭제",
+  "deletePlaylistConfirm": "‘{name}’ 플레이리스트가 영구적으로 삭제돼요. 되돌릴 수 없어요.",
+  "playlistCreated": "플레이리스트를 만들었어요",
+  "playlistSaved": "변경 사항을 저장했어요",
+  "playlistDeleted": "플레이리스트를 삭제했어요",
+  "playlistLimitReached": "요금제의 플레이리스트 한도에 도달했어요",
+  "playlistsEmptyNew": "아직 플레이리스트가 없어요. 첫 플레이리스트를 만들어 보세요.",
+  "removeFromPlaylist": "이 플레이리스트에서 삭제",
+  "removedFromPlaylist": "플레이리스트에서 삭제됨",
+  "alreadyInPlaylist": "이미 플레이리스트에 있는 곡이에요",
+  "topResult": "상위 결과",
+  "artists": "아티스트",
+  "moreSongs": "곡 더 보기",
+  "artistLabel": "아티스트",
+  "songLabel": "곡",
+  "playlistLabel": "플레이리스트",
+  "popularSongs": "인기",
+  "showMore": "더 보기",
+  "showLess": "간략히 보기",
+  "similarArtists": "팬들이 좋아하는 다른 아티스트",
+  "featuredIn": "수록된 플레이리스트",
+  "listenerCount": {
+    "other": "청취자 {count}명"
+  },
+  "yourMixes": "나를 위한 믹스",
+  "madeForYouLabel": "나를 위한 맞춤",
+  "mixDaily": "Daily Mix {n}",
+  "mixDiscover": "새로운 발견",
+  "mixRepeat": "자주 듣는 곡",
+  "mixThrowback": "추억의 노래",
+  "mixEnergy": "에너지 충전",
+  "mixChill": "칠",
+  "mixArtist": "{artist} Mix",
+  "mixWith": "{artists} 외",
+  "mixGone": "이 믹스는 새로 바뀌었어요. 오늘의 믹스는 홈에서 볼 수 있어요.",
+  "privacyKeys": {
+    "profilePublic": {
+      "label": "공개 프로필",
+      "hint": "다른 사용자가 프로필을 볼 수 있도록 허용합니다"
+    },
+    "showLeaderboardPresence": {
+      "label": "순위표에 표시",
+      "hint": "공개 순위표 및 순위에 나타납니다"
+    },
+    "showListeningHistory": {
+      "label": "청취 기록 공유",
+      "hint": "현재 청취 중인 음악을 표시합니다"
+    },
+    "showServers": {
+      "label": "서버 표시",
+      "hint": "멤버로 가입한 서버를 표시합니다"
+    },
+    "showHabits": {
+      "label": "음악 취향 공유",
+      "hint": "음악 선호도 및 습관을 표시합니다"
+    },
+    "showTopTracks": {
+      "label": "인기 트랙 표시",
+      "hint": "가장 많이 재생한 트랙을 표시합니다"
+    },
+    "showTopArtists": {
+      "label": "인기 아티스트 표시",
+      "hint": "가장 많이 들은 아티스트를 표시합니다"
+    },
+    "showRecommendations": {
+      "label": "추천 공유",
+      "hint": "다른 사용자가 추천 목록을 볼 수 있도록 허용합니다"
+    },
+    "showSummaryPresence": {
+      "label": "요약 표시",
+      "hint": "연간 음악 요약을 표시합니다"
+    },
+    "notifyOnChange": {
+      "label": "변경 시 알림",
+      "hint": "개인정보 보호 설정이 변경될 때 알림을 받습니다"
+    },
+    "showQuizStats": {
+      "label": "뮤직 퀴즈 통계 표시",
+      "hint": "프로필에 퀴즈 게임 수, 포인트, 오늘의 노래 연속 기록과 서버 퀴즈 상위 플레이어 중 내 순위를 표시해요"
+    }
+  },
+  "accountDelete": {
+    "title": "계정 삭제",
+    "subtitle": "Beatra 계정과 회원님에 대해 보관 중인 모든 정보를 영구적으로 삭제합니다.",
+    "openButton": "내 계정 삭제",
+    "modalTitle": "Beatra 계정을 삭제하시겠습니까?",
+    "modalSubtitle": "주의 깊게 읽어 주세요. 삭제는 즉시 진행되며 되돌릴 수 없습니다.",
+    "keep": "계정 유지",
+    "confirmButton": "계정 영구 삭제",
+    "deleting": "삭제 중…",
+    "loadError": "계정을 확인하지 못했습니다. 다시 시도해 주세요.",
+    "deleteError": "계정을 삭제하는 중 문제가 발생했습니다. 다시 시도해 주세요.",
+    "blockedIntro": "아직 갱신될 수 있는 구독이 있습니다. 계정 삭제 후 요금이 청구되지 않도록 먼저 구독을 해지한 다음 이곳으로 돌아오세요.",
+    "blockerPersonal": "개인 Premium 구독",
+    "blockerGuild": "{name} 서버의 Premium",
+    "blockerCustomBot": "Custom Bot 구독",
+    "blockerPaypal": "PayPal로 결제됩니다. 구독 관리 페이지에서 해지할 수 있습니다.",
+    "blockerDiscord": "Discord로 결제됩니다. Discord 구독 설정에서 해지하세요.",
+    "deletedTitle": "삭제되는 항목",
+    "itemListening": "모든 서버와 웹 플레이어의 감상 기록(통계, 순위, 배지 포함)",
+    "itemProfile": "프로필, 프로필 조회수, 저장된 Discord 프로필 정보",
+    "itemPlaylists": "내 플레이리스트와 요약, 그리고 다른 사람의 플레이리스트에 남긴 좋아요와 저장",
+    "itemSettings": "개인정보 보호, 언어 및 기타 설정",
+    "itemEmails": "이메일 주소, 설문 응답, 이메일 기록",
+    "itemSessions": "모든 기기의 세션 — 즉시 로그아웃됩니다",
+    "retainedTitle": "보관되는 항목:",
+    "retainedBody": "세법에 따라 보관해야 하는 청구서와 결제 기록입니다. 다른 용도로는 사용되지 않으며, 마케팅 이메일도 보내지 않습니다.",
+    "confirm": {
+      "permanent": "계정과 데이터가 영구적으로 삭제되며 복구할 수 없다는 것을 이해합니다.",
+      "voluntary": "본인의 의사로 계정을 삭제합니다. Beatra가 요청하거나 강요한 것이 아닙니다.",
+      "retained": "청구서와 결제 기록은 법에 따라 보관된다는 것을 이해합니다."
+    }
+  },
+  "artistNotFound": "이 아티스트를 찾을 수 없어요.",
+  "privacyData": "개인정보 및 데이터",
+  "privacyDataHint": "프로필 공개 범위, 내 데이터 사본, 계정 삭제",
+  "privacyVisibility": "다른 사람에게 보이는 정보",
+  "privacyAllPublic": "모두 표시",
+  "privacyAllPrivate": "모두 숨기기",
+  "privacySaveFailed": "저장하지 못했어요. 다시 시도해 주세요.",
+  "viewMyProfile": "내 프로필 보기",
+  "open": "열기",
+  "exportTitle": "내 데이터 다운로드",
+  "exportHint": "Beatra가 보관 중인 내 정보를 모두 담은 파일을 이메일로 보내 드려요.",
+  "exportButton": "이메일로 사본 받기",
+  "exportSent": "{email}(으)로 보내고 있어요.",
+  "exportFailed": "보내지 못했어요. 잠시 후 다시 시도해 주세요.",
+  "exportCooldown": "방금 요청하셨어요. {minutes}분 후에 다시 시도해 주세요.",
+  "exportNoEmail": "계정에 사본을 보낼 이메일 주소가 없어요.",
+  "deleteNameLabel": "확인을 위해 사용자 이름을 입력하세요: {name}",
+  "deleteNameMismatch": "사용자 이름이 일치하지 않아요.",
+  "deleteReauth": "안전을 위해 브라우저에서 한 번 더 로그인한 다음 삭제를 다시 눌러 주세요.",
+  "deleteReauthButton": "다시 로그인",
+  "accountDeleted": "계정이 삭제되었어요.",
+  "tooManyTries": "시도 횟수가 너무 많아요. 잠시 기다린 후 다시 시도해 주세요.",
+  "profileLabel": "프로필",
+  "profilePrivate": "비공개 프로필이에요.",
+  "profilePrivateOwn": "프로필이 비공개 상태예요. 나만 볼 수 있어요.",
+  "profileEmpty": "아직 표시할 내용이 없어요.",
+  "profileTopArtists": "이번 달 인기 아티스트",
+  "profileTopTracks": "이번 달 인기 트랙",
+  "userNotFound": "이 사용자를 찾을 수 없어요."
 }

@@ -42,6 +42,40 @@ struct Entry {
     loudness_db: Option<f64>,
     duration_sec: Option<f64>,
     last_access: u64,
+    /// How many times it was played (not just fetched ahead), and when last.
+    #[serde(default)]
+    plays: u32,
+    #[serde(default)]
+    last_play: u64,
+}
+
+const DAY_SECS: u64 = 24 * 60 * 60;
+
+impl Entry {
+    /// How long a song stays on this computer without being played: a few days
+    /// if it was only fetched ahead and never played, a month after the last
+    /// play, longer the more it is played (up to four months).
+    fn keep_secs(&self) -> u64 {
+        match self.plays {
+            0 => 3 * DAY_SECS,
+            n => (30 + 10 * (n as u64 - 1)).min(120) * DAY_SECS,
+        }
+    }
+
+    fn expired(&self, now: u64) -> bool {
+        let since = if self.plays > 0 { self.last_play } else { self.last_access };
+        now.saturating_sub(since) > self.keep_secs()
+    }
+
+    /// A play is counted once per listening (requests for the start of the
+    /// file within ten minutes are the same one).
+    fn count_play(&mut self, now: u64) {
+        if now.saturating_sub(self.last_play) > 600 {
+            self.plays = self.plays.saturating_add(1);
+            self.last_play = now;
+        }
+        self.last_access = now;
+    }
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]
@@ -58,6 +92,8 @@ struct Download {
     downloaded: AtomicU64,
     state: AtomicU8,
     notify: Notify,
+    /// Played while it was still downloading.
+    played: std::sync::atomic::AtomicBool,
 }
 
 pub struct MediaManager {
@@ -117,10 +153,16 @@ impl MediaManager {
                 && e.file == format!("{id}.{}", extension(&e.mime))
                 && std::fs::metadata(dir.join(&e.file)).map(|m| m.len() == e.size).unwrap_or(false)
         });
-        // Unfinished downloads from a previous run are not resumable (their URLs expired).
+        // Unfinished downloads from a previous run are not resumable (their URLs
+        // expired), and a song file the index doesn't know (replaced by the same
+        // song in another format, say) is only taking up space.
         if let Ok(read) = std::fs::read_dir(&dir) {
+            let known: std::collections::HashSet<&str> = index.entries.values().map(|e| e.file.as_str()).collect();
             for item in read.flatten() {
-                if item.path().extension().and_then(|e| e.to_str()) == Some("part") {
+                let name = item.file_name();
+                let name = name.to_string_lossy();
+                let song = name.ends_with(".webm") || name.ends_with(".m4a");
+                if name.ends_with(".part") || (song && !known.contains(name.as_ref())) {
                     let _ = std::fs::remove_file(item.path());
                 }
             }
@@ -133,8 +175,32 @@ impl MediaManager {
             limit: AtomicU64::new(limit_bytes),
             http,
         };
+        // Songs left unplayed past their keeping time go at start-up.
+        manager.evict();
         manager.save_index();
         manager
+    }
+
+    /// The player asked for the start of a song: it is being played.
+    fn count_play(&self, video_id: &str, live: Option<&Arc<Download>>) {
+        if let Some(dl) = live {
+            dl.played.store(true, Ordering::Release);
+            return;
+        }
+        let counted = self
+            .index
+            .lock()
+            .ok()
+            .and_then(|mut index| {
+                let e = index.entries.get_mut(video_id)?;
+                let before = e.plays;
+                e.count_play(now_secs());
+                Some(e.plays != before)
+            })
+            .unwrap_or(false);
+        if counted {
+            self.save_index();
+        }
     }
 
     pub fn set_limit(&self, bytes: u64) {
@@ -152,36 +218,57 @@ impl MediaManager {
         }
     }
 
-    fn cached(&self, video_id: &str) -> Option<Entry> {
+    /// The saved copy of a song, if it is in a format the player can use:
+    /// a player that asks for AAC (macOS) does not get a saved WebM file —
+    /// that one is dropped and the song fetched again as AAC.
+    fn cached(&self, video_id: &str, prefer: &str) -> Option<Entry> {
         let mut index = self.index.lock().ok()?;
         let entry = index.entries.get_mut(video_id)?;
+        if prefer == "aac" && entry.mime.starts_with("audio/webm") {
+            let file = self.dir.join(&entry.file);
+            index.entries.remove(video_id);
+            drop(index);
+            let _ = std::fs::remove_file(file);
+            self.save_index();
+            return None;
+        }
         entry.last_access = now_secs();
         Some(entry.clone())
     }
 
-    /// Least recently played files go first until the cache fits its limit.
-    fn evict(&self) {
+    /// Songs not played for their keeping time go (see `Entry::keep_secs`),
+    /// then the least recently played until the cache fits its limit.
+    pub fn evict(&self) {
         let limit = self.limit.load(Ordering::Relaxed);
         let mut removed = Vec::new();
         if let Ok(mut index) = self.index.lock() {
-            let mut total: u64 = index.entries.values().map(|e| e.size).sum();
-            if total <= limit {
-                return;
-            }
-            let mut order: Vec<(String, u64, u64)> =
-                index.entries.iter().map(|(id, e)| (id.clone(), e.last_access, e.size)).collect();
-            order.sort_by_key(|(_, at, _)| *at);
-            // The two most recently played always stay (one of them may be playing).
-            let keep = order.len().saturating_sub(2);
-            for (id, _, size) in order.into_iter().take(keep) {
-                if total <= limit {
-                    break;
-                }
+            let now = now_secs();
+            let stale: Vec<String> = index.entries.iter().filter(|(_, e)| e.expired(now)).map(|(id, _)| id.clone()).collect();
+            for id in stale {
                 if let Some(e) = index.entries.remove(&id) {
                     removed.push(self.dir.join(e.file));
-                    total = total.saturating_sub(size);
                 }
             }
+            let mut total: u64 = index.entries.values().map(|e| e.size).sum();
+            if total > limit {
+                let mut order: Vec<(String, u64, u64)> =
+                    index.entries.iter().map(|(id, e)| (id.clone(), e.last_access, e.size)).collect();
+                order.sort_by_key(|(_, at, _)| *at);
+                // The two most recently played always stay (one of them may be playing).
+                let keep = order.len().saturating_sub(2);
+                for (id, _, size) in order.into_iter().take(keep) {
+                    if total <= limit {
+                        break;
+                    }
+                    if let Some(e) = index.entries.remove(&id) {
+                        removed.push(self.dir.join(e.file));
+                        total = total.saturating_sub(size);
+                    }
+                }
+            }
+        }
+        if removed.is_empty() {
+            return;
         }
         for path in removed {
             let _ = std::fs::remove_file(path);
@@ -226,7 +313,7 @@ impl MediaManager {
         if !is_video_id(video_id) {
             return Err(AppError::InvalidInput);
         }
-        if let Some(e) = self.cached(video_id) {
+        if let Some(e) = self.cached(video_id, prefer) {
             return Ok(Prepared { mime: e.mime, size: e.size, loudness_db: e.loudness_db, duration_sec: e.duration_sec, cached: true });
         }
         if let Some(dl) = self.active.lock().map_err(|_| AppError::Internal)?.get(video_id).cloned() {
@@ -259,6 +346,7 @@ impl MediaManager {
             downloaded: AtomicU64::new(0),
             state: AtomicU8::new(RUNNING),
             notify: Notify::new(),
+            played: std::sync::atomic::AtomicBool::new(false),
         });
         self.active.lock().map_err(|_| AppError::Internal)?.insert(video_id.to_string(), dl.clone());
 
@@ -280,6 +368,8 @@ impl MediaManager {
                             loudness_db: dl.loudness_db,
                             duration_sec: dl.duration_sec,
                             last_access: now_secs(),
+                            plays: u32::from(dl.played.load(Ordering::Acquire)),
+                            last_play: if dl.played.load(Ordering::Acquire) { now_secs() } else { 0 },
                         },
                     );
                 }
@@ -421,37 +511,58 @@ fn read_range(path: &Path, start: u64, len: usize) -> std::io::Result<Vec<u8>> {
     Ok(buf)
 }
 
-fn plain(status: StatusCode) -> Response<Vec<u8>> {
-    Response::builder()
+/// The app's own pages: the only ones that may read songs (the player's
+/// equalizer reads them through Web Audio, which needs CORS).
+fn is_app_origin(origin: &str) -> bool {
+    matches!(origin, "tauri://localhost" | "http://tauri.localhost" | "https://tauri.localhost")
+        || (cfg!(debug_assertions) && origin == "http://127.0.0.1:1420")
+}
+
+/// Response headers for whoever asked: the CORS grant only for the app itself.
+fn response(status: StatusCode, origin: Option<&str>) -> tauri::http::response::Builder {
+    let builder = Response::builder()
         .status(status)
-        .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*")
-        .body(Vec::new())
-        .unwrap_or_default()
+        .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
+        .header(header::VARY, "Origin");
+    match origin {
+        Some(origin) => builder.header(header::ACCESS_CONTROL_ALLOW_ORIGIN, origin),
+        None => builder,
+    }
+}
+
+fn plain(status: StatusCode, origin: Option<&str>) -> Response<Vec<u8>> {
+    response(status, origin).body(Vec::new()).unwrap_or_default()
 }
 
 pub async fn serve(app: AppHandle, request: Request<Vec<u8>>) -> Response<Vec<u8>> {
+    // A page of anyone else (the hidden YouTube and beatra.app windows, say)
+    // may neither read the songs nor learn which ones are kept.
+    let origin = match request.headers().get(header::ORIGIN).map(|v| v.to_str().unwrap_or("")) {
+        Some(o) if is_app_origin(o) => Some(o.to_owned()),
+        Some(_) => return plain(StatusCode::FORBIDDEN, None),
+        None => None,
+    };
+    let origin = origin.as_deref();
     let video_id = request.uri().path().trim_start_matches('/').to_string();
     if !is_video_id(&video_id) {
-        return plain(StatusCode::NOT_FOUND);
+        return plain(StatusCode::NOT_FOUND, origin);
     }
     let manager = app.state::<AppState>().media.clone();
 
     for _ in 0..2 {
         let Some((path, total, mime, live)) = manager.locate(&video_id) else {
-            return plain(StatusCode::NOT_FOUND);
+            return plain(StatusCode::NOT_FOUND, origin);
         };
         if total == 0 {
-            return plain(StatusCode::NOT_FOUND);
+            return plain(StatusCode::NOT_FOUND, origin);
         }
         let range = request.headers().get(header::RANGE).and_then(|v| v.to_str().ok());
         let (start, end) = match range {
             Some(r) => match parse_range(r, total) {
                 Some(v) => v,
                 None => {
-                    return Response::builder()
-                        .status(StatusCode::RANGE_NOT_SATISFIABLE)
+                    return response(StatusCode::RANGE_NOT_SATISFIABLE, origin)
                         .header(header::CONTENT_RANGE, format!("bytes */{total}"))
-                        .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*")
                         .body(Vec::new())
                         .unwrap_or_default()
                 }
@@ -459,12 +570,17 @@ pub async fn serve(app: AppHandle, request: Request<Vec<u8>>) -> Response<Vec<u8
             None => (0, None),
         };
         if start >= total {
-            return Response::builder()
-                .status(StatusCode::RANGE_NOT_SATISFIABLE)
+            return response(StatusCode::RANGE_NOT_SATISFIABLE, origin)
                 .header(header::CONTENT_RANGE, format!("bytes */{total}"))
-                .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*")
                 .body(Vec::new())
                 .unwrap_or_default();
+        }
+        #[cfg(debug_assertions)]
+        if start == 0 {
+            eprintln!("[media] {video_id} asked by {:?}", origin);
+        }
+        if start == 0 {
+            manager.count_play(&video_id, live.as_ref());
         }
         let mut last = end.unwrap_or(total - 1).min(total - 1).min(start + SERVE_MAX - 1);
 
@@ -478,7 +594,7 @@ pub async fn serve(app: AppHandle, request: Request<Vec<u8>>) -> Response<Vec<u8
                     break;
                 }
                 if st == FAILED || tokio::time::Instant::now() >= deadline {
-                    return plain(StatusCode::SERVICE_UNAVAILABLE);
+                    return plain(StatusCode::SERVICE_UNAVAILABLE, origin);
                 }
                 let _ = tokio::time::timeout(Duration::from_millis(200), dl.notify.notified()).await;
             }
@@ -496,18 +612,16 @@ pub async fn serve(app: AppHandle, request: Request<Vec<u8>>) -> Response<Vec<u8
             // The file moved from .part to its final name between lookup and read.
             continue;
         };
-        return Response::builder()
-            .status(StatusCode::PARTIAL_CONTENT)
+        return response(StatusCode::PARTIAL_CONTENT, origin)
             .header(header::CONTENT_TYPE, mime)
             .header(header::CONTENT_RANGE, format!("bytes {start}-{last}/{total}"))
             .header(header::CONTENT_LENGTH, bytes.len().to_string())
             .header(header::ACCEPT_RANGES, "bytes")
             .header(header::CACHE_CONTROL, "no-store")
-            .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*")
             .body(bytes)
             .unwrap_or_default();
     }
-    plain(StatusCode::SERVICE_UNAVAILABLE)
+    plain(StatusCode::SERVICE_UNAVAILABLE, origin)
 }
 
 // ── commands ─────────────────────────────────────────────────────────────────
@@ -518,6 +632,12 @@ pub async fn media_prepare(app: AppHandle, state: State<'_, AppState>, video_id:
         Some("aac") => "aac",
         _ => "opus",
     };
+    // Development aid: BEATRA_FORCE_FALLBACK makes every song fail the normal
+    // way, to exercise the last-resort player. Not in release builds.
+    #[cfg(debug_assertions)]
+    if std::env::var_os("BEATRA_FORCE_FALLBACK").is_some() {
+        return Err(AppError::Unavailable);
+    }
     let media = state.media.clone();
     let result = media.prepare(&app, &state, &video_id, prefer).await;
     #[cfg(debug_assertions)]
@@ -571,7 +691,37 @@ pub fn cache_clear(state: State<'_, AppState>) -> CacheInfo {
 
 #[cfg(test)]
 mod tests {
-    use super::parse_range;
+
+    fn entry(plays: u32, last_access: u64, last_play: u64) -> Entry {
+        Entry { file: "x.m4a".into(), mime: "audio/mp4".into(), size: 1, loudness_db: None, duration_sec: None, last_access, plays, last_play }
+    }
+
+    #[test]
+    fn keeping_time() {
+        let now = 1_000 * DAY_SECS;
+        // Fetched ahead, never played: gone after three days.
+        assert!(!entry(0, now - 2 * DAY_SECS, 0).expired(now));
+        assert!(entry(0, now - 4 * DAY_SECS, 0).expired(now));
+        // Played once: a month after the last play.
+        assert!(!entry(1, now, now - 29 * DAY_SECS).expired(now));
+        assert!(entry(1, now, now - 31 * DAY_SECS).expired(now));
+        // Played often: longer, up to four months.
+        assert!(!entry(5, now, now - 60 * DAY_SECS).expired(now));
+        assert!(!entry(50, now, now - 119 * DAY_SECS).expired(now));
+        assert!(entry(50, now, now - 121 * DAY_SECS).expired(now));
+    }
+
+    #[test]
+    fn one_play_per_listening() {
+        let mut e = entry(0, 0, 0);
+        e.count_play(10_000);
+        e.count_play(10_100);
+        assert_eq!(e.plays, 1);
+        e.count_play(10_000 + 700);
+        assert_eq!(e.plays, 2);
+    }
+
+    use super::{parse_range, Entry, DAY_SECS};
 
     #[test]
     fn ranges() {

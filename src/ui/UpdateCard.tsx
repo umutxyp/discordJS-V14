@@ -1,8 +1,8 @@
 import { useStore } from "../lib/store"
 import { fill, useT } from "../lib/i18n"
-import { ipc } from "../lib/ipc"
 import { RELEASES_URL, checkForUpdates, restartToUpdate, updateDismissed, updateManual, updateStore } from "../lib/update"
 import { Close } from "./icons"
+import { openLink } from "../lib/app"
 
 /**
  * A small card above the player bar when an update is ready, or when updating
@@ -53,7 +53,7 @@ export function UpdateCard() {
           <button className="btn primary" onClick={() => void checkForUpdates()}>
             {t.updateRetry}
           </button>
-          <button className="btn" onClick={() => void ipc.openExternal(RELEASES_URL)}>
+          <button className="btn" onClick={() => openLink(RELEASES_URL)}>
             {t.updateDownloadPage}
           </button>
         </div>

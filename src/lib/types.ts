@@ -101,3 +101,47 @@ export interface Prepared {
 }
 
 export type RepeatMode = "off" | "all" | "one"
+
+export interface ArtistDetail {
+  id: string
+  name: string
+  image: string | null
+  bio: string | null
+  listeners: number | null
+  topSongs: Track[]
+  songs: Track[]
+  similar: ArtistSummary[]
+  playlists: PlaylistSummary[]
+}
+
+export type MixKind = "daily" | "discover" | "repeat" | "throwback" | "energy" | "chill" | "artist"
+
+export interface Mix {
+  id: string
+  kind: MixKind
+  index: number
+  seedArtists: string[]
+  covers: string[]
+  tracks: Track[]
+}
+
+export type TopResult = { type: "artist"; artist: ArtistSummary } | { type: "song"; song: Track } | { type: "playlist"; playlist: PlaylistSummary }
+
+export interface SearchResults {
+  top: TopResult | null
+  artists: ArtistSummary[]
+  songs: Track[]
+  playlists: PlaylistSummary[]
+}
+
+export interface UserProfile {
+  id: string
+  name: string
+  avatar: string | null
+  isPremium: boolean
+  public: boolean
+  playlists: PlaylistSummary[]
+  topArtists: ArtistSummary[]
+  topTracks: Track[]
+  recent: Track[]
+}

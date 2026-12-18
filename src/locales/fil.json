@@ -191,5 +191,159 @@
   "adLabel": "Ad",
   "adPlaying": "Tuloy ang musika mo pagkatapos ng maikling ad na ito",
   "adUpsell": "Makinig nang walang ads gamit ang Premium",
-  "adThanks": "Pinapanatiling libre ng ads ang Beatra"
+  "adThanks": "Pinapanatiling libre ng ads ang Beatra",
+  "newPlaylist": "Bagong playlist",
+  "playlistName": "Pangalan",
+  "playlistNamePlaceholder": "Aking playlist",
+  "playlistDescription": "Paglalarawan",
+  "publicPlaylist": "Pampubliko",
+  "publicPlaylistHint": "Makikita at mapapakinggan ito ng sinumang may link.",
+  "create": "Gumawa",
+  "save": "I-save",
+  "edit": "I-edit",
+  "delete": "I-delete",
+  "editPlaylist": "I-edit ang playlist",
+  "deletePlaylist": "I-delete ang playlist",
+  "deletePlaylistConfirm": "Permanenteng ide-delete ang “{name}”. Hindi na ito maibabalik.",
+  "playlistCreated": "Nagawa ang playlist",
+  "playlistSaved": "Na-save ang mga pagbabago",
+  "playlistDeleted": "Na-delete ang playlist",
+  "playlistLimitReached": "Naabot mo na ang limit ng playlist sa plan mo",
+  "playlistsEmptyNew": "Wala ka pang playlist. Gawin ang una mo.",
+  "removeFromPlaylist": "Alisin sa playlist na ito",
+  "removedFromPlaylist": "Inalis sa playlist",
+  "alreadyInPlaylist": "Nasa playlist na ang kantang ito",
+  "topResult": "Nangungunang resulta",
+  "artists": "Mga Artist",
+  "moreSongs": "Iba pang kanta",
+  "artistLabel": "Artist",
+  "songLabel": "Kanta",
+  "playlistLabel": "Playlist",
+  "popularSongs": "Sikat",
+  "showMore": "Ipakita pa",
+  "showLess": "Ipakita nang mas kaunti",
+  "similarArtists": "Gusto rin ng mga fan",
+  "featuredIn": "Kasama sa",
+  "listenerCount": {
+    "one": "{count} tagapakinig",
+    "other": "{count} tagapakinig"
+  },
+  "yourMixes": "Mga mix mo",
+  "madeForYouLabel": "Ginawa para sa iyo",
+  "mixDaily": "Daily Mix {n}",
+  "mixDiscover": "Tuklasin",
+  "mixRepeat": "Paulit-ulit",
+  "mixThrowback": "Throwback",
+  "mixEnergy": "Energy Boost",
+  "mixChill": "Chill",
+  "mixArtist": "{artist} Mix",
+  "mixWith": "{artists} at iba pa",
+  "mixGone": "Na-refresh na ang mix na ito. Nasa Home ang mga mix ngayong araw.",
+  "privacyKeys": {
+    "profilePublic": {
+      "label": "Pampublikong Profile",
+      "hint": "Payagan ang iba na makita ang iyong profile"
+    },
+    "showLeaderboardPresence": {
+      "label": "Ipakita sa mga Leaderboard",
+      "hint": "Lumabas sa mga pampublikong leaderboard at ranggo"
+    },
+    "showListeningHistory": {
+      "label": "Ibahagi ang Listening History",
+      "hint": "Ipakita kung ano ang kasalukuyan mong pinapakinggan"
+    },
+    "showServers": {
+      "label": "Ipakita ang mga Server",
+      "hint": "Ipakita ang mga server na iyong kinaaanibang miyembro"
+    },
+    "showHabits": {
+      "label": "Ibahagi ang mga Gawi sa Musika",
+      "hint": "Ipakita ang iyong mga kagustuhan at gawi sa musika"
+    },
+    "showTopTracks": {
+      "label": "Ipakita ang Pinakatugtog na mga Track",
+      "hint": "Ipakita ang iyong mga pinakatugtog na track"
+    },
+    "showTopArtists": {
+      "label": "Ipakita ang Pinakatugtog na mga Artist",
+      "hint": "Ipakita ang mga artist na pinakamadalas mong pinapakinggan"
+    },
+    "showRecommendations": {
+      "label": "Ibahagi ang mga Rekomendasyon",
+      "hint": "Payagan ang iba na makita ang iyong mga rekomendasyon"
+    },
+    "showSummaryPresence": {
+      "label": "Ipakita ang Summary",
+      "hint": "Ipakita ang iyong taunang music summary"
+    },
+    "notifyOnChange": {
+      "label": "Abisuhan sa mga Pagbabago",
+      "hint": "Tumanggap ng notipikasyon kapag nagbago ang privacy settings"
+    },
+    "showQuizStats": {
+      "label": "Ipakita ang Music Quiz stats",
+      "hint": "Ang mga laro mo sa quiz, puntos, at Daily Song streak sa profile mo, at ang puwesto mo sa mga nangungunang manlalaro ng quiz ng isang server"
+    }
+  },
+  "accountDelete": {
+    "title": "Burahin ang account",
+    "subtitle": "Permanenteng burahin ang iyong Beatra account at lahat ng impormasyong hawak namin tungkol sa iyo.",
+    "openButton": "Burahin ang aking account",
+    "modalTitle": "Burahin ang iyong Beatra account?",
+    "modalSubtitle": "Pakibasa nang mabuti. Agad na mabubura ang account at hindi na ito maibabalik.",
+    "keep": "Panatilihin ang aking account",
+    "confirmButton": "Permanenteng burahin ang aking account",
+    "deleting": "Binubura…",
+    "loadError": "Hindi namin ma-check ang iyong account. Pakisubukang muli.",
+    "deleteError": "Nagkaproblema habang binubura ang iyong account. Pakisubukang muli.",
+    "blockedIntro": "May subscription ka pang puwedeng mag-renew. Kanselahin muna ito para hindi ka masingil pagkatapos mabura ang account mo, saka bumalik dito.",
+    "blockerPersonal": "Ang iyong personal na Premium subscription",
+    "blockerGuild": "Premium ng server na {name}",
+    "blockerCustomBot": "Ang iyong Custom Bot subscription",
+    "blockerPaypal": "Sinisingil sa pamamagitan ng PayPal. Maaari mo itong kanselahin sa page ng pamamahala ng subscription.",
+    "blockerDiscord": "Sinisingil sa pamamagitan ng Discord. Kanselahin ito sa subscription settings ng Discord.",
+    "deletedTitle": "Ano ang mabubura",
+    "itemListening": "Ang iyong listening history mula sa lahat ng server at sa web player, kasama ang iyong stats, rankings at badges",
+    "itemProfile": "Ang iyong profile, mga profile view at naka-save na detalye ng iyong Discord profile",
+    "itemPlaylists": "Ang iyong mga playlist at summary, pati ang iyong mga like at save sa playlist ng iba",
+    "itemSettings": "Ang iyong privacy, wika at iba pang preference",
+    "itemEmails": "Ang iyong mga email address, sagot sa survey at email history",
+    "itemSessions": "Ang iyong mga session sa lahat ng device — agad kang mala-log out",
+    "retainedTitle": "Ang itinatabi namin:",
+    "retainedBody": "mga invoice at record ng bayad, dahil iniuutos ito ng batas sa buwis. Hindi ito ginagamit sa anumang ibang layunin, at hindi ka makakatanggap ng marketing email mula sa amin.",
+    "confirm": {
+      "permanent": "Naiintindihan ko na permanenteng mabubura ang aking account at data at hindi na ito mababawi.",
+      "voluntary": "Kusang-loob kong binubura ang aking account; hindi ito hiniling o ipinag-utos ng Beatra.",
+      "retained": "Naiintindihan ko na itinatabi ang mga invoice at record ng bayad ayon sa hinihingi ng batas."
+    }
+  },
+  "artistNotFound": "Hindi namin mahanap ang artist na ito.",
+  "privacyData": "Privacy at data",
+  "privacyDataHint": "Sino ang nakakakita ng profile mo, kopya ng data mo, pagbura ng account mo",
+  "privacyVisibility": "Ano ang nakikita ng iba",
+  "privacyAllPublic": "Ipakita lahat",
+  "privacyAllPrivate": "Itago lahat",
+  "privacySaveFailed": "Hindi ma-save. Subukang muli.",
+  "viewMyProfile": "Tingnan ang profile ko",
+  "open": "Buksan",
+  "exportTitle": "I-download ang data mo",
+  "exportHint": "Ie-email namin sa iyo ang isang file na may lahat ng hawak ng Beatra tungkol sa iyo.",
+  "exportButton": "I-email sa akin ang kopya",
+  "exportSent": "Ipinapadala na sa {email}.",
+  "exportFailed": "Hindi namin ito maipadala. Subukang muli mamaya.",
+  "exportCooldown": "Kakahiling mo lang. Subukang muli pagkalipas ng {minutes} min.",
+  "exportNoEmail": "Walang email address sa account mo na mapagpapadalhan nito.",
+  "deleteNameLabel": "Para kumpirmahin, i-type ang username mo: {name}",
+  "deleteNameMismatch": "Hindi iyan ang username mo.",
+  "deleteReauth": "Para sa seguridad mo, mag-sign in ulit sa browser mo, saka pindutin ulit ang I-delete.",
+  "deleteReauthButton": "Mag-sign in ulit",
+  "accountDeleted": "Nabura na ang account mo.",
+  "tooManyTries": "Masyadong maraming subok. Maghintay sandali at subukang muli.",
+  "profileLabel": "Profile",
+  "profilePrivate": "Private ang profile na ito.",
+  "profilePrivateOwn": "Private ang profile mo: ikaw lang ang nakakakita nito.",
+  "profileEmpty": "Wala pang maipapakita rito.",
+  "profileTopArtists": "Mga top artist ngayong buwan",
+  "profileTopTracks": "Mga top na kanta ngayong buwan",
+  "userNotFound": "Hindi namin mahanap ang taong ito."
 }

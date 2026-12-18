@@ -190,5 +190,158 @@
   "adLabel": "廣告",
   "adPlaying": "短暫廣告後，音樂將繼續播放",
   "adUpsell": "升級 Premium，聆聽無廣告",
-  "adThanks": "廣告讓 Beatra 維持免費"
+  "adThanks": "廣告讓 Beatra 維持免費",
+  "newPlaylist": "新增播放清單",
+  "playlistName": "名稱",
+  "playlistNamePlaceholder": "我的播放清單",
+  "playlistDescription": "說明",
+  "publicPlaylist": "公開",
+  "publicPlaylistHint": "任何擁有連結的人都能查看和播放。",
+  "create": "建立",
+  "save": "儲存",
+  "edit": "編輯",
+  "delete": "刪除",
+  "editPlaylist": "編輯播放清單",
+  "deletePlaylist": "刪除播放清單",
+  "deletePlaylistConfirm": "「{name}」將被永久刪除，且無法復原。",
+  "playlistCreated": "已建立播放清單",
+  "playlistSaved": "已儲存變更",
+  "playlistDeleted": "已刪除播放清單",
+  "playlistLimitReached": "你已達到方案的播放清單數量上限",
+  "playlistsEmptyNew": "你還沒有播放清單。來建立第一個吧。",
+  "removeFromPlaylist": "從這個播放清單移除",
+  "removedFromPlaylist": "已從播放清單移除",
+  "alreadyInPlaylist": "這首歌已在播放清單中",
+  "topResult": "最佳結果",
+  "artists": "藝人",
+  "moreSongs": "更多歌曲",
+  "artistLabel": "藝人",
+  "songLabel": "歌曲",
+  "playlistLabel": "播放清單",
+  "popularSongs": "熱門",
+  "showMore": "顯示更多",
+  "showLess": "收合",
+  "similarArtists": "粉絲也喜歡",
+  "featuredIn": "收錄於",
+  "listenerCount": {
+    "other": "{count} 位聽眾"
+  },
+  "yourMixes": "你的專屬 Mix",
+  "madeForYouLabel": "為你打造",
+  "mixDaily": "Daily Mix {n}",
+  "mixDiscover": "探索",
+  "mixRepeat": "重複最愛",
+  "mixThrowback": "懷舊時光",
+  "mixEnergy": "活力滿滿",
+  "mixChill": "放鬆",
+  "mixArtist": "{artist} Mix",
+  "mixWith": "{artists} 等",
+  "mixGone": "這個 Mix 已更新。今天的 Mix 在首頁。",
+  "privacyKeys": {
+    "profilePublic": {
+      "label": "公開個人資料",
+      "hint": "允許其他人查看您的個人資料"
+    },
+    "showLeaderboardPresence": {
+      "label": "在排行榜中顯示",
+      "hint": "在公開排行榜和排名中顯示"
+    },
+    "showListeningHistory": {
+      "label": "分享收聽紀錄",
+      "hint": "顯示您目前正在收聽的內容"
+    },
+    "showServers": {
+      "label": "顯示伺服器",
+      "hint": "顯示您是其中成員的伺服器"
+    },
+    "showHabits": {
+      "label": "分享音樂習慣",
+      "hint": "顯示您的音樂偏好和習慣"
+    },
+    "showTopTracks": {
+      "label": "顯示人氣歌曲",
+      "hint": "顯示您最常播放的歌曲"
+    },
+    "showTopArtists": {
+      "label": "顯示人氣藝人",
+      "hint": "顯示您最常聽的藝人"
+    },
+    "showRecommendations": {
+      "label": "分享推薦",
+      "hint": "允許他人查看您的推薦"
+    },
+    "showSummaryPresence": {
+      "label": "顯示總結",
+      "hint": "顯示您的年度音樂總結"
+    },
+    "notifyOnChange": {
+      "label": "變更時通知",
+      "hint": "隱私設定更改時收到通知"
+    },
+    "showQuizStats": {
+      "label": "顯示音樂猜歌統計",
+      "hint": "在你的個人檔案中顯示猜歌局數、積分和每日一曲連續天數，以及你在伺服器猜歌高手中的排名"
+    }
+  },
+  "accountDelete": {
+    "title": "刪除帳號",
+    "subtitle": "永久刪除您的 Beatra 帳號，以及我們保存的所有關於您的資料。",
+    "openButton": "刪除我的帳號",
+    "modalTitle": "要刪除您的 Beatra 帳號嗎？",
+    "modalSubtitle": "請仔細閱讀。刪除會立即執行，且無法復原。",
+    "keep": "保留我的帳號",
+    "confirmButton": "永久刪除我的帳號",
+    "deleting": "正在刪除…",
+    "loadError": "無法檢查您的帳號，請再試一次。",
+    "deleteError": "刪除帳號時發生問題，請再試一次。",
+    "blockedIntro": "您仍有可能自動續訂的訂閱。請先取消訂閱，以免帳號刪除後仍被收費，然後再回到這裡。",
+    "blockerPersonal": "您的個人 Premium 訂閱",
+    "blockerGuild": "伺服器 {name} 的 Premium",
+    "blockerCustomBot": "您的 Custom Bot 訂閱",
+    "blockerPaypal": "透過 PayPal 計費。您可以在訂閱管理頁面取消。",
+    "blockerDiscord": "透過 Discord 計費。請在 Discord 的訂閱設定中取消。",
+    "deletedTitle": "將被刪除的內容",
+    "itemListening": "您在所有伺服器和網頁播放器中的收聽紀錄，以及您的統計資料、排名和徽章",
+    "itemProfile": "您的個人檔案、檔案瀏覽次數，以及已儲存的 Discord 個人檔案資訊",
+    "itemPlaylists": "您的播放清單和總結，以及您對他人播放清單的按讚和收藏",
+    "itemSettings": "您的隱私、語言及其他偏好設定",
+    "itemEmails": "您的電子郵件地址、問卷回覆和郵件紀錄",
+    "itemSessions": "您在所有裝置上的工作階段——您將立即被登出",
+    "retainedTitle": "我們保留的內容：",
+    "retainedBody": "發票和付款紀錄，因為稅法要求保存。這些紀錄不會用於其他任何用途，您也不會再收到我們的行銷郵件。",
+    "confirm": {
+      "permanent": "我了解我的帳號和資料將被永久刪除，且無法復原。",
+      "voluntary": "我是出於個人意願刪除帳號；Beatra 並未要求或強制我這麼做。",
+      "retained": "我了解發票和付款紀錄將依法保存。"
+    }
+  },
+  "artistNotFound": "找不到這位藝人。",
+  "privacyData": "隱私與資料",
+  "privacyDataHint": "誰能看到你的個人檔案、取得資料副本、刪除帳號",
+  "privacyVisibility": "其他人可以看到的內容",
+  "privacyAllPublic": "全部顯示",
+  "privacyAllPrivate": "全部隱藏",
+  "privacySaveFailed": "無法儲存，請再試一次。",
+  "viewMyProfile": "查看我的個人檔案",
+  "open": "開啟",
+  "exportTitle": "下載你的資料",
+  "exportHint": "我們會透過電子郵件寄給你一個檔案，內含 Beatra 保存的所有關於你的資料。",
+  "exportButton": "用電子郵件寄送副本給我",
+  "exportSent": "正在寄送至 {email}。",
+  "exportFailed": "無法寄出，請稍後再試。",
+  "exportCooldown": "你剛剛已經申請過，請在 {minutes} 分鐘後再試。",
+  "exportNoEmail": "你的帳號沒有可寄送的電子郵件地址。",
+  "deleteNameLabel": "請輸入你的使用者名稱以確認：{name}",
+  "deleteNameMismatch": "這不是你的使用者名稱。",
+  "deleteReauth": "為了你的安全，請在瀏覽器中再登入一次，然後再按一次刪除。",
+  "deleteReauthButton": "重新登入",
+  "accountDeleted": "你的帳號已刪除。",
+  "tooManyTries": "嘗試次數過多，請稍後再試。",
+  "profileLabel": "個人檔案",
+  "profilePrivate": "這個個人檔案不公開。",
+  "profilePrivateOwn": "你的個人檔案不公開：只有你看得到。",
+  "profileEmpty": "這裡還沒有內容。",
+  "profileTopArtists": "本月熱門藝人",
+  "profileTopTracks": "本月熱門歌曲",
+  "userNotFound": "找不到這個人。"
 }

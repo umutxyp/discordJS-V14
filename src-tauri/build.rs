@@ -18,6 +18,9 @@ fn main() {
             "cache_info",
             "cache_clear",
             "extract_reply",
+            "attest_call",
+            "yt_fetch",
+            "fallback_command",
             // settings, windows, OS integration
             "settings_get",
             "settings_set",

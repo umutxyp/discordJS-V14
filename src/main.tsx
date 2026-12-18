@@ -1,3 +1,4 @@
+import "@fontsource-variable/inter"
 import "./styles/app.css"
 
 // Browser design preview (development only; see src/dev/preview.ts).
@@ -13,6 +14,11 @@ const { detectPlatform, loadSettings, refreshAuth } = await import("./lib/app")
 const { applyAudioSettings } = await import("./player/player")
 
 document.documentElement.dataset.platform = detectPlatform()
+// Design preview: ?platform=windows|linux|macos shows that system's look.
+if (import.meta.env.DEV && "preview" in document.documentElement.dataset) {
+  const forced = new URLSearchParams(location.hash.split("?")[1] ?? "").get("platform")
+  if (forced === "windows" || forced === "linux" || forced === "macos") document.documentElement.dataset.platform = forced
+}
 
 if (import.meta.env.DEV && "preview" in document.documentElement.dataset) {
   // #preview/<page>[/<extra>] opens that page, e.g. #preview/playlist, #preview/search/rain
@@ -33,7 +39,11 @@ if (import.meta.env.DEV && "preview" in document.documentElement.dataset) {
 }
 
 // The web view's own context menu (Reload, Inspect…) has no place in the app.
-if (!import.meta.env.DEV) window.addEventListener("contextmenu", (e) => e.preventDefault())
+// No browser menu on the app's own surfaces; text fields keep Copy and Paste.
+if (!import.meta.env.DEV)
+  window.addEventListener("contextmenu", (e) => {
+    if (!(e.target instanceof Element && e.target.closest("input, textarea, [contenteditable]"))) e.preventDefault()
+  })
 
 void Promise.allSettled([loadSettings().then(applyAudioSettings), refreshAuth()]).then(() => {
   createRoot(document.getElementById("root")!).render(<App />)

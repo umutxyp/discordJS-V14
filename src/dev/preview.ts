@@ -51,7 +51,31 @@ const playlists = Array.from({ length: 8 }, (_, i) => ({
   owner: "Beatra",
 }))
 
+/**
+ * ?plan=free shows the app as a listener without Premium sees it where Premium
+ * mode is on (offer, ads, locked features); ?plan=premium as a Premium
+ * listener; no plan, Premium mode off (everything free, nothing about Premium).
+ */
+const planVariant = () => new URLSearchParams(location.hash.split("?")[1] ?? "").get("plan")
+function plan(): unknown {
+  const v = planVariant()
+  if (v === "free")
+    return {
+      monetized: true,
+      country: "TR",
+      premium: false,
+      tier: "free",
+      ads: { intervalMinutes: 30, firstPlay: true },
+      limits: { maxBitrateKbps: 128, cacheLimitMb: 1024, customEq: false, crossfade: false, playlistLimit: null, tracksPerPlaylist: null },
+      package: { monthly: "1.49", yearly: "14.99", currency: "USD" },
+      checkoutUrl: "https://beatra.app/premium",
+    }
+  if (v === "premium") return { monetized: true, country: "TR", premium: true, tier: "standard" }
+  return { monetized: false }
+}
+
 function api(path: string): unknown {
+  if (path === "/api/desktop/v1/plan") return plan()
   if (path === "/api/desktop/v1/home")
     return {
       sections: {
@@ -89,6 +113,7 @@ const settings = {
 }
 
 const user = { id: "1", name: "Alex Morgan", avatar: null, plan: { tier: "free", isPremium: false }, links: { premium: "", account: "" } }
+if (planVariant() === "premium") user.plan = { tier: "standard", isPremium: true }
 
 export function installPreview() {
   // #preview/<page>?lang=en shows that language (screenshots for the README).
@@ -125,6 +150,8 @@ export function installPreview() {
         }
         case "media_prepare":
           throw "unavailable"
+        case "fallback_command":
+          return { state: "error", position: 0, duration: 0, error: "preview" }
         default:
           return null
       }

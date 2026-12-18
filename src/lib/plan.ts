@@ -3,6 +3,7 @@ import { createStore } from "./store"
 import { ipc } from "./ipc"
 import { cached, invalidate, onWipe, peek, DAY, MINUTE } from "./cache"
 import { langStore } from "./i18n"
+import { authStore } from "./app"
 
 /**
  * What the listener's plan allows, as Beatra's server decides it
@@ -43,8 +44,18 @@ export async function refreshPlan(force = false): Promise<Plan> {
   return planStore.get()
 }
 
-/** Whether to show anything about Premium at all. */
-export const showPremium = (p: Plan = planStore.get()) => p.monetized && !p.premium && !!p.package && !!p.checkoutUrl
+/**
+ * Whether to show anything about Premium at all: never to an account that has
+ * it, even while the saved plan still says otherwise.
+ */
+export const showPremium = (p: Plan = planStore.get()) =>
+  p.monetized && !p.premium && !authStore.get().user?.plan.isPremium && !!p.package && !!p.checkoutUrl
+
+// The account says Premium but the saved plan doesn't (bought a moment ago):
+// ask the server again rather than show the free plan's limits.
+authStore.subscribe(() => {
+  if (authStore.get().user?.plan.isPremium && planStore.get().monetized && !planStore.get().premium) void refreshPlan(true)
+})
 
 // The audio quality cap lives in Rust, where streams are chosen.
 let appliedCap: number | null | undefined

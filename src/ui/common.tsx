@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react"
-import { Note } from "./icons"
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
+import { ChevronLeft, ChevronRight, Note } from "./icons"
+import { useT } from "../lib/i18n"
 import { cachedImage, imageUrl } from "../lib/format"
-import { peek, subscribe } from "../lib/cache"
+import { onStale, peek, subscribe } from "../lib/cache"
 
 /**
  * Remote artwork. While it loads, or when there is none, a quiet tile of the
@@ -125,7 +126,22 @@ export function Slider({
 }
 
 /** Vertical slider (equalizer bands), centred at zero. */
-export function VSlider({ value, min, max, onChange, label }: { value: number; min: number; max: number; onChange: (v: number) => void; label: string }) {
+export function VSlider({
+  value,
+  min,
+  max,
+  onChange: change,
+  label,
+  disabled,
+}: {
+  value: number
+  min: number
+  max: number
+  onChange: (v: number) => void
+  label: string
+  disabled?: boolean
+}) {
+  const onChange = (v: number) => !disabled && change(v)
   const ref = useRef<HTMLDivElement>(null)
   const dragging = useRef(false)
   const at = (clientY: number) => {
@@ -145,7 +161,8 @@ export function VSlider({ value, min, max, onChange, label }: { value: number; m
       aria-valuemin={min}
       aria-valuemax={max}
       aria-valuenow={value}
-      tabIndex={0}
+      aria-disabled={disabled || undefined}
+      tabIndex={disabled ? -1 : 0}
       onPointerDown={(e) => {
         ;(e.target as Element).setPointerCapture(e.pointerId)
         dragging.current = true
@@ -168,14 +185,14 @@ export function VSlider({ value, min, max, onChange, label }: { value: number; m
 }
 
 export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
-  return <button className={`switch ${on ? "on" : ""}`} role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} />
+  return <button type="button" className={`switch ${on ? "on" : ""}`} role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} />
 }
 
 export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   return (
     <div className="segmented" role="radiogroup">
       {options.map((o) => (
-        <button key={o.value} role="radio" aria-checked={o.value === value} className={o.value === value ? "on" : ""} onClick={() => onChange(o.value)}>
+        <button type="button" key={o.value} role="radio" aria-checked={o.value === value} className={o.value === value ? "on" : ""} onClick={() => onChange(o.value)}>
           {o.label}
         </button>
       ))}
@@ -189,24 +206,34 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
  * With a cache `key` (see cacheKeys in lib/api), what is saved for it is shown
  * at once, without a spinner, and replaced when a newer answer arrives; a
  * failed refresh then leaves the saved data on screen instead of an error.
+ * `watch` names a cache prefix whose changes (markStale) should reload a page
+ * that has no key of its own.
  */
-export function useAsync<T>(fn: () => Promise<T>, deps: unknown[], key?: string) {
+export function useAsync<T>(fn: () => Promise<T>, deps: unknown[], key?: string, watch?: string) {
   const [state, setState] = useState<{ data: T | null; error: unknown; loading: boolean }>(() => {
     const saved = key ? (peek<T>(key) ?? null) : null
     return { data: saved, error: null, loading: saved == null }
   })
   const [nonce, setNonce] = useState(0)
+  const shown = useRef<string | null>(null)
   useEffect(() => {
     let alive = true
-    const saved = key ? (peek<T>(key) ?? null) : undefined
-    setState((s) => {
-      const data = saved === undefined ? s.data : saved
-      return { data, error: null, loading: data == null }
-    })
+    // A refresh of the same thing keeps it on screen; something else (other
+    // deps or key) starts from what is saved for it, or from nothing.
+    const what = JSON.stringify([deps, key ?? null])
+    const same = shown.current === what
+    shown.current = what
+    if (!same) {
+      const saved = key ? (peek<T>(key) ?? null) : null
+      setState({ data: saved, error: null, loading: saved == null })
+    } else {
+      setState((s) => (s.data == null ? { data: null, error: null, loading: true } : s))
+    }
     const off = key ? subscribe(key, (v) => alive && setState({ data: v as T, error: null, loading: false })) : undefined
     fn().then(
       (data) => alive && setState({ data, error: null, loading: false }),
-      (error) => alive && setState((s) => (key && s.data != null ? { ...s, loading: false } : { data: null, error, loading: false })),
+      // A failed refresh leaves what is shown; only a first load shows the error.
+      (error) => alive && setState((s) => (s.data != null ? { ...s, loading: false } : { data: null, error, loading: false })),
     )
     return () => {
       alive = false
@@ -214,8 +241,42 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[], key?: string)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, key, nonce])
+
+  // An open page keeps itself current, quietly (what is on screen stays):
+  // when the window comes back, every few minutes while it is visible, and at
+  // once when something it shows changed (markStale). Each re-run goes through
+  // the cache, so the server is asked only when the saved answer is old.
+  useEffect(() => {
+    let last = Date.now()
+    const again = () => {
+      if (document.visibilityState !== "visible" || Date.now() - last < 15_000) return
+      last = Date.now()
+      setNonce((n) => n + 1)
+    }
+    const onVisible = () => document.visibilityState === "visible" && again()
+    const timer = window.setInterval(again, REVALIDATE_MS)
+    window.addEventListener("focus", again)
+    document.addEventListener("visibilitychange", onVisible)
+    const watched = key ?? watch
+    const offStale = watched
+      ? onStale((prefix) => {
+          if (!watched.startsWith(prefix) && !prefix.startsWith(watched)) return
+          last = Date.now()
+          setNonce((n) => n + 1)
+        })
+      : undefined
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener("focus", again)
+      document.removeEventListener("visibilitychange", onVisible)
+      offStale?.()
+    }
+  }, [key, watch])
+
   return { ...state, retry: () => setNonce((n) => n + 1) }
 }
+
+const REVALIDATE_MS = 3 * 60_000
 
 /**
  * Keeps something on screen while it animates out. `mounted` says whether to
@@ -243,4 +304,60 @@ export function usePresence(open: boolean, exitMs: number) {
     return () => clearTimeout(timer)
   }, [open, exitMs])
   return { mounted, shown }
+}
+
+/**
+ * A row of cards that scrolls sideways. Trackpads scroll it directly; for a
+ * mouse wheel, ‹ › buttons show on hover, as in Apple Music.
+ */
+export function Shelf({ children }: { children: ReactNode }) {
+  const t = useT()
+  const ref = useRef<HTMLDivElement>(null)
+  const [edge, setEdge] = useState({ start: true, end: true })
+  const update = useCallback(() => {
+    const el = ref.current
+    if (!el) return
+    const max = el.scrollWidth - el.clientWidth
+    const x = Math.abs(el.scrollLeft) // negative in right-to-left layouts
+    const start = x <= 2
+    const end = x >= max - 2
+    setEdge((e) => (e.start === start && e.end === end ? e : { start, end }))
+  }, [])
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    el.addEventListener("scroll", update, { passive: true })
+    return () => {
+      ro.disconnect()
+      el.removeEventListener("scroll", update)
+    }
+  }, [update])
+  // The cards change with the data.
+  useEffect(update)
+  const go = (dir: 1 | -1) => {
+    const el = ref.current
+    if (!el) return
+    const rtl = getComputedStyle(el).direction === "rtl"
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches
+    el.scrollBy({ left: dir * (rtl ? -1 : 1) * el.clientWidth, behavior: smooth ? "smooth" : "auto" })
+  }
+  return (
+    <div className="shelf-wrap">
+      <div className="shelf" ref={ref}>
+        {children}
+      </div>
+      {!edge.start && (
+        <button type="button" className="shelf-nav prev" aria-label={t.previous} onClick={() => go(-1)}>
+          <ChevronLeft size={18} />
+        </button>
+      )}
+      {!edge.end && (
+        <button type="button" className="shelf-nav next" aria-label={t.next} onClick={() => go(1)}>
+          <ChevronRight size={18} />
+        </button>
+      )}
+    </div>
+  )
 }

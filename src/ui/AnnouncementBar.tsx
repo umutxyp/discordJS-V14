@@ -1,8 +1,8 @@
 import { useStore } from "../lib/store"
 import { useT } from "../lib/i18n"
-import { ipc } from "../lib/ipc"
 import { announcementsStore, dismissAnnouncement, dismissedStore } from "../lib/announcements"
 import { Close } from "./icons"
+import { openLink } from "../lib/app"
 
 const RANK = { critical: 0, warning: 1, info: 2 } as const
 
@@ -20,7 +20,7 @@ export function AnnouncementBar() {
         {item.body && <span>{item.body}</span>}
       </div>
       {item.link && (
-        <button className="btn" onClick={() => void ipc.openExternal(item.link!)}>
+        <button className="btn" onClick={() => openLink(item.link!)}>
           {t.learnMore}
         </button>
       )}

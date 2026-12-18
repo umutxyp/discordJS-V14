@@ -2,25 +2,19 @@ import { useEffect, useRef, useState } from "react"
 import { useT } from "../lib/i18n"
 import { api, ApiError } from "../lib/api"
 import { navigate } from "../lib/app"
-import { artworkAt } from "../lib/format"
-import type { Track } from "../lib/types"
-import { playTracks } from "../player/player"
+import { artworkAt, trackKey } from "../lib/format"
+import type { SearchResults, TopResult, Track } from "../lib/types"
+import { playTracks, startRadio } from "../player/player"
+import { ArtistCard, PlaylistCard, openArtist } from "../ui/Cards"
 import { Page } from "../ui/Shell"
-import { Art } from "../ui/common"
+import { Art, Shelf } from "../ui/common"
 import { TrackList } from "../ui/TrackList"
-import { Play, Search as SearchIcon, Sparkle } from "../ui/icons"
-
-interface Results {
-  q: string
-  songs: Track[]
-  more: Track[]
-  vibe: string | null
-}
+import { Play, Search as SearchIcon } from "../ui/icons"
 
 export function Search({ q = "" }: { q?: string }) {
   const t = useT()
   const [input, setInput] = useState(q)
-  const [results, setResults] = useState<Results | null>(null)
+  const [results, setResults] = useState<(SearchResults & { q: string }) | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -39,7 +33,7 @@ export function Search({ q = "" }: { q?: string }) {
     let alive = true
     setLoading(true)
     const timer = setTimeout(() => {
-      api.search(query).then(
+      api.searchAll(query).then(
         (r) => {
           if (!alive) return
           setResults({ q: query, ...r })
@@ -52,21 +46,24 @@ export function Search({ q = "" }: { q?: string }) {
           setLoading(false)
         },
       )
-    }, 320)
+    }, 280)
     return () => {
       alive = false
       clearTimeout(timer)
     }
   }, [input, t])
 
-  const all = results ? [...results.songs, ...results.more] : []
-  const top = all[0]
+  const empty = results && !results.top && !results.songs.length && !results.artists.length && !results.playlists.length
+  const top = results?.top ?? null
+  // Next to the best match: its songs (an artist's own first), as in Spotify.
+  const side = results ? results.songs.slice(0, 4) : []
 
   return (
     <Page title={t.search}>
       <div className="search-hero">
         <SearchIcon size={20} />
         <input
+          maxLength={200}
           ref={inputRef}
           value={input}
           placeholder={t.searchPlaceholder}
@@ -76,54 +73,141 @@ export function Search({ q = "" }: { q?: string }) {
             navigate({ name: "search", q: e.target.value.trim() }, true)
           }}
         />
+        {loading && results && <span className="spinner small" />}
       </div>
 
       {!results && !loading && !error && <div className="empty">{t.searchHint}</div>}
       {error && <div className="empty">{error}</div>}
       {loading && !results && <div className="empty">{t.loading}</div>}
+      {empty && <div className="empty">{t.noResults}</div>}
 
-      {results && all.length === 0 && <div className="empty">{t.noResults}</div>}
-
-      {results && top && (
+      {results && !empty && (
         <>
-          {results.vibe && (
-            <div className="vibe-chip">
-              <Sparkle size={14} /> {results.vibe}
-            </div>
-          )}
           <div className="top-result">
-            <div className="top-card" onDoubleClick={() => playTracks(all, 0)}>
-              <Art src={artworkAt(top.artwork, "lg")} />
-              <div>
-                <h3>{top.title}</h3>
-                <div style={{ color: "var(--text-2)", marginTop: 4 }}>{top.artist}</div>
+            <section>
+              <div className="section-head">
+                <h2>{t.topResult}</h2>
               </div>
-              <button className="btn primary wide" onClick={() => playTracks(all, 0)}>
-                <Play size={13} /> {t.play}
-              </button>
-            </div>
-            <div>
-              <TrackList tracks={all.slice(1, 5)} context={`s-top:${results.q}`} />
-            </div>
+              {top && <TopCard top={top} songs={results.songs} />}
+            </section>
+            {side.length > 0 && (
+              <section>
+                <div className="section-head">
+                  <h2>{t.songs}</h2>
+                </div>
+                <TrackList tracks={side} context={`s-top:${results.q}`} />
+              </section>
+            )}
           </div>
-          {results.songs.length > 0 && (
+
+          {results.artists.length > 0 && (
             <section className="section">
               <div className="section-head">
-                <h2>{t.songs}</h2>
+                <h2>{t.artists}</h2>
               </div>
-              <TrackList tracks={results.songs} context={`s-songs:${results.q}`} />
+              <Shelf>
+                {results.artists.map((a) => (
+                  <ArtistCard key={a.id || a.name} artist={a} onOpen={() => openArtist(a)} />
+                ))}
+              </Shelf>
             </section>
           )}
-          {results.more.length > 0 && (
+
+          {results.songs.length > 4 && (
             <section className="section">
               <div className="section-head">
-                <h2>{t.fromYouTube}</h2>
+                <h2>{t.moreSongs}</h2>
               </div>
-              <TrackList tracks={results.more} context={`s-more:${results.q}`} />
+              <TrackList tracks={results.songs.slice(4)} context={`s-songs:${results.q}`} />
+            </section>
+          )}
+
+          {results.playlists.length > 0 && (
+            <section className="section">
+              <div className="section-head">
+                <h2>{t.playlists}</h2>
+              </div>
+              <Shelf>
+                {results.playlists.map((p) => (
+                  <PlaylistCard key={p.id} playlist={p} />
+                ))}
+              </Shelf>
             </section>
           )}
         </>
       )}
     </Page>
   )
+}
+
+function TopCard({ top, songs }: { top: TopResult; songs: Track[] }) {
+  const t = useT()
+  if (top.type === "artist") {
+    const a = top.artist
+    const own = songs.filter((s) => (s.artist || "").toLocaleLowerCase().includes(a.name.toLocaleLowerCase()))
+    return (
+      <div className="top-card artist" onClick={() => openArtist(a)} role="button" tabIndex={0} onKeyDown={(e) => activate(e, () => openArtist(a))}>
+        <Art src={a.image} round name={a.name} />
+        <div>
+          <h3>{a.name}</h3>
+          <span className="kind-chip">{t.artistLabel}</span>
+        </div>
+        <button
+          className="play-fab big"
+          aria-label={t.play}
+          onClick={(e) => {
+            e.stopPropagation()
+            if (own.length) playTracks(own, 0)
+            else startRadio({ videoId: null, trackId: null, songId: null, title: a.name, artist: a.name, duration: 0, artwork: a.image })
+          }}
+        >
+          <Play size={20} />
+        </button>
+      </div>
+    )
+  }
+  if (top.type === "playlist") {
+    const p = top.playlist
+    return (
+      <div className="top-card" onClick={() => navigate({ name: "playlist", id: p.id })} role="button" tabIndex={0} onKeyDown={(e) => activate(e, () => navigate({ name: "playlist", id: p.id }))}>
+        <Art src={p.image} />
+        <div>
+          <h3>{p.name}</h3>
+          <span className="kind-chip">{t.playlistLabel}</span>
+          {p.owner && <span className="top-sub"> · {p.owner}</span>}
+        </div>
+      </div>
+    )
+  }
+  const song = top.song
+  const list = [song, ...songs.filter((s) => s !== song && trackKey(s) !== trackKey(song))]
+  return (
+    <div className="top-card" role="button" tabIndex={0} onClick={() => playTracks(list, 0)} onKeyDown={(e) => activate(e, () => playTracks(list, 0))}>
+      <Art src={artworkAt(song.artwork, "lg")} />
+      <div>
+        <h3>{song.title}</h3>
+        <span className="kind-chip">{t.songLabel}</span>
+        {song.artist && <span className="top-sub"> · {song.artist}</span>}
+      </div>
+      <button
+        className="play-fab big"
+        aria-label={t.play}
+        onClick={(e) => {
+          e.stopPropagation()
+          playTracks(list, 0)
+        }}
+      >
+        <Play size={20} />
+      </button>
+    </div>
+  )
+}
+
+/** Enter or Space on a focused card (not on a button inside it). */
+function activate(e: React.KeyboardEvent, run: () => void) {
+  if (e.target !== e.currentTarget) return
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault()
+    run()
+  }
 }

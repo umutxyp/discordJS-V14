@@ -192,5 +192,160 @@
   "adLabel": "Anúncio",
   "adPlaying": "Sua música continua depois deste anúncio rápido",
   "adUpsell": "Ouça sem anúncios com o Premium",
-  "adThanks": "Os anúncios mantêm o Beatra grátis"
+  "adThanks": "Os anúncios mantêm o Beatra grátis",
+  "newPlaylist": "Nova playlist",
+  "playlistName": "Nome",
+  "playlistNamePlaceholder": "Minha playlist",
+  "playlistDescription": "Descrição",
+  "publicPlaylist": "Pública",
+  "publicPlaylistHint": "Qualquer pessoa com o link pode ver e ouvir.",
+  "create": "Criar",
+  "save": "Salvar",
+  "edit": "Editar",
+  "delete": "Excluir",
+  "editPlaylist": "Editar playlist",
+  "deletePlaylist": "Excluir playlist",
+  "deletePlaylistConfirm": "“{name}” será excluída para sempre. Não dá para desfazer.",
+  "playlistCreated": "Playlist criada",
+  "playlistSaved": "Alterações salvas",
+  "playlistDeleted": "Playlist excluída",
+  "playlistLimitReached": "Você atingiu o limite de playlists do seu plano",
+  "playlistsEmptyNew": "Você ainda não tem playlists. Crie a primeira.",
+  "removeFromPlaylist": "Remover desta playlist",
+  "removedFromPlaylist": "Removida da playlist",
+  "alreadyInPlaylist": "Esta música já está na playlist",
+  "topResult": "Melhor resultado",
+  "artists": "Artistas",
+  "moreSongs": "Mais músicas",
+  "artistLabel": "Artista",
+  "songLabel": "Música",
+  "playlistLabel": "Playlist",
+  "popularSongs": "Populares",
+  "showMore": "Mostrar mais",
+  "showLess": "Mostrar menos",
+  "similarArtists": "Os fãs também curtem",
+  "featuredIn": "Aparece em",
+  "listenerCount": {
+    "one": "{count} ouvinte",
+    "many": "{count} de ouvintes",
+    "other": "{count} ouvintes"
+  },
+  "yourMixes": "Seus mixes",
+  "madeForYouLabel": "Feito para você",
+  "mixDaily": "Daily Mix {n}",
+  "mixDiscover": "Descobertas",
+  "mixRepeat": "No repeat",
+  "mixThrowback": "Relembre",
+  "mixEnergy": "Pura energia",
+  "mixChill": "Relax",
+  "mixArtist": "{artist} Mix",
+  "mixWith": "{artists} e mais",
+  "mixGone": "Este mix foi renovado. Os mixes de hoje estão no Início.",
+  "privacyKeys": {
+    "profilePublic": {
+      "label": "Perfil público",
+      "hint": "Permita que outros vejam seu perfil"
+    },
+    "showLeaderboardPresence": {
+      "label": "Mostrar em rankings",
+      "hint": "Apareça em rankings e placares públicos"
+    },
+    "showListeningHistory": {
+      "label": "Compartilhar histórico de audição",
+      "hint": "Mostre o que está ouvindo agora"
+    },
+    "showServers": {
+      "label": "Mostrar servidores",
+      "hint": "Mostre os servidores dos quais você é membro"
+    },
+    "showHabits": {
+      "label": "Compartilhar hábitos musicais",
+      "hint": "Mostre suas preferências e hábitos musicais"
+    },
+    "showTopTracks": {
+      "label": "Mostrar faixas principais",
+      "hint": "Mostre suas faixas mais tocadas"
+    },
+    "showTopArtists": {
+      "label": "Mostrar artistas principais",
+      "hint": "Mostre seus artistas mais ouvidos"
+    },
+    "showRecommendations": {
+      "label": "Compartilhar recomendações",
+      "hint": "Permita que outros vejam suas recomendações"
+    },
+    "showSummaryPresence": {
+      "label": "Mostrar Resumo",
+      "hint": "Mostre seu resumo musical anual"
+    },
+    "notifyOnChange": {
+      "label": "Notificar em caso de alterações",
+      "hint": "Receba notificações quando as configurações de privacidade mudarem"
+    },
+    "showQuizStats": {
+      "label": "Mostrar estatísticas do Quiz Musical",
+      "hint": "Seus jogos do quiz, pontos e sequência da Música do dia no perfil, e sua posição entre os melhores jogadores do quiz de um servidor"
+    }
+  },
+  "accountDelete": {
+    "title": "Excluir conta",
+    "subtitle": "Exclua permanentemente sua conta Beatra e tudo o que guardamos sobre você.",
+    "openButton": "Excluir minha conta",
+    "modalTitle": "Excluir sua conta Beatra?",
+    "modalSubtitle": "Leia com atenção. A exclusão é imediata e não pode ser desfeita.",
+    "keep": "Manter minha conta",
+    "confirmButton": "Excluir minha conta permanentemente",
+    "deleting": "Excluindo…",
+    "loadError": "Não conseguimos verificar sua conta. Tente novamente.",
+    "deleteError": "Algo deu errado ao excluir sua conta. Tente novamente.",
+    "blockedIntro": "Você ainda tem uma assinatura que pode ser renovada. Cancele-a primeiro para não ser cobrado depois que sua conta for excluída e depois volte aqui.",
+    "blockerPersonal": "Sua assinatura Premium pessoal",
+    "blockerGuild": "Premium do servidor {name}",
+    "blockerCustomBot": "Sua assinatura do Custom Bot",
+    "blockerPaypal": "Cobrada pelo PayPal. Você pode cancelá-la na página de gerenciamento de assinaturas.",
+    "blockerDiscord": "Cobrada pelo Discord. Cancele-a nas configurações de assinatura do Discord.",
+    "deletedTitle": "O que será excluído",
+    "itemListening": "Seu histórico de reprodução de todos os servidores e do player web, junto com suas estatísticas, rankings e emblemas",
+    "itemProfile": "Seu perfil, as visualizações do perfil e os dados salvos do seu perfil do Discord",
+    "itemPlaylists": "Suas playlists e resumos, além das suas curtidas e salvamentos em playlists de outras pessoas",
+    "itemSettings": "Suas preferências de privacidade, idioma e outras",
+    "itemEmails": "Seus endereços de e-mail, respostas a pesquisas e histórico de e-mails",
+    "itemSessions": "Suas sessões em todos os dispositivos — você será desconectado imediatamente",
+    "retainedTitle": "O que mantemos:",
+    "retainedBody": "faturas e registros de pagamento, porque a legislação fiscal exige. Eles não são usados para mais nada e você não receberá e-mails de marketing nossos.",
+    "confirm": {
+      "permanent": "Entendo que minha conta e meus dados serão excluídos permanentemente e não poderão ser recuperados.",
+      "voluntary": "Estou excluindo minha conta por vontade própria; a Beatra não me pediu nem me obrigou a isso.",
+      "retained": "Entendo que faturas e registros de pagamento são mantidos conforme exigido por lei."
+    }
+  },
+  "artistNotFound": "Não encontramos este artista.",
+  "privacyData": "Privacidade e dados",
+  "privacyDataHint": "Quem vê seu perfil, uma cópia dos seus dados, excluir sua conta",
+  "privacyVisibility": "O que os outros podem ver",
+  "privacyAllPublic": "Mostrar tudo",
+  "privacyAllPrivate": "Ocultar tudo",
+  "privacySaveFailed": "Não foi possível salvar. Tente de novo.",
+  "viewMyProfile": "Ver meu perfil",
+  "open": "Abrir",
+  "exportTitle": "Baixe seus dados",
+  "exportHint": "Vamos enviar por e-mail um arquivo com tudo o que o Beatra guarda sobre você.",
+  "exportButton": "Enviar uma cópia por e-mail",
+  "exportSent": "A caminho de {email}.",
+  "exportFailed": "Não conseguimos enviar. Tente de novo mais tarde.",
+  "exportCooldown": "Você acabou de pedir uma. Tente de novo em {minutes} min.",
+  "exportNoEmail": "Sua conta não tem um endereço de e-mail para onde enviar.",
+  "deleteNameLabel": "Para confirmar, digite seu nome de usuário: {name}",
+  "deleteNameMismatch": "Esse não é seu nome de usuário.",
+  "deleteReauth": "Por segurança, faça login mais uma vez no navegador e depois clique em Excluir de novo.",
+  "deleteReauthButton": "Fazer login de novo",
+  "accountDeleted": "Sua conta foi excluída.",
+  "tooManyTries": "Tentativas demais. Espere um pouco e tente de novo.",
+  "profileLabel": "Perfil",
+  "profilePrivate": "Este perfil é privado.",
+  "profilePrivateOwn": "Seu perfil é privado: só você vê isto.",
+  "profileEmpty": "Ainda não há nada para mostrar aqui.",
+  "profileTopArtists": "Artistas mais ouvidos do mês",
+  "profileTopTracks": "Músicas mais ouvidas do mês",
+  "userNotFound": "Não encontramos esta pessoa."
 }

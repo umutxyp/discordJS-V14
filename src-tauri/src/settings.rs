@@ -39,7 +39,9 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             language: "auto".into(),
-            close_to_tray: true,
+            // Many Linux desktops (stock GNOME) show no tray icon: there, closing
+            // to the tray would leave no way back to the window.
+            close_to_tray: !cfg!(target_os = "linux"),
             notifications: true,
             launch_at_login: false,
             crossfade_sec: 0,

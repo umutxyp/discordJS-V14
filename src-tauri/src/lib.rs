@@ -7,17 +7,21 @@
 
 mod announcements;
 mod api;
+mod attest;
 mod auth;
 mod auth_page;
 mod controls;
 mod error;
 mod extractor;
+mod fallback;
 mod images;
 mod media;
 mod presence;
 mod settings;
 mod updater;
 mod windows;
+mod ytfetch;
+mod ytpage;
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -28,11 +32,14 @@ use tauri_plugin_window_state::StateFlags;
 
 pub struct AppState {
     pub http: reqwest::Client,
+    /// The extractor window's client for YouTube's API (see ytfetch).
+    pub yt_http: reqwest::Client,
     pub auth: auth::AuthState,
     pub settings: settings::SettingsStore,
     pub media: Arc<media::MediaManager>,
     pub images: Arc<images::ImageCache>,
     pub extractor: extractor::ExtractorBridge,
+    pub attester: attest::Attester,
     pub updater: updater::UpdaterState,
 }
 
@@ -46,12 +53,11 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| controls::show_main(app)))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
-        .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
         .plugin(
             tauri_plugin_window_state::Builder::new()
-                .with_denylist(&["mini", "extractor"])
+                .with_denylist(&["mini", "extractor", "attest", "fallback"])
                 .with_state_flags(StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED)
                 .build(),
         )
@@ -76,6 +82,19 @@ pub fn run() {
                 .user_agent(format!("BeatraDesktop/{} ({})", env!("CARGO_PKG_VERSION"), std::env::consts::OS))
                 .https_only(true)
                 .connect_timeout(Duration::from_secs(10))
+                // A stalled server must not hold sign-in or the token lock forever.
+                .timeout(Duration::from_secs(30))
+                // Tokens travel in request bodies, which a 307/308 would resend:
+                // follow a redirect only while it stays on beatra.app.
+                .redirect(reqwest::redirect::Policy::custom(|attempt| {
+                    if attempt.previous().len() >= 3 {
+                        attempt.error("too many redirects")
+                    } else if attempt.url().scheme() == "https" && attempt.url().host_str() == Some("beatra.app") {
+                        attempt.follow()
+                    } else {
+                        attempt.stop()
+                    }
+                }))
                 .build()?;
             // Audio is already compressed; asking for gzip would only blur byte counts and ranges.
             let media_http = reqwest::Client::builder()
@@ -86,13 +105,25 @@ pub fn run() {
                 .build()?;
 
             let media = Arc::new(media::MediaManager::new(&handle, media_http, limit));
+            {
+                // Songs left unplayed past their keeping time also go while the app stays open.
+                let media = media.clone();
+                tauri::async_runtime::spawn(async move {
+                    loop {
+                        tokio::time::sleep(Duration::from_secs(6 * 60 * 60)).await;
+                        media.evict();
+                    }
+                });
+            }
             app.manage(AppState {
                 http,
+                yt_http: ytfetch::client()?,
                 auth: auth::AuthState::default(),
                 settings,
                 media,
                 images: Arc::new(images::ImageCache::new(&handle)),
                 extractor: extractor::ExtractorBridge::default(),
+                attester: attest::Attester::default(),
                 updater: updater::UpdaterState::default(),
             });
 
@@ -102,19 +133,42 @@ pub fn run() {
             presence::start(&handle);
             updater::start(&handle);
 
-            // Development aid: BEATRA_SELFTEST=<videoId> resolves and downloads
-            // one song at start-up and prints each step. Not in release builds.
+            // The resolver mints its token while the app opens, not on the first play.
+            {
+                let handle = handle.clone();
+                tauri::async_runtime::spawn(async move {
+                    tokio::time::sleep(Duration::from_secs(2)).await;
+                    handle.state::<AppState>().extractor.warm(&handle);
+                });
+            }
+
+            // Development aid: BEATRA_SELFTEST=<videoId>[:aac],... resolves and
+            // downloads those songs at start-up, one after another, and prints
+            // each step. Not in release builds.
             #[cfg(debug_assertions)]
-            if let Ok(video_id) = std::env::var("BEATRA_SELFTEST") {
+            if let Ok(list) = std::env::var("BEATRA_SELFTEST") {
                 let handle = handle.clone();
                 tauri::async_runtime::spawn(async move {
                     tokio::time::sleep(Duration::from_secs(3)).await;
                     let state = handle.state::<AppState>();
                     let media = state.media.clone();
-                    let started = std::time::Instant::now();
-                    match media.prepare(&handle, &state, &video_id, "opus").await {
-                        Ok(p) => eprintln!("[selftest] prepared in {:?}: {p:?}", started.elapsed()),
-                        Err(e) => eprintln!("[selftest] prepare failed after {:?}: {e:?}", started.elapsed()),
+                    for item in list.split(',').map(str::trim).filter(|s| !s.is_empty()) {
+                        if let Some(id) = item.strip_prefix("fallback:") {
+                            fallback::selftest(&handle, id).await;
+                            continue;
+                        }
+                        // ui:<id> plays the song through the app's player, muted.
+                        if let Some(id) = item.strip_prefix("ui:") {
+                            tokio::time::sleep(Duration::from_secs(3)).await;
+                            let _ = tauri::Emitter::emit_to(&handle, "main", "selftest:play", id);
+                            continue;
+                        }
+                        let (video_id, prefer) = item.split_once(':').unwrap_or((item, "opus"));
+                        let started = std::time::Instant::now();
+                        match media.prepare(&handle, &state, video_id, prefer).await {
+                            Ok(p) => eprintln!("[selftest] {video_id} prepared in {:?}: {p:?}", started.elapsed()),
+                            Err(e) => eprintln!("[selftest] {video_id} prepare failed after {:?}: {e:?}", started.elapsed()),
+                        }
                     }
                 });
             }
@@ -153,6 +207,9 @@ pub fn run() {
             extractor::resolve_stream,
             extractor::set_quality_cap,
             extractor::extract_reply,
+            attest::attest_call,
+            ytfetch::yt_fetch,
+            fallback::fallback_command,
             media::media_prepare,
             media::media_status,
             media::cache_info,

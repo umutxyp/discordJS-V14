@@ -23,8 +23,8 @@ export function SidePanel() {
   return (
     <aside className={`side-panel ${shown ? "open" : ""}`} aria-hidden={!open}>
       <div className="side-inner">
-        <div className="side-head">
-          <h3>{view === "queue" ? t.queue : t.lyrics}</h3>
+        <div className="side-head" data-tauri-drag-region>
+          <h3 data-tauri-drag-region>{view === "queue" ? t.queue : t.lyrics}</h3>
           <button className="icon-btn" aria-label={t.close} onClick={() => uiStore.set((s) => ({ ...s, panel: null }))}>
             <Close size={16} />
           </button>
@@ -67,7 +67,12 @@ function QueueList() {
 function QueueRow({ track, now, onClick, onRemove }: { track: Track; now?: boolean; onClick: () => void; onRemove?: () => void }) {
   const t = useT()
   return (
-    <div className={`q-row ${now ? "now" : ""}`} onDoubleClick={onClick} onContextMenu={(e) => openTrackMenu(e, track, `q:${trackKey(track)}`)}>
+    <div className={`q-row ${now ? "now" : ""}`} role="button" tabIndex={0} onClick={onClick} onKeyDown={(e) => {
+        if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault()
+          onClick()
+        }
+      }} onContextMenu={(e) => openTrackMenu(e, track, `q:${trackKey(track)}`)}>
       <Art src={track.artwork} />
       <div style={{ minWidth: 0 }}>
         <div className="t-title" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontWeight: 560 }}>
@@ -79,7 +84,14 @@ function QueueRow({ track, now, onClick, onRemove }: { track: Track; now?: boole
         </div>
       </div>
       {onRemove && (
-        <button className="icon-btn x" aria-label={t.close} onClick={onRemove}>
+        <button
+          className="icon-btn x"
+          aria-label={t.close}
+          onClick={(e) => {
+            e.stopPropagation()
+            onRemove()
+          }}
+        >
           <Close size={14} />
         </button>
       )}
@@ -123,9 +135,16 @@ export function LyricsView() {
     }
   }
 
+  // Keep the sung line in the middle: scroll the lyrics list itself (never
+  // the panels around it), smoothly unless reduced motion is asked for.
   useEffect(() => {
     const el = box.current?.querySelector<HTMLElement>("p.active")
-    el?.scrollIntoView({ block: "center", behavior: "smooth" })
+    const list = el?.closest<HTMLElement>(".scroll")
+    if (!el || !list) return
+    const r = el.getBoundingClientRect()
+    const l = list.getBoundingClientRect()
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches
+    list.scrollBy({ top: r.top - l.top - l.height / 2 + r.height / 2, behavior: smooth ? "smooth" : "auto" })
   }, [active])
 
   if (loading) return <div className="empty">{t.loading}</div>

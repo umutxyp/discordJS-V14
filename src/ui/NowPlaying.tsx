@@ -6,6 +6,7 @@ import { playerStore, like } from "../player/player"
 import { setNowPlaying, uiStore } from "./ui"
 import { LyricsView } from "./Panels"
 import { Art, usePresence } from "./common"
+import { ArtistLink } from "./Cards"
 import { ChevronDown, Heart } from "./icons"
 import { featuresStore } from "../analysis/features"
 import { KEY_NAMES } from "../analysis/analyze"
@@ -33,6 +34,8 @@ export function NowPlaying() {
   return (
     <section className={`now-view ${shown ? "open" : ""}`} aria-hidden={!open}>
       <div className="bg">{art && <img src={cachedImage(art) ?? art} alt="" referrerPolicy="no-referrer" />}</div>
+      {/* The window can still be moved by its top edge, as everywhere else. */}
+      <div className="now-drag" data-tauri-drag-region />
       <button className="icon-btn close-now" aria-label={t.close} onClick={() => setNowPlaying(false)}>
         <ChevronDown size={22} />
       </button>
@@ -41,7 +44,12 @@ export function NowPlaying() {
         <div className="info">
           <div className="t">
             <h2>{track.title}</h2>
-            <p>{track.artist}</p>
+            <p>
+              <ArtistLink
+                line={track.artist}
+                className="on-dark"
+              />
+            </p>
             {features && (
               <div className="features" title="BPM · key · Camelot">
                 <span>{Math.round(features.bpm)} BPM</span>
@@ -54,7 +62,7 @@ export function NowPlaying() {
               </div>
             )}
           </div>
-          <button className={`icon-btn ${liked ? "on" : ""}`} aria-label={t.like} onClick={() => void like()}>
+          <button className={`icon-btn ${liked ? "on" : ""}`} aria-label={liked ? t.liked : t.like} aria-pressed={liked} onClick={() => void like()}>
             <Heart size={22} filled={liked} />
           </button>
         </div>

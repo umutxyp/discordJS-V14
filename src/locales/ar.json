@@ -195,5 +195,163 @@
   "adLabel": "إعلان",
   "adPlaying": "ستُستأنف موسيقاك بعد هذا الإعلان القصير",
   "adUpsell": "استمع دون إعلانات مع Premium",
-  "adThanks": "الإعلانات تُبقي Beatra مجانيًا"
+  "adThanks": "الإعلانات تُبقي Beatra مجانيًا",
+  "newPlaylist": "قائمة تشغيل جديدة",
+  "playlistName": "الاسم",
+  "playlistNamePlaceholder": "قائمة تشغيلي",
+  "playlistDescription": "الوصف",
+  "publicPlaylist": "عامة",
+  "publicPlaylistHint": "يمكن لأي شخص لديه الرابط مشاهدتها وتشغيلها.",
+  "create": "إنشاء",
+  "save": "حفظ",
+  "edit": "تعديل",
+  "delete": "حذف",
+  "editPlaylist": "تعديل قائمة التشغيل",
+  "deletePlaylist": "حذف قائمة التشغيل",
+  "deletePlaylistConfirm": "سيتم حذف «{name}» نهائيًا. لا يمكن التراجع عن ذلك.",
+  "playlistCreated": "تم إنشاء قائمة التشغيل",
+  "playlistSaved": "تم حفظ التغييرات",
+  "playlistDeleted": "تم حذف قائمة التشغيل",
+  "playlistLimitReached": "لقد بلغت الحد الأقصى لقوائم التشغيل في خطتك",
+  "playlistsEmptyNew": "ليست لديك قوائم تشغيل بعد. أنشئ أول قائمة لك.",
+  "removeFromPlaylist": "إزالة من قائمة التشغيل هذه",
+  "removedFromPlaylist": "تمت الإزالة من قائمة التشغيل",
+  "alreadyInPlaylist": "هذه الأغنية موجودة بالفعل في قائمة التشغيل",
+  "topResult": "أفضل نتيجة",
+  "artists": "الفنانون",
+  "moreSongs": "المزيد من الأغاني",
+  "artistLabel": "فنان",
+  "songLabel": "أغنية",
+  "playlistLabel": "قائمة تشغيل",
+  "popularSongs": "الأكثر شعبية",
+  "showMore": "عرض المزيد",
+  "showLess": "عرض أقل",
+  "similarArtists": "يحبهم المعجبون أيضًا",
+  "featuredIn": "موجود في",
+  "listenerCount": {
+    "zero": "{count} مستمع",
+    "one": "{count} مستمع",
+    "two": "{count} مستمعان",
+    "few": "{count} مستمعين",
+    "many": "{count} مستمعًا",
+    "other": "{count} مستمع"
+  },
+  "yourMixes": "ميكسات لك",
+  "madeForYouLabel": "مصمّمة لك",
+  "mixDaily": "ميكس يومي {n}",
+  "mixDiscover": "اكتشف",
+  "mixRepeat": "على التكرار",
+  "mixThrowback": "ذكريات",
+  "mixEnergy": "جرعة طاقة",
+  "mixChill": "استرخاء",
+  "mixArtist": "ميكس {artist}",
+  "mixWith": "{artists} وغيرهم",
+  "mixGone": "تم تجديد هذا الميكس. ميكسات اليوم في الرئيسية.",
+  "privacyKeys": {
+    "profilePublic": {
+      "label": "ملف شخصي عام",
+      "hint": "السماح للآخرين برؤية ملفك الشخصي"
+    },
+    "showLeaderboardPresence": {
+      "label": "الظهور في الترتيبات",
+      "hint": "الظهور في الترتيبات والتصنيفات العامة"
+    },
+    "showListeningHistory": {
+      "label": "مشاركة سجل الاستماع",
+      "hint": "إظهار ما تستمع إليه حالياً"
+    },
+    "showServers": {
+      "label": "عرض الخوادم",
+      "hint": "عرض الخوادم التي أنت عضو فيها"
+    },
+    "showHabits": {
+      "label": "مشاركة عادات الموسيقى",
+      "hint": "عرض تفضيلاتك وعاداتك الموسيقية"
+    },
+    "showTopTracks": {
+      "label": "عرض أفضل المقاطع",
+      "hint": "عرض أكثر المقاطع التي تستمع إليها"
+    },
+    "showTopArtists": {
+      "label": "عرض أفضل الفنانين",
+      "hint": "عرض أكثر الفنانين الذين تستمع إليهم"
+    },
+    "showRecommendations": {
+      "label": "مشاركة التوصيات",
+      "hint": "السماح للآخرين برؤية توصياتك"
+    },
+    "showSummaryPresence": {
+      "label": "عرض ملخص",
+      "hint": "عرض ملخص الموسيقى السنوي"
+    },
+    "notifyOnChange": {
+      "label": "إخطار عند التغييرات",
+      "hint": "تلقي إخطارات عند تغيير إعدادات الخصوصية"
+    },
+    "showQuizStats": {
+      "label": "إظهار إحصائيات اختبار الموسيقى",
+      "hint": "ألعاب الاختبار ونقاطك وسلسلة أغنية اليوم في ملفك الشخصي، ومكانك بين أفضل لاعبي الاختبار في السيرفرات"
+    }
+  },
+  "accountDelete": {
+    "title": "حذف الحساب",
+    "subtitle": "احذف حسابك في Beatra وكل ما نحتفظ به عنك نهائيًا.",
+    "openButton": "حذف حسابي",
+    "modalTitle": "هل تريد حذف حسابك في Beatra؟",
+    "modalSubtitle": "يُرجى القراءة بعناية. يتم الحذف فورًا ولا يمكن التراجع عنه.",
+    "keep": "الإبقاء على حسابي",
+    "confirmButton": "حذف حسابي نهائيًا",
+    "deleting": "جارٍ الحذف…",
+    "loadError": "تعذّر التحقق من حسابك. يُرجى المحاولة مرة أخرى.",
+    "deleteError": "حدث خطأ أثناء حذف حسابك. يُرجى المحاولة مرة أخرى.",
+    "blockedIntro": "لا يزال لديك اشتراك قابل للتجديد. ألغِه أولًا حتى لا تُحاسَب على أي مبلغ بعد حذف حسابك، ثم عُد إلى هنا.",
+    "blockerPersonal": "اشتراك Premium الشخصي الخاص بك",
+    "blockerGuild": "Premium الخاص بخادم {name}",
+    "blockerCustomBot": "اشتراك Custom Bot الخاص بك",
+    "blockerPaypal": "تتم الفوترة عبر PayPal. يمكنك إلغاؤه من صفحة إدارة الاشتراكات.",
+    "blockerDiscord": "تتم الفوترة عبر Discord. ألغِه من إعدادات الاشتراكات في Discord.",
+    "deletedTitle": "ما الذي سيُحذف",
+    "itemListening": "سجل الاستماع الخاص بك من جميع الخوادم ومشغّل الويب، مع إحصاءاتك وتصنيفاتك وشاراتك",
+    "itemProfile": "ملفك الشخصي ومرات مشاهدته وبيانات ملفك في Discord المحفوظة",
+    "itemPlaylists": "قوائم التشغيل والملخصات الخاصة بك، إضافة إلى إعجاباتك وما حفظته من قوائم تشغيل الآخرين",
+    "itemSettings": "تفضيلات الخصوصية واللغة وغيرها",
+    "itemEmails": "عناوين بريدك الإلكتروني وإجاباتك على الاستطلاعات وسجل الرسائل",
+    "itemSessions": "جلساتك على جميع الأجهزة — سيتم تسجيل خروجك فورًا",
+    "retainedTitle": "ما الذي نحتفظ به:",
+    "retainedBody": "الفواتير وسجلات الدفع، لأن القوانين الضريبية تفرض ذلك. لا تُستخدم لأي غرض آخر، ولن تصلك منا رسائل تسويقية.",
+    "confirm": {
+      "permanent": "أفهم أن حسابي وبياناتي ستُحذف نهائيًا ولا يمكن استعادتها.",
+      "voluntary": "أحذف حسابي بمحض إرادتي؛ لم تطلب مني Beatra ذلك ولم تُلزمني به.",
+      "retained": "أفهم أن الفواتير وسجلات الدفع تُحفظ وفقًا لما يقتضيه القانون."
+    }
+  },
+  "artistNotFound": "تعذّر العثور على هذا الفنان.",
+  "privacyData": "الخصوصية والبيانات",
+  "privacyDataHint": "من يرى ملفك الشخصي، ونسخة من بياناتك، وحذف حسابك",
+  "privacyVisibility": "ما يمكن للآخرين رؤيته",
+  "privacyAllPublic": "إظهار الكل",
+  "privacyAllPrivate": "إخفاء الكل",
+  "privacySaveFailed": "تعذّر الحفظ. حاول مرة أخرى.",
+  "viewMyProfile": "عرض ملفي الشخصي",
+  "open": "فتح",
+  "exportTitle": "تنزيل بياناتك",
+  "exportHint": "سنرسل إليك عبر البريد الإلكتروني ملفًا بكل ما تحتفظ به Beatra عنك.",
+  "exportButton": "أرسل لي نسخة بالبريد الإلكتروني",
+  "exportSent": "جارٍ الإرسال إلى {email}.",
+  "exportFailed": "تعذّر الإرسال. حاول مرة أخرى لاحقًا.",
+  "exportCooldown": "طلبت نسخة للتو. حاول مرة أخرى بعد {minutes} دقيقة.",
+  "exportNoEmail": "لا يوجد في حسابك عنوان بريد إلكتروني لإرسالها إليه.",
+  "deleteNameLabel": "للتأكيد، اكتب اسم المستخدم الخاص بك: {name}",
+  "deleteNameMismatch": "هذا ليس اسم المستخدم الخاص بك.",
+  "deleteReauth": "حفاظًا على أمانك، سجّل الدخول مرة أخرى في متصفحك، ثم اضغط على حذف مجددًا.",
+  "deleteReauthButton": "تسجيل الدخول مجددًا",
+  "accountDeleted": "تم حذف حسابك.",
+  "tooManyTries": "محاولات كثيرة جدًا. انتظر قليلًا ثم حاول مرة أخرى.",
+  "profileLabel": "الملف الشخصي",
+  "profilePrivate": "هذا الملف الشخصي خاص.",
+  "profilePrivateOwn": "ملفك الشخصي خاص: أنت وحدك ترى هذا.",
+  "profileEmpty": "لا يوجد شيء لعرضه هنا بعد.",
+  "profileTopArtists": "أكثر الفنانين استماعًا هذا الشهر",
+  "profileTopTracks": "أكثر الأغاني استماعًا هذا الشهر",
+  "userNotFound": "تعذّر العثور على هذا الشخص."
 }

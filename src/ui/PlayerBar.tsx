@@ -21,6 +21,7 @@ import { adStore } from "../player/ads"
 import { planStore, showPremium } from "../lib/plan"
 import { navigate } from "../lib/app"
 import { Art, Slider } from "./common"
+import { ArtistLink } from "./Cards"
 import { Heart, Mini, Next, Pause, Play, Prev, Quote, QueueIcon, Radio, Repeat, Shuffle, Volume } from "./icons"
 
 export function PlayerBar() {
@@ -61,7 +62,9 @@ export function PlayerBar() {
               <div className="np-title" title={track.title}>
                 {track.title}
               </div>
-              <div className="np-artist">{track.artist}</div>
+              <div className="np-artist">
+                <ArtistLink line={track.artist} />
+              </div>
             </div>
             <button className={`icon-btn ${liked ? "on" : ""}`} style={{ marginLeft: 4 }} aria-label={liked ? t.liked : t.like} onClick={() => void like()}>
               <Heart size={18} filled={liked} />
@@ -106,7 +109,7 @@ export function PlayerBar() {
         <button className={`icon-btn ${ui.panel === "queue" ? "on" : ""}`} aria-label={t.queue} title={t.queue} onClick={() => togglePanel("queue")}>
           <QueueIcon size={17} />
         </button>
-        <button className="icon-btn" aria-label={s.muted ? t.volume : t.mute} onClick={toggleMute}>
+        <button className="icon-btn" aria-label={t.mute} aria-pressed={s.muted} onClick={toggleMute}>
           <Volume size={17} level={s.muted ? 0 : s.volume} />
         </button>
         <Slider className="volume" label={t.volume} value={s.muted ? 0 : s.volume} max={1} onChange={setVolume} />

@@ -191,5 +191,159 @@
   "adLabel": "Mainos",
   "adPlaying": "Musiikkisi jatkuu tämän lyhyen mainoksen jälkeen",
   "adUpsell": "Kuuntele ilman mainoksia Premiumilla",
-  "adThanks": "Mainokset pitävät Beatran ilmaisena"
+  "adThanks": "Mainokset pitävät Beatran ilmaisena",
+  "newPlaylist": "Uusi soittolista",
+  "playlistName": "Nimi",
+  "playlistNamePlaceholder": "Oma soittolistani",
+  "playlistDescription": "Kuvaus",
+  "publicPlaylist": "Julkinen",
+  "publicPlaylistHint": "Kuka tahansa, jolla on linkki, voi nähdä ja kuunnella sen.",
+  "create": "Luo",
+  "save": "Tallenna",
+  "edit": "Muokkaa",
+  "delete": "Poista",
+  "editPlaylist": "Muokkaa soittolistaa",
+  "deletePlaylist": "Poista soittolista",
+  "deletePlaylistConfirm": "”{name}” poistetaan pysyvästi. Tätä ei voi kumota.",
+  "playlistCreated": "Soittolista luotu",
+  "playlistSaved": "Muutokset tallennettu",
+  "playlistDeleted": "Soittolista poistettu",
+  "playlistLimitReached": "Olet saavuttanut tilauksesi soittolistarajan",
+  "playlistsEmptyNew": "Sinulla ei ole vielä soittolistoja. Luo ensimmäinen.",
+  "removeFromPlaylist": "Poista tältä soittolistalta",
+  "removedFromPlaylist": "Poistettu soittolistalta",
+  "alreadyInPlaylist": "Tämä kappale on jo soittolistalla",
+  "topResult": "Paras tulos",
+  "artists": "Artistit",
+  "moreSongs": "Lisää kappaleita",
+  "artistLabel": "Artisti",
+  "songLabel": "Kappale",
+  "playlistLabel": "Soittolista",
+  "popularSongs": "Suosituimmat",
+  "showMore": "Näytä lisää",
+  "showLess": "Näytä vähemmän",
+  "similarArtists": "Fanit pitävät myös",
+  "featuredIn": "Mukana soittolistoilla",
+  "listenerCount": {
+    "one": "{count} kuuntelija",
+    "other": "{count} kuuntelijaa"
+  },
+  "yourMixes": "Mixisi",
+  "madeForYouLabel": "Tehty sinulle",
+  "mixDaily": "Daily Mix {n}",
+  "mixDiscover": "Löydä uutta",
+  "mixRepeat": "On Repeat",
+  "mixThrowback": "Paluu menneeseen",
+  "mixEnergy": "Energiaa",
+  "mixChill": "Chill",
+  "mixArtist": "{artist} Mix",
+  "mixWith": "{artists} ja muita",
+  "mixGone": "Tämä mix on päivitetty. Päivän mixit löytyvät etusivulta.",
+  "privacyKeys": {
+    "profilePublic": {
+      "label": "Julkinen profiili",
+      "hint": "Anna muiden nähdä profiilisi"
+    },
+    "showLeaderboardPresence": {
+      "label": "Näytä rankingissa",
+      "hint": "Näy julkisissa rankingeissa ja sijoituksissa"
+    },
+    "showListeningHistory": {
+      "label": "Jaa kuunteluhistoria",
+      "hint": "Näytä mitä kuuntelet nyt"
+    },
+    "showServers": {
+      "label": "Näytä palvelimet",
+      "hint": "Näytä palvelimet joiden jäsen olet"
+    },
+    "showHabits": {
+      "label": "Jaa musiikintottumukset",
+      "hint": "Näytä musiikintottumuksesi ja mieltymyksesi"
+    },
+    "showTopTracks": {
+      "label": "Näytä suosituimmat kappaleet",
+      "hint": "Näytä suosituimmat kappaleet"
+    },
+    "showTopArtists": {
+      "label": "Näytä suosituimmat artistit",
+      "hint": "Näytä suosituimmat artistit"
+    },
+    "showRecommendations": {
+      "label": "Jaa suositukset",
+      "hint": "Anna muiden nähdä suosituksesi"
+    },
+    "showSummaryPresence": {
+      "label": "Näytä Yhteenveto",
+      "hint": "Näytä vuosittainen musiikin yhteenveto"
+    },
+    "notifyOnChange": {
+      "label": "Ilmoita muutoksista",
+      "hint": "Saa ilmoitukset kun yksityisyysasetukset muuttuvat"
+    },
+    "showQuizStats": {
+      "label": "Näytä Musiikkivisan tilastot",
+      "hint": "Visapelisi, pisteesi ja Päivän kappale -putkesi profiilissasi sekä sijasi palvelimen parhaiden visapelaajien joukossa"
+    }
+  },
+  "accountDelete": {
+    "title": "Poista tili",
+    "subtitle": "Poista Beatra-tilisi ja kaikki sinusta tallentamamme tiedot pysyvästi.",
+    "openButton": "Poista tilini",
+    "modalTitle": "Poistetaanko Beatra-tilisi?",
+    "modalSubtitle": "Lue huolellisesti. Poisto tapahtuu heti, eikä sitä voi perua.",
+    "keep": "Säilytä tilini",
+    "confirmButton": "Poista tilini pysyvästi",
+    "deleting": "Poistetaan…",
+    "loadError": "Emme voineet tarkistaa tiliäsi. Yritä uudelleen.",
+    "deleteError": "Tilin poistamisessa tapahtui virhe. Yritä uudelleen.",
+    "blockedIntro": "Sinulla on vielä tilaus, joka voi uusiutua. Peru se ensin, jotta sinulta ei veloiteta mitään tilin poistamisen jälkeen, ja palaa sitten tänne.",
+    "blockerPersonal": "Henkilökohtainen Premium-tilauksesi",
+    "blockerGuild": "Palvelimen {name} Premium",
+    "blockerCustomBot": "Custom Bot -tilauksesi",
+    "blockerPaypal": "Laskutetaan PayPalin kautta. Voit perua sen tilausten hallintasivulla.",
+    "blockerDiscord": "Laskutetaan Discordin kautta. Peru se Discordin tilausasetuksista.",
+    "deletedTitle": "Mitä poistetaan",
+    "itemListening": "Kuunteluhistoriasi kaikilta palvelimilta ja verkkosoittimesta sekä tilastosi, sijoituksesi ja merkkisi",
+    "itemProfile": "Profiilisi, profiilin katselukerrat ja tallennetut Discord-profiilitietosi",
+    "itemPlaylists": "Soittolistasi ja yhteenvetosi sekä tykkäyksesi ja tallennuksesi muiden soittolistoilla",
+    "itemSettings": "Yksityisyys-, kieli- ja muut asetuksesi",
+    "itemEmails": "Sähköpostiosoitteesi, kyselyvastauksesi ja sähköpostihistoriasi",
+    "itemSessions": "Istuntosi kaikilla laitteilla – sinut kirjataan ulos heti",
+    "retainedTitle": "Mitä säilytämme:",
+    "retainedBody": "laskut ja maksutiedot, koska verolainsäädäntö sitä edellyttää. Niitä ei käytetä mihinkään muuhun, etkä saa meiltä markkinointisähköposteja.",
+    "confirm": {
+      "permanent": "Ymmärrän, että tilini ja tietoni poistetaan pysyvästi eikä niitä voi palauttaa.",
+      "voluntary": "Poistan tilini omasta tahdostani; Beatra ei ole pyytänyt tai vaatinut sitä.",
+      "retained": "Ymmärrän, että laskut ja maksutiedot säilytetään lain edellyttämällä tavalla."
+    }
+  },
+  "artistNotFound": "Tätä artistia ei löytynyt.",
+  "privacyData": "Yksityisyys ja tiedot",
+  "privacyDataHint": "Kuka näkee profiilisi, kopio tiedoistasi, tilin poistaminen",
+  "privacyVisibility": "Mitä muut näkevät",
+  "privacyAllPublic": "Näytä kaikki",
+  "privacyAllPrivate": "Piilota kaikki",
+  "privacySaveFailed": "Tallennus epäonnistui. Yritä uudelleen.",
+  "viewMyProfile": "Näytä profiilini",
+  "open": "Avaa",
+  "exportTitle": "Lataa tietosi",
+  "exportHint": "Lähetämme sähköpostiisi tiedoston, jossa on kaikki, mitä Beatra säilyttää sinusta.",
+  "exportButton": "Lähetä kopio sähköpostiini",
+  "exportSent": "Matkalla osoitteeseen {email}.",
+  "exportFailed": "Lähetys epäonnistui. Yritä myöhemmin uudelleen.",
+  "exportCooldown": "Pyysit juuri kopion. Yritä uudelleen {minutes} min kuluttua.",
+  "exportNoEmail": "Tililläsi ei ole sähköpostiosoitetta, johon sen voisi lähettää.",
+  "deleteNameLabel": "Vahvista kirjoittamalla käyttäjänimesi: {name}",
+  "deleteNameMismatch": "Tämä ei ole käyttäjänimesi.",
+  "deleteReauth": "Kirjaudu turvallisuutesi vuoksi vielä kerran sisään selaimessa ja paina sitten uudelleen Poista.",
+  "deleteReauthButton": "Kirjaudu uudelleen",
+  "accountDeleted": "Tilisi on poistettu.",
+  "tooManyTries": "Liian monta yritystä. Odota hetki ja yritä uudelleen.",
+  "profileLabel": "Profiili",
+  "profilePrivate": "Tämä profiili on yksityinen.",
+  "profilePrivateOwn": "Profiilisi on yksityinen: vain sinä näet tämän.",
+  "profileEmpty": "Täällä ei ole vielä mitään näytettävää.",
+  "profileTopArtists": "Kuukauden kuunnelluimmat artistit",
+  "profileTopTracks": "Kuukauden kuunnelluimmat kappaleet",
+  "userNotFound": "Emme löytäneet tätä henkilöä."
 }

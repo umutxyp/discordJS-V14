@@ -79,6 +79,12 @@ pub struct AuthStatus {
 // ── keychain ─────────────────────────────────────────────────────────────────
 
 async fn keyring_get() -> Option<String> {
+    // Development self-test runs (BEATRA_SELFTEST) need no account: leave the
+    // keychain alone, so a rebuilt binary doesn't ask for the Mac's password.
+    #[cfg(debug_assertions)]
+    if std::env::var_os("BEATRA_SELFTEST").is_some() {
+        return None;
+    }
     tokio::task::spawn_blocking(|| {
         keyring::Entry::new(KEYRING_SERVICE, KEYRING_ACCOUNT)
             .ok()?
@@ -392,12 +398,24 @@ pub async fn auth_sign_in(app: AppHandle, state: State<'_, AppState>) -> AppResu
     if !tokens.access_token.starts_with("bda_") || !tokens.refresh_token.starts_with("bdr_") {
         return Err(AppError::SignInFailed);
     }
-    {
+    let previous = {
         let mut inner = state.auth.inner.lock().await;
+        let previous = inner.refresh.take();
         inner.loaded = true;
         AuthState::store(&mut inner, &tokens);
-    }
+        previous
+    };
     keyring_set(tokens.refresh_token).await;
+    if let Some(token) = previous {
+        // Signing in again (e.g. to confirm an account deletion) replaces the
+        // old sign-in: the server forgets it, best effort.
+        let _ = state
+            .http
+            .post(format!("{}/api/desktop/v1/auth/revoke", base_url()))
+            .json(&json!({ "token": token }))
+            .send()
+            .await;
+    }
 
     let user = fetch_me(&state, &app).await.ok();
     if let Some(main) = app.get_webview_window("main") {

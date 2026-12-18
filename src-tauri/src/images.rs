@@ -250,6 +250,60 @@ impl ImageCache {
             .map(|entries| entries.flatten().filter_map(|e| e.metadata().ok()).map(|m| m.len()).sum())
             .unwrap_or(0)
     }
+
+    /// The cover for the OS "now playing" widgets, as a local file.
+    ///
+    /// The OS would otherwise fetch the URL itself: from any host, on its own
+    /// terms, and (in older media-control code) crashing the app when the
+    /// picture would not load. Here it comes through this cache, so only from
+    /// the allowed hosts, and only a JPEG or PNG (the formats every platform's
+    /// widget decodes) is handed over, from a file with the matching extension.
+    pub async fn now_playing_file(&self, raw: &str) -> Option<PathBuf> {
+        let url = url::Url::parse(raw).ok()?;
+        if url.scheme() != "https" || url.port().is_some() || !url.username().is_empty() || url.password().is_some() {
+            return None;
+        }
+        if !host_allowed(url.host_str()?) {
+            return None;
+        }
+        let (bytes, mime) = self.get(&url).await?;
+        let ext = match mime {
+            "image/jpeg" => "jpg",
+            "image/png" => "png",
+            _ => return None,
+        };
+        // Named after the picture, so a widget still reading the last one is
+        // never handed a half-written file; written whole, then renamed.
+        let hash = Sha256::digest(url.as_str().as_bytes());
+        let name: String = hash.iter().take(8).map(|b| format!("{b:02x}")).collect();
+        let path = self.dir.join(format!("now-{name}.{ext}"));
+        if !path.exists() {
+            let tmp = self.dir.join(format!("now-{name}.tmp"));
+            tokio::fs::write(&tmp, &bytes).await.ok()?;
+            tokio::fs::rename(&tmp, &path).await.ok()?;
+            // Only the last few stay; the rest of the folder is the cache's.
+            let keep = path.clone();
+            let dir = self.dir.clone();
+            tokio::task::spawn_blocking(move || prune_now_playing(&dir, &keep));
+        }
+        Some(path)
+    }
+}
+
+/// Removes older now-playing copies, keeping the newest three (and `keep`).
+fn prune_now_playing(dir: &PathBuf, keep: &PathBuf) {
+    let Ok(entries) = std::fs::read_dir(dir) else { return };
+    let mut files: Vec<(PathBuf, SystemTime)> = entries
+        .flatten()
+        .filter(|e| e.file_name().to_str().is_some_and(|n| n.starts_with("now-")))
+        .filter_map(|e| Some((e.path(), e.metadata().ok()?.modified().ok()?)))
+        .collect();
+    files.sort_by(|a, b| b.1.cmp(&a.1));
+    for (path, _) in files.into_iter().skip(3) {
+        if &path != keep {
+            let _ = std::fs::remove_file(path);
+        }
+    }
 }
 
 /// Deletes the least recently used pictures until the folder fits `limit`.
