@@ -421,14 +421,35 @@ const STALL_NUDGE_MS = 2000
 const STALL_REVIVE_MS = 5000
 const STALL_RESCUE_MS = 11_000
 let stall = { at: -1, since: 0, step: 0 }
+// The other way a song can fail: the clock runs on but no sound comes out (the
+// macOS player lost its place in the file). Unbroken digital silence in the
+// middle of a song is loaded again from the same spot, at most twice a song.
+const SILENCE_MS = 3000
+const SILENT_PEAK = 1e-5
+let silence = { since: 0, revived: 0, track: "" }
 window.setInterval(() => {
   const { loading } = playerStore.get()
   if (usingRemote || rescuing || loading || engine.paused || !currentTrack()) {
     stall = { at: -1, since: 0, step: 0 }
+    silence.since = 0
     return
   }
   const now = performance.now()
   const at = engine.position
+  const key = trackKey(currentTrack()!)
+  if (silence.track !== key) silence = { since: 0, revived: 0, track: key }
+  const level = engine.level
+  const body = at > 1 && engine.duration - at > 4
+  if (level >= 0 && level < SILENT_PEAK && body && !engine.fading) {
+    if (!silence.since) silence.since = now
+    else if (now - silence.since >= SILENCE_MS && silence.revived < 2) {
+      silence = { since: 0, revived: silence.revived + 1, track: key }
+      if (import.meta.env.DEV) console.warn("[player] silent at", at.toFixed(1), "- reloading")
+      engine.revive()
+    }
+  } else {
+    silence.since = 0
+  }
   if (Math.abs(at - stall.at) > 0.05) {
     stall = { at, since: now, step: 0 }
     return
@@ -815,7 +836,7 @@ function debounce(key: string, fn: () => void, ms: number) {
 window.addEventListener("beforeunload", () => reportListen(false))
 
 // Development aid (BEATRA_SELFTEST=ui:<id>): play a song muted and report
-// which output carries it. Not in release builds.
+// which output carries it, and whether sound comes out. Not in release builds.
 if (import.meta.env.DEV) {
   void listen<string>("selftest:play", ({ payload }) => {
     if (!playerStore.get().muted) toggleMute()
@@ -824,7 +845,7 @@ if (import.meta.env.DEV) {
     const timer = window.setInterval(() => {
       const o = out()
       const s = playerStore.get()
-      console.warn(`[selftest] ${usingRemote ? "embed" : "engine"} pos=${o.position.toFixed(1)} dur=${o.duration.toFixed(0)} store=${s.duration} paused=${o.paused} playing=${s.playing} loading=${s.loading} index=${s.index} err=${engine.errorDetail} ${engine.debugState}`)
+      console.warn(`[selftest] ${usingRemote ? "embed" : "engine"} peak=${engine.level.toFixed(4)} pos=${o.position.toFixed(1)} dur=${o.duration.toFixed(0)} store=${s.duration} paused=${o.paused} playing=${s.playing} loading=${s.loading} index=${s.index} err=${engine.errorDetail} ${engine.debugState}`)
       if (++ticks >= 8) clearInterval(timer)
     }, 3000)
   })

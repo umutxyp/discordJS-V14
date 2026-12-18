@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { useStore } from "../lib/store"
 import { useT } from "../lib/i18n"
 import { api } from "../lib/api"
@@ -8,6 +8,7 @@ import { playerStore, timeStore, jumpTo, removeFromQueue, clearUpcoming, seek } 
 import { uiStore, openTrackMenu } from "./ui"
 import { Art, usePresence } from "./common"
 import { Close, Radio } from "./icons"
+import { reflowMain } from "./reflow"
 
 export function SidePanel() {
   const t = useT()
@@ -19,9 +20,21 @@ export function SidePanel() {
   const last = useRef(panel)
   if (panel) last.current = panel
   const view = panel ?? last.current
+  // The main area narrows (or widens) with the panel: let its cards follow
+  // smoothly instead of jumping between column counts (see reflow.ts).
+  const aside = useRef<HTMLElement>(null)
+  const wasShown = useRef(false)
+  useLayoutEffect(() => {
+    if (shown === wasShown.current) return
+    wasShown.current = shown
+    const el = aside.current
+    if (!el || getComputedStyle(el).position === "absolute") return
+    const width = parseFloat(getComputedStyle(el).getPropertyValue("--side-w")) || 0
+    reflowMain(shown ? -width : width, 320)
+  }, [shown])
   if (!mounted || !view) return null
   return (
-    <aside className={`side-panel ${shown ? "open" : ""}`} aria-hidden={!open}>
+    <aside ref={aside} className={`side-panel ${shown ? "open" : ""}`} aria-hidden={!open}>
       <div className="side-inner">
         <div className="side-head" data-tauri-drag-region>
           <h3 data-tauri-drag-region>{view === "queue" ? t.queue : t.lyrics}</h3>
@@ -135,16 +148,19 @@ export function LyricsView() {
     }
   }
 
-  // Keep the sung line in the middle: scroll the lyrics list itself (never
-  // the panels around it), smoothly unless reduced motion is asked for.
+  // Keep the sung line in the upper part of the view (a third of the way down
+  // in the full player, a little higher than the middle in the side panel),
+  // so the next lines show below it: scroll the lyrics list itself (never the
+  // panels around it), smoothly unless reduced motion is asked for.
   useEffect(() => {
     const el = box.current?.querySelector<HTMLElement>("p.active")
     const list = el?.closest<HTMLElement>(".scroll")
     if (!el || !list) return
     const r = el.getBoundingClientRect()
     const l = list.getBoundingClientRect()
+    const anchor = list.closest(".now-view") ? 0.33 : 0.42
     const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches
-    list.scrollBy({ top: r.top - l.top - l.height / 2 + r.height / 2, behavior: smooth ? "smooth" : "auto" })
+    list.scrollBy({ top: r.top - l.top - l.height * anchor + r.height / 2, behavior: smooth ? "smooth" : "auto" })
   }, [active])
 
   if (loading) return <div className="empty">{t.loading}</div>

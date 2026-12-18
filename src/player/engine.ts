@@ -208,10 +208,35 @@ export class AudioEngine {
     return this.current.el.paused
   }
 
+  private analyser: AnalyserNode | null = null
+  private probe: Float32Array<ArrayBuffer> | null = null
+  /** The mix's loudest sample just now (both decks, before volume; 0 = digital silence, -1 = no graph). */
+  get level(): number {
+    if (!this.ctx || !this.mix) return -1
+    if (!this.analyser) {
+      this.analyser = this.ctx.createAnalyser()
+      this.analyser.fftSize = 2048
+      this.mix.connect(this.analyser)
+      this.probe = new Float32Array(this.analyser.fftSize)
+    }
+    this.analyser.getFloatTimeDomainData(this.probe!)
+    let peak = 0
+    for (const v of this.probe!) peak = Math.max(peak, Math.abs(v))
+    return peak
+  }
+
+  /** In a crossfade (the silence guard leaves those alone). */
+  get fading(): boolean {
+    return this.fadeTimer !== null
+  }
+
   /** The active deck's element state (development diagnostics). */
   get debugState() {
     const el = this.current.el
-    return `net=${el.networkState} ready=${el.readyState} src=${el.currentSrc || el.src || "-"} ctx=${this.ctx?.state ?? "none"}`
+    const b = el.buffered
+    const bufEnd = b.length ? b.end(b.length - 1).toFixed(1) : "-"
+    const g = (n: GainNode | null | undefined) => (n ? n.gain.value.toFixed(3) : "-")
+    return `t=${el.currentTime.toFixed(2)} eldur=${el.duration.toFixed(1)} buf=${bufEnd}/${b.length} net=${el.networkState} ready=${el.readyState} ctx=${this.ctx?.state ?? "none"} ctxT=${this.ctx?.currentTime.toFixed(1)} act=${this.active} g0=${g(this.decks[0].gain)} g1=${g(this.decks[1].gain)} mix=${g(this.mix)} pre=${g(this.preamp)} master=${g(this.master)} elvol=${el.volume} elmuted=${el.muted} rate=${el.playbackRate}`
   }
 
   /** Seconds of the active song that are buffered ahead of the playhead. */

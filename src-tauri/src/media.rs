@@ -422,7 +422,9 @@ impl MediaManager {
                             };
                             let room = (end + 1).saturating_sub(offset) as usize;
                             let slice = &bytes[..bytes.len().min(room)];
-                            if file.write_all(slice).await.is_err() {
+                            // Flushed before it is counted: tokio writes in the
+                            // background, and media:// reads what is counted.
+                            if file.write_all(slice).await.is_err() || file.flush().await.is_err() {
                                 return false;
                             }
                             offset += slice.len() as u64;
@@ -583,22 +585,21 @@ pub async fn serve(app: AppHandle, request: Request<Vec<u8>>) -> Response<Vec<u8
                 .body(Vec::new())
                 .unwrap_or_default();
         }
-        #[cfg(debug_assertions)]
-        if start == 0 {
-            eprintln!("[media] {video_id} asked by {:?}", origin);
-        }
         if start == 0 {
             manager.count_play(&video_id, live.as_ref());
         }
-        let mut last = end.unwrap_or(total - 1).min(total - 1).min(start + SERVE_MAX - 1);
+        let last = end.unwrap_or(total - 1).min(total - 1).min(start + SERVE_MAX - 1);
 
         if let Some(dl) = &live {
-            // Wait until the download has reached the first byte asked for.
+            // Wait until the download has every byte asked for. Never answer
+            // with less: the macOS player takes a short answer for all there
+            // is, and a song cut off inside one of its ~10 s fragments then
+            // "plays" on in silence from there.
             let deadline = tokio::time::Instant::now() + WAIT_FOR_BYTES;
             loop {
                 let have = dl.downloaded.load(Ordering::Acquire);
                 let st = dl.state.load(Ordering::Acquire);
-                if have > start || st == DONE {
+                if have > last || st == DONE {
                     break;
                 }
                 if st == FAILED || tokio::time::Instant::now() >= deadline {
@@ -606,9 +607,7 @@ pub async fn serve(app: AppHandle, request: Request<Vec<u8>>) -> Response<Vec<u8
                 }
                 let _ = tokio::time::timeout(Duration::from_millis(200), dl.notify.notified()).await;
             }
-            if dl.state.load(Ordering::Acquire) == RUNNING {
-                last = last.min(dl.downloaded.load(Ordering::Acquire).saturating_sub(1));
-            } else {
+            if dl.state.load(Ordering::Acquire) != RUNNING {
                 // Finished (and moved) while we waited: look it up again.
                 continue;
             }

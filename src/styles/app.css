@@ -1284,11 +1284,12 @@ html[data-platform="linux"] .player-bar {
 }
 .now-view .right {
   min-height: 0;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 15%, #000 80%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 15%, #000 80%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 48px, #000 82%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 48px, #000 82%, transparent);
 }
+/* The words start at the top, next to the cover, not a fifth of the way down. */
 .now-view .right .lyrics {
-  padding-top: 20vh;
+  padding-top: 56px;
 }
 .now-view .right .lyrics p {
   font-size: 30px;
