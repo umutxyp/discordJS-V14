@@ -1,0 +1,298 @@
+//! Windows: the main window (glass on macOS and Windows 11), the mini player,
+//! the tray, and the small OS hooks the UI needs.
+
+use serde_json::{json, Value};
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri_plugin_notification::NotificationExt;
+use tauri_plugin_opener::OpenerExt;
+
+use crate::controls::show_main;
+use crate::error::{AppError, AppResult};
+use crate::AppState;
+
+pub fn create_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
+    let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+        .title("Beatra")
+        .inner_size(1280.0, 820.0)
+        .min_inner_size(720.0, 520.0)
+        .center();
+
+    #[cfg(target_os = "macos")]
+    let builder = {
+        use tauri::utils::config::WindowEffectsConfig;
+        use tauri::window::{Effect, EffectState};
+        builder
+            .title_bar_style(tauri::TitleBarStyle::Overlay)
+            .hidden_title(true)
+            .transparent(true)
+            .traffic_light_position(tauri::LogicalPosition::new(20.0, 26.0))
+            .effects(WindowEffectsConfig {
+                effects: vec![Effect::Sidebar],
+                state: Some(EffectState::FollowsWindowActiveState),
+                ..Default::default()
+            })
+    };
+
+    #[cfg(target_os = "windows")]
+    let builder = {
+        use tauri::utils::config::WindowEffectsConfig;
+        use tauri::window::Effect;
+        builder.decorations(false).transparent(true).effects(WindowEffectsConfig {
+            effects: vec![Effect::Mica],
+            ..Default::default()
+        })
+    };
+
+    #[cfg(target_os = "linux")]
+    let builder = builder.decorations(false);
+
+    builder.build()
+}
+
+fn place_mini(app: &AppHandle, mini: &WebviewWindow) {
+    let monitor = app
+        .get_webview_window("main")
+        .and_then(|m| m.current_monitor().ok().flatten())
+        .or_else(|| mini.primary_monitor().ok().flatten());
+    if let (Some(monitor), Ok(size)) = (monitor, mini.outer_size()) {
+        let area = monitor.work_area();
+        let margin = (20.0 * monitor.scale_factor()) as i32;
+        let x = area.position.x + area.size.width as i32 - size.width as i32 - margin;
+        let y = area.position.y + area.size.height as i32 - size.height as i32 - margin;
+        let _ = mini.set_position(tauri::PhysicalPosition::new(x, y));
+    }
+}
+
+/// Show the mini player in the corner and tuck the main window away, or the reverse.
+pub fn toggle_mini(app: &AppHandle) -> AppResult<()> {
+    if let Some(mini) = app.get_webview_window("mini") {
+        if mini.is_visible().unwrap_or(false) {
+            mini.hide()?;
+            show_main(app);
+        } else {
+            place_mini(app, &mini);
+            mini.show()?;
+            if let Some(main) = app.get_webview_window("main") {
+                let _ = main.hide();
+            }
+        }
+        return Ok(());
+    }
+
+    let on_top = app.state::<AppState>().settings.get().mini_on_top;
+    let builder = WebviewWindowBuilder::new(app, "mini", WebviewUrl::App("mini.html".into()))
+        .title("Beatra Mini Player")
+        .inner_size(380.0, 112.0)
+        .resizable(false)
+        .maximizable(false)
+        .minimizable(false)
+        .decorations(false)
+        .always_on_top(on_top)
+        .skip_taskbar(true)
+        .visible(false);
+
+    #[cfg(target_os = "macos")]
+    let builder = {
+        use tauri::utils::config::WindowEffectsConfig;
+        use tauri::window::{Effect, EffectState};
+        builder.transparent(true).effects(WindowEffectsConfig {
+            effects: vec![Effect::HudWindow],
+            state: Some(EffectState::Active),
+            radius: Some(18.0),
+            ..Default::default()
+        })
+    };
+    #[cfg(target_os = "windows")]
+    let builder = {
+        use tauri::utils::config::WindowEffectsConfig;
+        use tauri::window::Effect;
+        builder.transparent(true).effects(WindowEffectsConfig {
+            effects: vec![Effect::Acrylic],
+            ..Default::default()
+        })
+    };
+
+    let mini = builder.build()?;
+    place_mini(app, &mini);
+    mini.show()?;
+    if let Some(main) = app.get_webview_window("main") {
+        let _ = main.hide();
+    }
+    Ok(())
+}
+
+pub fn build_tray(app: &AppHandle) -> tauri::Result<()> {
+    let toggle = MenuItem::with_id(app, "toggle", "Play / Pause", true, None::<&str>)?;
+    let next = MenuItem::with_id(app, "next", "Next", true, None::<&str>)?;
+    let previous = MenuItem::with_id(app, "previous", "Previous", true, None::<&str>)?;
+    let show = MenuItem::with_id(app, "show", "Show Beatra", true, None::<&str>)?;
+    let mini = MenuItem::with_id(app, "mini", "Mini Player", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Quit Beatra", true, None::<&str>)?;
+    app.manage(TrayItems(std::sync::Mutex::new(vec![
+        toggle.clone(),
+        next.clone(),
+        previous.clone(),
+        show.clone(),
+        mini.clone(),
+        quit.clone(),
+    ])));
+    let menu = Menu::with_items(
+        app,
+        &[
+            &toggle,
+            &next,
+            &previous,
+            &PredefinedMenuItem::separator(app)?,
+            &show,
+            &mini,
+            &PredefinedMenuItem::separator(app)?,
+            &quit,
+        ],
+    )?;
+    let icon = tauri::image::Image::from_bytes(include_bytes!("../icons/tray.png"))?;
+    let builder = TrayIconBuilder::with_id("beatra");
+    // macOS draws the menu-bar icon as a template (it follows light/dark mode).
+    #[cfg(target_os = "macos")]
+    let builder = builder.icon_templated(icon);
+    #[cfg(not(target_os = "macos"))]
+    let builder = builder.icon(icon);
+    builder
+        .tooltip("Beatra")
+        .menu(&menu)
+        .show_menu_on_left_click(false)
+        .on_menu_event(|app, event| match event.id.as_ref() {
+            id @ ("toggle" | "next" | "previous") => {
+                let _ = app.emit_to("main", "controls:action", json!({ "action": id, "value": null }));
+            }
+            "show" => show_main(app),
+            "mini" => {
+                let _ = toggle_mini(app);
+            }
+            "quit" => app.exit(0),
+            _ => {}
+        })
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
+                show_main(tray.app_handle());
+            }
+        })
+        .build(app)?;
+    Ok(())
+}
+
+// ── commands ─────────────────────────────────────────────────────────────────
+
+#[tauri::command]
+pub fn window_action(app: AppHandle, window: tauri::Window, state: State<'_, AppState>, action: String) -> AppResult<()> {
+    match (window.label(), action.as_str()) {
+        ("main", "minimize") => window.minimize()?,
+        ("main", "toggle_maximize") => {
+            if window.is_maximized()? {
+                window.unmaximize()?
+            } else {
+                window.maximize()?
+            }
+        }
+        ("main", "close") => {
+            if state.settings.get().close_to_tray {
+                window.hide()?
+            } else {
+                app.exit(0)
+            }
+        }
+        ("main", "quit") => app.exit(0),
+        (_, "show_main") => show_main(&app),
+        _ => return Err(AppError::InvalidInput),
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub fn mini_toggle(app: AppHandle) -> AppResult<()> {
+    toggle_mini(&app)
+}
+
+/// Main window → mini player: what is playing (only while the mini player exists).
+#[tauri::command]
+pub fn player_broadcast(app: AppHandle, window: tauri::Window, state: Value) -> AppResult<()> {
+    if window.label() != "main" {
+        return Err(AppError::Forbidden);
+    }
+    if app.get_webview_window("mini").is_some() {
+        app.emit_to("mini", "player:state", state)?;
+    }
+    Ok(())
+}
+
+/// Mini player → main window: a control press.
+#[tauri::command]
+pub fn player_command(app: AppHandle, window: tauri::Window, action: String, value: Option<f64>) -> AppResult<()> {
+    if window.label() != "mini" {
+        return Err(AppError::Forbidden);
+    }
+    const ALLOWED: &[&str] = &["toggle", "play", "pause", "next", "previous", "seek", "like"];
+    if !ALLOWED.contains(&action.as_str()) {
+        return Err(AppError::InvalidInput);
+    }
+    app.emit_to("main", "controls:action", json!({ "action": action, "value": value }))?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn notify_track(app: AppHandle, state: State<'_, AppState>, title: String, artist: Option<String>) {
+    if !state.settings.get().notifications {
+        return;
+    }
+    let focused = app
+        .get_webview_window("main")
+        .map(|w| w.is_visible().unwrap_or(false) && w.is_focused().unwrap_or(false))
+        .unwrap_or(false);
+    if focused {
+        return;
+    }
+    let title: String = title.chars().take(120).collect();
+    let body: String = artist.unwrap_or_default().chars().take(120).collect();
+    let _ = app.notification().builder().title(title).body(body).show();
+}
+
+/// Open a link in the system browser — https only, and only to places the app links to.
+#[tauri::command]
+pub fn open_external(app: AppHandle, url: String) -> AppResult<()> {
+    const HOSTS: &[&str] = &["beatra.app", "www.beatra.app", "github.com", "discord.com", "www.youtube.com", "music.youtube.com"];
+    let parsed = url::Url::parse(&url).map_err(|_| AppError::InvalidInput)?;
+    let host_ok = parsed.host_str().map(|h| HOSTS.contains(&h)).unwrap_or(false);
+    if parsed.scheme() != "https" || !host_ok || !parsed.username().is_empty() || parsed.password().is_some() {
+        return Err(AppError::Forbidden);
+    }
+    app.opener().open_url(parsed.as_str(), None::<&str>).map_err(|_| AppError::Internal)
+}
+
+/// The tray menu's items, so their text can follow the app's language.
+pub struct TrayItems(std::sync::Mutex<Vec<MenuItem<tauri::Wry>>>);
+
+/// The tray menu in the app's language (the web view sends its own strings).
+#[tauri::command]
+pub fn tray_labels(app: AppHandle, labels: std::collections::HashMap<String, String>) -> AppResult<()> {
+    let Some(items) = app.try_state::<TrayItems>() else { return Ok(()) };
+    let items = items.0.lock().map_err(|_| AppError::Internal)?;
+    for item in items.iter() {
+        let id = item.id().as_ref().to_string();
+        if let Some(text) = labels.get(&id) {
+            let clean: String = text.chars().filter(|c| !c.is_control()).take(60).collect();
+            if !clean.trim().is_empty() {
+                let _ = item.set_text(clean.trim());
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The languages the operating system is set to, most preferred first. The web
+/// view's own navigator.languages can't be relied on for this (WKWebView reports
+/// the app bundle's languages, WebKitGTK the process locale).
+#[tauri::command]
+pub fn system_locales() -> Vec<String> {
+    sys_locale::get_locales().take(8).filter(|l| l.len() <= 35).collect()
+}

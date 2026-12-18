@@ -1,0 +1,143 @@
+import { useEffect, useRef, useState } from "react"
+import { useStore } from "../lib/store"
+import { useT } from "../lib/i18n"
+import { api } from "../lib/api"
+import { trackKey } from "../lib/format"
+import type { Lyrics, Track } from "../lib/types"
+import { playerStore, timeStore, jumpTo, removeFromQueue, clearUpcoming, seek } from "../player/player"
+import { uiStore, openTrackMenu } from "./ui"
+import { Art } from "./common"
+import { Close, Radio } from "./icons"
+
+export function SidePanel() {
+  const t = useT()
+  const panel = useStore(uiStore, (s) => s.panel)
+  const nowOpen = useStore(uiStore, (s) => s.nowPlaying)
+  if (!panel || nowOpen) return null
+  return (
+    <aside className="side-panel">
+      <div className="side-head">
+        <h3>{panel === "queue" ? t.queue : t.lyrics}</h3>
+        <button className="icon-btn" aria-label={t.close} onClick={() => uiStore.set((s) => ({ ...s, panel: null }))}>
+          <Close size={16} />
+        </button>
+      </div>
+      <div className="side-body scroll">{panel === "queue" ? <QueueList /> : <LyricsView />}</div>
+    </aside>
+  )
+}
+
+function QueueList() {
+  const t = useT()
+  const { queue, index } = useStore(playerStore)
+  const current = queue[index]
+  const upcoming = queue.slice(index + 1)
+  return (
+    <>
+      {current && (
+        <>
+          <div className="side-label">{t.nowPlaying}</div>
+          <QueueRow track={current} now onClick={() => {}} />
+        </>
+      )}
+      <div className="side-label">
+        <span>{t.upNext}</span>
+        {upcoming.length > 0 && (
+          <button className="link-btn" onClick={clearUpcoming}>
+            {t.clearQueue}
+          </button>
+        )}
+      </div>
+      {upcoming.length === 0 && <div className="empty" style={{ padding: "24px 8px" }}>{t.emptyQueue}</div>}
+      {upcoming.map((track, i) => (
+        <QueueRow key={`${trackKey(track)}:${i}`} track={track} onClick={() => jumpTo(index + 1 + i)} onRemove={() => removeFromQueue(index + 1 + i)} />
+      ))}
+    </>
+  )
+}
+
+function QueueRow({ track, now, onClick, onRemove }: { track: Track; now?: boolean; onClick: () => void; onRemove?: () => void }) {
+  const t = useT()
+  return (
+    <div className={`q-row ${now ? "now" : ""}`} onDoubleClick={onClick} onContextMenu={(e) => openTrackMenu(e, track, `q:${trackKey(track)}`)}>
+      <Art src={track.artwork} />
+      <div style={{ minWidth: 0 }}>
+        <div className="t-title" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontWeight: 560 }}>
+          {track.title}
+        </div>
+        <div style={{ color: "var(--text-2)", fontSize: 12.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          {track.radio && <Radio size={12} className="radio-tag" />}
+          {track.artist}
+        </div>
+      </div>
+      {onRemove && (
+        <button className="icon-btn x" aria-label={t.close} onClick={onRemove}>
+          <Close size={14} />
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** Lyrics of the current song, following along when they're synced. */
+export function useLyrics() {
+  const track = useStore(playerStore, (s) => (s.index >= 0 ? s.queue[s.index] : null))
+  const [state, setState] = useState<{ key: string; lyrics: Lyrics | null; loading: boolean }>({ key: "", lyrics: null, loading: false })
+  const key = track ? trackKey(track) : ""
+  useEffect(() => {
+    if (!track) return
+    if (state.key === key && !state.loading) return
+    let alive = true
+    setState({ key, lyrics: null, loading: true })
+    api.lyrics(track).then(
+      (lyrics) => alive && setState({ key, lyrics, loading: false }),
+      () => alive && setState({ key, lyrics: null, loading: false }),
+    )
+    return () => {
+      alive = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+  return state
+}
+
+export function LyricsView() {
+  const t = useT()
+  const { lyrics, loading } = useLyrics()
+  const position = useStore(timeStore, (s) => s.position)
+  const box = useRef<HTMLDivElement>(null)
+  const synced = lyrics?.synced
+  let active = -1
+  if (synced) {
+    for (let i = 0; i < synced.length; i++) {
+      if (synced[i].time <= position + 0.25) active = i
+      else break
+    }
+  }
+
+  useEffect(() => {
+    const el = box.current?.querySelector<HTMLElement>("p.active")
+    el?.scrollIntoView({ block: "center", behavior: "smooth" })
+  }, [active])
+
+  if (loading) return <div className="empty">{t.loading}</div>
+  if (!lyrics || (!synced && !lyrics.plain)) return <div className="empty">{t.noLyrics}</div>
+  if (synced) {
+    return (
+      <div className="lyrics" ref={box}>
+        {synced.map((line, i) => (
+          <p key={i} className={i === active ? "active" : i < active ? "past" : ""} onClick={() => seek(line.time)}>
+            {line.text || "♪"}
+          </p>
+        ))}
+        {lyrics.source && <div className="source">{lyrics.source}</div>}
+      </div>
+    )
+  }
+  return (
+    <div className="lyrics plain">
+      <p>{lyrics.plain}</p>
+      {lyrics.source && <div className="source">{lyrics.source}</div>}
+    </div>
+  )
+}

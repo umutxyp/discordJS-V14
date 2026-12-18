@@ -1,0 +1,102 @@
+import { useEffect, useState } from "react"
+import { createRoot } from "react-dom/client"
+import { listen } from "@tauri-apps/api/event"
+import { invoke } from "@tauri-apps/api/core"
+import { detectPlatform } from "../lib/app"
+import { artworkAt } from "../lib/format"
+import type { Track } from "../lib/types"
+import { Expand, Heart, Next, Pause, Play, Prev } from "../ui/icons"
+import "./mini.css"
+
+/**
+ * The mini player window. It holds no player of its own: it shows what the main
+ * window broadcasts and sends commands back (player_command → main).
+ */
+
+interface MiniState {
+  track: Track | null
+  playing: boolean
+  loading: boolean
+  position: number
+  duration: number
+  liked: boolean
+}
+
+const send = (action: string, value: number | null = null) => void invoke("player_command", { action, value }).catch(() => {})
+
+function Mini() {
+  const [s, setS] = useState<MiniState>({ track: null, playing: false, loading: false, position: 0, duration: 0, liked: false })
+  const [at, setAt] = useState({ pos: 0, stamp: performance.now() })
+  const [, tick] = useState(0)
+
+  useEffect(() => {
+    const un = listen<MiniState>("player:state", ({ payload }) => {
+      setS(payload)
+      setAt({ pos: payload.position, stamp: performance.now() })
+    })
+    return () => {
+      void un.then((f) => f())
+    }
+  }, [])
+
+  // Interpolate between broadcasts so the progress line moves smoothly.
+  useEffect(() => {
+    if (!s.playing) return
+    const id = setInterval(() => tick((n) => n + 1), 250)
+    return () => clearInterval(id)
+  }, [s.playing])
+
+  const position = s.playing ? at.pos + (performance.now() - at.stamp) / 1000 : at.pos
+  const pct = s.duration ? Math.min(100, (position / s.duration) * 100) : 0
+  const art = artworkAt(s.track?.artwork ?? null, "lg")
+
+  return (
+    <div className="mini" data-tauri-drag-region>
+      {art && <img className="mini-bg" src={art} alt="" referrerPolicy="no-referrer" />}
+      <div className="mini-art" data-tauri-drag-region>
+        {art ? <img src={art} alt="" referrerPolicy="no-referrer" draggable={false} /> : <img src="/brand-wave.png" alt="" className="logo" />}
+      </div>
+      <div className="mini-body" data-tauri-drag-region>
+        <div className="mini-text" data-tauri-drag-region>
+          <div className="mini-title" data-tauri-drag-region>
+            {s.track?.title ?? "Beatra"}
+          </div>
+          <div className="mini-artist" data-tauri-drag-region>
+            {s.track?.artist ?? ""}
+          </div>
+        </div>
+        <div className="mini-controls">
+          <button aria-label="Like" className={s.liked ? "on" : ""} disabled={!s.track} onClick={() => send("like")}>
+            <Heart size={16} filled={s.liked} />
+          </button>
+          <button aria-label="Previous" disabled={!s.track} onClick={() => send("previous")}>
+            <Prev size={18} />
+          </button>
+          <button aria-label={s.playing ? "Pause" : "Play"} className="mini-play" disabled={!s.track} onClick={() => send("toggle")}>
+            {s.playing ? <Pause size={18} /> : <Play size={18} style={{ marginLeft: 2 }} />}
+          </button>
+          <button aria-label="Next" disabled={!s.track} onClick={() => send("next")}>
+            <Next size={18} />
+          </button>
+          <button aria-label="Open Beatra" onClick={() => void invoke("mini_toggle").catch(() => {})}>
+            <Expand size={15} />
+          </button>
+        </div>
+      </div>
+      <div
+        className="mini-progress"
+        onPointerDown={(e) => {
+          if (!s.duration) return
+          const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+          send("seek", ((e.clientX - r.left) / r.width) * s.duration)
+        }}
+      >
+        <i style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  )
+}
+
+document.documentElement.dataset.platform = detectPlatform()
+if (!import.meta.env.DEV) window.addEventListener("contextmenu", (e) => e.preventDefault())
+createRoot(document.getElementById("root")!).render(<Mini />)

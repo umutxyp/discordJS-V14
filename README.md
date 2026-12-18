@@ -1,0 +1,168 @@
+<p align="center">
+  <img src="public/app-icon.png" width="96" alt="Beatra icon">
+</p>
+
+<h1 align="center">Beatra</h1>
+
+<p align="center">
+  Your <a href="https://beatra.app">Beatra</a> library as a native music player for macOS, Windows and Linux.
+</p>
+
+<p align="center">
+  <a href="https://github.com/umutxyp/beatra-player/releases/latest">Download</a> ·
+  <a href="https://github.com/umutxyp/beatra-player/wiki">User guide (30 languages)</a> ·
+  <a href="SECURITY.md">Security</a> ·
+  <a href="https://beatra.app/privacy">Privacy</a>
+</p>
+
+![Home](docs/screenshots/home.png)
+
+Beatra plays your playlists, liked songs, history and radio from beatra.app.
+Songs you play are stored on your computer, so they start instantly, play at the
+best quality available and keep playing offline. The app sits in the menu bar or
+system tray, answers the media keys and has a mini player for a corner of the
+screen.
+
+It is built with [Tauri 2](https://tauri.app) and React: the installer is a few
+megabytes, it uses the system's web view instead of shipping a browser, and it
+idles at a fraction of the memory of an Electron app.
+
+## Features
+
+- **Library** – home, search, liked songs, playlists, recently played, queue,
+  shuffle and repeat. Everything you do is the same account as the web player.
+- **Radio** – keeps going with recommendations once the queue ends. Songs whose
+  tempo and key follow the current one move up a little, so transitions feel
+  natural.
+- **Tempo and key** – measured on your computer from about 30 seconds of a song
+  and shown in Now Playing (BPM, key, Camelot). Only the numbers are shared, to
+  improve recommendations for everyone.
+- **Sound** – loudness normalization, crossfade (0–12 s, or gapless), a 10-band
+  equalizer with presets. Boosting a band automatically lowers the level just
+  enough, and a limiter at the end keeps anything from clipping.
+- **Lyrics** – time-synced where available, in a full-window Now Playing view.
+- **Offline cache** – 1 to 10 GB, oldest songs go first; clear it any time.
+- **Desktop integration** – media keys and the system's now-playing controls
+  (Now Playing on macOS, SMTC on Windows, MPRIS on Linux), tray menu, song
+  notifications, mini player, launch at login.
+- **30 languages** – starts in your computer's language; RTL for Arabic,
+  Persian and Urdu.
+- **Updates** – automatic and signed; can be turned off in Settings.
+
+| | |
+| --- | --- |
+| ![Playlist](docs/screenshots/playlist.png) | ![Search](docs/screenshots/search.png) |
+| ![Settings](docs/screenshots/settings.png) | ![Sign in](docs/screenshots/welcome.png) |
+
+## Download
+
+Get the latest version from [Releases](https://github.com/umutxyp/beatra-player/releases/latest):
+
+| System | File |
+| --- | --- |
+| Windows 10 / 11 | `Beatra_<version>_x64-setup.exe` (or the `.msi`) |
+| macOS 11 or newer | `Beatra_<version>_aarch64.dmg` (Apple silicon) · `Beatra_<version>_x64.dmg` (Intel) |
+| Linux | `.AppImage` · `.deb` · `.rpm` (needs WebKitGTK 4.1: Ubuntu 22.04, Debian 12, Fedora 36 or newer) |
+
+Installers are not code-signed by Apple or Microsoft yet. On macOS, if the app
+won't open the first time, right-click it and choose **Open**. On Windows, choose
+**More info → Run anyway** in SmartScreen. Every update is still signed with the
+project's own key and checked before it is installed.
+
+The [user guide](https://github.com/umutxyp/beatra-player/wiki) explains sign-in,
+settings, the cache and troubleshooting in 30 languages.
+
+## Privacy
+
+What the app sends, and to whom:
+
+| What | Where | Why |
+| --- | --- | --- |
+| Sign-in, your library actions and plays | beatra.app | The same as the web player |
+| Tempo and key of songs you play (numbers only, never audio) | beatra.app | Better recommendations |
+| A random install ID, app version, OS family – once a minute | beatra.app | Counting installs and how many are online. Not linked to your account; the server keeps only a hash |
+| App version, OS family, language | beatra.app | Fetching service announcements (outages, important notices) |
+| Update check | github.com | Automatic updates (can be turned off) |
+| Audio requests | YouTube | Songs are fetched by the app itself, on your computer |
+
+There are no ads, no third-party analytics and no crash-reporting SDKs. The full
+policy is at [beatra.app/privacy](https://beatra.app/privacy).
+
+## Building from source
+
+You need Node.js 22 or newer, stable Rust, and the
+[Tauri prerequisites](https://tauri.app/start/prerequisites/) for your system.
+
+```sh
+npm install
+npm run app:dev      # run the app with hot reload
+npm run app:build    # build an installer for this system (src-tauri/target/release/bundle)
+```
+
+To work on the interface without signing in, run `npm run dev` and open
+<http://127.0.0.1:1420/#preview> in a browser. Sample data stands in for the
+server ([src/dev/preview.ts](src/dev/preview.ts)). Add a page and options to the
+address, for example `#preview/playlist?lang=de&np=1` (pages: `home`, `search`,
+`liked`, `recent`, `playlists`, `playlist`, `settings`, `welcome`). This mode
+only exists in development builds.
+
+Checks:
+
+```sh
+npm run typecheck                                  # TypeScript
+npm test                                           # audio maths, tempo/key analysis
+npm run check:locales                              # all 30 translations complete
+cargo test --manifest-path src-tauri/Cargo.toml    # Rust
+```
+
+## How it is put together
+
+| Part | Where | What it does |
+| --- | --- | --- |
+| Interface | [src/](src/) | React pages, player state, the Web Audio graph (EQ, crossfade, normalization, limiter) |
+| Analysis | [src/analysis/](src/analysis/) | AudioWorklet capture and a Web Worker that finds tempo and key |
+| Mini player | [src/mini/](src/mini/) | Its own small window, driven by the main one |
+| Stream resolver | [src/extractor/](src/extractor/) | A hidden window that finds a song's audio stream |
+| Native core | [src-tauri/src/](src-tauri/src/) | Sign-in, API calls, downloads and cache, updates, media keys, tray, windows |
+
+The web views have no network access of their own: their Content-Security-Policy
+allows only the app's IPC. Requests to Beatra go through
+[src-tauri/src/api.rs](src-tauri/src/api.rs), which accepts only a fixed list of
+API paths. Each window is granted only the commands it uses
+([src-tauri/capabilities/](src-tauri/capabilities/)).
+
+## Security
+
+- **No secrets in the app or in this repository.** Beatra is a public OAuth
+  client: it signs in through the system browser with a loopback redirect
+  (RFC 8252) and PKCE (RFC 7636). There is no client secret to extract.
+- Tokens are issued by Beatra and short-lived. The refresh token lives in the
+  operating system's credential store, the access token only in memory.
+  Refresh tokens rotate; reusing an old one ends that sign-in everywhere.
+- Updates are signed; the private key exists only in this repository's
+  encrypted Actions secrets.
+- Announcements from the server are shown as plain text, and their links may
+  only point to beatra.app or this repository.
+
+Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
+
+## Releasing (maintainers)
+
+Pushing a tag `v<version>` (matching `version` in
+[src-tauri/tauri.conf.json](src-tauri/tauri.conf.json) and
+[src-tauri/Cargo.toml](src-tauri/Cargo.toml)) builds every platform in GitHub
+Actions and creates a **draft** release with the installers and the signed
+update manifest (`latest.json`). Nothing reaches users until the draft is
+published. The workflow needs the repository secrets
+`TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+
+## Contributing
+
+Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+Translations live in [src/locales/](src/locales/) – `en.json` is the source.
+
+## License
+
+The code is [MIT licensed](LICENSE). The Beatra name and logo are not covered by
+the license: forks and modified builds must use their own name and icon and must
+not present themselves as the official app.

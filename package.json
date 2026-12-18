@@ -1,0 +1,33 @@
+{
+  "name": "beatra-player",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Beatra for Windows, macOS and Linux \u2014 a fast, native music player for your Beatra library.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "tauri": "tauri",
+    "app:dev": "tauri dev",
+    "app:build": "tauri build",
+    "check:locales": "node scripts/check-locales.mjs",
+    "test": "node --test --disable-warning=ExperimentalWarning tests/*.test.ts"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-http": "^2.10.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "youtubei.js": "^18.3.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4"
+  }
+}

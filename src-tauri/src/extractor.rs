@@ -1,0 +1,215 @@
+//! Bridge to the hidden "extractor" window.
+//!
+//! Finding a song's audio stream is done by youtubei.js, a JavaScript library,
+//! running in a hidden web view of its own (extractor.html). That window may
+//! fetch YouTube's API and nothing else, never sees the Beatra token, and can
+//! only answer through `extract_reply`. This module sends it a request and
+//! waits for the answer; every answer is checked before it is used.
+
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Mutex;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use serde::{Deserialize, Serialize};
+use serde_json::json;
+use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tokio::sync::{oneshot, watch};
+
+use crate::error::{AppError, AppResult};
+use crate::AppState;
+
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(25);
+const READY_TIMEOUT: Duration = Duration::from_secs(20);
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StreamInfo {
+    pub url: String,
+    pub mime: String,
+    pub content_length: u64,
+    pub itag: u32,
+    pub bitrate: u32,
+    pub loudness_db: Option<f64>,
+    pub duration_sec: Option<f64>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExtractReply {
+    id: u64,
+    #[serde(default)]
+    ready: bool,
+    stream: Option<StreamInfo>,
+    error: Option<String>,
+}
+
+pub struct ExtractorBridge {
+    next_id: AtomicU64,
+    pending: Mutex<HashMap<u64, oneshot::Sender<Result<StreamInfo, String>>>>,
+    ready_tx: watch::Sender<bool>,
+    /// Resolved streams, reused until shortly before their URL expires.
+    cache: Mutex<HashMap<String, (StreamInfo, u64)>>,
+}
+
+impl Default for ExtractorBridge {
+    fn default() -> Self {
+        Self {
+            next_id: AtomicU64::new(1),
+            pending: Mutex::new(HashMap::new()),
+            ready_tx: watch::channel(false).0,
+            cache: Mutex::new(HashMap::new()),
+        }
+    }
+}
+
+pub fn is_video_id(id: &str) -> bool {
+    id.len() == 11 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+}
+
+fn now_secs() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+
+/// Only HTTPS URLs on YouTube's media servers are ever downloaded.
+pub fn valid_stream_url(raw: &str) -> Option<u64> {
+    let url = url::Url::parse(raw).ok()?;
+    if url.scheme() != "https" {
+        return None;
+    }
+    let host = url.host_str()?;
+    if !host.ends_with(".googlevideo.com") {
+        return None;
+    }
+    let expire = url
+        .query_pairs()
+        .find(|(k, _)| k == "expire")
+        .and_then(|(_, v)| v.parse::<u64>().ok())
+        .unwrap_or_else(|| now_secs() + 3600);
+    Some(expire)
+}
+
+fn valid_mime(mime: &str) -> bool {
+    mime.starts_with("audio/webm") || mime.starts_with("audio/mp4")
+}
+
+impl ExtractorBridge {
+    fn window(&self, app: &AppHandle) -> AppResult<WebviewWindow> {
+        if let Some(w) = app.get_webview_window("extractor") {
+            return Ok(w);
+        }
+        self.ready_tx.send_replace(false);
+        let window = WebviewWindowBuilder::new(app, "extractor", WebviewUrl::App("extractor.html".into()))
+            .title("Beatra resolver")
+            .visible(false)
+            .focused(false)
+            .skip_taskbar(true)
+            .inner_size(200.0, 200.0)
+            .build()?;
+        Ok(window)
+    }
+
+    /// Resolve a video's best audio stream. `prefer` is "opus" (WebM) or "aac"
+    /// (MP4), whichever the player can decode; the other is the fallback.
+    pub async fn resolve_with_preference(&self, app: &AppHandle, video_id: &str, prefer: &str, refresh: bool) -> AppResult<StreamInfo> {
+        if !is_video_id(video_id) {
+            return Err(AppError::InvalidInput);
+        }
+        let prefer = if prefer == "aac" { "aac" } else { "opus" };
+        let cache_key = format!("{video_id}:{prefer}");
+        if !refresh {
+            if let Ok(cache) = self.cache.lock() {
+                if let Some((info, expires)) = cache.get(&cache_key) {
+                    if *expires > now_secs() + 600 {
+                        return Ok(info.clone());
+                    }
+                }
+            }
+        }
+
+        self.window(app)?;
+        let mut ready = self.ready_tx.subscribe();
+        if !*ready.borrow() {
+            tokio::time::timeout(READY_TIMEOUT, ready.wait_for(|r| *r))
+                .await
+                .map_err(|_| {
+                    #[cfg(debug_assertions)]
+                    eprintln!("[extractor] window never became ready");
+                    AppError::Timeout
+                })?
+                .map_err(|_| AppError::Internal)?;
+        }
+
+        let id = self.next_id.fetch_add(1, Ordering::Relaxed);
+        let (tx, rx) = oneshot::channel();
+        self.pending.lock().map_err(|_| AppError::Internal)?.insert(id, tx);
+        app.emit_to("extractor", "extract:request", json!({ "id": id, "videoId": video_id, "prefer": prefer }))?;
+
+        let outcome = tokio::time::timeout(REQUEST_TIMEOUT, rx).await;
+        if let Ok(mut pending) = self.pending.lock() {
+            pending.remove(&id);
+        }
+        let info = match outcome {
+            Ok(Ok(Ok(info))) => info,
+            Ok(Ok(Err(reason))) => {
+                #[cfg(debug_assertions)]
+                eprintln!("[extractor] {video_id}: {reason}");
+                return Err(AppError::Unavailable);
+            }
+            _ => {
+                #[cfg(debug_assertions)]
+                eprintln!("[extractor] {video_id}: timed out");
+                return Err(AppError::Timeout);
+            }
+        };
+
+        let expires = valid_stream_url(&info.url).ok_or_else(|| {
+            #[cfg(debug_assertions)]
+            eprintln!("[extractor] {video_id}: rejected stream url host");
+            AppError::Unavailable
+        })?;
+        if !valid_mime(&info.mime) || info.content_length == 0 || info.content_length > 512 * 1024 * 1024 {
+            #[cfg(debug_assertions)]
+            eprintln!("[extractor] {video_id}: rejected {} ({} bytes)", info.mime, info.content_length);
+            return Err(AppError::Unavailable);
+        }
+        if let Ok(mut cache) = self.cache.lock() {
+            if cache.len() > 500 {
+                cache.clear();
+            }
+            cache.insert(cache_key, (info.clone(), expires));
+        }
+        Ok(info)
+    }
+}
+
+#[tauri::command]
+pub async fn resolve_stream(app: AppHandle, state: State<'_, AppState>, video_id: String, prefer: Option<String>) -> AppResult<StreamInfo> {
+    state
+        .extractor
+        .resolve_with_preference(&app, &video_id, prefer.as_deref().unwrap_or("opus"), false)
+        .await
+}
+
+/// The extractor window's only way to talk back.
+#[tauri::command]
+pub fn extract_reply(window: tauri::Window, state: State<'_, AppState>, reply: ExtractReply) -> AppResult<()> {
+    if window.label() != "extractor" {
+        return Err(AppError::Forbidden);
+    }
+    let bridge = &state.extractor;
+    if reply.ready {
+        bridge.ready_tx.send_replace(true);
+        return Ok(());
+    }
+    let sender = bridge.pending.lock().map_err(|_| AppError::Internal)?.remove(&reply.id);
+    if let Some(tx) = sender {
+        let result = match (reply.stream, reply.error) {
+            (Some(stream), _) => Ok(stream),
+            (None, Some(err)) => Err(err.chars().take(200).collect()),
+            (None, None) => Err("empty".into()),
+        };
+        let _ = tx.send(result);
+    }
+    Ok(())
+}

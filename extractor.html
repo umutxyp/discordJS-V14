@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- 'unsafe-eval' only here: YouTube's player script must be evaluated to read stream URLs. This window has no other access. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; connect-src ipc: http://ipc.localhost; base-uri 'none'; form-action 'none'" />
+    <title>Beatra extractor</title>
+  </head>
+  <body>
+    <script type="module" src="/src/extractor/extractor.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "extractor",
+  "description": "The hidden stream resolver. It runs the YouTube client library, so it may fetch YouTube's API (and nothing else) and can only hand its answer back. It never sees the Beatra account token.",
+  "windows": ["extractor"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-extract-reply",
+    {
+      "identifier": "http:default",
+      "allow": [
+        { "url": "https://www.youtube.com/*" },
+        { "url": "https://music.youtube.com/*" },
+        { "url": "https://youtubei.googleapis.com/*" }
+      ]
+    }
+  ]
+}

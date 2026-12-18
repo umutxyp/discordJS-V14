@@ -1,0 +1,36 @@
+name: Bug report
+description: Something in the app doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Beatra version
+      description: Settings → About
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: System
+      options: [macOS (Apple silicon), macOS (Intel), Windows 11, Windows 10, Linux]
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: System version / distribution
+      placeholder: "macOS 15.2, Windows 11 24H2, Ubuntu 24.04 …"
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Screenshots help. Please don't paste tokens or personal data.

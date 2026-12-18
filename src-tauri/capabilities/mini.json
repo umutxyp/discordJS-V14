@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "mini",
+  "description": "The mini player: shows what the main window broadcasts and sends play/pause/skip back. No account, network or cache access.",
+  "windows": ["mini"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-start-dragging",
+    "allow-player-command",
+    "allow-mini-toggle",
+    "allow-settings-get"
+  ]
+}

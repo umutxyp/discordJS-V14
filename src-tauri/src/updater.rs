@@ -1,0 +1,244 @@
+//! Automatic updates from the project's GitHub releases.
+//!
+//! Everything happens here, in Rust: the check, the download (streamed by the
+//! updater plugin's own HTTP client, never through the web view) and the
+//! signature check against the public key in tauri.conf.json. A release not
+//! signed with the project's private key (kept only in the repository's
+//! secrets) is refused.
+//!
+//! - macOS and Linux: the new version is written over the old one as soon as
+//!   it is downloaded; it runs from the next start. Nothing is interrupted.
+//! - Windows: the installer has to replace the running program, so it runs
+//!   when the person presses Restart (and Beatra starts again), or else when
+//!   Beatra quits (and it does not start again): never in the middle of a song.
+//!
+//! Status changes reach the UI as "update:status" events.
+
+use std::time::Duration;
+
+use serde::Serialize;
+use tauri::{AppHandle, Emitter, Manager, State};
+use tauri_plugin_updater::{Update, UpdaterExt};
+use tokio::sync::Mutex;
+
+use crate::error::{AppError, AppResult};
+use crate::AppState;
+
+const FIRST_CHECK: Duration = Duration::from_secs(15);
+const CHECK_EVERY: Duration = Duration::from_secs(4 * 3600);
+
+#[derive(Debug, Clone, Default, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub enum Phase {
+    #[default]
+    Idle,
+    Checking,
+    UpToDate,
+    Downloading,
+    /// Downloaded and verified: a restart finishes it.
+    Ready,
+    Error,
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateStatus {
+    pub phase: Phase,
+    pub current: String,
+    pub version: Option<String>,
+    pub notes: Option<String>,
+    /// 0..=1 while downloading, when the size is known.
+    pub progress: Option<f32>,
+    /// A short code: "network", "signature", "install", "unsupported".
+    pub error: Option<String>,
+}
+
+#[derive(Default)]
+struct Inner {
+    status: UpdateStatus,
+    /// Windows: the verified installer and its release, until Restart or quit.
+    #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+    pending: Option<(Update, Vec<u8>)>,
+    busy: bool,
+}
+
+#[derive(Default)]
+pub struct UpdaterState {
+    inner: Mutex<Inner>,
+}
+
+async fn set(app: &AppHandle, change: impl FnOnce(&mut UpdateStatus)) {
+    let state = app.state::<AppState>();
+    let mut inner = state.updater.inner.lock().await;
+    change(&mut inner.status);
+    inner.status.current = env!("CARGO_PKG_VERSION").into();
+    let _ = app.emit("update:status", inner.status.clone());
+}
+
+fn error_code(err: &tauri_plugin_updater::Error) -> &'static str {
+    use tauri_plugin_updater::Error as E;
+    match err {
+        E::Minisign(_) | E::Base64(_) | E::SignatureUtf8(_) => "signature",
+        E::Reqwest(_) | E::Network(_) | E::ReleaseNotFound => "network",
+        E::UnsupportedArch | E::UnsupportedOs | E::TargetNotFound(_) | E::TargetsNotFound(_) => "unsupported",
+        _ => "install",
+    }
+}
+
+/// Check, and when there is a newer version download and verify it.
+async fn run(app: &AppHandle) -> AppResult<()> {
+    {
+        let state = app.state::<AppState>();
+        let mut inner = state.updater.inner.lock().await;
+        if inner.busy || inner.status.phase == Phase::Ready {
+            return Ok(());
+        }
+        inner.busy = true;
+    }
+    let result = check_and_download(app).await;
+    app.state::<AppState>().updater.inner.lock().await.busy = false;
+    if let Err(code) = &result {
+        log::warn!("update failed: {code}");
+        let code = code.to_string();
+        set(app, |s| {
+            s.phase = Phase::Error;
+            s.error = Some(code);
+            s.progress = None;
+        })
+        .await;
+    }
+    result.map_err(|_| AppError::Unavailable)
+}
+
+async fn check_and_download(app: &AppHandle) -> Result<(), &'static str> {
+    set(app, |s| {
+        s.phase = Phase::Checking;
+        s.error = None;
+        s.version = None;
+        s.progress = None;
+    })
+    .await;
+
+    let updater = app.updater().map_err(|e| error_code(&e))?;
+    let Some(update) = updater.check().await.map_err(|e| error_code(&e))? else {
+        set(app, |s| s.phase = Phase::UpToDate).await;
+        return Ok(());
+    };
+
+    let version = update.version.clone();
+    let notes = update.body.clone();
+    set(app, |s| {
+        s.phase = Phase::Downloading;
+        s.version = Some(version.clone());
+        s.notes = notes.clone();
+        s.progress = Some(0.0);
+    })
+    .await;
+
+    // Progress, at most every 2 %, so the UI isn't flooded.
+    let mut received: u64 = 0;
+    let mut last_step: i32 = -1;
+    let handle = app.clone();
+    let bytes = update
+        .download(
+            move |chunk, total| {
+                received += chunk as u64;
+                if let Some(total) = total.filter(|t| *t > 0) {
+                    let fraction = (received as f32 / total as f32).min(1.0);
+                    let step = (fraction * 50.0) as i32;
+                    if step != last_step {
+                        last_step = step;
+                        let handle = handle.clone();
+                        tauri::async_runtime::spawn(async move { set(&handle, |s| s.progress = Some(fraction)).await });
+                    }
+                }
+            },
+            || {},
+        )
+        .await
+        .map_err(|e| error_code(&e))?;
+
+    #[cfg(not(target_os = "windows"))]
+    {
+        // Written over the installed app now; it runs from the next start.
+        update.install(&bytes).map_err(|e| error_code(&e))?;
+    }
+    #[cfg(target_os = "windows")]
+    {
+        app.state::<AppState>().updater.inner.lock().await.pending = Some((update, bytes));
+    }
+
+    set(app, |s| {
+        s.phase = Phase::Ready;
+        s.progress = None;
+    })
+    .await;
+    Ok(())
+}
+
+/// Background checks while automatic updates are on.
+pub fn start(app: &AppHandle) {
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(FIRST_CHECK).await;
+        loop {
+            if app.state::<AppState>().settings.get().auto_update {
+                let _ = run(&app).await;
+            }
+            tokio::time::sleep(CHECK_EVERY).await;
+        }
+    });
+}
+
+/// Windows: a downloaded update is installed when Beatra quits, without
+/// starting it again. (macOS and Linux installed it already.)
+pub fn install_on_exit(app: &AppHandle) {
+    #[cfg(target_os = "windows")]
+    {
+        let state = app.state::<AppState>();
+        let pending = state.updater.inner.try_lock().ok().and_then(|mut inner| inner.pending.take());
+        if let Some((update, bytes)) = pending {
+            let _ = update.restart_after_install(false).install(&bytes);
+        }
+    }
+    #[cfg(not(target_os = "windows"))]
+    let _ = app;
+}
+
+// ── commands ─────────────────────────────────────────────────────────────────
+
+#[tauri::command]
+pub async fn update_status(state: State<'_, AppState>) -> AppResult<UpdateStatus> {
+    let mut status = state.updater.inner.lock().await.status.clone();
+    status.current = env!("CARGO_PKG_VERSION").into();
+    Ok(status)
+}
+
+/// "Check for updates" in Settings: checks now and, if there is one, downloads
+/// it at once (also with automatic updates off: the person asked for it).
+#[tauri::command]
+pub async fn update_check(app: AppHandle) -> AppResult<()> {
+    run(&app).await
+}
+
+/// Restart into the downloaded version.
+#[tauri::command]
+pub async fn update_restart(app: AppHandle, state: State<'_, AppState>) -> AppResult<()> {
+    if state.updater.inner.lock().await.status.phase != Phase::Ready {
+        return Err(AppError::InvalidInput);
+    }
+    #[cfg(target_os = "windows")]
+    {
+        let pending = state.updater.inner.lock().await.pending.take();
+        if let Some((update, bytes)) = pending {
+            // Runs the installer and ends this process; it starts Beatra again.
+            update.install(&bytes).map_err(|_| AppError::Internal)?;
+        }
+        let _ = app;
+        return Ok(());
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        app.restart();
+    }
+}

@@ -1,0 +1,148 @@
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useStore } from "../lib/store"
+import { useT } from "../lib/i18n"
+import { ipc } from "../lib/ipc"
+import { authStore, navStore, navigate, goBack, goForward, currentRoute, detectPlatform } from "../lib/app"
+import { myPlaylistsStore, loadMyPlaylists } from "./ui"
+import { Art } from "./common"
+import { ChevronLeft, ChevronRight, Clock, Close, Gear, Heart, Home, ListMusic, Search } from "./icons"
+
+const platform = detectPlatform()
+
+export function Sidebar() {
+  const t = useT()
+  const nav = useStore(navStore)
+  const route = nav.stack[nav.index]
+  const user = useStore(authStore, (s) => s.user)
+  const playlists = useStore(myPlaylistsStore)
+  const [q, setQ] = useState("")
+
+  useEffect(() => {
+    void loadMyPlaylists()
+  }, [])
+
+  const item = (active: boolean, icon: ReactNode, label: string, onClick: () => void) => (
+    <button className={`nav-item ${active ? "active" : ""}`} onClick={onClick} title={label}>
+      {icon}
+      <span>{label}</span>
+    </button>
+  )
+
+  return (
+    <nav className="sidebar">
+      <div className="sidebar-top drag" data-tauri-drag-region>
+        <div className="brand" data-tauri-drag-region>
+          <img src="/brand-wave.png" alt="" />
+          Beatra
+        </div>
+      </div>
+      <form
+        className="search-field"
+        onSubmit={(e) => {
+          e.preventDefault()
+          navigate({ name: "search", q: q.trim() }, currentRoute().name === "search")
+        }}
+      >
+        <Search size={15} />
+        <input
+          value={q}
+          placeholder={t.search}
+          spellCheck={false}
+          onChange={(e) => {
+            setQ(e.target.value)
+            navigate({ name: "search", q: e.target.value.trim() }, currentRoute().name === "search")
+          }}
+          onFocus={() => currentRoute().name !== "search" && navigate({ name: "search", q: q.trim() })}
+        />
+      </form>
+      {item(route.name === "home", <Home size={18} />, t.home, () => navigate({ name: "home" }))}
+      {item(route.name === "search", <Search size={18} />, t.search, () => navigate({ name: "search", q: q.trim() }))}
+
+      <div className="nav-section">{t.library}</div>
+      {item(route.name === "liked", <Heart size={18} />, t.likedSongs, () => navigate({ name: "liked" }))}
+      {item(route.name === "recent", <Clock size={18} />, t.recentlyPlayed, () => navigate({ name: "recent" }))}
+      {item(route.name === "playlists", <ListMusic size={18} />, t.playlists, () => navigate({ name: "playlists" }))}
+
+      <div className="nav-list scroll">
+        {playlists && playlists.length > 0 && <div className="nav-section">{t.playlists}</div>}
+        {playlists?.map((p) => (
+          <button key={p.id} className={`nav-item ${route.name === "playlist" && route.id === p.id ? "active" : ""}`} onClick={() => navigate({ name: "playlist", id: p.id })}>
+            <Art className="pl-thumb" src={p.image} />
+            <span>{p.name}</span>
+          </button>
+        ))}
+      </div>
+
+      {user && (
+        <button className="account-chip" onClick={() => navigate({ name: "settings" })}>
+          <Art className="avatar" src={user.avatar} round name={user.name} />
+          <div className="meta">
+            <div className="name">{user.name}</div>
+            <div className="plan">{user.plan.isPremium ? t.premium : t.free}</div>
+          </div>
+          <Gear size={15} style={{ color: "var(--text-3)" }} />
+        </button>
+      )}
+    </nav>
+  )
+}
+
+/** Window buttons on Windows/Linux, where the window has no native title bar. */
+export function WindowControls() {
+  const t = useT()
+  if (platform === "macos") return null
+  return (
+    <div className="winctl no-drag">
+      <button aria-label={t.minimize} onClick={() => void ipc.windowAction("minimize")}>
+        <svg width="10" height="10" viewBox="0 0 10 10">
+          <path d="M0 5h10" stroke="currentColor" />
+        </svg>
+      </button>
+      <button aria-label={t.maximize} onClick={() => void ipc.windowAction("toggle_maximize")}>
+        <svg width="10" height="10" viewBox="0 0 10 10">
+          <rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="currentColor" />
+        </svg>
+      </button>
+      <button className="close" aria-label={t.close} onClick={() => void ipc.windowAction("close")}>
+        <Close size={14} />
+      </button>
+    </div>
+  )
+}
+
+/**
+ * A scrolling page with the floating top bar (back/forward, title once
+ * scrolled). The bar is a drag region, like a native title bar.
+ */
+export function Page({ title, children, flush }: { title?: string; children: ReactNode; flush?: boolean }) {
+  const t = useT()
+  const nav = useStore(navStore)
+  const ref = useRef<HTMLDivElement>(null)
+  const [solid, setSolid] = useState(false)
+
+  useEffect(() => {
+    ref.current?.scrollTo({ top: 0 })
+    setSolid(false)
+  }, [nav.index, nav.stack.length])
+
+  return (
+    <>
+      <div className={`topbar drag ${solid ? "solid" : ""}`} data-tauri-drag-region>
+        <button className="icon-btn no-drag" aria-label={t.back} disabled={nav.index === 0} onClick={goBack}>
+          <ChevronLeft size={18} />
+        </button>
+        <button className="icon-btn no-drag" aria-label={t.forward} disabled={nav.index >= nav.stack.length - 1} onClick={goForward}>
+          <ChevronRight size={18} />
+        </button>
+        <div className="title" data-tauri-drag-region>
+          {title}
+        </div>
+        <div className="spacer" data-tauri-drag-region />
+        <WindowControls />
+      </div>
+      <div className="page scroll" ref={ref} onScroll={(e) => setSolid((e.target as HTMLElement).scrollTop > 40)}>
+        {flush ? children : <div className="page-inner">{children}</div>}
+      </div>
+    </>
+  )
+}

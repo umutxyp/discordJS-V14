@@ -1,0 +1,159 @@
+//! The one door from the UI to the Beatra server.
+//!
+//! The web view cannot make network requests of its own (its CSP allows only
+//! the IPC channel). It asks this command, which adds the account token and
+//! talks to beatra.app — and only to the paths listed below, so even a bug in
+//! the UI cannot turn the app into a proxy for anything else.
+
+use std::collections::HashMap;
+use std::time::Duration;
+
+use reqwest::Method;
+use serde::Serialize;
+use serde_json::Value;
+use tauri::{AppHandle, State};
+
+use crate::auth::base_url;
+use crate::error::{AppError, AppResult};
+use crate::AppState;
+
+/// Paths the app may call. A path matches when it equals an entry or continues it with `/`.
+const ALLOWED_PATHS: &[&str] = &[
+    "/api/desktop/v1/me",
+    "/api/desktop/v1/home",
+    "/api/desktop/v1/radio",
+    "/api/desktop/v1/features",
+    "/api/web-player/search",
+    "/api/web-player/resolve",
+    "/api/web-player/lyrics",
+    "/api/web-player/track-played",
+    "/api/web-player/feedback",
+    "/api/library/liked",
+    "/api/playlists",
+    "/api/music/songs/search",
+    "/api/music/songs/locale-top",
+    "/api/search/suggest",
+];
+
+const MAX_BODY_BYTES: usize = 256 * 1024;
+const MAX_RESPONSE_BYTES: usize = 8 * 1024 * 1024;
+
+#[derive(Serialize)]
+pub struct ApiResponse {
+    pub status: u16,
+    pub data: Value,
+}
+
+fn path_allowed(path: &str) -> bool {
+    if path.len() > 200 || path.contains("..") || path.contains("//") {
+        return false;
+    }
+    if !path.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '/' | '-' | '_')) {
+        return false;
+    }
+    ALLOWED_PATHS
+        .iter()
+        .any(|p| path == *p || (path.starts_with(p) && path.as_bytes().get(p.len()) == Some(&b'/')))
+}
+
+pub async fn request(
+    app: &AppHandle,
+    state: &AppState,
+    method: Method,
+    path: &str,
+    query: Option<&HashMap<String, String>>,
+    body: Option<&Value>,
+) -> AppResult<ApiResponse> {
+    if !path_allowed(path) {
+        return Err(AppError::Forbidden);
+    }
+    let url = format!("{}{}", base_url(), path);
+
+    let mut retried = false;
+    loop {
+        let token = match state.auth.access_token(app, &state.http, retried).await {
+            Ok(t) => Some(t),
+            Err(AppError::NotSignedIn) => None,
+            Err(e) => return Err(e),
+        };
+        let mut req = state.http.request(method.clone(), &url).timeout(Duration::from_secs(30));
+        if let Some(q) = query {
+            req = req.query(q);
+        }
+        if let Some(b) = body {
+            req = req.json(b);
+        }
+        if let Some(t) = &token {
+            req = req.bearer_auth(t);
+        }
+        let res = req.send().await?;
+        let status = res.status().as_u16();
+
+        // A 401 on a token we believed valid: refresh once and try again.
+        if status == 401 && token.is_some() && !retried {
+            retried = true;
+            continue;
+        }
+
+        if let Some(len) = res.content_length() {
+            if len as usize > MAX_RESPONSE_BYTES {
+                return Err(AppError::Unavailable);
+            }
+        }
+        let bytes = res.bytes().await?;
+        if bytes.len() > MAX_RESPONSE_BYTES {
+            return Err(AppError::Unavailable);
+        }
+        let data = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+        return Ok(ApiResponse { status, data });
+    }
+}
+
+#[tauri::command]
+pub async fn api_request(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    method: String,
+    path: String,
+    query: Option<HashMap<String, String>>,
+    body: Option<Value>,
+) -> AppResult<ApiResponse> {
+    let method = match method.as_str() {
+        "GET" => Method::GET,
+        "POST" => Method::POST,
+        "PATCH" => Method::PATCH,
+        "DELETE" => Method::DELETE,
+        _ => return Err(AppError::InvalidInput),
+    };
+    if let Some(q) = &query {
+        if q.len() > 20 || q.iter().any(|(k, v)| k.len() > 64 || v.len() > 500) {
+            return Err(AppError::InvalidInput);
+        }
+    }
+    if let Some(b) = &body {
+        if serde_json::to_vec(b).map(|v| v.len()).unwrap_or(usize::MAX) > MAX_BODY_BYTES {
+            return Err(AppError::InvalidInput);
+        }
+    }
+    request(&app, &state, method, &path, query.as_ref(), body.as_ref()).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::path_allowed;
+
+    #[test]
+    fn allow_list() {
+        assert!(path_allowed("/api/desktop/v1/home"));
+        assert!(path_allowed("/api/playlists"));
+        assert!(path_allowed("/api/playlists/abc-123/tracks"));
+        assert!(!path_allowed("/api/playlistsX"));
+        assert!(!path_allowed("/api/desktop/v1/auth/token"));
+        assert!(!path_allowed("/api/admin"));
+        assert!(!path_allowed("/api/playlists/../admin"));
+        assert!(!path_allowed("/api/playlists//x"));
+        assert!(!path_allowed("/api/playlists?x=1"));
+        assert!(!path_allowed("https://evil.example/api/playlists"));
+        assert!(!path_allowed("/api/playlists/%2e%2e"));
+    }
+}

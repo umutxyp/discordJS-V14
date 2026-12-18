@@ -1,0 +1,96 @@
+import { Innertube, Platform, UniversalCache } from "youtubei.js/web"
+import { fetch as tauriFetch } from "@tauri-apps/plugin-http"
+import { listen } from "@tauri-apps/api/event"
+import { invoke } from "@tauri-apps/api/core"
+
+/**
+ * Hidden window that finds the audio stream of a YouTube upload.
+ *
+ * It runs youtubei.js (MIT) because YouTube's player script, which unscrambles
+ * stream URLs, is JavaScript. The window can do nothing else: its only network
+ * access is tauri-plugin-http scoped to YouTube's API hosts, and its only
+ * command is extract_reply. The download itself happens in Rust.
+ */
+
+// YouTube's player script defines the signature functions; evaluate them here.
+Platform.shim.eval = async (data: { output: string }, env: Record<string, string | undefined>) => {
+  const props: string[] = []
+  if (env.n) props.push(`n: exportedVars.nFunction(${JSON.stringify(env.n)})`)
+  if (env.sig) props.push(`sig: exportedVars.sigFunction(${JSON.stringify(env.sig)})`)
+  return new Function(`${data.output}\nreturn { ${props.join(", ")} }`)()
+}
+
+interface Request {
+  id: number
+  videoId: string
+  prefer: "opus" | "aac"
+}
+
+/** Clients that hand out audio-only formats without signing in, best first. */
+const CLIENTS = ["YTMUSIC", "IOS"] as const
+
+let yt: Promise<Innertube> | null = null
+function session(): Promise<Innertube> {
+  if (!yt) {
+    yt = Innertube.create({
+      fetch: tauriFetch as unknown as typeof fetch,
+      cache: new UniversalCache(false),
+      generate_session_locally: true,
+      retrieve_player: true,
+    }).catch((e) => {
+      yt = null
+      throw e
+    })
+  }
+  return yt
+}
+
+async function resolve({ videoId, prefer }: Request) {
+  const innertube = await session()
+  const errors: string[] = []
+  for (const client of CLIENTS) {
+    try {
+      const info = await innertube.getBasicInfo(videoId, { client })
+      if (info.playability_status?.status !== "OK") {
+        errors.push(`${client}: ${info.playability_status?.status ?? "unplayable"}`)
+        continue
+      }
+      const audio = (info.streaming_data?.adaptive_formats ?? []).filter((f) => f.has_audio && !f.has_video && f.content_length)
+      const wantWebm = prefer === "opus"
+      const pick =
+        audio.filter((f) => f.mime_type.includes(wantWebm ? "audio/webm" : "audio/mp4")).sort((a, b) => (b.bitrate ?? 0) - (a.bitrate ?? 0))[0] ??
+        audio.filter((f) => f.mime_type.includes("audio/mp4")).sort((a, b) => (b.bitrate ?? 0) - (a.bitrate ?? 0))[0]
+      if (!pick) {
+        errors.push(`${client}: no audio`)
+        continue
+      }
+      const url = await pick.decipher(innertube.session.player)
+      return {
+        url,
+        mime: pick.mime_type.split(";")[0],
+        contentLength: Number(pick.content_length),
+        itag: pick.itag,
+        bitrate: pick.bitrate ?? 0,
+        loudnessDb: info.player_config?.audio_config?.loudness_db ?? null,
+        durationSec: info.basic_info?.duration ?? null,
+      }
+    } catch (e) {
+      errors.push(`${client}: ${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+  throw new Error(errors.join(" | ") || "unavailable")
+}
+
+void listen<Request>("extract:request", async ({ payload }) => {
+  try {
+    const stream = await resolve(payload)
+    await invoke("extract_reply", { reply: { id: payload.id, stream } })
+  } catch (e) {
+    if (import.meta.env.DEV) console.error("[extractor]", payload.videoId, e)
+    await invoke("extract_reply", { reply: { id: payload.id, error: e instanceof Error ? e.message : String(e) } })
+  }
+}).then(() => {
+  void invoke("extract_reply", { reply: { id: 0, ready: true } })
+  // Warm up the session so the first song doesn't wait for it.
+  void session().catch(() => {})
+})

@@ -1,0 +1,55 @@
+import { invoke, convertFileSrc } from "@tauri-apps/api/core"
+import type { AuthStatus, CacheInfo, Prepared, Settings } from "./types"
+
+/**
+ * Typed wrappers over the Rust commands. The web view has no network access of
+ * its own; everything that leaves the machine goes through these.
+ */
+
+export interface ApiResponse<T = any> {
+  status: number
+  data: T
+}
+
+export const ipc = {
+  authStatus: () => invoke<AuthStatus>("auth_status"),
+  signIn: () => invoke<AuthStatus>("auth_sign_in"),
+  cancelSignIn: () => invoke<void>("auth_cancel_sign_in"),
+  signOut: () => invoke<void>("auth_sign_out"),
+
+  api: <T = any>(method: "GET" | "POST" | "PATCH" | "DELETE", path: string, opts: { query?: Record<string, string>; body?: unknown } = {}) =>
+    invoke<ApiResponse<T>>("api_request", { method, path, query: opts.query ?? null, body: opts.body ?? null }),
+
+  mediaPrepare: (videoId: string, prefer: "opus" | "aac") => invoke<Prepared>("media_prepare", { videoId, prefer }),
+  cacheInfo: () => invoke<CacheInfo>("cache_info"),
+  cacheClear: () => invoke<CacheInfo>("cache_clear"),
+
+  settingsGet: () => invoke<Settings>("settings_get"),
+  settingsSet: (patch: Partial<Settings>) => invoke<Settings>("settings_set", { patch }),
+
+  controlsUpdate: (now: {
+    key: string
+    title: string
+    artist: string | null
+    artwork: string | null
+    duration: number
+    position: number
+    playing: boolean
+    stopped: boolean
+  }) => invoke<void>("controls_update", { now }),
+  notifyTrack: (title: string, artist: string | null) => invoke<void>("notify_track", { title, artist }),
+  openExternal: (url: string) => invoke<void>("open_external", { url }),
+  windowAction: (action: "minimize" | "toggle_maximize" | "close" | "quit" | "show_main") => invoke<void>("window_action", { action }),
+  miniToggle: () => invoke<void>("mini_toggle"),
+  playerBroadcast: (state: unknown) => invoke<void>("player_broadcast", { state }),
+  playerCommand: (action: string, value: number | null = null) => invoke<void>("player_command", { action, value }),
+}
+
+/** URL the <audio> element plays a cached/downloading song from (media:// scheme). */
+export function mediaUrl(videoId: string): string {
+  return convertFileSrc(videoId, "media")
+}
+
+export function errorCode(err: unknown): string {
+  return typeof err === "string" ? err : err instanceof Error ? err.message : "internal"
+}

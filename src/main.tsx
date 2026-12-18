@@ -1,0 +1,40 @@
+import "./styles/app.css"
+
+// Browser design preview (development only; see src/dev/preview.ts).
+if (import.meta.env.DEV && location.hash.startsWith("#preview") && !("__TAURI_INTERNALS__" in window)) {
+  const { installPreview } = await import("./dev/preview")
+  installPreview()
+  document.documentElement.dataset.preview = ""
+}
+
+const { createRoot } = await import("react-dom/client")
+const { App } = await import("./App")
+const { detectPlatform, loadSettings, refreshAuth } = await import("./lib/app")
+const { applyAudioSettings } = await import("./player/player")
+
+document.documentElement.dataset.platform = detectPlatform()
+
+if (import.meta.env.DEV && "preview" in document.documentElement.dataset) {
+  // #preview/<page>[/<extra>] opens that page, e.g. #preview/playlist, #preview/search/rain
+  const [, page, extra] = location.hash.slice(1).split("?")[0].split("/")
+  const { navigate } = await import("./lib/app")
+  if (page === "playlist") navigate({ name: "playlist", id: "p0" })
+  else if (page === "search") navigate({ name: "search", q: extra ? decodeURIComponent(extra) : undefined })
+  else if (page && page !== "welcome") navigate({ name: page } as never)
+  // ?np=1 shows a song in the player bar (paused), for screenshots.
+  if (new URLSearchParams(location.hash.split("?")[1] ?? "").get("np")) {
+    const [{ playerStore, timeStore }, { api }] = await Promise.all([import("./player/player"), import("./lib/api")])
+    const queue = await api.liked().catch(() => [])
+    if (queue.length) {
+      playerStore.set((s) => ({ ...s, queue, index: 0, duration: queue[0].duration, downloaded: 1 }))
+      timeStore.set({ position: 83, duration: queue[0].duration })
+    }
+  }
+}
+
+// The web view's own context menu (Reload, Inspect…) has no place in the app.
+if (!import.meta.env.DEV) window.addEventListener("contextmenu", (e) => e.preventDefault())
+
+void Promise.allSettled([loadSettings().then(applyAudioSettings), refreshAuth()]).then(() => {
+  createRoot(document.getElementById("root")!).render(<App />)
+})

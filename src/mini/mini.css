@@ -1,0 +1,156 @@
+:root {
+  color-scheme: dark;
+  --accent: #1f72fe;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", "Inter", system-ui, sans-serif;
+  color: rgba(255, 255, 255, 0.94);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.mini {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px 14px 12px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: rgba(24, 24, 30, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+html[data-platform="linux"] .mini {
+  background: rgba(22, 22, 28, 0.96);
+}
+.mini-bg {
+  position: absolute;
+  inset: -40%;
+  width: 180%;
+  height: 180%;
+  object-fit: cover;
+  filter: blur(40px) saturate(170%) brightness(0.55);
+  opacity: 0.7;
+  pointer-events: none;
+}
+.mini > :not(.mini-bg) {
+  position: relative;
+}
+.mini-art {
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+  display: grid;
+  place-items: center;
+}
+.mini-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.mini-art img.logo {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+}
+.mini-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mini-title {
+  font-weight: 650;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mini-artist {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.65);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mini-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.mini-controls button {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.8);
+  transition: background 0.12s, transform 0.12s;
+}
+.mini-controls button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.mini-controls button:disabled {
+  opacity: 0.35;
+}
+.mini-controls button.on {
+  color: var(--accent);
+}
+.mini-controls .mini-play {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  color: #111;
+  margin: 0 2px;
+}
+.mini-controls .mini-play:hover:not(:disabled) {
+  background: #fff;
+  color: #111;
+  transform: scale(1.06);
+}
+.mini-controls button:last-child {
+  margin-left: auto;
+}
+.mini-progress {
+  position: absolute !important;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  display: flex;
+  align-items: flex-end;
+}
+.mini-progress i {
+  display: block;
+  height: 3px;
+  background: #fff;
+  border-radius: 0 2px 2px 0;
+  transition: width 0.25s linear;
+}

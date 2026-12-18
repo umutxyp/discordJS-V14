@@ -1,0 +1,435 @@
+//! Signing in to Beatra.
+//!
+//! The app is open source, so it holds no secret. It signs in like RFC 8252
+//! asks native apps to: the system browser opens beatra.app/auth/desktop, the
+//! person approves there (with their normal Beatra/Discord login), and the
+//! browser is sent back to a one-shot listener on 127.0.0.1 with a one-time
+//! code. The code is useless without the PKCE verifier that only this process
+//! knows. The long-lived refresh token is kept in the OS keychain (Keychain,
+//! Windows Credential Manager, Secret Service); the short-lived access token
+//! only in memory. Neither ever reaches the web view.
+
+use std::time::{Duration, Instant};
+
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use base64::Engine;
+use rand::RngCore;
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use tauri::{AppHandle, Emitter, Manager, State};
+use tauri_plugin_opener::OpenerExt;
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::{TcpListener, TcpStream};
+use tokio::sync::{oneshot, Mutex};
+
+use crate::error::{AppError, AppResult};
+use crate::AppState;
+
+pub const BASE_URL: &str = "https://beatra.app";
+const KEYRING_SERVICE: &str = "app.beatra.desktop";
+const KEYRING_ACCOUNT: &str = "refresh-token";
+const SIGN_IN_TIMEOUT: Duration = Duration::from_secs(3 * 60);
+/// Refresh the access token this long before it expires.
+const EXPIRY_SKEW: Duration = Duration::from_secs(60);
+
+/// The Beatra server. Release builds always talk to beatra.app; a debug build
+/// may point at another HTTPS deployment with BEATRA_BASE_URL.
+pub fn base_url() -> String {
+    if cfg!(debug_assertions) {
+        if let Ok(custom) = std::env::var("BEATRA_BASE_URL") {
+            if custom.starts_with("https://") && !custom.ends_with('/') {
+                return custom;
+            }
+        }
+    }
+    BASE_URL.to_string()
+}
+
+#[derive(Default)]
+struct Inner {
+    loaded: bool,
+    refresh: Option<String>,
+    access: Option<String>,
+    access_expires: Option<Instant>,
+    user: Option<Value>,
+}
+
+#[derive(Default)]
+pub struct AuthState {
+    inner: Mutex<Inner>,
+    cancel: std::sync::Mutex<Option<oneshot::Sender<()>>>,
+}
+
+#[derive(Deserialize)]
+struct TokenResponse {
+    access_token: String,
+    refresh_token: String,
+    expires_in: u64,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AuthStatus {
+    signed_in: bool,
+    offline: bool,
+    user: Option<Value>,
+}
+
+// ── keychain ─────────────────────────────────────────────────────────────────
+
+async fn keyring_get() -> Option<String> {
+    tokio::task::spawn_blocking(|| {
+        keyring::Entry::new(KEYRING_SERVICE, KEYRING_ACCOUNT)
+            .ok()?
+            .get_password()
+            .ok()
+            .filter(|t| t.starts_with("bdr_") && t.len() < 100)
+    })
+    .await
+    .ok()
+    .flatten()
+}
+
+async fn keyring_set(token: String) {
+    let saved = tokio::task::spawn_blocking(move || {
+        keyring::Entry::new(KEYRING_SERVICE, KEYRING_ACCOUNT).and_then(|e| e.set_password(&token))
+    })
+    .await;
+    if !matches!(saved, Ok(Ok(()))) {
+        // No usable keychain (e.g. Linux without a Secret Service): the sign-in
+        // lasts for this session only. Never fall back to a plain-text file.
+        log::warn!("could not store the sign-in in the OS keychain; it will last for this session only");
+    }
+}
+
+async fn keyring_delete() {
+    let _ = tokio::task::spawn_blocking(|| {
+        if let Ok(entry) = keyring::Entry::new(KEYRING_SERVICE, KEYRING_ACCOUNT) {
+            let _ = entry.delete_credential();
+        }
+    })
+    .await;
+}
+
+// ── tokens ───────────────────────────────────────────────────────────────────
+
+fn random_b64(bytes: usize) -> String {
+    let mut buf = vec![0u8; bytes];
+    rand::rngs::OsRng.fill_bytes(&mut buf);
+    URL_SAFE_NO_PAD.encode(buf)
+}
+
+fn pkce_challenge(verifier: &str) -> String {
+    URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()))
+}
+
+enum RefreshOutcome {
+    Ok(TokenResponse),
+    /// The server no longer accepts this sign-in.
+    Rejected,
+    Network(AppError),
+}
+
+async fn post_refresh(http: &reqwest::Client, refresh: &str) -> RefreshOutcome {
+    let res = http
+        .post(format!("{}/api/desktop/v1/auth/token", base_url()))
+        .json(&json!({ "grant_type": "refresh_token", "refresh_token": refresh }))
+        .send()
+        .await;
+    match res {
+        Ok(r) if r.status().is_success() => match r.json::<TokenResponse>().await {
+            Ok(t) if t.access_token.starts_with("bda_") && t.refresh_token.starts_with("bdr_") => RefreshOutcome::Ok(t),
+            _ => RefreshOutcome::Network(AppError::Internal),
+        },
+        Ok(r) if r.status() == reqwest::StatusCode::BAD_REQUEST || r.status() == reqwest::StatusCode::UNAUTHORIZED => {
+            RefreshOutcome::Rejected
+        }
+        Ok(_) => RefreshOutcome::Network(AppError::Unavailable),
+        Err(e) => RefreshOutcome::Network(e.into()),
+    }
+}
+
+impl AuthState {
+    async fn ensure_loaded(inner: &mut Inner) {
+        if !inner.loaded {
+            inner.refresh = keyring_get().await;
+            inner.loaded = true;
+        }
+    }
+
+    fn store(inner: &mut Inner, tokens: &TokenResponse) {
+        inner.access = Some(tokens.access_token.clone());
+        inner.access_expires = Some(Instant::now() + Duration::from_secs(tokens.expires_in.clamp(60, 24 * 3600)));
+        inner.refresh = Some(tokens.refresh_token.clone());
+    }
+
+    /// A valid access token, refreshing it when needed. `force` discards the
+    /// cached one (the server just answered 401 to it).
+    pub async fn access_token(&self, app: &AppHandle, http: &reqwest::Client, force: bool) -> AppResult<String> {
+        let mut inner = self.inner.lock().await;
+        Self::ensure_loaded(&mut inner).await;
+
+        if !force {
+            if let (Some(token), Some(exp)) = (&inner.access, inner.access_expires) {
+                if Instant::now() + EXPIRY_SKEW < exp {
+                    return Ok(token.clone());
+                }
+            }
+        }
+        let Some(refresh) = inner.refresh.clone() else {
+            return Err(AppError::NotSignedIn);
+        };
+        match post_refresh(http, &refresh).await {
+            RefreshOutcome::Ok(tokens) => {
+                Self::store(&mut inner, &tokens);
+                keyring_set(tokens.refresh_token.clone()).await;
+                Ok(tokens.access_token)
+            }
+            RefreshOutcome::Rejected => {
+                *inner = Inner { loaded: true, ..Default::default() };
+                drop(inner);
+                keyring_delete().await;
+                let _ = app.emit("auth:changed", json!({ "signedIn": false }));
+                Err(AppError::NotSignedIn)
+            }
+            RefreshOutcome::Network(err) => Err(err),
+        }
+    }
+
+    pub async fn set_user(&self, user: Value) {
+        self.inner.lock().await.user = Some(user);
+    }
+
+    async fn cached_user(&self) -> Option<Value> {
+        self.inner.lock().await.user.clone()
+    }
+
+    async fn has_refresh(&self) -> bool {
+        let mut inner = self.inner.lock().await;
+        Self::ensure_loaded(&mut inner).await;
+        inner.refresh.is_some()
+    }
+}
+
+async fn fetch_me(state: &AppState, app: &AppHandle) -> AppResult<Value> {
+    let res = crate::api::request(app, state, reqwest::Method::GET, "/api/desktop/v1/me", None, None).await?;
+    if res.status == 200 {
+        state.auth.set_user(res.data.clone()).await;
+        Ok(res.data)
+    } else if res.status == 401 {
+        Err(AppError::NotSignedIn)
+    } else {
+        Err(AppError::Unavailable)
+    }
+}
+
+// ── loopback listener ────────────────────────────────────────────────────────
+
+fn callback_page(title: &str, message: &str) -> String {
+    format!(
+        "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">\
+<title>{title}</title><style>html,body{{margin:0;height:100%;background:#05060a;color:#f5f5f7;\
+font:15px -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}}main{{height:100%;display:grid;place-items:center}}\
+div{{text-align:center;max-width:360px;padding:24px}}h1{{font-size:20px;margin:0 0 8px}}p{{color:#a1a1aa;margin:0}}</style></head>\
+<body><main><div><h1>{title}</h1><p>{message}</p></div></main></body></html>"
+    )
+}
+
+async fn respond(stream: &mut TcpStream, status: &str, body: &str) {
+    let response = format!(
+        "HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\n\
+Cache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n{body}",
+        body.len()
+    );
+    let _ = stream.write_all(response.as_bytes()).await;
+    let _ = stream.shutdown().await;
+}
+
+/// Wait for the browser to come back to http://127.0.0.1:<port>/callback with
+/// our `state`. Stray requests (favicon, wrong state) are answered and ignored.
+async fn wait_for_code(listener: TcpListener, expected_state: &str) -> AppResult<String> {
+    loop {
+        let (mut stream, _) = listener.accept().await?;
+        let mut buf = vec![0u8; 8192];
+        let mut len = 0;
+        let read = tokio::time::timeout(Duration::from_secs(10), async {
+            while len < buf.len() {
+                let n = stream.read(&mut buf[len..]).await?;
+                if n == 0 {
+                    break;
+                }
+                len += n;
+                if buf[..len].windows(4).any(|w| w == b"\r\n\r\n") {
+                    break;
+                }
+            }
+            Ok::<_, std::io::Error>(())
+        })
+        .await;
+        if !matches!(read, Ok(Ok(()))) {
+            continue;
+        }
+        let head = String::from_utf8_lossy(&buf[..len]);
+        let mut parts = head.lines().next().unwrap_or("").split_whitespace();
+        let (method, target) = (parts.next().unwrap_or(""), parts.next().unwrap_or(""));
+        if method != "GET" || !target.starts_with("/callback?") {
+            respond(&mut stream, "404 Not Found", "").await;
+            continue;
+        }
+        let Ok(url) = url::Url::parse(&format!("http://127.0.0.1{target}")) else {
+            respond(&mut stream, "400 Bad Request", "").await;
+            continue;
+        };
+        let get = |k: &str| url.query_pairs().find(|(key, _)| key == k).map(|(_, v)| v.into_owned());
+        if get("state").as_deref() != Some(expected_state) {
+            respond(&mut stream, "400 Bad Request", &callback_page("Beatra", "This sign-in link is not for this window.")).await;
+            continue;
+        }
+        if let Some(error) = get("error") {
+            if error == "access_denied" {
+                respond(&mut stream, "200 OK", &callback_page("Sign-in cancelled", "You can close this tab.")).await;
+                return Err(AppError::SignInDenied);
+            }
+            respond(&mut stream, "200 OK", &callback_page("Beatra", "Something went wrong. Try again from the app.")).await;
+            return Err(AppError::SignInFailed);
+        }
+        match get("code") {
+            Some(code) if code.len() >= 20 && code.len() <= 100 => {
+                respond(
+                    &mut stream,
+                    "200 OK",
+                    &callback_page("You're signed in", "You can close this tab and go back to Beatra."),
+                )
+                .await;
+                return Ok(code);
+            }
+            _ => {
+                respond(&mut stream, "400 Bad Request", &callback_page("Beatra", "Something went wrong. Try again from the app.")).await;
+                return Err(AppError::SignInFailed);
+            }
+        }
+    }
+}
+
+// ── commands ─────────────────────────────────────────────────────────────────
+
+#[tauri::command]
+pub async fn auth_status(app: AppHandle, state: State<'_, AppState>) -> AppResult<AuthStatus> {
+    if !state.auth.has_refresh().await {
+        return Ok(AuthStatus { signed_in: false, offline: false, user: None });
+    }
+    match fetch_me(&state, &app).await {
+        Ok(user) => Ok(AuthStatus { signed_in: true, offline: false, user: Some(user) }),
+        Err(AppError::NotSignedIn) => Ok(AuthStatus { signed_in: false, offline: false, user: None }),
+        // Signed in, but the server cannot be reached right now: cached music still plays.
+        Err(_) => Ok(AuthStatus { signed_in: true, offline: true, user: state.auth.cached_user().await }),
+    }
+}
+
+#[tauri::command]
+pub async fn auth_sign_in(app: AppHandle, state: State<'_, AppState>) -> AppResult<AuthStatus> {
+    let listener = TcpListener::bind(("127.0.0.1", 0)).await?;
+    let port = listener.local_addr()?.port();
+    let verifier = random_b64(48);
+    let challenge = pkce_challenge(&verifier);
+    let csrf_state = random_b64(24);
+    let redirect_uri = format!("http://127.0.0.1:{port}/callback");
+
+    let url = url::Url::parse_with_params(
+        &format!("{}/auth/desktop", base_url()),
+        &[
+            ("code_challenge", challenge.as_str()),
+            ("code_challenge_method", "S256"),
+            ("redirect_uri", redirect_uri.as_str()),
+            ("state", csrf_state.as_str()),
+        ],
+    )
+    .map_err(|_| AppError::Internal)?;
+
+    let (cancel_tx, cancel_rx) = oneshot::channel();
+    if let Ok(mut slot) = state.auth.cancel.lock() {
+        // A second click replaces (and thereby cancels) an earlier attempt.
+        *slot = Some(cancel_tx);
+    }
+    if app.opener().open_url(url.as_str(), None::<&str>).is_err() {
+        if let Ok(mut slot) = state.auth.cancel.lock() {
+            slot.take();
+        }
+        return Err(AppError::NoBrowser);
+    }
+
+    let code = tokio::select! {
+        result = wait_for_code(listener, &csrf_state) => result?,
+        _ = cancel_rx => return Err(AppError::SignInCancelled),
+        _ = tokio::time::sleep(SIGN_IN_TIMEOUT) => return Err(AppError::Timeout),
+    };
+
+    let device = gethostname::gethostname().to_string_lossy().chars().take(64).collect::<String>();
+    let res = state
+        .http
+        .post(format!("{}/api/desktop/v1/auth/token", base_url()))
+        .json(&json!({
+            "grant_type": "authorization_code",
+            "code": code,
+            "code_verifier": verifier,
+            "redirect_uri": redirect_uri,
+            "device_name": device,
+            "platform": std::env::consts::OS,
+        }))
+        .send()
+        .await?;
+    if !res.status().is_success() {
+        return Err(AppError::SignInFailed);
+    }
+    let tokens: TokenResponse = res.json().await.map_err(|_| AppError::SignInFailed)?;
+    if !tokens.access_token.starts_with("bda_") || !tokens.refresh_token.starts_with("bdr_") {
+        return Err(AppError::SignInFailed);
+    }
+    {
+        let mut inner = state.auth.inner.lock().await;
+        inner.loaded = true;
+        AuthState::store(&mut inner, &tokens);
+    }
+    keyring_set(tokens.refresh_token).await;
+
+    let user = fetch_me(&state, &app).await.ok();
+    if let Some(main) = app.get_webview_window("main") {
+        let _ = main.unminimize();
+        let _ = main.show();
+        let _ = main.set_focus();
+    }
+    let _ = app.emit("auth:changed", json!({ "signedIn": true }));
+    Ok(AuthStatus { signed_in: true, offline: false, user })
+}
+
+#[tauri::command]
+pub fn auth_cancel_sign_in(state: State<'_, AppState>) {
+    if let Ok(mut slot) = state.auth.cancel.lock() {
+        if let Some(tx) = slot.take() {
+            let _ = tx.send(());
+        }
+    }
+}
+
+#[tauri::command]
+pub async fn auth_sign_out(app: AppHandle, state: State<'_, AppState>) -> AppResult<()> {
+    let refresh = {
+        let mut inner = state.auth.inner.lock().await;
+        let token = inner.refresh.take();
+        *inner = Inner { loaded: true, ..Default::default() };
+        token
+    };
+    keyring_delete().await;
+    if let Some(token) = refresh {
+        // Best effort: the server forgets this sign-in too.
+        let _ = state
+            .http
+            .post(format!("{}/api/desktop/v1/auth/revoke", base_url()))
+            .json(&json!({ "token": token }))
+            .send()
+            .await;
+    }
+    let _ = app.emit("auth:changed", json!({ "signedIn": false }));
+    Ok(())
+}

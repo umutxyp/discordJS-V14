@@ -1,0 +1,58 @@
+[package]
+name = "beatra-player"
+version = "0.1.0"
+description = "Beatra for Windows, macOS and Linux"
+authors = ["Beatra"]
+license = "MIT"
+repository = "https://github.com/umutxyp/beatra-player"
+edition = "2021"
+rust-version = "1.80"
+
+# The executable is "Beatra": it is the name the Dock, the taskbar, Task
+# Manager and Linux window lists show.
+[[bin]]
+name = "Beatra"
+path = "src/main.rs"
+
+[lib]
+name = "beatra_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png", "macos-private-api"] }
+tauri-plugin-opener = "2"
+tauri-plugin-notification = "2"
+# unsafe-headers: YouTube rejects requests without its client headers (User-Agent,
+# Origin, Referer). Only the extractor window may use this plugin, and only
+# for YouTube API hosts (capabilities/extractor.json).
+tauri-plugin-http = { version = "2", features = ["unsafe-headers"] }
+tauri-plugin-window-state = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["sync", "time", "net", "io-util", "fs", "macros", "rt-multi-thread"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "http2", "stream"] }
+futures-util = "0.3"
+url = "2"
+sha2 = "0.10"
+base64 = "0.22"
+rand = "0.8"
+thiserror = "2"
+log = "0.4"
+keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
+souvlaki = "0.8"
+gethostname = "0.5"
+tauri-plugin-updater = "2"
+sys-locale = "0.3"
+
+[profile.release]
+# Small and fast: one codegen unit, LTO, symbols stripped, abort on panic.
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

@@ -1,0 +1,266 @@
+import { useEffect, useState } from "react"
+import { getVersion } from "@tauri-apps/api/app"
+import { useStore } from "../lib/store"
+import { fill, useT, LANGUAGES } from "../lib/i18n"
+import { ipc } from "../lib/ipc"
+import { formatBytes } from "../lib/format"
+import { authStore, settingsStore, updateSettings, toast } from "../lib/app"
+import type { CacheInfo } from "../lib/types"
+import { EQ_FREQUENCIES, EQ_PRESETS } from "../player/engine"
+import { Page } from "../ui/Shell"
+import { Art, Segmented, Switch, VSlider } from "../ui/common"
+import { External } from "../ui/icons"
+import { RELEASES_URL, checkForUpdates, restartToUpdate, updateStore, type UpdateStatus } from "../lib/update"
+
+const REPO = "https://github.com/umutxyp/beatra-player"
+
+export function Settings() {
+  const t = useT()
+  const s = useStore(settingsStore)
+  const user = useStore(authStore, (a) => a.user)
+  const [cache, setCache] = useState<CacheInfo | null>(null)
+  const [version, setVersion] = useState("")
+  const update = useStore(updateStore)
+
+  useEffect(() => {
+    void ipc.cacheInfo().then(setCache, () => {})
+    void getVersion().then(setVersion, () => {})
+  }, [])
+
+  if (!s) return null
+
+  const presetOptions = Object.keys(EQ_PRESETS).map((k) => ({ value: k, label: t.presets[k as keyof typeof t.presets] }))
+  const setBand = (i: number, v: number) => {
+    const bands = s.eqBands.slice()
+    bands[i] = v
+    void updateSettings({ eqBands: bands, eqPreset: "custom" })
+  }
+
+  return (
+    <Page title={t.settings}>
+      <div className="settings">
+        <h1 className="page-title">{t.settings}</h1>
+
+        {user && (
+          <section className="settings-group">
+            <h2>{t.account}</h2>
+            <div className="settings-card">
+              <div className="setting">
+                <Art className="avatar" src={user.avatar} round name={user.name} />
+                <div className="s-text">
+                  <div style={{ fontWeight: 650 }}>{user.name}</div>
+                  <div className="s-hint">
+                    {t.signedInAs} · {user.plan.isPremium ? t.premium : t.free}
+                  </div>
+                </div>
+                {!user.plan.isPremium && (
+                  <button className="btn primary" onClick={() => void ipc.openExternal(user.links.premium)}>
+                    {t.getPremium}
+                  </button>
+                )}
+              </div>
+              <div className="setting">
+                <div className="s-text">{t.manageAccount}</div>
+                <button className="icon-btn" aria-label={t.manageAccount} onClick={() => void ipc.openExternal(user.links.account)}>
+                  <External size={16} />
+                </button>
+              </div>
+              <div className="setting">
+                <div className="s-text" />
+                <button className="btn danger" onClick={() => void ipc.signOut()}>
+                  {t.signOut}
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        <section className="settings-group">
+          <h2>{t.audio}</h2>
+          <div className="settings-card">
+            <div className="setting">
+              <div className="s-text">
+                <div>{t.normalize}</div>
+                <div className="s-hint">{t.normalizeHint}</div>
+              </div>
+              <Switch label={t.normalize} on={s.normalize} onChange={(v) => void updateSettings({ normalize: v })} />
+            </div>
+            <div className="setting">
+              <div className="s-text">{t.crossfade}</div>
+              <span style={{ color: "var(--text-2)", minWidth: 90, textAlign: "right" }}>{s.crossfadeSec ? `${s.crossfadeSec} ${t.seconds}` : t.crossfadeOff}</span>
+              <input className="range" type="range" min={0} max={12} step={1} value={s.crossfadeSec} onChange={(e) => void updateSettings({ crossfadeSec: Number(e.target.value) })} />
+            </div>
+            <div className="setting">
+              <div className="s-text">{t.equalizer}</div>
+              <Switch label={t.equalizer} on={s.eqEnabled} onChange={(v) => void updateSettings({ eqEnabled: v })} />
+            </div>
+            <div className={s.eqEnabled ? "" : "disabled-block"}>
+              <div className="setting" style={{ borderTop: "1px solid var(--hair)" }}>
+                <div className="s-text">{t.preset}</div>
+                <select
+                  value={s.eqPreset in EQ_PRESETS ? s.eqPreset : "custom"}
+                  onChange={(e) => {
+                    const bands = EQ_PRESETS[e.target.value]
+                    if (bands) void updateSettings({ eqPreset: e.target.value, eqBands: bands.slice() })
+                  }}
+                  className="select"
+                >
+                  {presetOptions.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                  {!(s.eqPreset in EQ_PRESETS) && <option value="custom">{t.presets.custom}</option>}
+                </select>
+              </div>
+              <div className="eq">
+                {EQ_FREQUENCIES.map((f, i) => (
+                  <div className="band" key={f}>
+                    <span>{s.eqBands[i] > 0 ? "+" : ""}{s.eqBands[i]}</span>
+                    <VSlider label={`${f} Hz`} value={s.eqBands[i] ?? 0} min={-12} max={12} onChange={(v) => setBand(i, v)} />
+                    <span>{f >= 1000 ? `${f / 1000}k` : f}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="settings-group">
+          <h2>{t.storage}</h2>
+          <div className="settings-card">
+            <div className="setting">
+              <div className="s-text">
+                <div>{t.cacheSize}</div>
+                <div className="s-hint">{t.cacheHint}</div>
+                {cache && <div className="s-hint">{fill(t.cacheUsed, { used: formatBytes(cache.usedBytes), limit: formatBytes(cache.limitBytes), count: cache.count })}</div>}
+              </div>
+              <Segmented
+                value={String(s.cacheLimitMb)}
+                options={[1024, 2048, 5120, 10240].map((mb) => ({ value: String(mb), label: formatBytes(mb * 1024 * 1024) }))}
+                onChange={(v) => void updateSettings({ cacheLimitMb: Number(v) }).then(() => ipc.cacheInfo().then(setCache))}
+              />
+            </div>
+            <div className="setting">
+              <div className="s-text" />
+              <button
+                className="btn"
+                onClick={() =>
+                  void ipc.cacheClear().then(
+                    (c) => setCache(c),
+                    () => toast(t.somethingWrong),
+                  )
+                }
+              >
+                {t.clearCache}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section className="settings-group">
+          <h2>{t.general}</h2>
+          <div className="settings-card">
+            <div className="setting">
+              <div className="s-text">{t.language}</div>
+              <select className="select" value={s.language} onChange={(e) => void updateSettings({ language: e.target.value })}>
+                <option value="auto">{t.languageAuto}</option>
+                {LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="setting">
+              <div className="s-text">
+                <div>{t.closeToTray}</div>
+                <div className="s-hint">{t.closeToTrayHint}</div>
+              </div>
+              <Switch label={t.closeToTray} on={s.closeToTray} onChange={(v) => void updateSettings({ closeToTray: v })} />
+            </div>
+            <div className="setting">
+              <div className="s-text">{t.notifications}</div>
+              <Switch label={t.notifications} on={s.notifications} onChange={(v) => void updateSettings({ notifications: v })} />
+            </div>
+            <div className="setting">
+              <div className="s-text">{t.miniOnTop}</div>
+              <Switch label={t.miniOnTop} on={s.miniOnTop} onChange={(v) => void updateSettings({ miniOnTop: v })} />
+            </div>
+            <div className="setting">
+              <div className="s-text">{t.launchAtLogin}</div>
+              <Switch label={t.launchAtLogin} on={s.launchAtLogin} onChange={(v) => void updateSettings({ launchAtLogin: v })} />
+            </div>
+          </div>
+        </section>
+
+        <section className="settings-group">
+          <h2>{t.updates}</h2>
+          <div className="settings-card">
+            <div className="setting">
+              <div className="s-text">
+                <div>{t.autoUpdate}</div>
+                <div className="s-hint">{t.autoUpdateHint}</div>
+              </div>
+              <Switch label={t.autoUpdate} on={s.autoUpdate} onChange={(v) => void updateSettings({ autoUpdate: v })} />
+            </div>
+            <div className="setting">
+              <div className="s-text">
+                <div>{fill(t.updateCurrent, { version })}</div>
+                <div className="s-hint" aria-live="polite">{updateLine(update, t)}</div>
+              </div>
+              {update?.phase === "ready" ? (
+                <button className="btn primary" onClick={() => void restartToUpdate()}>
+                  {t.updateRestart}
+                </button>
+              ) : update?.phase === "error" ? (
+                <button className="btn" onClick={() => void ipc.openExternal(RELEASES_URL)}>
+                  {t.updateDownloadPage}
+                </button>
+              ) : (
+                <button className="btn" disabled={update?.phase === "checking" || update?.phase === "downloading"} onClick={() => void checkForUpdates()}>
+                  {t.checkUpdates}
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <section className="settings-group">
+          <h2>{t.about}</h2>
+          <div className="settings-card">
+            <div className="setting">
+              <img className="about-mark" src="/brand-wave.png" alt="" draggable={false} />
+              <div className="s-text">
+                <div style={{ fontWeight: 650 }}>Beatra</div>
+                <div className="s-hint">
+                  {t.version} {version} · {t.openSource}
+                </div>
+              </div>
+              <button className="btn" onClick={() => void ipc.openExternal(REPO)}>
+                {t.viewSource}
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </Page>
+  )
+}
+
+function updateLine(u: UpdateStatus | null, t: ReturnType<typeof useT>): string {
+  switch (u?.phase) {
+    case "checking":
+      return t.updateChecking
+    case "upToDate":
+      return t.updateUpToDate
+    case "downloading":
+      return fill(t.updateDownloading, { version: u.version ?? "", percent: u.progress != null ? `${Math.round(u.progress * 100)}%` : "" }).trim()
+    case "ready":
+      return fill(t.updateReadyTitle, { version: u.version ?? "" })
+    case "error":
+      return u.error === "network" ? t.updateFailedNetwork : t.updateFailedText
+    default:
+      return ""
+  }
+}

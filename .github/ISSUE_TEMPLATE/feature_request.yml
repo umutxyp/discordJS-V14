@@ -1,0 +1,11 @@
+name: Feature request
+description: An idea for the app
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What would you like Beatra to do, and why?
+    validations:
+      required: true
