@@ -2,7 +2,8 @@
 """Give a draft release's files clear, per-platform names and its notes.
 
 Tauri's bundler names files in its own way (Beatra_0.1.0_x64-setup.exe,
-Beatra_aarch64.app.tar.gz, Beatra-0.1.0-1.x86_64.rpm). This renames them to
+Beatra_aarch64.app.tar.gz or, from tauri-action v1, Beatra_0.1.0_aarch64.app.tar.gz,
+Beatra-0.1.0-1.x86_64.rpm). This renames them to
 Beatra-<version>-<OS>-<arch>.<ext>, the same file for every platform as on the
 download page, writes latest.json (the updater's manifest) from the signed
 files, and sets the release text from .github/release-notes/<tag>.md.
@@ -30,8 +31,8 @@ from datetime import datetime, timezone
 RULES = [
     (r"^Beatra_{v}_aarch64\.dmg$", "Beatra-{v}-macOS-arm64.dmg"),
     (r"^Beatra_{v}_x64\.dmg$", "Beatra-{v}-macOS-x64.dmg"),
-    (r"^Beatra_aarch64\.app\.tar\.gz(\.sig)?$", "Beatra-{v}-macOS-arm64.app.tar.gz\\1"),
-    (r"^Beatra_x64\.app\.tar\.gz(\.sig)?$", "Beatra-{v}-macOS-x64.app.tar.gz\\1"),
+    (r"^Beatra(?:_{v})?_aarch64\.app\.tar\.gz(\.sig)?$", "Beatra-{v}-macOS-arm64.app.tar.gz\\1"),
+    (r"^Beatra(?:_{v})?_x64\.app\.tar\.gz(\.sig)?$", "Beatra-{v}-macOS-x64.app.tar.gz\\1"),
     (r"^Beatra_{v}_x64-setup\.exe(\.sig)?$", "Beatra-{v}-Windows-x64-Setup.exe\\1"),
     (r"^Beatra_{v}_arm64-setup\.exe(\.sig)?$", "Beatra-{v}-Windows-arm64-Setup.exe\\1"),
     (r"^Beatra_{v}_x64_en-US\.msi(\.sig)?$", "Beatra-{v}-Windows-x64.msi\\1"),
