@@ -30,11 +30,24 @@ interface Request {
 /** Clients that hand out audio-only formats without signing in, best first. */
 const CLIENTS = ["YTMUSIC", "IOS"] as const
 
+/**
+ * tauri-plugin-http adds an `Origin` naming this window (tauri://localhost,
+ * http://tauri.localhost or the dev server) to every request. YouTube answers
+ * a request from a foreign web origin with a 403 "Sorry..." page, while a
+ * request with no Origin, like any native app sends, is served normally.
+ * An empty Origin tells the plugin to leave the header out.
+ */
+const fetchWithoutOrigin = ((input: RequestInfo | URL, init?: RequestInit) => {
+  const headers = new Headers(init?.headers)
+  headers.set("Origin", "")
+  return tauriFetch(input, { ...init, headers })
+}) as typeof fetch
+
 let yt: Promise<Innertube> | null = null
 function session(): Promise<Innertube> {
   if (!yt) {
     yt = Innertube.create({
-      fetch: tauriFetch as unknown as typeof fetch,
+      fetch: fetchWithoutOrigin,
       cache: new UniversalCache(false),
       generate_session_locally: true,
       retrieve_player: true,
