@@ -148,13 +148,14 @@ jobs:
           releaseBody: "See the changes below. Download the file for your system from the assets."
           releaseDraft: true
           prerelease: false
-          includeUpdaterJson: true
-          # Windows updates install with the NSIS installer (per user, no admin prompt).
-          updaterJsonPreferNsis: true
+          # latest.json is written once by the tidy job, from the signed files:
+          # six jobs rewriting the same file side by side tripped over each other.
+          includeUpdaterJson: false
           args: ${{ matrix.args }} --config '{"build":{"beforeBuildCommand":null}}'
 
   # Clear per-platform file names (Beatra-<version>-<OS>-<arch>), latest.json
-  # pointed at them, and the release text from .github/release-notes/<tag>.md.
+  # written from the signed files, and the release text from
+  # .github/release-notes/<tag>.md.
   # The release stays a draft until it is published by hand.
   tidy:
     needs: build

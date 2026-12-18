@@ -22,6 +22,12 @@ interface Deck {
   el: HTMLAudioElement
   gain: GainNode | null
   source: MediaElementAudioSourceNode | null
+  /** The song's real length (from YouTube), 0 when not known. */
+  length: number
+  /** Ended by the engine at the real length (see makeDeck). */
+  ended: boolean
+  /** The next "pause" is the engine's own, not the listener's. */
+  quietPause: boolean
 }
 
 type Listener = (type: EngineEvent) => void
@@ -57,15 +63,37 @@ export class AudioEngine {
     // The media:// handler answers with CORS headers; without this the Web Audio
     // graph would be fed silence for a cross-origin source.
     el.crossOrigin = "anonymous"
-    const deck: Deck = { el, gain: null, source: null }
+    const deck: Deck = { el, gain: null, source: null, length: 0, ended: false, quietPause: false }
     const forward = (type: EngineEvent) => () => {
       if (this.active === i) this.emit(type)
     }
-    el.addEventListener("timeupdate", forward("time"))
-    el.addEventListener("ended", forward("ended"))
+    // macOS reads YouTube's AAC files as twice their length: past the real end
+    // it "plays" on in silence and never ends. The real length is known, so
+    // the song ends there.
+    el.addEventListener("timeupdate", () => {
+      if (deck.length > 0 && !deck.ended && overlong(el, deck.length) && el.currentTime >= deck.length - 0.08) {
+        deck.ended = true
+        deck.quietPause = !el.paused
+        el.pause()
+        forward("ended")()
+        return
+      }
+      forward("time")()
+    })
+    el.addEventListener("ended", () => {
+      if (deck.ended) return
+      deck.ended = true
+      forward("ended")()
+    })
     el.addEventListener("error", forward("error"))
     el.addEventListener("playing", forward("playing"))
-    el.addEventListener("pause", forward("pause"))
+    el.addEventListener("pause", () => {
+      if (deck.quietPause) {
+        deck.quietPause = false
+        return
+      }
+      forward("pause")()
+    })
     el.addEventListener("waiting", forward("waiting"))
     el.addEventListener("loadedmetadata", forward("loaded"))
     return deck
@@ -162,8 +190,11 @@ export class AudioEngine {
     return this.current.el.currentTime || 0
   }
 
+  /** The song's length: what the file says, unless it disagrees with the real one (see makeDeck). */
   get duration() {
-    const d = this.current.el.duration
+    const deck = this.current
+    const d = deck.el.duration
+    if (deck.length > 0 && (!Number.isFinite(d) || overlong(deck.el, deck.length))) return deck.length
     return Number.isFinite(d) ? d : 0
   }
 
@@ -197,7 +228,7 @@ export class AudioEngine {
    * Start a song. With fadeSec > 0 and something already playing, it comes in
    * on the other deck while the current one fades out.
    */
-  async load(url: string, opts: { gainDb: number; fadeSec: number; startAt?: number; autoplay: boolean }) {
+  async load(url: string, opts: { gainDb: number; fadeSec: number; startAt?: number; autoplay: boolean; durationSec?: number | null }) {
     this.ensureGraph()
     const ctx = this.ctx!
     const gain = db(opts.gainDb)
@@ -215,6 +246,9 @@ export class AudioEngine {
     this.active = nextIndex
     this.trackGain = gain
 
+    deck.length = opts.durationSec && Number.isFinite(opts.durationSec) && opts.durationSec > 0 ? opts.durationSec : 0
+    deck.ended = false
+    deck.quietPause = false
     deck.el.src = url
     if (opts.startAt) deck.el.currentTime = opts.startAt
     const now = ctx.currentTime
@@ -240,6 +274,10 @@ export class AudioEngine {
     deck.el.pause()
     deck.el.removeAttribute("src")
     deck.el.load()
+    // load() drops a pause still on its way, so nothing is left to swallow.
+    deck.length = 0
+    deck.ended = false
+    deck.quietPause = false
     if (deck.gain && this.ctx) {
       deck.gain.gain.cancelScheduledValues(this.ctx.currentTime)
       deck.gain.gain.value = 0
@@ -250,6 +288,11 @@ export class AudioEngine {
     this.ensureGraph()
     const el = this.current.el
     if (!el.src) return
+    // Play after the song ended at its real length: from the start, not into the silence past it.
+    if (this.current.ended) {
+      this.current.ended = false
+      el.currentTime = 0
+    }
     // A short ramp avoids the click of audio starting mid-waveform.
     const g = this.current.gain!.gain
     const now = this.ctx!.currentTime
@@ -270,15 +313,38 @@ export class AudioEngine {
     }
   }
 
+  /** Playing, but not moving: ask for the bytes at the current spot again. */
+  nudge() {
+    const el = this.current.el
+    if (!el.src) return
+    el.currentTime = el.currentTime
+    void el.play().catch(() => undefined)
+  }
+
+  /** Still not moving: load the song again and carry on from the same spot. */
+  revive() {
+    const deck = this.current
+    const el = deck.el
+    if (!el.src) return
+    const at = el.currentTime
+    deck.quietPause = false
+    el.src = el.src
+    el.currentTime = at
+    void el.play().catch(() => undefined)
+  }
+
   stop() {
     this.pause()
     for (const d of this.decks) this.stopDeck(d)
   }
 
   seek(sec: number) {
-    const el = this.current.el
+    const deck = this.current
+    const el = deck.el
     const d = this.duration
-    el.currentTime = Math.max(0, d ? Math.min(sec, d - 0.25) : sec)
+    const to = Math.max(0, d ? Math.min(sec, d - 0.25) : sec)
+    if (deck.ended && to < d - 0.25) deck.ended = false
+    el.currentTime = to
     this.emit("time")
   }
 
@@ -325,4 +391,9 @@ export class AudioEngine {
     const probe = document.createElement("audio")
     return probe.canPlayType('audio/webm; codecs="opus"') ? "opus" : "aac"
   }
+}
+
+/** The file claims clearly more than the song's real length (2% leeway for rounding). */
+function overlong(el: HTMLAudioElement, length: number): boolean {
+  return Number.isFinite(el.duration) && el.duration > length * 1.02 + 0.5
 }

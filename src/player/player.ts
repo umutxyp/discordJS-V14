@@ -167,7 +167,9 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
         usingRemote = false
       }
       broken = ""
-      await engine.load(mediaUrl(videoId), { gainDb, fadeSec, autoplay })
+      // YouTube's own length of this very file: macOS misreads some files' headers.
+      // (Not the catalog's song length: a video can run longer than the song.)
+      await engine.load(mediaUrl(videoId), { gainDb, fadeSec, autoplay, durationSec: prepared.durationSec })
     } else {
       // The last resort: YouTube's own player, so the song plays all the same.
       engine.stop()
@@ -411,6 +413,41 @@ function watchEnding(position: number, duration: number) {
 listen<{ videoId: string; downloaded: number; total: number }>("media:progress", ({ payload }) => {
   if (payload.videoId === currentTrack()?.videoId && payload.total) set({ downloaded: payload.downloaded / payload.total })
 })
+
+// A song that is playing but stands still (the web view stopped asking for
+// bytes, say) is nudged, then loaded again, then carried on in the embed: the
+// listener never sits in silence.
+const STALL_NUDGE_MS = 2000
+const STALL_REVIVE_MS = 5000
+const STALL_RESCUE_MS = 11_000
+let stall = { at: -1, since: 0, step: 0 }
+window.setInterval(() => {
+  const { loading } = playerStore.get()
+  if (usingRemote || rescuing || loading || engine.paused || !currentTrack()) {
+    stall = { at: -1, since: 0, step: 0 }
+    return
+  }
+  const now = performance.now()
+  const at = engine.position
+  if (Math.abs(at - stall.at) > 0.05) {
+    stall = { at, since: now, step: 0 }
+    return
+  }
+  const still = now - stall.since
+  if (stall.step === 0 && still >= STALL_NUDGE_MS) {
+    stall.step = 1
+    if (import.meta.env.DEV) console.warn("[player] stalled at", at.toFixed(1), "- nudging")
+    engine.nudge()
+  } else if (stall.step === 1 && still >= STALL_REVIVE_MS) {
+    stall.step = 2
+    if (import.meta.env.DEV) console.warn("[player] still stalled - reloading")
+    engine.revive()
+  } else if (stall.step === 2 && still >= STALL_RESCUE_MS) {
+    stall.step = 3
+    if (import.meta.env.DEV) console.warn("[player] still stalled - the embed carries on")
+    void rescue()
+  }
+}, 1000)
 
 listen<{ videoId: string }>("media:error", ({ payload }) => {
   if (payload.videoId !== currentTrack()?.videoId || usingRemote) return

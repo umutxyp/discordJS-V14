@@ -4,12 +4,16 @@
 Tauri's bundler names files in its own way (Beatra_0.1.0_x64-setup.exe,
 Beatra_aarch64.app.tar.gz, Beatra-0.1.0-1.x86_64.rpm). This renames them to
 Beatra-<version>-<OS>-<arch>.<ext>, the same file for every platform as on the
-download page, points latest.json (the updater's manifest) at the new names,
-and sets the release text from .github/release-notes/<tag>.md.
+download page, writes latest.json (the updater's manifest) from the signed
+files, and sets the release text from .github/release-notes/<tag>.md.
+
+The manifest is written here, once, after every build has finished: the build
+jobs run side by side, and each rewriting one shared latest.json made them
+trip over one another.
 
 Usage (in CI, with GH_TOKEN set):
-  release-tidy.py <owner/repo> <tag>            rename, rewrite latest.json, set notes
-  release-tidy.py --dry-run <owner/repo> <tag>  print what would change
+  release-tidy.py <owner/repo> <tag>            rename, write latest.json, set notes
+  release-tidy.py --dry-run <owner/repo> <tag>  print what would change (and the manifest)
   release-tidy.py --names <version> <name>...   print the new name for each name
 """
 from __future__ import annotations
@@ -20,6 +24,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from datetime import datetime, timezone
 
 # (pattern on the bundler's name, new name); {v} is the version.
 RULES = [
@@ -38,6 +43,27 @@ RULES = [
     (r"^Beatra-{v}-1\.x86_64\.rpm(\.sig)?$", "Beatra-{v}-Linux-x86_64.rpm\\1"),
     (r"^Beatra-{v}-1\.aarch64\.rpm(\.sig)?$", "Beatra-{v}-Linux-arm64.rpm\\1"),
 ]
+
+
+# The updater's platform keys and the (renamed) file each one installs. The
+# plain key is the one older updaters read; Windows updates use the per-user
+# NSIS installer. Every platform built must be here, or its users get no updates.
+MANIFEST = [
+    (("darwin-aarch64", "darwin-aarch64-app"), "Beatra-{v}-macOS-arm64.app.tar.gz"),
+    (("darwin-x86_64", "darwin-x86_64-app"), "Beatra-{v}-macOS-x64.app.tar.gz"),
+    (("windows-x86_64", "windows-x86_64-nsis"), "Beatra-{v}-Windows-x64-Setup.exe"),
+    (("windows-x86_64-msi",), "Beatra-{v}-Windows-x64.msi"),
+    (("windows-aarch64", "windows-aarch64-nsis"), "Beatra-{v}-Windows-arm64-Setup.exe"),
+    (("windows-aarch64-msi",), "Beatra-{v}-Windows-arm64.msi"),
+    (("linux-x86_64", "linux-x86_64-appimage"), "Beatra-{v}-Linux-x86_64.AppImage"),
+    (("linux-x86_64-deb",), "Beatra-{v}-Linux-amd64.deb"),
+    (("linux-x86_64-rpm",), "Beatra-{v}-Linux-x86_64.rpm"),
+    (("linux-aarch64", "linux-aarch64-appimage"), "Beatra-{v}-Linux-arm64.AppImage"),
+    (("linux-aarch64-deb",), "Beatra-{v}-Linux-arm64.deb"),
+    (("linux-aarch64-rpm",), "Beatra-{v}-Linux-arm64.rpm"),
+]
+# A release without one of these is not complete.
+REQUIRED = {"darwin-aarch64", "darwin-x86_64", "windows-x86_64", "windows-aarch64", "linux-x86_64", "linux-aarch64"}
 
 
 def new_name(version: str, name: str) -> str | None:
@@ -81,26 +107,49 @@ def main(argv: list[str]) -> int:
             if not dry:
                 gh("api", "-X", "PATCH", f"repos/{repo}/releases/assets/{a['id']}", "-f", f"name={target}")
 
-    manifest = next((a for a in assets if a["name"] == "latest.json"), None)
-    if manifest:
-        raw = gh("release", "download", tag, "-R", repo, "-p", "latest.json", "-O", "-")
-        data = json.loads(raw)
-        notes_url = f"https://github.com/{repo}/releases/tag/{tag}"
-        data["notes"] = f"Beatra {version}. What's new: {notes_url}"
-        for platform, entry in data.get("platforms", {}).items():
-            url = entry.get("url", "")
-            file = url.rsplit("/", 1)[-1]
-            if file in renames:
-                entry["url"] = url[: -len(file)] + renames[file]
-                print(f"latest.json {platform}: {file} -> {renames[file]}")
-            elif not dry and file not in {a["name"] for a in assets} | set(renames.values()):
-                print(f"warning: latest.json {platform} points at a missing file {file}", file=sys.stderr)
-        if not dry:
-            with tempfile.TemporaryDirectory() as tmp:
-                path = os.path.join(tmp, "latest.json")
-                with open(path, "w") as f:
-                    json.dump(data, f, indent=2)
-                gh("release", "upload", tag, "-R", repo, path, "--clobber")
+    # The files as they are named now (or will be, in a dry run).
+    by_name = {renames.get(a["name"], a["name"]): a for a in assets}
+    platforms: dict[str, dict[str, str]] = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        for keys, pattern in MANIFEST:
+            file = pattern.replace("{v}", version)
+            sig = by_name.get(file + ".sig")
+            if file not in by_name or sig is None:
+                continue
+            # Downloaded by asset id: a draft's files are not served by name.
+            path = os.path.join(tmp, "sig")
+            subprocess.run(
+                ["gh", "api", "-H", "Accept: application/octet-stream", f"repos/{repo}/releases/assets/{sig['id']}"],
+                check=True,
+                stdout=open(path, "wb"),
+            )
+            signature = open(path, encoding="ascii").read().strip()
+            if not signature:
+                print(f"error: {file}.sig is empty", file=sys.stderr)
+                return 1
+            entry = {"signature": signature, "url": f"https://github.com/{repo}/releases/download/{tag}/{file}"}
+            for key in keys:
+                platforms[key] = dict(entry)
+    missing = sorted(REQUIRED - platforms.keys())
+    if missing:
+        print(f"error: no signed update for {', '.join(missing)}", file=sys.stderr)
+        return 1
+    data = {
+        "version": version,
+        "notes": f"Beatra {version}. What's new: https://github.com/{repo}/releases/tag/{tag}",
+        "pub_date": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+        "platforms": platforms,
+    }
+    for key, entry in platforms.items():
+        print(f"latest.json {key}: {entry['url'].rsplit('/', 1)[-1]}")
+    if dry:
+        print(json.dumps(data, indent=2))
+    else:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "latest.json")
+            with open(path, "w") as f:
+                json.dump(data, f, indent=2)
+            gh("release", "upload", tag, "-R", repo, path, "--clobber")
 
     notes = os.path.join(os.path.dirname(__file__), "..", ".github", "release-notes", f"{tag}.md")
     if os.path.exists(notes):

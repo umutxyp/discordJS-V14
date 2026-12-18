@@ -373,6 +373,9 @@ impl MediaManager {
                         },
                     );
                 }
+                // On disk at once: a song in the folder but not in the index
+                // would be taken for a leftover at the next start and deleted.
+                manager.save_index();
                 dl.state.store(DONE, Ordering::Release);
                 #[cfg(debug_assertions)]
                 eprintln!("[media] download of {id} complete ({} bytes)", dl.total);
@@ -549,7 +552,12 @@ pub async fn serve(app: AppHandle, request: Request<Vec<u8>>) -> Response<Vec<u8
     }
     let manager = app.state::<AppState>().media.clone();
 
-    for _ in 0..2 {
+    // A song that finishes downloading is moved to its final name and then
+    // indexed: a request in between finds neither for a moment, so it looks again.
+    for attempt in 0..6 {
+        if attempt > 1 {
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
         let Some((path, total, mime, live)) = manager.locate(&video_id) else {
             return plain(StatusCode::NOT_FOUND, origin);
         };
