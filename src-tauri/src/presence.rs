@@ -10,7 +10,6 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use rand::RngCore;
 use serde_json::json;
 use tauri::{AppHandle, Manager};
 
@@ -37,7 +36,7 @@ fn install_id(app: &AppHandle) -> Option<String> {
         }
     }
     let mut bytes = [0u8; 16];
-    rand::rngs::OsRng.fill_bytes(&mut bytes);
+    getrandom::fill(&mut bytes).ok()?;
     let id: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
     let _ = std::fs::create_dir_all(path.parent()?);
     std::fs::write(&path, &id).ok()?;

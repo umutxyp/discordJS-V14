@@ -13,7 +13,6 @@ use std::time::{Duration, Instant};
 
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
-use rand::RngCore;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -122,7 +121,8 @@ async fn keyring_delete() {
 
 fn random_b64(bytes: usize) -> String {
     let mut buf = vec![0u8; bytes];
-    rand::rngs::OsRng.fill_bytes(&mut buf);
+    // The system's own random source; without it there is no safe sign-in.
+    getrandom::fill(&mut buf).expect("the system random source failed");
     URL_SAFE_NO_PAD.encode(buf)
 }
 
