@@ -12,8 +12,6 @@
  * it does nothing. The browser decodes; nothing is re-encoded on the way.
  */
 
-import captureWorkletUrl from "../analysis/capture.worklet.ts?worker&url"
-
 import { EQ_FREQUENCIES, EQ_PRESETS, EQ_Q, LIMITER, db, eqPreampDb, fadeCurve, limiterMakeupDb } from "./dsp"
 import { devlog, originOf } from "../lib/devlog"
 
@@ -44,7 +42,8 @@ export class AudioEngine {
   private limiter: DynamicsCompressorNode | null = null
   /** Both decks meet here, before the EQ — what the analysis listens to. */
   private mix: GainNode | null = null
-  private capture: AudioWorkletNode | null = null
+  /** The tap collecting music for the analysis, only while it listens (see startCapture). */
+  private tap: { node: ScriptProcessorNode; mute: GainNode } | null = null
   private captureListener: ((msg: { id: string; rate: number; samples: Float32Array }) => void) | null = null
   private listeners = new Set<Listener>()
   private volume = 0.8
@@ -82,6 +81,24 @@ export class AudioEngine {
         return
       }
       forward("time")()
+    })
+    // For the developer log: the clock going back on its own (no seek asked
+    // for), and the player running dry while it plays.
+    let lastAt = 0
+    let seeking = false
+    el.addEventListener("seeking", () => (seeking = true))
+    el.addEventListener("seeked", () => {
+      seeking = false
+      lastAt = el.currentTime
+    })
+    el.addEventListener("emptied", () => (lastAt = 0))
+    el.addEventListener("timeupdate", () => {
+      const at = el.currentTime
+      if (!seeking && !el.paused && at < lastAt - 0.5) devlog.warn(`audio clock went back on its own (deck ${i}): ${lastAt.toFixed(2)} s → ${at.toFixed(2)} s`)
+      lastAt = at
+    })
+    el.addEventListener("waiting", () => {
+      if (this.active === i && el.currentTime > 0.5) devlog.warn(`audio ran dry at ${el.currentTime.toFixed(1)} s (deck ${i}, ${this.bufferedAhead.toFixed(1)} s ahead)`)
     })
     el.addEventListener("ended", () => {
       if (deck.ended) return
@@ -144,36 +161,90 @@ export class AudioEngine {
       deck.source.connect(deck.gain)
       deck.gain.connect(this.mix)
     }
-    void this.setupCapture(ctx)
+    ctx.addEventListener("statechange", () => devlog.info("audio output:", ctx.state))
     this.decks[this.active].gain!.gain.value = this.trackGain
     this.applyEq()
   }
 
-  /** The tap for tempo/key analysis (src/analysis). Optional: playback never depends on it. */
-  private async setupCapture(ctx: AudioContext) {
-    try {
-      await ctx.audioWorklet.addModule(captureWorkletUrl)
-      const node = new AudioWorkletNode(ctx, "beatra-capture", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] })
-      // Kept in the graph (so it runs) but silent.
-      const mute = ctx.createGain()
-      mute.gain.value = 0
-      this.mix!.connect(node)
-      node.connect(mute).connect(ctx.destination)
-      node.port.onmessage = (e) => this.captureListener?.(e.data)
-      this.capture = node
-    } catch {
-      this.capture = null
-    }
-  }
-
-  /** Collect `seconds` of the music now playing, labelled `id`. */
+  /**
+   * Collect `seconds` of the music now playing, labelled `id`, for tempo and
+   * key analysis (src/analysis): mono, at about 11 kHz, skipping digital
+   * silence. The tap is in the graph only while it listens.
+   *
+   * It is a ScriptProcessorNode, whose code runs on the page's thread, and not
+   * an AudioWorklet: in WebKit (macOS, Linux) a context with an AudioWorklet
+   * renders all of its sound on the worklet's thread instead of the system's
+   * real-time audio thread, and when the computer was busy the music stuttered
+   * and repeated the last moment. A late page thread only costs the analysis
+   * a few samples.
+   */
   startCapture(id: string, seconds: number) {
-    this.capture?.port.postMessage({ type: "start", id, seconds })
-    return !!this.capture
+    const ctx = this.ctx
+    const mix = this.mix
+    if (!ctx || !mix || typeof ctx.createScriptProcessor !== "function") return false
+    this.stopCapture()
+    const ratio = Math.max(1, Math.round(ctx.sampleRate / 11025))
+    const rate = ctx.sampleRate / ratio
+    let buf: Float32Array | null = new Float32Array(Math.floor(rate * seconds))
+    let pos = 0
+    let acc = 0
+    let n = 0
+    let node: ScriptProcessorNode
+    try {
+      node = ctx.createScriptProcessor(4096, 2, 1)
+    } catch {
+      return false
+    }
+    const mute = ctx.createGain()
+    mute.gain.value = 0
+    node.onaudioprocess = (e) => {
+      if (!buf) return
+      const input = e.inputBuffer
+      const left = input.getChannelData(0)
+      const right = input.numberOfChannels > 1 ? input.getChannelData(1) : left
+      let silent = true
+      for (let i = 0; i < left.length; i++) {
+        if (left[i] !== 0 || right[i] !== 0) {
+          silent = false
+          break
+        }
+      }
+      if (silent) return
+      for (let i = 0; i < left.length; i++) {
+        acc += (left[i] + right[i]) * 0.5
+        if (++n === ratio) {
+          buf[pos++] = acc / ratio
+          acc = 0
+          n = 0
+          if (pos >= buf.length) {
+            const samples = buf
+            buf = null
+            this.stopCapture()
+            this.captureListener?.({ id, rate, samples })
+            return
+          }
+        }
+      }
+    }
+    mix.connect(node)
+    // A ScriptProcessorNode runs only while it is connected onwards; silent.
+    node.connect(mute).connect(ctx.destination)
+    this.tap = { node, mute }
+    return true
   }
 
   stopCapture() {
-    this.capture?.port.postMessage({ type: "stop" })
+    const tap = this.tap
+    if (!tap) return
+    this.tap = null
+    tap.node.onaudioprocess = null
+    try {
+      this.mix?.disconnect(tap.node)
+    } catch {
+      // already apart
+    }
+    tap.node.disconnect()
+    tap.mute.disconnect()
   }
 
   onCapture(listener: (msg: { id: string; rate: number; samples: Float32Array }) => void) {
