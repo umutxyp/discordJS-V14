@@ -352,5 +352,8 @@
   "devLogsHint": "Das Protokoll bleibt auf diesem Computer. Wenn etwas nicht funktioniert, kopiere es und schick es an den Beatra-Support.",
   "devLogsCopy": "Kopieren",
   "devLogsClear": "Leeren",
-  "devLogsCopied": "Protokoll kopiert"
+  "devLogsCopied": "Protokoll kopiert",
+  "repairTitle": "Beatra reparieren",
+  "repairHint": "Schließt hängende Beatra-Kopien, setzt Fensterpositionen zurück und leert den Anzeige-Cache, dann startet Beatra neu. Konto, Einstellungen, Mediathek und gespeicherte Songs bleiben erhalten.",
+  "repairButton": "Reparieren und neu starten"
 }

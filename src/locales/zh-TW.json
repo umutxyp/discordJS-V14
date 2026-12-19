@@ -350,5 +350,8 @@
   "devLogsHint": "記錄只會保存在這台電腦上。如果遇到問題，請複製記錄並傳送給 Beatra 支援團隊。",
   "devLogsCopy": "複製",
   "devLogsClear": "清除",
-  "devLogsCopied": "已複製記錄"
+  "devLogsCopied": "已複製記錄",
+  "repairTitle": "修復 Beatra",
+  "repairHint": "關閉卡住的 Beatra 副本，重設視窗位置並清除顯示快取，然後重新啟動。你的帳號、設定、資料庫和已儲存的歌曲都會保留。",
+  "repairButton": "修復並重新啟動"
 }

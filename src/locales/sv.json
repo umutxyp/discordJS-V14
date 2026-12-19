@@ -352,5 +352,8 @@
   "devLogsHint": "Loggen stannar på den här datorn. Om något inte fungerar kan du kopiera den och skicka den till Beatras support.",
   "devLogsCopy": "Kopiera",
   "devLogsClear": "Rensa",
-  "devLogsCopied": "Loggen har kopierats"
+  "devLogsCopied": "Loggen har kopierats",
+  "repairTitle": "Reparera Beatra",
+  "repairHint": "Stänger Beatra-kopior som hängt sig, återställer fönsterlägen och tömmer visningscachen och startar sedan om. Ditt konto, dina inställningar, ditt bibliotek och sparade låtar finns kvar.",
+  "repairButton": "Reparera och starta om"
 }

@@ -44,6 +44,8 @@ fn main() {
             "dev_log",
             "dev_logs",
             "dev_logs_clear",
+            // Settings → Repair (instance.rs)
+            "repair_restart",
         ]),
     ))
     .expect("failed to run tauri-build");

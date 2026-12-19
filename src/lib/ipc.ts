@@ -68,6 +68,8 @@ export const ipc = {
   devLog: (level: "error" | "warn" | "info", message: string) => invoke<void>("dev_log", { level, message }),
   devLogs: () => invoke<string>("dev_logs"),
   devLogsClear: () => invoke<void>("dev_logs_clear"),
+  /** Closes Beatra and starts it again, repaired (see instance.rs). */
+  repairRestart: () => invoke<void>("repair_restart"),
 }
 
 /** URL the <audio> element plays a cached/downloading song from (media:// scheme). */

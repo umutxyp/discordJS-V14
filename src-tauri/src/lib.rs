@@ -11,11 +11,13 @@ mod attest;
 mod auth;
 mod auth_page;
 mod controls;
+mod crash;
 mod devlog;
 mod error;
 mod extractor;
 mod fallback;
 mod images;
+mod instance;
 mod media;
 mod presence;
 mod settings;
@@ -52,9 +54,14 @@ const MEDIA_USER_AGENT: &str =
 pub fn run() {
     // First, so that whatever goes wrong from here on is in the diagnostic log.
     devlog::init();
-    tauri::Builder::default()
+    crash::install_panic_hook();
+    let repair = instance::preflight().repair;
+    let app = tauri::Builder::default()
         // First: a second launch only focuses the window that is already open.
-        .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| controls::show_main(app)))
+        .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
+            log::info!("Beatra was opened again: showing this window");
+            controls::show_main(app)
+        }))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -77,9 +84,12 @@ pub fn run() {
                 responder.respond(media::serve(app, request).await);
             });
         })
-        .setup(|app| {
+        .setup(move |app| {
             let handle = app.handle().clone();
             devlog::log_environment();
+            if instance::begin(repair) {
+                instance::repair(&handle);
+            }
             let settings = settings::SettingsStore::load(&handle);
             let limit = settings.get().cache_limit_mb * 1024 * 1024;
 
@@ -240,6 +250,7 @@ pub fn run() {
             devlog::dev_log,
             devlog::dev_logs,
             devlog::dev_logs_clear,
+            repair_restart,
             ]);
             // Each call is taken in on the main thread: noted for the watchdog.
             move |invoke: tauri::ipc::Invoke<tauri::Wry>| {
@@ -247,10 +258,14 @@ pub fn run() {
                 handler(invoke)
             }
         })
-        .build(tauri::generate_context!())
-        .expect("error while building Beatra")
-        .run(|app, event| {
+        .build(tauri::generate_context!());
+    let app = match app {
+        Ok(app) => app,
+        Err(e) => crash::startup_failed(&e),
+    };
+    app.run(|app, event| {
             if let RunEvent::Exit = event {
+                instance::end();
                 updater::install_on_exit(app);
             }
             // macOS: clicking the Dock icon brings the window back.
@@ -259,4 +274,15 @@ pub fn run() {
                 controls::show_main(app);
             }
         });
+}
+
+/// Settings → Repair: start again, repaired (see instance.rs).
+#[tauri::command(async)]
+fn repair_restart(app: tauri::AppHandle) -> error::AppResult<()> {
+    instance::request().map_err(|e| {
+        log::error!("repair: could not ask for it: {e}");
+        error::AppError::Internal
+    })?;
+    log::warn!("repair: restarting");
+    app.restart()
 }

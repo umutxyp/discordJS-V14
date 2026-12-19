@@ -350,5 +350,8 @@
   "devLogsHint": "로그는 이 컴퓨터에만 남아요. 문제가 있으면 로그를 복사해서 Beatra 지원팀에 보내 주세요.",
   "devLogsCopy": "복사",
   "devLogsClear": "지우기",
-  "devLogsCopied": "로그를 복사했어요"
+  "devLogsCopied": "로그를 복사했어요",
+  "repairTitle": "Beatra 복구",
+  "repairHint": "멈춘 Beatra 사본을 닫고 창 위치를 초기화하며 화면 캐시를 지운 뒤 다시 시작합니다. 계정, 설정, 보관함, 저장한 노래는 그대로 유지됩니다.",
+  "repairButton": "복구 후 다시 시작"
 }

@@ -354,5 +354,8 @@
   "devLogsHint": "Il registro resta su questo computer. Se qualcosa non funziona, copialo e invialo all'assistenza Beatra.",
   "devLogsCopy": "Copia",
   "devLogsClear": "Cancella",
-  "devLogsCopied": "Registro copiato"
+  "devLogsCopied": "Registro copiato",
+  "repairTitle": "Ripara Beatra",
+  "repairHint": "Chiude le copie di Beatra bloccate, ripristina la posizione delle finestre e svuota la cache di visualizzazione, poi riavvia. Account, impostazioni, libreria e brani salvati restano.",
+  "repairButton": "Ripara e riavvia"
 }

@@ -352,5 +352,8 @@
   "devLogsHint": "Nananatili ang log sa computer na ito. Kung may hindi gumagana, kopyahin ito at ipadala sa Beatra support.",
   "devLogsCopy": "Kopyahin",
   "devLogsClear": "I-clear",
-  "devLogsCopied": "Nakopya ang log"
+  "devLogsCopied": "Nakopya ang log",
+  "repairTitle": "Ayusin ang Beatra",
+  "repairHint": "Isinasara ang mga na-stuck na kopya ng Beatra, nire-reset ang posisyon ng mga window at nililinis ang display cache, saka magsisimula ulit. Mananatili ang iyong account, settings, library at mga naka-save na kanta.",
+  "repairButton": "Ayusin at i-restart"
 }

@@ -350,5 +350,8 @@
   "devLogsHint": "ログはこのパソコン内にのみ保存されます。うまく動かないときは、ログをコピーして Beatra サポートに送ってください。",
   "devLogsCopy": "コピー",
   "devLogsClear": "クリア",
-  "devLogsCopied": "ログをコピーしました"
+  "devLogsCopied": "ログをコピーしました",
+  "repairTitle": "Beatra を修復",
+  "repairHint": "応答しなくなった Beatra を終了し、ウィンドウの位置をリセットして表示キャッシュを消去してから再起動します。アカウント、設定、ライブラリ、保存した曲はそのまま残ります。",
+  "repairButton": "修復して再起動"
 }

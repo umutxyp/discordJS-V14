@@ -354,5 +354,8 @@
   "devLogsHint": "Le journal reste sur cet ordinateur. Si quelque chose ne fonctionne pas, copie-le et envoie-le au support Beatra.",
   "devLogsCopy": "Copier",
   "devLogsClear": "Effacer",
-  "devLogsCopied": "Journal copié"
+  "devLogsCopied": "Journal copié",
+  "repairTitle": "Réparer Beatra",
+  "repairHint": "Ferme les copies de Beatra bloquées, réinitialise la position des fenêtres et vide le cache d'affichage, puis redémarre. Votre compte, vos réglages, votre bibliothèque et vos titres enregistrés sont conservés.",
+  "repairButton": "Réparer et redémarrer"
 }

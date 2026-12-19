@@ -350,5 +350,8 @@
   "devLogsHint": "Log tetap tersimpan di komputer ini. Kalau ada yang tidak berfungsi, salin log ini dan kirimkan ke dukungan Beatra.",
   "devLogsCopy": "Salin",
   "devLogsClear": "Hapus",
-  "devLogsCopied": "Log disalin"
+  "devLogsCopied": "Log disalin",
+  "repairTitle": "Perbaiki Beatra",
+  "repairHint": "Menutup salinan Beatra yang macet, mengatur ulang posisi jendela, dan mengosongkan cache tampilan, lalu memulai ulang. Akun, pengaturan, pustaka, dan lagu tersimpan tetap ada.",
+  "repairButton": "Perbaiki dan mulai ulang"
 }

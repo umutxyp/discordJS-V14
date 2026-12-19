@@ -352,5 +352,8 @@
   "devLogsHint": "Loki pysyy tällä tietokoneella. Jos jokin ei toimi, kopioi loki ja lähetä se Beatran tukeen.",
   "devLogsCopy": "Kopioi",
   "devLogsClear": "Tyhjennä",
-  "devLogsCopied": "Loki kopioitu"
+  "devLogsCopied": "Loki kopioitu",
+  "repairTitle": "Korjaa Beatra",
+  "repairHint": "Sulkee jumiutuneet Beatra-kopiot, palauttaa ikkunoiden sijainnit ja tyhjentää näyttövälimuistin, ja käynnistää sitten uudelleen. Tilisi, asetuksesi, kirjastosi ja tallennetut kappaleet säilyvät.",
+  "repairButton": "Korjaa ja käynnistä uudelleen"
 }

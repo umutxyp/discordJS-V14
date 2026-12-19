@@ -352,5 +352,8 @@
   "devLogsHint": "Loggen bliver på denne computer. Hvis noget ikke virker, så kopiér den og send den til Beatras support.",
   "devLogsCopy": "Kopiér",
   "devLogsClear": "Ryd",
-  "devLogsCopied": "Loggen er kopieret"
+  "devLogsCopied": "Loggen er kopieret",
+  "repairTitle": "Reparer Beatra",
+  "repairHint": "Lukker Beatra-kopier, der hænger, nulstiller vinduespositioner og tømmer visningscachen og starter derefter igen. Din konto, dine indstillinger, dit bibliotek og gemte sange bevares.",
+  "repairButton": "Reparer og genstart"
 }

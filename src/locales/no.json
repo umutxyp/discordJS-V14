@@ -352,5 +352,8 @@
   "devLogsHint": "Loggen blir på denne datamaskinen. Hvis noe ikke fungerer, kopierer du den og sender den til Beatra-støtte.",
   "devLogsCopy": "Kopier",
   "devLogsClear": "Tøm",
-  "devLogsCopied": "Loggen er kopiert"
+  "devLogsCopied": "Loggen er kopiert",
+  "repairTitle": "Reparer Beatra",
+  "repairHint": "Lukker Beatra-kopier som har hengt seg, tilbakestiller vindusplasseringer og tømmer visningshurtigbufferen, og starter så på nytt. Kontoen, innstillingene, biblioteket og lagrede sanger blir værende.",
+  "repairButton": "Reparer og start på nytt"
 }

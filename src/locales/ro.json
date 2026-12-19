@@ -354,5 +354,8 @@
   "devLogsHint": "Jurnalul rămâne pe acest computer. Dacă ceva nu merge, copiază-l și trimite-l echipei de asistență Beatra.",
   "devLogsCopy": "Copiază",
   "devLogsClear": "Golește",
-  "devLogsCopied": "Jurnal copiat"
+  "devLogsCopied": "Jurnal copiat",
+  "repairTitle": "Repară Beatra",
+  "repairHint": "Închide copiile Beatra blocate, resetează poziția ferestrelor și golește memoria cache de afișare, apoi repornește. Contul, setările, biblioteca și melodiile salvate rămân.",
+  "repairButton": "Repară și repornește"
 }

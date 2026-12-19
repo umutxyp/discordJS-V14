@@ -28,6 +28,7 @@ export function Settings() {
   ) : null
   const [cache, setCache] = useState<CacheInfo | null>(null)
   const [version, setVersion] = useState("")
+  const [repairing, setRepairing] = useState(false)
   const update = useStore(updateStore)
 
   useEffect(() => {
@@ -277,6 +278,25 @@ export function Settings() {
               <Switch label={t.developerMode} on={s.developerMode} onChange={(v) => void updateSettings({ developerMode: v })} />
             </div>
             {s.developerMode && <DevLog />}
+            <div className="setting">
+              <div className="s-text">
+                <div>{t.repairTitle}</div>
+                <div className="s-hint">{t.repairHint}</div>
+              </div>
+              <button
+                className="btn"
+                disabled={repairing}
+                onClick={() => {
+                  setRepairing(true)
+                  ipc.repairRestart().catch(() => {
+                    setRepairing(false)
+                    toast(t.somethingWrong)
+                  })
+                }}
+              >
+                {t.repairButton}
+              </button>
+            </div>
           </div>
         </section>
 

@@ -356,5 +356,8 @@
   "devLogsHint": "Dziennik zostaje na tym komputerze. Jeśli coś nie działa, skopiuj go i wyślij do pomocy technicznej Beatra.",
   "devLogsCopy": "Kopiuj",
   "devLogsClear": "Wyczyść",
-  "devLogsCopied": "Skopiowano dziennik"
+  "devLogsCopied": "Skopiowano dziennik",
+  "repairTitle": "Napraw Beatra",
+  "repairHint": "Zamyka zawieszone kopie Beatra, przywraca położenie okien i czyści pamięć podręczną wyświetlania, a potem uruchamia ponownie. Konto, ustawienia, biblioteka i zapisane utwory zostają.",
+  "repairButton": "Napraw i uruchom ponownie"
 }

@@ -2,14 +2,18 @@
 //!
 //! Every `log::` line of the app (Info and up) and of its dependencies (Warn
 //! and up), plus what the web view reports through `dev_log`, goes into a
-//! bounded list in memory. Nothing is written to disk and nothing leaves the
-//! computer: the person copies the text and sends it to us themselves.
+//! bounded list in memory, and into `beatra.log` next to the app's data, so a
+//! session that ended in a crash, or an app that does not open at all, still
+//! leaves its log behind. Nothing leaves the computer: the person copies the
+//! text, or sends the file, themselves.
 //!
 //! Every line is cleaned before it is kept: URLs lose their query (stream URLs
 //! carry signatures and the listener's IP), and anything that looks like a
 //! token, a cookie, a key, a JWT or an email address is masked.
 
 use std::collections::VecDeque;
+use std::io::Write;
+use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -30,8 +34,18 @@ struct Rate {
     dropped: u32,
 }
 
+/// The log file is started afresh above this size (the old one is kept once).
+const MAX_FILE_BYTES: u64 = 2 * 1024 * 1024;
+pub const LOG_FILE: &str = "beatra.log";
+
+struct LogFile {
+    file: std::fs::File,
+    written: u64,
+}
+
 struct DevLog {
     lines: Mutex<VecDeque<String>>,
+    file: Mutex<Option<LogFile>>,
     rate: Mutex<Rate>,
     /// The person's home folder, shown as "~" (it usually holds their name).
     home: Option<String>,
@@ -41,12 +55,62 @@ fn store() -> &'static DevLog {
     static STORE: OnceLock<DevLog> = OnceLock::new();
     STORE.get_or_init(|| DevLog {
         lines: Mutex::new(VecDeque::with_capacity(256)),
+        file: Mutex::new(open_file()),
         rate: Mutex::new(Rate { second: 0, count: 0, dropped: 0 }),
         home: std::env::var("HOME")
             .or_else(|_| std::env::var("USERPROFILE"))
             .ok()
             .filter(|h| h.len() > 3),
     })
+}
+
+/// The app's data folder, as Tauri names it (the data folder plus the app's
+/// identifier), known before Tauri starts.
+pub fn data_dir() -> Option<PathBuf> {
+    const ID: &str = "app.beatra.desktop";
+    #[cfg(target_os = "windows")]
+    let base = std::env::var_os("APPDATA").map(PathBuf::from);
+    #[cfg(target_os = "macos")]
+    let base = std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library/Application Support"));
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    let base = std::env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")));
+    base.filter(|p| p.is_absolute()).map(|b| b.join(ID))
+}
+
+fn open_file() -> Option<LogFile> {
+    let dir = data_dir()?;
+    std::fs::create_dir_all(&dir).ok()?;
+    let path = dir.join(LOG_FILE);
+    if std::fs::metadata(&path).map(|m| m.len() > MAX_FILE_BYTES / 2).unwrap_or(false) {
+        let _ = std::fs::rename(&path, dir.join("beatra.old.log"));
+    }
+    let file = std::fs::OpenOptions::new().create(true).append(true).open(&path).ok()?;
+    let written = file.metadata().map(|m| m.len()).unwrap_or(0);
+    Some(LogFile { file, written })
+}
+
+/// Appends a line to the log file. Unbuffered, so the line is with the system
+/// even if the app is gone a moment later.
+fn write_file(log: &DevLog, line: &str) {
+    let Ok(mut slot) = log.file.lock() else { return };
+    if slot.as_ref().is_some_and(|f| f.written > MAX_FILE_BYTES) {
+        *slot = None;
+        if let Some(dir) = data_dir() {
+            let _ = std::fs::rename(dir.join(LOG_FILE), dir.join("beatra.old.log"));
+        }
+        *slot = open_file();
+    }
+    if let Some(f) = slot.as_mut() {
+        let mut bytes = Vec::with_capacity(line.len() + 1);
+        bytes.extend_from_slice(line.as_bytes());
+        bytes.push(b'\n');
+        if f.file.write_all(&bytes).is_ok() {
+            f.written += bytes.len() as u64;
+        }
+    }
 }
 
 fn now_millis() -> u128 {
@@ -90,6 +154,7 @@ fn push(level: Level, target: &str, message: &str) {
         clean = clean.replace(home.as_str(), "~");
     }
     let line = format!("{} {:<5} [{}] {}", clock(now_millis()), level.as_str(), short_target(target), clean);
+    write_file(log, &line);
     if let Ok(mut lines) = log.lines.lock() {
         while lines.len() >= MAX_LINES {
             lines.pop_front();
@@ -121,6 +186,7 @@ pub fn init() {
     if log::set_logger(&LOGGER).is_ok() {
         log::set_max_level(LevelFilter::Info);
     }
+    write_file(store(), &format!("──── {} Beatra {} starting (process {})", clock(now_millis()), env!("CARGO_PKG_VERSION"), std::process::id()));
 }
 
 // ── Redaction ────────────────────────────────────────────────────────────────

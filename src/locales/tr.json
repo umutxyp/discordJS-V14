@@ -352,5 +352,8 @@
   "devLogsHint": "Kayıt bu bilgisayarda kalır. Bir şey çalışmazsa kopyalayıp Beatra destek ekibine gönder.",
   "devLogsCopy": "Kopyala",
   "devLogsClear": "Temizle",
-  "devLogsCopied": "Kayıt kopyalandı"
+  "devLogsCopied": "Kayıt kopyalandı",
+  "repairTitle": "Beatra'yı onar",
+  "repairHint": "Takılı kalmış Beatra kopyalarını kapatır, pencere konumlarını sıfırlar ve görüntü önbelleğini temizler, sonra yeniden başlatır. Hesabın, ayarların, kitaplığın ve kayıtlı şarkıların kalır.",
+  "repairButton": "Onar ve yeniden başlat"
 }

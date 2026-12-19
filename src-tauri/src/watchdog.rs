@@ -16,6 +16,7 @@ use tauri::{AppHandle, Manager};
 static BUSY: Mutex<Option<(String, Instant)>> = Mutex::new(None);
 
 const REPORT: &str = "freeze-report.txt";
+pub const REPORT_FILE: &str = REPORT;
 const PROBE_EVERY: Duration = Duration::from_secs(2);
 const ANSWER_WITHIN: Duration = Duration::from_secs(5);
 const REPORT_AFTER: Duration = Duration::from_secs(10);
@@ -61,6 +62,7 @@ pub fn start(app: &AppHandle) {
                 return; // the app is closing
             }
             if rx.recv_timeout(ANSWER_WITHIN).is_ok() {
+                crate::instance::alive();
                 if let Some(since) = stuck_since.take() {
                     log::warn!("main thread answers again, after {} s", since.elapsed().as_secs());
                 }
@@ -101,13 +103,17 @@ fn write_report(app: &AppHandle, what: &str, stuck: Duration) {
     let _ = std::fs::write(path, text);
 }
 
-/// A report left by the last session goes into this session's log, once.
+/// A report left by the last session (it stopped responding, or it crashed)
+/// goes into this session's log, once.
 fn report_previous(app: &AppHandle) {
-    let Some(path) = report_path(app) else { return };
-    let Ok(text) = std::fs::read_to_string(&path) else { return };
-    let _ = std::fs::remove_file(&path);
-    log::warn!("the last session stopped responding; its report follows");
-    for line in text.lines().take(240) {
-        log::warn!("previous session | {line}");
+    let Ok(dir) = app.path().app_data_dir() else { return };
+    for (file, what) in [(REPORT, "stopped responding"), (crate::crash::REPORT, "crashed")] {
+        let path = dir.join(file);
+        let Ok(bytes) = std::fs::read(&path) else { continue };
+        let _ = std::fs::remove_file(&path);
+        log::warn!("the last session {what}; its report follows");
+        for line in String::from_utf8_lossy(&bytes).lines().take(240) {
+            log::warn!("previous session | {line}");
+        }
     }
 }

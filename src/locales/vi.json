@@ -350,5 +350,8 @@
   "devLogsHint": "Nhật ký chỉ lưu trên máy tính này. Nếu có gì không hoạt động, hãy sao chép và gửi cho bộ phận hỗ trợ của Beatra.",
   "devLogsCopy": "Sao chép",
   "devLogsClear": "Xóa",
-  "devLogsCopied": "Đã sao chép nhật ký"
+  "devLogsCopied": "Đã sao chép nhật ký",
+  "repairTitle": "Sửa Beatra",
+  "repairHint": "Đóng các bản Beatra bị treo, đặt lại vị trí cửa sổ và xoá bộ nhớ đệm hiển thị, rồi khởi động lại. Tài khoản, cài đặt, thư viện và bài hát đã lưu vẫn được giữ.",
+  "repairButton": "Sửa và khởi động lại"
 }

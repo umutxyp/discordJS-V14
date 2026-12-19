@@ -49,9 +49,11 @@ sys-locale = "0.3"
 windows-version = "0.101"
 
 [profile.release]
-# Small and fast: one codegen unit, LTO, symbols stripped, abort on panic.
+# Small and fast: one codegen unit, LTO, symbols stripped. A panic unwinds,
+# so a failure on a background thread ends that thread, not the whole app
+# (crash.rs reports it either way).
 codegen-units = 1
 lto = true
 opt-level = "s"
-panic = "abort"
+panic = "unwind"
 strip = true

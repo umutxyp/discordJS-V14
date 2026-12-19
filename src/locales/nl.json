@@ -352,5 +352,8 @@
   "devLogsHint": "Het logboek blijft op deze computer. Werkt er iets niet? Kopieer het en stuur het naar Beatra-support.",
   "devLogsCopy": "Kopiëren",
   "devLogsClear": "Wissen",
-  "devLogsCopied": "Logboek gekopieerd"
+  "devLogsCopied": "Logboek gekopieerd",
+  "repairTitle": "Beatra herstellen",
+  "repairHint": "Sluit vastgelopen kopieën van Beatra, zet vensterposities terug en leegt de weergavecache, en start daarna opnieuw. Je account, instellingen, bibliotheek en opgeslagen nummers blijven.",
+  "repairButton": "Herstellen en opnieuw starten"
 }

@@ -350,5 +350,8 @@
   "devLogsHint": "日志只保存在这台电脑上。如果遇到问题，请复制日志并发送给 Beatra 支持团队。",
   "devLogsCopy": "复制",
   "devLogsClear": "清空",
-  "devLogsCopied": "日志已复制"
+  "devLogsCopied": "日志已复制",
+  "repairTitle": "修复 Beatra",
+  "repairHint": "关闭卡住的 Beatra 副本，重置窗口位置并清除显示缓存，然后重新启动。你的账户、设置、资料库和已保存的歌曲都会保留。",
+  "repairButton": "修复并重启"
 }

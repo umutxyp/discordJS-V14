@@ -37,6 +37,7 @@
     "allow-system-locales",
     "allow-dev-log",
     "allow-dev-logs",
-    "allow-dev-logs-clear"
+    "allow-dev-logs-clear",
+    "allow-repair-restart"
   ]
 }
