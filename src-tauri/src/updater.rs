@@ -26,6 +26,9 @@ use crate::AppState;
 
 const FIRST_CHECK: Duration = Duration::from_secs(15);
 const CHECK_EVERY: Duration = Duration::from_secs(4 * 3600);
+/// After a check that could not reach the server: try again sooner (a passing
+/// network hiccup should not cost four hours), then fall back to CHECK_EVERY.
+const RETRY_AFTER: [Duration; 3] = [Duration::from_secs(120), Duration::from_secs(600), Duration::from_secs(1800)];
 /// The update manifest is a few KB.
 const CHECK_TIMEOUT: Duration = Duration::from_secs(30);
 /// The largest package (the AppImage) is about 85 MB, on a slow link too.
@@ -110,15 +113,23 @@ async fn run(app: &AppHandle, manual: bool) -> AppResult<()> {
     app.state::<AppState>().updater.inner.lock().await.busy = false;
     if let Err(code) = &result {
         log::warn!("update failed: {code}");
+        // A background check that could not reach the server is tried again
+        // soon (see `start`); it shows no error unless the person asked.
+        let quiet = !manual && *code == "network";
         let code = code.to_string();
         set(app, |s| {
-            s.phase = Phase::Error;
-            s.error = Some(code);
+            if quiet {
+                s.phase = Phase::Idle;
+                s.error = None;
+            } else {
+                s.phase = Phase::Error;
+                s.error = Some(code);
+            }
             s.progress = None;
         })
         .await;
     }
-    result.map_err(|_| AppError::Unavailable)
+    result.map_err(|e| if e == "network" { AppError::Network } else { AppError::Unavailable })
 }
 
 async fn check_and_download(app: &AppHandle, manual: bool) -> Result<(), &'static str> {
@@ -222,11 +233,20 @@ pub fn start(app: &AppHandle) {
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         tokio::time::sleep(FIRST_CHECK).await;
+        let mut misses = 0usize;
         loop {
+            let mut wait = CHECK_EVERY;
             if app.state::<AppState>().settings.get().auto_update {
-                let _ = run(&app, false).await;
+                match run(&app, false).await {
+                    Err(AppError::Network) if misses < RETRY_AFTER.len() => {
+                        wait = RETRY_AFTER[misses];
+                        misses += 1;
+                        log::info!("updater: trying again in {} min", wait.as_secs() / 60);
+                    }
+                    _ => misses = 0,
+                }
             }
-            tokio::time::sleep(CHECK_EVERY).await;
+            tokio::time::sleep(wait).await;
         }
     });
 }
@@ -237,7 +257,16 @@ pub fn install_on_exit(app: &AppHandle) {
     #[cfg(target_os = "windows")]
     {
         let state = app.state::<AppState>();
-        let pending = state.updater.inner.try_lock().ok().and_then(|mut inner| inner.pending.take());
+        // A check may hold the lock for a moment: wait for it briefly rather
+        // than lose a downloaded update.
+        let mut pending = None;
+        for _ in 0..40 {
+            if let Ok(mut inner) = state.updater.inner.try_lock() {
+                pending = inner.pending.take();
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
         if let Some((update, bytes)) = pending {
             if let Err(e) = update.restart_after_install(false).install(&bytes) {
                 log::error!("updater: install on exit failed: {e}");
