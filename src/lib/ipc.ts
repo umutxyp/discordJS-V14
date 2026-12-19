@@ -20,6 +20,24 @@ export interface FallbackState {
   error?: string
 }
 
+/** The native audio engine's output (src-tauri/src/audio). */
+export interface AudioStatus {
+  available: boolean
+  disabled: boolean
+  device: string | null
+  rate: number
+  channels: number
+  format: string | null
+  error: string | null
+}
+
+export interface AudioLoadResult {
+  token: number
+  superseded: boolean
+  duration: number
+  paused: boolean
+}
+
 export interface ApiResponse<T = any> {
   status: number
   data: T
@@ -41,6 +59,23 @@ export const ipc = {
   mediaKeep: (videoIds: string[]) => invoke<void>("media_keep", { videoIds }),
   /** The last-resort player (YouTube's embed in a hidden window); see src/player/remote.ts. */
   fallback: (command: FallbackCommand) => invoke<FallbackState>("fallback_command", { command }),
+  /** The native audio engine (src/player/native.ts drives it). */
+  audioStatus: () => invoke<AudioStatus>("audio_status"),
+  audioLoad: (args: { videoId: string; gainDb: number; fadeSec: number; startAt: number | null; autoplay: boolean; durationSec: number | null }) =>
+    invoke<AudioLoadResult>("audio_load", args),
+  audioPlay: () => invoke<void>("audio_play"),
+  audioPause: () => invoke<void>("audio_pause"),
+  audioHush: () => invoke<void>("audio_hush"),
+  audioStop: () => invoke<void>("audio_stop"),
+  audioSeek: (sec: number) => invoke<void>("audio_seek", { sec }),
+  audioSetVolume: (volume: number) => invoke<void>("audio_set_volume", { volume }),
+  audioSetTrackGain: (gainDb: number) => invoke<void>("audio_set_track_gain", { gainDb }),
+  audioSetEq: (enabled: boolean, bands: number[]) => invoke<void>("audio_set_eq", { enabled, bands }),
+  audioReload: () => invoke<void>("audio_reload"),
+  audioCapture: (id: string, seconds: number) => invoke<void>("audio_capture", { id, seconds }),
+  audioCaptureStop: () => invoke<void>("audio_capture_stop"),
+  /** The finished capture: little-endian f32 samples. */
+  audioCaptureTake: (id: string) => invoke<ArrayBuffer>("audio_capture_take", { id }),
   cacheInfo: () => invoke<CacheInfo>("cache_info"),
   cacheClear: () => invoke<CacheInfo>("cache_clear"),
 

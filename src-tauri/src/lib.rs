@@ -8,6 +8,7 @@
 mod announcements;
 mod api;
 mod attest;
+mod audio;
 mod auth;
 mod auth_page;
 mod controls;
@@ -142,6 +143,8 @@ pub fn run() {
                 updater: updater::UpdaterState::default(),
             });
 
+            app.manage(audio::AudioEngine::new(&handle));
+
             windows::create_main(&handle)?;
             windows::build_tray(&handle)?;
             controls::init(&handle);
@@ -232,6 +235,20 @@ pub fn run() {
             media::media_keep,
             media::cache_info,
             media::cache_clear,
+            audio::audio_status,
+            audio::audio_load,
+            audio::audio_play,
+            audio::audio_pause,
+            audio::audio_hush,
+            audio::audio_stop,
+            audio::audio_seek,
+            audio::audio_set_volume,
+            audio::audio_set_track_gain,
+            audio::audio_set_eq,
+            audio::audio_reload,
+            audio::audio_capture,
+            audio::audio_capture_stop,
+            audio::audio_capture_take,
             settings::settings_get,
             settings::settings_set,
             updater::update_status,
@@ -265,6 +282,7 @@ pub fn run() {
     };
     app.run(|app, event| {
             if let RunEvent::Exit = event {
+                audio::shutdown(app);
                 instance::end();
                 updater::install_on_exit(app);
             }

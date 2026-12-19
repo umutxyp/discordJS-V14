@@ -6,7 +6,7 @@ authors = ["Beatra"]
 license = "MIT"
 repository = "https://github.com/umutxyp/beatra-player"
 edition = "2021"
-rust-version = "1.80"
+rust-version = "1.87"
 
 # The executable is "Beatra": it is the name the Dock, the taskbar, Task
 # Manager and Linux window lists show.
@@ -44,6 +44,13 @@ souvlaki = "0.9"
 gethostname = "1.1"
 tauri-plugin-updater = "2"
 sys-locale = "0.3"
+# The native audio engine (src/audio): output through the system's audio API,
+# AAC/MP4 decoding, resampling to the device rate, and the lock-free ring
+# between the mixer thread and the real-time callback.
+cpal = "0.18"
+symphonia = { version = "0.6", default-features = false, features = ["isomp4", "aac"] }
+rubato = { version = "5", default-features = false }
+rtrb = "0.4"
 
 [target.'cfg(windows)'.dependencies]
 windows-version = "0.101"

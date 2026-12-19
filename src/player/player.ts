@@ -6,7 +6,9 @@ import { trackKey, shuffle as shuffled } from "../lib/format"
 import { authStore, settingsStore, toast, updateSettings } from "../lib/app"
 import { t } from "../lib/i18n"
 import type { Prepared, RepeatMode, Track } from "../lib/types"
-import { AudioEngine, normalizeGainDb, type EngineEvent } from "./engine"
+import { normalizeGainDb } from "./engine"
+import type { EngineEvent } from "./output"
+import { HybridEngine } from "./native"
 import { RemoteDeck } from "./remote"
 import { analyzeCapture, featuresOf } from "../analysis/features"
 import { adPlaying, adStore, playAdIfDue, stopAd, toggleAd } from "./ads"
@@ -60,7 +62,8 @@ export const playerStore = createStore<PlayerState>({
 /** Position updates are frequent; they live in their own store so lists don't re-render. */
 export const timeStore = createStore({ position: 0, duration: 0 })
 
-const engine = new AudioEngine()
+/** The native engine when the system's audio output works, else the web view's (see native.ts). */
+const engine = new HybridEngine()
 engine.onCapture((msg) => {
   if (msg.id === capturing) capturing = null
   analyzeCapture(msg)
@@ -71,15 +74,16 @@ let usingRemote = false
 /** Whichever of the two is playing the current song. */
 const out = () => (usingRemote ? remote : engine)
 const sessionId = crypto.randomUUID()
-const prefer = AudioEngine.preferredCodec()
-devlog.info(
+/** The codec to fetch: AAC for the native engine, else what the web view plays best. */
+const prefer = () => engine.codec()
+void engine.ready.then(() => devlog.info(
   "player: codec",
-  prefer,
+  prefer(),
   "· webm/opus:",
   document.createElement("audio").canPlayType('audio/webm; codecs="opus"') || "no",
   "· mp4/aac:",
   document.createElement("audio").canPlayType('audio/mp4; codecs="mp4a.40.2"') || "no",
-)
+))
 
 let loadToken = 0
 /**
@@ -147,7 +151,7 @@ export function warm(track: Track) {
     if (warmed.size > 300) warmed.clear()
     warmed.add(key)
     void ensureVideoId(track).then((id) => {
-      if (id) void ipc.resolveStream(id, prefer).catch(() => warmed.delete(key))
+      if (id) void ipc.resolveStream(id, prefer()).catch(() => warmed.delete(key))
     })
   }, 180)
 }
@@ -223,7 +227,7 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
       // YouTube's own length of this very file: macOS misreads some files' headers.
       // (Not the catalog's song length: a video can run longer than the song.)
       stage = "engine"
-      await engine.load(mediaUrl(videoId), { gainDb, fadeSec, autoplay, startAt: at, durationSec: prepared.durationSec })
+      await engine.load(mediaUrl(videoId), { gainDb, fadeSec, autoplay, startAt: at, durationSec: prepared.durationSec, videoId })
     } else {
       // The last resort: YouTube's own player, so the song plays all the same.
       engine.stop()
@@ -241,7 +245,7 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     if (token !== loadToken) return
     const code = errorCode(err)
     const name = err instanceof Error ? err.name : ""
-    devlog.error("load failed:", track.videoId ?? "-", "stage", stage, "code", code, "· engine", engine.errorDetail, usingRemote ? "· embed" : "· native")
+    devlog.error("load failed:", track.videoId ?? "-", "stage", stage, "code", code, "· engine", engine.errorDetail, usingRemote ? "· embed" : `· ${engine.kind}`)
     if (import.meta.env.DEV) console.error("[player]", track.title, code)
     // A play() rejected by the web view (no user gesture yet), or cut short by
     // pause pressed while the song was starting, is not a broken song.
@@ -292,7 +296,8 @@ const preparing = new Map<string, Promise<Prepared>>()
 function prepareOnce(videoId: string): Promise<Prepared> {
   const running = preparing.get(videoId)
   if (running) return running
-  const p = ipc.mediaPrepare(videoId, prefer)
+  // The engine is chosen first: the codec to fetch depends on it.
+  const p = engine.ready.then(() => ipc.mediaPrepare(videoId, prefer()))
   preparing.set(videoId, p)
   const done = () => {
     if (preparing.get(videoId) === p) preparing.delete(videoId)

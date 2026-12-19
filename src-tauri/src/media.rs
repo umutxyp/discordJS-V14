@@ -105,6 +105,21 @@ struct Download {
     started: std::time::Instant,
 }
 
+/// How far a download is, for the native audio engine's reader.
+struct DownloadProgress(Arc<Download>);
+
+impl crate::audio::source::Progress for DownloadProgress {
+    fn avail(&self) -> crate::audio::source::Avail {
+        use crate::audio::source::Avail;
+        let have = self.0.downloaded.load(Ordering::Acquire);
+        match self.0.state.load(Ordering::Acquire) {
+            DONE => Avail::Complete,
+            FAILED => Avail::Failed(have),
+            _ => Avail::Partial(have),
+        }
+    }
+}
+
 pub struct MediaManager {
     dir: PathBuf,
     index: Mutex<Index>,
@@ -331,6 +346,37 @@ impl MediaManager {
         let index = self.index.lock().ok()?;
         let e = index.entries.get(video_id)?;
         Some((self.dir.join(&e.file), e.size, e.mime.clone(), None))
+    }
+
+    /// A song for the native audio engine (src/audio): where its file is, how
+    /// big it is, and how far its download is, for a reader that waits for
+    /// bytes as `serve` does. None when the song was not prepared.
+    pub fn open_reader(&self, video_id: &str) -> Option<crate::audio::source::Media> {
+        if !is_video_id(video_id) {
+            return None;
+        }
+        // A download that just finished is moved to its final name and then
+        // indexed: in between neither is found for a moment, so look again.
+        for attempt in 0..6 {
+            if attempt > 1 {
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            let (path, total, mime, live) = self.locate(video_id)?;
+            if total == 0 {
+                return None;
+            }
+            if std::fs::File::open(&path).is_err() {
+                continue;
+            }
+            self.count_play(video_id, live.as_ref());
+            let cached = live.is_none();
+            let progress: Arc<dyn crate::audio::source::Progress> = match live {
+                Some(dl) => Arc::new(DownloadProgress(dl)),
+                None => Arc::new(crate::audio::source::Complete),
+            };
+            return Some(crate::audio::source::Media { video_id: video_id.to_string(), path, total, mime, cached, progress });
+        }
+        None
     }
 
     pub async fn prepare(self: &Arc<Self>, app: &AppHandle, state: &AppState, video_id: &str, prefer: &str) -> AppResult<Prepared> {

@@ -102,7 +102,13 @@
     "linux": {
       "deb": {
         "depends": [
-          "gstreamer1.0-plugins-good"
+          "gstreamer1.0-plugins-good",
+          "libasound2"
+        ]
+      },
+      "rpm": {
+        "depends": [
+          "alsa-lib"
         ]
       }
     },

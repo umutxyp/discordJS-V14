@@ -26,6 +26,12 @@ pub enum AppError {
     Unavailable,
     #[error("timeout")]
     Timeout,
+    /// A song the native audio engine cannot decode (the web engine plays it instead).
+    #[error("unsupported")]
+    Unsupported,
+    /// The native audio engine has no working output (off, failed, or no device).
+    #[error("audio_output")]
+    AudioOutput,
     #[error("internal")]
     Internal,
 }

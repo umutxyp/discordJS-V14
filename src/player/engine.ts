@@ -14,6 +14,7 @@
 
 import { EQ_FREQUENCIES, EQ_PRESETS, EQ_Q, LIMITER, db, eqPreampDb, fadeCurve, limiterMakeupDb } from "./dsp"
 import { devlog, originOf } from "../lib/devlog"
+import type { CaptureMessage, EngineEvent, LoadOptions, PlaybackEngine } from "./output"
 
 export { EQ_FREQUENCIES, EQ_PRESETS, normalizeGainDb, NORMALIZE_MAX_DB, NORMALIZE_MIN_DB } from "./dsp"
 
@@ -30,9 +31,9 @@ interface Deck {
 }
 
 type Listener = (type: EngineEvent) => void
-export type EngineEvent = "time" | "ended" | "error" | "playing" | "pause" | "waiting" | "loaded"
+export type { EngineEvent } from "./output"
 
-export class AudioEngine {
+export class AudioEngine implements PlaybackEngine {
   private ctx: AudioContext | null = null
   private decks: [Deck, Deck]
   private active = 0
@@ -44,7 +45,7 @@ export class AudioEngine {
   private mix: GainNode | null = null
   /** The tap collecting music for the analysis, only while it listens (see startCapture). */
   private tap: { node: ScriptProcessorNode; mute: GainNode } | null = null
-  private captureListener: ((msg: { id: string; rate: number; samples: Float32Array }) => void) | null = null
+  private captureListener: ((msg: CaptureMessage) => void) | null = null
   private listeners = new Set<Listener>()
   private volume = 0.8
   private eqBands = EQ_PRESETS.flat
@@ -247,7 +248,7 @@ export class AudioEngine {
     tap.mute.disconnect()
   }
 
-  onCapture(listener: (msg: { id: string; rate: number; samples: Float32Array }) => void) {
+  onCapture(listener: (msg: CaptureMessage) => void) {
     this.captureListener = listener
   }
 
@@ -336,7 +337,7 @@ export class AudioEngine {
    * Start a song. With fadeSec > 0 and something already playing, it comes in
    * on the other deck while the current one fades out.
    */
-  async load(url: string, opts: { gainDb: number; fadeSec: number; startAt?: number; autoplay: boolean; durationSec?: number | null }) {
+  async load(url: string, opts: LoadOptions) {
     this.ensureGraph()
     const ctx = this.ctx!
     const gain = db(opts.gainDb)
