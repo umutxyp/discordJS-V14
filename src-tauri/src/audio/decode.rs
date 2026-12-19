@@ -1,5 +1,6 @@
-//! Decoding a song to stereo samples: AAC in MP4 (YouTube's itag 140) with
-//! Symphonia, from a file that may still be downloading.
+//! Decoding a song to stereo samples with Symphonia: AAC in MP4 (YouTube's
+//! itag 140) from a file that may still be downloading, and the listener's own
+//! files (local.rs): MP3, FLAC, ALAC, Ogg Vorbis, WAV and AIFF.
 
 use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
@@ -105,6 +106,20 @@ fn sym_error(err: SymError, abort: &AtomicBool) -> SourceError {
     }
 }
 
+/// The file name extension Symphonia's probe tries first: YouTube's files are
+/// MP4; the listener's own files (local.rs) are whatever they are.
+fn extension_for(mime: &str) -> &'static str {
+    match mime.split(';').next().unwrap_or("").trim() {
+        "audio/mpeg" => "mp3",
+        "audio/flac" => "flac",
+        "audio/ogg" => "ogg",
+        "audio/wav" => "wav",
+        "audio/aiff" => "aiff",
+        "audio/aac" => "aac",
+        _ => "m4a",
+    }
+}
+
 impl SymphoniaSource {
     /// Opens the song: reads the container's header (which waits for its
     /// bytes if the download has not got that far) and sets up the decoder.
@@ -115,7 +130,7 @@ impl SymphoniaSource {
         let reader = ProgressiveReader::open(media, abort.clone(), waiting).map_err(|e| SourceError::Io(e.to_string()))?;
         let mss = MediaSourceStream::new(Box::new(reader), MediaSourceStreamOptions::default());
         let mut hint = Hint::new();
-        hint.with_extension("m4a");
+        hint.with_extension(extension_for(&media.mime));
         hint.mime_type(&media.mime);
         let format = symphonia::default::get_probe()
             .probe(&hint, mss, FormatOptions::default(), MetadataOptions::default())
@@ -435,6 +450,62 @@ pub mod tests {
             // A seek past the end is the end.
             src.seek(60.0).unwrap();
             assert!(!src.next(&mut Vec::new()).unwrap());
+        }
+    }
+
+    /// The listener's own files (local.rs): WAV always; FLAC, ALAC and AIFF
+    /// where macOS's afconvert can make them, MP3 and Vorbis where ffmpeg can. Each opens by its mime type,
+    /// decodes to its length and seeks.
+    #[test]
+    fn decodes_local_formats() {
+        let wav_path = super::super::source::tests::temp_file("local.wav", &wav(44100, 2.0, 440.0));
+        let mut files = vec![(wav_path.clone(), "audio/wav")];
+        let afconvert = std::path::Path::new("/usr/bin/afconvert");
+        if afconvert.exists() {
+            for (ext, args, mime) in [
+                ("flac", ["-f", "flac", "-d", "flac"], "audio/flac"),
+                ("alac.m4a", ["-f", "m4af", "-d", "alac"], "audio/mp4"),
+                ("aiff", ["-f", "AIFF", "-d", "BEI16"], "audio/aiff"),
+            ] {
+                let out = wav_path.with_extension(ext);
+                let _ = std::fs::remove_file(&out);
+                let made = std::process::Command::new(afconvert).args(args).arg(&wav_path).arg(&out).output();
+                if made.is_ok_and(|m| m.status.success()) {
+                    files.push((out, mime));
+                } else {
+                    eprintln!("afconvert could not make {ext}: skipped");
+                }
+            }
+        }
+        // MP3 and Ogg Vorbis where ffmpeg (with those encoders) is on the PATH.
+        let mut lossy = Vec::new();
+        for (ext, codec, mime) in [("mp3", "libmp3lame", "audio/mpeg"), ("ogg", "libvorbis", "audio/ogg")] {
+            let out = wav_path.with_extension(ext);
+            let _ = std::fs::remove_file(&out);
+            let made = std::process::Command::new("ffmpeg").args(["-hide_banner", "-loglevel", "error", "-y", "-i"]).arg(&wav_path).args(["-c:a", codec, "-q:a", "2"]).arg(&out).output();
+            if made.is_ok_and(|m| m.status.success()) {
+                lossy.push(out.clone());
+                files.push((out, mime));
+            } else {
+                eprintln!("ffmpeg could not make {ext}: skipped");
+            }
+        }
+        for (path, mime) in files {
+            // Lossy codecs add a little priming and padding, and round the peak.
+            let slack: f64 = if lossy.contains(&path) { 0.08 } else { 0.02 };
+            let total = std::fs::metadata(&path).unwrap().len();
+            let m = Media { video_id: "local:test".into(), path: path.clone(), total, mime: mime.into(), cached: true, progress: Arc::new(super::super::source::Complete) };
+            let open = || SymphoniaSource::open(&m, Arc::new(AtomicBool::new(false)), Arc::new(AtomicBool::new(false))).unwrap_or_else(|e| panic!("{path:?}: {e}"));
+            let mut src = open();
+            assert_eq!(src.rate(), 44100, "{path:?}");
+            let all = decode_all(&mut src);
+            assert!((all.len() as f64 / 2.0 / 44100.0 - 2.0).abs() < slack, "{path:?}: {} frames", all.len() / 2);
+            let peak = all.iter().fold(0f32, |m, v| m.max(v.abs()));
+            assert!(((peak - 0.5).abs() as f64) < slack, "{path:?}: peak {peak}");
+            let mut src = open();
+            src.seek(1.5).unwrap();
+            let rest = decode_all(&mut src).len() / 2;
+            assert!((rest as f64 / 44100.0 - 0.5).abs() < slack, "{path:?}: {rest} frames after the seek");
         }
     }
 

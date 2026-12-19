@@ -24,6 +24,7 @@ mod images;
 mod instance;
 mod links;
 mod listenbrainz;
+mod local;
 mod media;
 mod nowplaying_file;
 mod presence;
@@ -92,6 +93,13 @@ pub fn run() {
             let app = ctx.app_handle().clone();
             tauri::async_runtime::spawn(async move {
                 responder.respond(images::serve(app, request).await);
+            });
+        })
+        // The covers of the listener's own files (local.rs), by id.
+        .register_asynchronous_uri_scheme_protocol("localcover", |ctx, request, responder| {
+            let app = ctx.app_handle().clone();
+            tauri::async_runtime::spawn_blocking(move || {
+                responder.respond(local::serve_cover(&app, &request));
             });
         })
         .register_asynchronous_uri_scheme_protocol("media", |ctx, request, responder| {
@@ -204,6 +212,12 @@ pub fn run() {
             nowplaying_file::now_playing_file_pick_folder,
             nowplaying_file::now_playing_file_open_folder,
             nowplaying_file::now_playing_file_status,
+            local::local_folders_add,
+            local::local_folders_remove,
+            local::local_scan,
+            local::local_status,
+            local::local_library,
+            local::local_track,
             ]);
             // Each call is taken in on the main thread: noted for the watchdog.
             move |invoke: tauri::ipc::Invoke<tauri::Wry>| {
@@ -293,6 +307,7 @@ fn setup(app: &mut tauri::App, repair: bool) -> Result<(), Box<dyn std::error::E
 
     app.manage(audio::AudioEngine::new(&handle));
     app.manage(sponsor::Sponsor::default());
+    app.manage(Arc::new(local::LocalLibrary::new(&handle)));
 
     windows::create_main(&handle)?;
     // Beatra works without its tray icon; a failure there is logged.
@@ -304,6 +319,7 @@ fn setup(app: &mut tauri::App, repair: bool) -> Result<(), Box<dyn std::error::E
     discord::init(&handle);
     listenbrainz::init(&handle);
     watchdog::start(&handle);
+    local::start(&handle);
     updater::start(&handle);
 
     // The resolver mints its token while the app opens, not on the first play.

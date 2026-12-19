@@ -99,7 +99,7 @@ export function NowPlaying() {
             )}
           </div>
           <div className="actions">
-            <button className={`icon-btn ${liked ? "on" : ""}`} aria-label={liked ? t.liked : t.like} title={`${liked ? t.liked : t.like} (L)`} aria-keyshortcuts="L" aria-pressed={liked} onClick={() => void like()}>
+            <button className={`icon-btn ${liked ? "on" : ""}`} aria-label={liked ? t.liked : t.like} title={`${liked ? t.liked : t.like} (L)`} aria-keyshortcuts="L" aria-pressed={liked} onClick={() => void like()} hidden={!!track?.localId}>
               <Heart size={22} filled={liked} />
             </button>
             <MoreButton track={track} menuKey={`now:${s.index}`} size={22} />

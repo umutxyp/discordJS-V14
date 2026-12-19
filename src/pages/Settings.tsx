@@ -16,6 +16,7 @@ import { Page } from "../ui/Shell"
 import { OutputDevicePicker } from "../ui/OutputDevicePicker"
 import { GlobalShortcutsSetting } from "../ui/GlobalShortcutsSetting"
 import { AppearanceSetting } from "../ui/AppearanceSetting"
+import { LocalFoldersSetting } from "../ui/LocalFoldersSetting"
 import { ListenBrainzSetting } from "../ui/ListenBrainzSetting"
 import { NowPlayingFileSetting } from "../ui/NowPlayingFileSetting"
 import { Art, Segmented, Switch, VSlider } from "../ui/common"
@@ -72,6 +73,7 @@ export function Settings() {
     { id: "playback", label: t.playback },
     { id: "audio", label: t.audio },
     { id: "storage", label: t.storage },
+    { id: "localFiles", label: t.localFiles },
     { id: "appearance", label: t.appearance },
     { id: "general", label: t.general },
     { id: "integrations", label: t.integrations },
@@ -247,6 +249,10 @@ export function Settings() {
             </div>
           </Section>
 
+          <Section id="localFiles" title={t.localFiles}>
+            <LocalFoldersSetting />
+          </Section>
+
           <Section id="appearance" title={t.appearance}>
             <AppearanceSetting />
           </Section>
@@ -404,7 +410,7 @@ export function Settings() {
   )
 }
 
-type SectionId = "account" | "playback" | "audio" | "storage" | "appearance" | "general" | "integrations" | "updates" | "troubleshooting" | "about"
+type SectionId = "account" | "playback" | "audio" | "storage" | "localFiles" | "appearance" | "general" | "integrations" | "updates" | "troubleshooting" | "about"
 
 function Section({ id, title, children }: { id: SectionId; title: string; children: ReactNode }) {
   return (

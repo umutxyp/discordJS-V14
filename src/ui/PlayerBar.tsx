@@ -105,6 +105,7 @@ export function PlayerBar() {
                 title={withKey(liked ? t.liked : t.like, "like")}
                 aria-keyshortcuts={KEYS.like.aria}
                 onClick={() => void like()}
+                hidden={!!track?.localId}
               >
                 <Heart size={18} filled={liked} />
               </button>

@@ -228,6 +228,11 @@ html.theme-switching *::after {
   transition: none !important;
 }
 
+/* `hidden` wins over a component's own display (a button that is display: grid). */
+[hidden] {
+  display: none !important;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -1099,6 +1104,10 @@ html[dir="rtl"] .shelf-nav svg {
   width: 17px;
   height: 17px;
 }
+/* Local files → Albums / Artists: the same cards, a little room under the tabs. */
+.local-grid {
+  padding: 4px 6px 0;
+}
 
 
 /* ── Song lists (zebra rows, as in Apple's lists) ──────────────────────── */
@@ -1505,6 +1514,58 @@ html[data-density="compact"] .q-row {
 }
 .collection-body {
   padding: 0 calc(var(--pad) - 6px) 24px;
+}
+/* Local files: scan progress after the count, the Songs/Albums/Artists switch,
+   and the head of an opened album or artist with its way back. */
+.collection-head .meta .local-scan {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+[dir="rtl"] .collection-head .meta .local-scan {
+  margin-left: 0;
+  margin-right: 10px;
+}
+.local-tabs {
+  padding: 0 6px 14px;
+}
+.local-open-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 6px 18px;
+}
+.local-open-head > .btn {
+  flex-shrink: 0;
+}
+.local-open-head .local-open-art {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--r);
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--bg-raised);
+}
+.local-open-head .local-open-art.round {
+  border-radius: 50%;
+}
+.local-open-text {
+  min-width: 0;
+}
+.local-open-text h2 {
+  margin: 0 0 2px;
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.local-open-text .meta {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
 }
 /* Filter the list (and the search for songs to add), at the end of the actions. */
 .filter-field {
@@ -3366,6 +3427,37 @@ html[dir="rtl"] .mood-tile::after {
 }
 .setting .s-hint.s-warn {
   color: var(--warning);
+}
+/* Settings → Local files: the folder list under Add folder, one row each with
+   its icon, name, place on disk (or that it is missing) and a ×. */
+.local-folders-head .s-hint .spinner {
+  vertical-align: -2px;
+}
+.local-folder-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 0.5px solid var(--hair);
+}
+.local-folder .lf-icon {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.local-folder.missing .lf-icon {
+  color: var(--text-2);
+}
+.local-folder .lf-name,
+.local-folder .lf-path {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.local-folder .lf-path {
+  direction: ltr;
+  text-align: left;
+}
+[dir="rtl"] .local-folder .lf-path {
+  text-align: right;
 }
 
 /* Settings → Audio → Output: long device names end in "…", not past the card. */

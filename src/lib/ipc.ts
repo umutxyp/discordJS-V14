@@ -239,3 +239,78 @@ export const integrationsIpc = {
   nowPlayingFileOpenFolder: () => invoke<void>("now_playing_file_open_folder"),
   nowPlayingFileStatus: () => invoke<{ folderExists: boolean }>("now_playing_file_status"),
 }
+
+// ── Local files (src-tauri/src/local.rs) ────────────────────────────────────
+// The listener's own music: folders are added only through the system's folder
+// picker, which Rust opens; songs go by opaque ids, never by path.
+
+/** One of the listener's own songs as the index gives it. */
+export interface LocalTrack {
+  id: string
+  title: string
+  artist: string | null
+  album: string | null
+  albumArtist: string | null
+  /** Seconds (0: not known). */
+  duration: number
+  /** The cover's id (see localCoverUrl). */
+  cover: string | null
+  trackNo: number | null
+  discNo: number | null
+  year: number | null
+  /** From the file's ReplayGain tag, relative to the player's common level (as YouTube's loudnessDb). */
+  loudnessDb: number | null
+}
+
+export interface LocalFolder {
+  /** The folder's own name (the whole path for a drive). */
+  name: string
+  path: string
+  /** Not there now (an unplugged drive): its songs are out of the list until it is back. */
+  missing: boolean
+}
+
+/** The library's state: from localStatus and the "local:status" event. */
+export interface LocalStatus {
+  scanning: boolean
+  /** Music files looked at in the scan under way (or the last one). */
+  scanned: number
+  tracks: number
+  /** Files found that Beatra cannot play (Opus). */
+  unsupported: number
+  /** The scan stopped at 50,000 files. */
+  limited: boolean
+  lastScan: number | null
+  /** Moves when the songs change: reload them. */
+  revision: number
+  folders: LocalFolder[]
+}
+
+export type LocalAddOutcome = "added" | "cancelled" | "duplicate" | "limit" | "invalid"
+
+export const localIpc = {
+  /** Opens the system's folder picker (`title`: its title, in the app's language). */
+  foldersAdd: (title: string) => invoke<{ outcome: LocalAddOutcome; status: LocalStatus }>("local_folders_add", { title }),
+  /** Takes the folder at `index` of the list out (its files stay where they are). */
+  foldersRemove: (index: number) => invoke<LocalStatus>("local_folders_remove", { index }),
+  scan: () => invoke<void>("local_scan"),
+  status: () => invoke<LocalStatus>("local_status"),
+  library: () => invoke<LocalTrack[]>("local_library"),
+  /** One song as the player starts it (its loudness and length); null when it is no longer in the library. */
+  track: (id: string) => invoke<LocalTrack | null>("local_track", { id }),
+}
+
+/** The song key the native engine takes for a local song (src-tauri/src/audio/mod.rs). */
+export function localKey(localId: string): string {
+  return `local:${localId}`
+}
+
+/** A local song's id or a cover's id: 32 hex digits. */
+export function isLocalId(id: unknown): id is string {
+  return typeof id === "string" && /^[0-9a-f]{32}$/.test(id)
+}
+
+/** Where a local song's cover is shown from (the localcover: scheme). */
+export function localCoverUrl(coverId: string | null | undefined): string | null {
+  return isLocalId(coverId) ? convertFileSrc(coverId, "localcover") : null
+}

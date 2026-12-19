@@ -43,6 +43,9 @@ export async function addTracksToPlaylist(p: { id: string; name: string }, track
   const t = dict()
   let added = 0
   let already = 0
+  // The listener's own files stay on the computer: they can't go into a Beatra playlist.
+  tracks = tracks.filter((x) => !x.localId)
+  if (!tracks.length) return
   for (const track of tracks) {
     try {
       await api.addToPlaylist(p.id, track)

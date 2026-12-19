@@ -227,6 +227,7 @@ export type Route =
   | { name: "search"; q?: string }
   | { name: "liked" }
   | { name: "playlists" }
+  | { name: "local" }
   | { name: "playlist"; id: string }
   | { name: "recent" }
   | { name: "settings" }

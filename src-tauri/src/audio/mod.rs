@@ -5,6 +5,7 @@
 //!
 //! ```text
 //!  media.rs download ─▶ ProgressiveReader ─▶ Symphonia (AAC/MP4) ─▶ resampler ─┐  deck threads
+//!  local.rs file ──────┘   (MP3, FLAC, ALAC, Vorbis, WAV, AIFF too)            │
 //!                                                                               ▼
 //!  mixer thread: deck gains (crossfade, loudness) ─▶ EQ ─▶ limiter ─▶ ring ─▶ cpal callback ─▶ device
 //! ```
@@ -274,28 +275,52 @@ fn load_error(e: &SourceError) -> AppError {
     }
 }
 
+/// Finds a song's file (again, for a reopen).
+type Finder = Arc<dyn Fn() -> Result<source::Media, SourceError> + Send + Sync>;
+
+/// The song a key names: a YouTube id (the download, media.rs) or
+/// "local:<id>", one of the listener's own files (local.rs).
+fn finder(app: &AppHandle, media: Arc<MediaManager>, key: &str) -> AppResult<Finder> {
+    if is_video_id(key) {
+        let id = key.to_string();
+        return Ok(Arc::new(move || media.open_reader(&id).ok_or_else(|| SourceError::Io("not prepared".into()))));
+    }
+    let Some(id) = crate::local::key_id(key) else { return Err(AppError::InvalidInput) };
+    let (app, id) = (app.clone(), id.to_string());
+    Ok(Arc::new(move || crate::local::open_media(&app, &id)))
+}
+
 /// Opens a song as a deck (waits for the file's header if it is still downloading).
 fn open_deck(
-    media: Arc<MediaManager>,
-    video_id: &str,
+    find: Finder,
     start_at: f64,
     length: Option<f64>,
     rate: u32,
     abort: Arc<AtomicBool>,
     trim_lead: bool,
 ) -> Result<(Deck, source::Media), SourceError> {
-    let found = media.open_reader(video_id).ok_or_else(|| SourceError::Io("not prepared".into()))?;
+    let found = find()?;
     let waiting = Arc::new(AtomicBool::new(false));
     let src = SymphoniaSource::open(&found, abort.clone(), waiting.clone())?;
     let limit = end_limit(src.duration(), length);
     let reopen: Reopen = {
-        let (media, id, abort, waiting) = (media.clone(), video_id.to_string(), abort.clone(), waiting.clone());
+        let (abort, waiting) = (abort.clone(), waiting.clone());
         Box::new(move || {
-            let again = media.open_reader(&id).ok_or_else(|| SourceError::Io("file gone".into()))?;
+            let again = find().map_err(|_| SourceError::Io("file gone".into()))?;
             SymphoniaSource::open(&again, abort.clone(), waiting.clone()).map(|s| Box::new(s) as Box<dyn PcmSource>)
         })
     };
     Ok((Deck::start(Box::new(src), Some(reopen), rate, start_at, limit, abort, trim_lead), found))
+}
+
+/// A load's failure as the page gets it. One of the listener's own files is
+/// never "unsupported": that would send it to the web engine, which cannot
+/// read their files (the page says the file can't be played instead).
+fn load_error_for(key: &str, e: &SourceError) -> AppError {
+    if crate::local::key_id(key).is_some() {
+        return AppError::Unavailable;
+    }
+    load_error(e)
 }
 
 // ── validation ───────────────────────────────────────────────────────────────
@@ -425,6 +450,7 @@ pub struct LoadResult {
 #[tauri::command(async)]
 #[allow(clippy::too_many_arguments)]
 pub async fn audio_load(
+    app: AppHandle,
     engine: State<'_, AudioEngine>,
     app_state: State<'_, AppState>,
     video_id: String,
@@ -435,9 +461,7 @@ pub async fn audio_load(
     duration_sec: Option<f64>,
     trim_lead: Option<bool>,
 ) -> AppResult<LoadResult> {
-    if !is_video_id(&video_id) {
-        return Err(AppError::InvalidInput);
-    }
+    let find = finder(&app, app_state.media.clone(), &video_id)?;
     let gain_db = finite_in(gain_db, -60.0, 24.0)?;
     let fade_sec = finite_in(fade_sec, 0.0, 30.0)?;
     let start_at = opt_in(start_at, 0.0, MAX_SEC)?.unwrap_or(0.0);
@@ -447,10 +471,8 @@ pub async fn audio_load(
     let tx = engine.sender()?;
     let (seq, abort) = engine.begin_load();
     let rate = engine.device_status(Duration::ZERO).rate.max(8000);
-    let media = app_state.media.clone();
     let started = Instant::now();
-    let id = video_id.clone();
-    let opened = tauri::async_runtime::spawn_blocking(move || open_deck(media, &id, start_at, length, rate, abort, trim_lead))
+    let opened = tauri::async_runtime::spawn_blocking(move || open_deck(find, start_at, length, rate, abort, trim_lead))
         .await
         .map_err(|_| AppError::Internal)?;
     engine.end_load(seq);
@@ -461,7 +483,7 @@ pub async fn audio_load(
         Ok(v) => v,
         Err(e) => {
             log::warn!("audio load {video_id}: {e} after {} ms", started.elapsed().as_millis());
-            return Err(load_error(&e));
+            return Err(load_error_for(&video_id, &e));
         }
     };
     log::info!(
@@ -548,17 +570,17 @@ pub fn audio_set_eq(engine: State<'_, AudioEngine>, enabled: bool, bands: Vec<f6
 
 /// Revive: the same song from a fresh reader, from the same spot.
 #[tauri::command(async)]
-pub async fn audio_reload(engine: State<'_, AudioEngine>, app_state: State<'_, AppState>) -> AppResult<()> {
+pub async fn audio_reload(app: AppHandle, engine: State<'_, AudioEngine>, app_state: State<'_, AppState>) -> AppResult<()> {
     let tx = engine.sender()?;
     let (q_tx, q_rx) = tokio::sync::oneshot::channel();
     tx.send(Cmd::Query(q_tx)).map_err(|_| AppError::AudioOutput)?;
     let snap = tokio::time::timeout(Duration::from_secs(2), q_rx).await.map_err(|_| AppError::Timeout)?.map_err(|_| AppError::AudioOutput)?;
     let Some(video_id) = snap.video_id else { return Ok(()) };
-    let media = app_state.media.clone();
+    let find = finder(&app, app_state.media.clone(), &video_id)?;
     let abort = Arc::new(AtomicBool::new(false));
-    let (id, at, length, rate) = (video_id.clone(), snap.position, snap.length, snap.rate);
+    let (at, length, rate) = (snap.position, snap.length, snap.rate);
     let started = Instant::now();
-    let opened = tauri::async_runtime::spawn_blocking(move || open_deck(media, &id, at, length, rate, abort, false))
+    let opened = tauri::async_runtime::spawn_blocking(move || open_deck(find, at, length, rate, abort, false))
         .await
         .map_err(|_| AppError::Internal)?;
     match opened {
@@ -568,7 +590,7 @@ pub async fn audio_reload(engine: State<'_, AudioEngine>, app_state: State<'_, A
         }
         Err(e) => {
             log::warn!("audio reload {video_id}: {e}");
-            Err(load_error(&e))
+            Err(load_error_for(&video_id, &e))
         }
     }
 }

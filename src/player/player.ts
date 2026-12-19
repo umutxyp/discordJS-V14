@@ -1,6 +1,6 @@
 import { listen } from "@tauri-apps/api/event"
 import { createStore } from "../lib/store"
-import { ipc, mediaUrl, errorCode } from "../lib/ipc"
+import { ipc, mediaUrl, errorCode, isLocalId, localIpc, localKey } from "../lib/ipc"
 import { api, ApiError } from "../lib/api"
 import { trackKey, shuffle as shuffled } from "../lib/format"
 import { authStore, settingsStore, toast, updateSettings } from "../lib/app"
@@ -23,7 +23,7 @@ import { getLyricsOffset, lyricsOffsetKey } from "../lib/lyricsOffset"
  */
 
 /** Where the music being played comes from, shown as "Playing from" (the queue, Now Playing). */
-export type PlayContextType = "playlist" | "liked" | "artist" | "mix" | "album" | "search" | "recent" | "radio"
+export type PlayContextType = "playlist" | "liked" | "artist" | "mix" | "album" | "search" | "recent" | "radio" | "local"
 export interface PlayContext {
   type: PlayContextType
   /** The playlist's, artist's or mix's id (a search: none, its words are the name). */
@@ -150,6 +150,7 @@ const set = (patch: Partial<PlayerState>) => playerStore.set((s) => ({ ...s, ...
 function sameTrack(a: Track | null | undefined, b: Track | null | undefined): boolean {
   if (!a || !b) return false
   if (a === b) return true
+  if (a.localId || b.localId) return a.localId === b.localId
   if (a.videoId && b.videoId) return a.videoId === b.videoId
   if (a.trackId && b.trackId) return a.trackId === b.trackId
   return a.title === b.title && (a.artist ?? "") === (b.artist ?? "")
@@ -161,9 +162,13 @@ export const currentTrack = () => {
 
 // ── Loading a song ─────────────────────────────────────────────────────────
 
+/** One of the listener's own files (src-tauri/src/local.rs): nothing about it is looked up anywhere. */
+const isLocal = (track: Track | null | undefined) => !!track?.localId
+
 async function ensureVideoId(track: Track): Promise<string | null> {
   if (track.videoId) return track.videoId
-  if (!track.artist) return null
+  // A local song is never looked up on YouTube or Beatra's servers.
+  if (!track.artist || isLocal(track)) return null
   const id = await api.resolve(track).catch(() => null)
   if (id) {
     // Remember it in the queue, so a replay or "previous" doesn't resolve again.
@@ -182,6 +187,7 @@ let warmTimer = 0
 
 export function warm(track: Track) {
   window.clearTimeout(warmTimer)
+  if (isLocal(track)) return
   warmTimer = window.setTimeout(() => {
     const key = trackKey(track)
     if (warmed.has(key)) return
@@ -229,6 +235,11 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
   let stage = "prepare"
 
   try {
+    if (track.localId) {
+      stage = "local"
+      await loadLocal(track, token, opts, startAt)
+      return
+    }
     // An ad, when one is due, plays while the song is being prepared.
     loadingBehindAd = true
     const ad = playAdIfDue(track.videoId)
@@ -312,13 +323,78 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     }
     failures++
     set({ loading: false, waiting: false, playing: false })
-    toast(code === "not_signed_in" ? t().somethingWrong : t().unavailable)
+    if (track.localId) toast(code === LOCAL_NEEDS_NATIVE ? t().localNeedsNative : t().localCantPlay, { kind: "error" })
+    else toast(code === "not_signed_in" ? t().somethingWrong : t().unavailable)
     if (failures < 3 && index < playerStore.get().queue.length - 1) {
       setTimeout(() => token === loadToken && void loadIndex(index + 1), 1200)
     }
   } finally {
     if (switching === token) switching = 0
   }
+}
+
+// ── The listener's own files ────────────────────────────────────────────────
+// A local song (src-tauri/src/local.rs) plays from disk through the native
+// engine, with the same queue, crossfade, EQ and loudness correction (from its
+// ReplayGain tag) as any other. Nothing about it leaves the computer: no
+// lookup, no download, no play report, no SponsorBlock, no radio seed.
+// Ads: a local song neither plays one nor counts toward when the next is due
+// (playAdIfDue is not asked), so streamed songs keep their cadence as before.
+
+/** The load failed because only the web engine is there, which cannot read the listener's files. */
+const LOCAL_NEEDS_NATIVE = "local_needs_native"
+
+/** The native engine plays this session (it alone can read the listener's files). */
+async function nativeAvailable(): Promise<boolean> {
+  await engine.ready
+  // The web engine was chosen (no working output, or switched off).
+  if (engine.codec() !== "aac") return false
+  const status = await ipc.audioStatus().catch(() => null)
+  return !!status?.available
+}
+
+async function loadLocal(track: Track, token: number, opts: { autoplay?: boolean; fade?: boolean; auto?: boolean }, startAt: number) {
+  const id = track.localId!
+  loadingBehindAd = false
+  const [native, info] = await Promise.all([nativeAvailable(), localIpc.track(id).catch(() => null)])
+  if (token !== loadToken) return
+  if (!native) throw new Error(LOCAL_NEEDS_NATIVE)
+  // No longer in the library: moved, deleted, or its folder was removed.
+  if (!info) throw new Error("local_missing")
+  // The song fading out keeps its download; nothing else is fetched.
+  keptFading = opts.fade ? keptCurrent : null
+  keptCurrent = null
+  keepDownloads()
+  remember(track)
+  listen_ = { track, seconds: 0, lastTick: 0 }
+  const at = seekOnLoad ?? startAt
+  const trimLead = !!(opts.auto || opts.fade) && seekOnLoad === null && at === 0
+  const autoplay = wantPlay
+  seekOnLoad = null
+  switching = 0
+  crossfadeArmed = false
+  if (usingRemote) {
+    remote.stop()
+    usingRemote = false
+  }
+  broken = ""
+  const settings = settingsStore.get()
+  currentLoudness = info.loudnessDb
+  const gainDb = settings?.normalize ? normalizeGainDb(info.loudnessDb) : 0
+  const fadeSec = opts.fade && autoplay && settings ? crossfadeSec() : 0
+  set({ downloaded: 1 })
+  if (info.duration && !track.duration) set({ duration: info.duration })
+  const key = localKey(id)
+  devlog.info("load", key, "local file")
+  await engine.load(mediaUrl(key), { gainDb, fadeSec, autoplay, startAt: at, durationSec: null, videoId: key, trimLead })
+  // The native output failed meanwhile and the web engine took over: it cannot read the file.
+  if (engine.kind !== "native") {
+    engine.stop()
+    throw new Error(LOCAL_NEEDS_NATIVE)
+  }
+  if (token !== loadToken) return
+  failures = 0
+  set({ loading: false, waiting: false, playing: autoplay && !out().paused })
 }
 
 // ── The last resort ─────────────────────────────────────────────────────────
@@ -462,7 +538,8 @@ function announce(track: Track) {
 function reportListen(finished: boolean) {
   const { track, seconds } = listen_
   listen_ = { track: null, seconds: 0, lastTick: 0 }
-  if (!track?.videoId || seconds < 1) return
+  // Local songs are never reported: Beatra does not learn what the listener has on disk.
+  if (!track?.videoId || isLocal(track) || seconds < 1) return
   void api.trackPlayed(track, seconds, !finished, out().position, sessionId).catch(() => {})
 }
 
@@ -483,6 +560,8 @@ function pushControls(playing: boolean) {
     getLabel: t().discordGet,
     // For the tray's Like and its Shuffle and Repeat checkboxes.
     liked: track?.videoId ? !!playerStore.get().liked[track.videoId] : null,
+    // One of the listener's own files: Discord shows it without Beatra's links (discord.rs).
+    local: isLocal(track),
     shuffle: playerStore.get().shuffle,
     repeat: playerStore.get().repeat,
   }
@@ -629,7 +708,7 @@ function onOutput(type: EngineEvent) {
         void rescue(false)
         return
       }
-      toast(t().unavailable)
+      toast(isLocal(currentTrack()) ? t().localCantPlay : t().unavailable)
       void advance(true)
       break
   }
@@ -669,7 +748,8 @@ function watchEnding(position: number, duration: number) {
   const remaining = end.at - position
   const next = upcomingIndex()
   const nextTrack = next != null ? playerStore.get().queue[next] : null
-  if (nextTrack && remaining < 40) {
+  // A local song needs nothing fetched ahead.
+  if (nextTrack && remaining < 40 && !isLocal(nextTrack)) {
     const key = trackKey(nextTrack)
     if (prefetchedFor !== key) {
       prefetchedFor = key
@@ -998,10 +1078,11 @@ function cleanTrack(v: unknown): QueueTrack | null {
   }
   if (o.radio === true) track.radio = true
   if (o.queued === true) track.queued = true
+  if (isLocalId(o.localId)) track.localId = o.localId
   return track
 }
 
-const CONTEXT_TYPES: readonly PlayContextType[] = ["playlist", "liked", "artist", "mix", "album", "search", "recent", "radio"]
+const CONTEXT_TYPES: readonly PlayContextType[] = ["playlist", "liked", "artist", "mix", "album", "search", "recent", "radio", "local"]
 /** A saved (or passed in) context, checked: it becomes a link in the queue. */
 export function cleanContext(v: unknown): PlayContext | null {
   if (!v || typeof v !== "object") return null
@@ -1146,7 +1227,8 @@ function maybeRefill(force = false): Promise<void> {
   const left = s.queue.length - 1 - s.index
   if (!force && left > 2) return Promise.resolve()
   const current = s.queue[s.index]
-  if (!current) return Promise.resolve()
+  // The radio is not seeded by the listener's own files: their names stay on this computer.
+  if (!current || isLocal(current)) return Promise.resolve()
   refill = fetchRadio(s, current).finally(() => {
     refill = null
   })
@@ -1155,7 +1237,7 @@ function maybeRefill(force = false): Promise<void> {
 
 async function fetchRadio(s: PlayerState, current: Track) {
   try {
-    const recent = s.queue.slice(Math.max(0, s.index - 6), s.index + 1).reverse()
+    const recent = s.queue.slice(Math.max(0, s.index - 6), s.index + 1).reverse().filter((x) => !isLocal(x))
     const seeds = [current, ...recent.filter((x) => x !== current && !x.radio), ...recent.filter((x) => x !== current && x.radio)].slice(0, 8)
     const exclude = [...played, ...s.queue.map((x) => x.videoId).filter(Boolean)] as string[]
     const more = await api.radio(seeds, exclude, 6)
@@ -1197,6 +1279,7 @@ export function playTracks(tracks: Track[], startIndex = 0, opts: { radio?: bool
 }
 
 export function startRadio(seed: Track) {
+  if (isLocal(seed)) return
   playTracks([seed], 0, { radio: true, context: { type: "radio", id: seed.videoId ?? undefined, name: seed.title } })
 }
 
@@ -1488,7 +1571,8 @@ export function toggleRadio() {
 
 /** Like toggles: liking again does nothing on the server, and "not for me" takes a like back. */
 export async function like(track: Track | null = currentTrack()) {
-  if (!track) return
+  // A local song has no place in the account's Liked Songs.
+  if (!track || isLocal(track)) return
   const id = await ensureVideoId(track)
   if (!id) return
   const was = !!playerStore.get().liked[id]
@@ -1506,6 +1590,7 @@ export async function like(track: Track | null = currentTrack()) {
 }
 
 export async function notForMe(track: Track) {
+  if (isLocal(track)) return
   const id = await ensureVideoId(track)
   if (!id) return
   playerStore.set((s) => ({ ...s, liked: { ...s.liked, [id]: false } }))

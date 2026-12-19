@@ -98,6 +98,14 @@ fn main() {
             "now_playing_file_pick_folder",
             "now_playing_file_open_folder",
             "now_playing_file_status",
+            // the listener's own music files (local.rs): folders are added
+            // only through the folder picker Rust opens, songs go by id
+            "local_folders_add",
+            "local_folders_remove",
+            "local_scan",
+            "local_status",
+            "local_library",
+            "local_track",
         ]),
     ))
     .expect("failed to run tauri-build");

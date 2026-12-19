@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main",
-  "description": "The main window: the whole app UI. It reaches the network only through the app's own commands (no direct HTTP), so the account token never enters JavaScript. It drives the native audio engine (audio_*: commands only; the sound itself never passes through the web view). beatra:// links and the system-wide shortcuts are handled in Rust: the deep-link and global-shortcut plugins' own commands are granted to no window, so the page can only take the link Beatra was opened with (deep_link_take) and turn the fixed set of shortcuts on or off. Only the core permissions it uses: the app version, event listening, and moving/maximizing the window from its own title bar. Settings → Integrations: ListenBrainz requests go from Rust to api.listenbrainz.org only, and the token stays in the OS keychain (the page can hand one in, never read it back); the now playing files are written by Rust to the folder its own folder picker returned (the dialog plugin's commands are granted to no window).",
+  "description": "The main window: the whole app UI. It reaches the network only through the app's own commands (no direct HTTP), so the account token never enters JavaScript. It drives the native audio engine (audio_*: commands only; the sound itself never passes through the web view). beatra:// links and the system-wide shortcuts are handled in Rust: the deep-link and global-shortcut plugins' own commands are granted to no window, so the page can only take the link Beatra was opened with (deep_link_take) and turn the fixed set of shortcuts on or off. The listener's own music files (local_*) go by opaque ids: a folder is added only through the system's folder picker, which Rust opens, so the page never hands Rust a path and never sees a file's. Only the core permissions it uses: the app version, event listening, and moving/maximizing the window from its own title bar. Settings → Integrations: ListenBrainz requests go from Rust to api.listenbrainz.org only, and the token stays in the OS keychain (the page can hand one in, never read it back); the now playing files are written by Rust to the folder its own folder picker returned (the dialog plugin's commands are granted to no window).",
   "windows": ["main"],
   "permissions": [
     "core:app:allow-version",
@@ -71,6 +71,12 @@
     "allow-now-playing-file-clear",
     "allow-now-playing-file-pick-folder",
     "allow-now-playing-file-open-folder",
-    "allow-now-playing-file-status"
+    "allow-now-playing-file-status",
+    "allow-local-folders-add",
+    "allow-local-folders-remove",
+    "allow-local-scan",
+    "allow-local-status",
+    "allow-local-library",
+    "allow-local-track"
   ]
 }

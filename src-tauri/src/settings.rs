@@ -71,6 +71,12 @@ pub struct Settings {
     pub now_playing_dir: Option<String>,
     /// now-playing.txt's line: {title}, {artist} and {album} are filled in.
     pub now_playing_format: String,
+
+    // ── Local files (local.rs) ──
+    /// The music folders the listener picked (Settings → Local files), as
+    /// canonical paths. Only the folder picker in Rust adds one: the page can
+    /// read them but never set them (see settings_set).
+    pub local_folders: Vec<String>,
 }
 
 /// The themes and accents the page knows (src/lib/theme-core.ts).
@@ -119,6 +125,8 @@ impl Default for Settings {
             now_playing_file_enabled: false,
             now_playing_dir: None,
             now_playing_format: crate::nowplaying_file::DEFAULT_FORMAT.into(),
+            // Local files (local.rs)
+            local_folders: Vec::new(),
         }
     }
 }
@@ -189,6 +197,14 @@ impl Settings {
         if self.now_playing_dir.as_ref().is_some_and(|d| !crate::nowplaying_file::dir_ok(d)) {
             self.now_playing_dir = None;
         }
+        // Local files (local.rs): absolute paths only, no duplicates, at most MAX_FOLDERS.
+        let mut folders: Vec<String> = Vec::new();
+        for folder in std::mem::take(&mut self.local_folders) {
+            if crate::local::valid_folder_setting(&folder) && !folders.contains(&folder) && folders.len() < crate::local::MAX_FOLDERS {
+                folders.push(folder);
+            }
+        }
+        self.local_folders = folders;
         self
     }
 }
@@ -218,6 +234,20 @@ impl SettingsStore {
         self.current.lock().map(|s| s.clone()).unwrap_or_default()
     }
 
+    /// Changes the settings from Rust (the local folders: local.rs), saved at once.
+    pub fn update(&self, change: impl FnOnce(&mut Settings)) -> AppResult<Settings> {
+        let next = {
+            let mut current = self.current.lock().map_err(|_| AppError::Internal)?;
+            let mut next = current.clone();
+            change(&mut next);
+            let next = next.sanitized();
+            *current = next.clone();
+            next
+        };
+        self.save(&next)?;
+        Ok(next)
+    }
+
     fn save(&self, settings: &Settings) -> AppResult<()> {
         let bytes = serde_json::to_vec_pretty(settings).map_err(|_| AppError::Internal)?;
         let tmp = self.path.with_extension("json.tmp");
@@ -242,19 +272,23 @@ pub fn settings_set(app: AppHandle, state: State<'_, AppState>, patch: Value) ->
     if let Value::Object(ref mut map) = merged {
         for (key, value) in patch {
             // The migration marker is the app's own, never the page's to set;
-            // the now playing folder is set only by the folder picker, so a page
-            // can never point Beatra's file writes somewhere else.
-            if map.contains_key(&key) && key != "settingsVersion" && key != "nowPlayingDir" {
+            // the now playing folder and the local music folders are set only by
+            // Rust's folder pickers, so a page can never point Beatra's file
+            // writes or reads somewhere else.
+            if map.contains_key(&key) && key != "settingsVersion" && key != "nowPlayingDir" && key != "localFolders" {
                 map.insert(key, value);
             }
         }
     }
     let next: Settings = serde_json::from_value::<Settings>(merged).map_err(|_| AppError::InvalidInput)?.sanitized();
 
-    {
+    let next = {
         let mut current = state.settings.current.lock().map_err(|_| AppError::Internal)?;
+        // A folder added or removed while this was merged stays as it is now.
+        let next = Settings { local_folders: current.local_folders.clone(), ..next };
         *current = next.clone();
-    }
+        next
+    };
     state.settings.save(&next)?;
 
     if next.launch_at_login != before.launch_at_login {

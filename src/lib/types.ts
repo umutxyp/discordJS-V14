@@ -12,6 +12,12 @@ export interface Track {
   artwork: string | null
   /** Picked by the radio rather than by the listener. */
   radio?: boolean
+  /**
+   * One of the listener's own music files (src-tauri/src/local.rs): the
+   * index's opaque id, never a path. Such a song plays from disk through the
+   * native engine; nothing about it goes to Beatra's servers or YouTube.
+   */
+  localId?: string
 }
 
 export interface User {
@@ -98,6 +104,9 @@ export interface Settings {
   nowPlayingDir: string | null
   /** now-playing.txt's line: {title}, {artist}, {album}. At most 200 characters, one line. */
   nowPlayingFormat: string
+
+  /** Local files: the chosen music folders (set only through the folder picker: ipc.localFoldersAdd). */
+  localFolders: string[]
 }
 
 export interface LyricLine {

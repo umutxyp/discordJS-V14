@@ -126,8 +126,8 @@ export function normalizeTracks(list: unknown): Track[] {
   return Array.isArray(list) ? (list.map(normalizeTrack).filter(Boolean) as Track[]) : []
 }
 
-export function trackKey(t: Pick<Track, "videoId" | "trackId" | "title" | "artist">): string {
-  return t.videoId || t.trackId || `${t.artist ?? ""}|${t.title}`
+export function trackKey(t: Pick<Track, "videoId" | "trackId" | "title" | "artist" | "localId">): string {
+  return t.videoId || t.trackId || (t.localId ? `local:${t.localId}` : `${t.artist ?? ""}|${t.title}`)
 }
 
 export function formatTime(sec: number): string {

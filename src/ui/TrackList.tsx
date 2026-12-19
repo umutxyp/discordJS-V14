@@ -314,9 +314,10 @@ export function TrackList({
           <button
             className="btn"
             aria-haspopup="menu"
+            hidden={chosenTracks.every((x) => !!x.localId)}
             onClick={(e) => {
               const r = e.currentTarget.getBoundingClientRect()
-              pickerStore.set({ x: r.left, y: r.top - 8 - Math.min(360, 40 + 26 * 10), tracks: chosenTracks })
+              pickerStore.set({ x: r.left, y: r.top - 8 - Math.min(360, 40 + 26 * 10), tracks: chosenTracks.filter((x) => !x.localId) })
             }}
           >
             <ListMusic size={15} /> {t.addToPlaylist} <ChevronDown size={12} />
@@ -473,7 +474,7 @@ const Row = memo(function Row({
           )}
         </div>
       </div>
-      <button className={`icon-btn t-like ${liked ? "on" : ""}`} aria-label={liked ? t.liked : t.like} onClick={() => void like(track)}>
+      <button className={`icon-btn t-like ${liked ? "on" : ""}`} aria-label={liked ? t.liked : t.like} onClick={() => void like(track)} hidden={!!track.localId}>
         <Heart size={17} filled={liked} />
       </button>
       <div className="t-dur">{track.duration ? formatTime(track.duration) : ""}</div>

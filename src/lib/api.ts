@@ -460,8 +460,11 @@ export const api = {
   playlist: (id: string): Promise<PlaylistDetail> =>
     cached(`playlist:${id}`, { fresh: 2 * MINUTE, keep: 7 * DAY, persist: true }, () => loadPlaylist(id)),
 
+  // One of the listener's own files never goes to the server (local.rs): only streamed songs.
   addToPlaylist: (playlistId: string, t: Track) =>
-    call("POST", `/api/playlists/${encodeURIComponent(playlistId)}/tracks`, {
+    t.localId
+      ? Promise.reject(new ApiError(400, { error: "local_file" }))
+      : call("POST", `/api/playlists/${encodeURIComponent(playlistId)}/tracks`, {
       body: {
         title: t.title,
         artist: t.artist,

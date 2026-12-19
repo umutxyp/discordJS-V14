@@ -52,11 +52,23 @@ tauri-plugin-updater = "2"
 sys-locale = "0.3"
 # The native audio engine (src/audio): output through the system's audio API,
 # AAC/MP4 decoding, resampling to the device rate, and the lock-free ring
-# between the mixer thread and the real-time callback.
+# between the mixer thread and the real-time callback. The other formats are
+# for the listener's own files (local.rs): MP3, FLAC, ALAC, Ogg Vorbis, WAV
+# and AIFF. Opus has no pure-Rust decoder in Symphonia: those files are listed
+# as not supported.
 cpal = "0.18"
-symphonia = { version = "0.6", default-features = false, features = ["isomp4", "aac"] }
+symphonia = { version = "0.6", default-features = false, features = ["isomp4", "aac", "alac", "flac", "mp3", "ogg", "vorbis", "wav", "aiff", "pcm", "id3v2"] }
 rubato = { version = "5", default-features = false }
 rtrb = "0.4"
+# The listener's own music files (local.rs): tags, length and embedded
+# covers (lofty), the covers made into small JPEGs (image: already in the
+# tree through tauri, with PNG; JPEG added), and the system's folder picker,
+# opened from Rust only. rfd is what tauri-plugin-dialog uses underneath;
+# taken directly, the page gets no dialog commands at all and no script is
+# added to every window (the plugin's replaces window.alert and confirm).
+lofty = "0.26"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+rfd = { version = "0.18", default-features = false, features = ["gtk3"] }
 # Discord Rich Presence (discord.rs): Discord's local IPC socket / named pipe,
 # no system libraries.
 discord-rich-presence = "1.1"

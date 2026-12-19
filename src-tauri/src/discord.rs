@@ -69,6 +69,9 @@ pub struct Song {
     /// The buttons' labels in the listener's language: "Play this song on Beatra", "Listen with Beatra too".
     pub listen_label: Option<String>,
     pub get_label: Option<String>,
+    /// One of the listener's own files (local.rs): shown without Beatra's
+    /// links and buttons (it is not a song anyone else can open).
+    pub local: bool,
 }
 
 /// Marks the links on a Discord profile, so the website can tell how many
@@ -219,6 +222,8 @@ struct Shown {
     /// Unix milliseconds when the song (as it plays now) started, and ends.
     start_ms: i64,
     end_ms: Option<i64>,
+    /// The listener's own file: no links, no buttons.
+    local: bool,
 }
 
 impl Shown {
@@ -239,6 +244,7 @@ impl Shown {
             playing: song.playing,
             start_ms,
             end_ms,
+            local: song.local,
         }
     }
 
@@ -253,13 +259,17 @@ impl Shown {
             || self.listen_label != sent.listen_label
             || self.get_label != sent.get_label
             || self.playing != sent.playing
+            || self.local != sent.local
             || (self.playing && (self.start_ms - sent.start_ms).abs() > DRIFT_MS)
     }
 
     fn activity(&self) -> Activity<'_> {
         // The cover and the title open the song (or the download page); the
         // Beatra badge opens the download page.
-        let mut assets = Assets::new().large_image(self.image.as_str()).large_text(self.details.as_str()).large_url(self.link.as_str());
+        let mut assets = Assets::new().large_image(self.image.as_str()).large_text(self.details.as_str());
+        if !self.local {
+            assets = assets.large_url(self.link.as_str());
+        }
         if self.image != LOGO {
             assets = assets.small_image(LOGO).small_text("Beatra").small_url(DOWNLOAD);
         }
@@ -272,14 +282,21 @@ impl Shown {
             .activity_type(ActivityType::Listening)
             .status_display_type(StatusDisplayType::Details)
             .details(self.details.as_str())
-            .details_url(self.link.as_str())
             .state(self.state.as_str())
-            .assets(assets)
-            .buttons(buttons);
+            .assets(assets);
+        // The listener's own file: the song alone, no links or buttons.
+        if self.local {
+            return self.with_clock(activity);
+        }
+        activity = activity.details_url(self.link.as_str()).buttons(buttons);
         // The artist's name opens the artist (see `artist_link`).
         if let Some(link) = &self.artist_link {
             activity = activity.state_url(link.as_str());
         }
+        self.with_clock(activity)
+    }
+
+    fn with_clock<'a>(&self, mut activity: Activity<'a>) -> Activity<'a> {
         // Paused: no running clock.
         if self.playing {
             let mut ts = Timestamps::new().start(self.start_ms);
@@ -471,7 +488,22 @@ mod tests {
             track_id: Some("d558f590f0fb6b4ac349acd7".into()),
             listen_label: Some("Dinle".into()),
             get_label: None,
+            local: false,
         }
+    }
+
+    #[test]
+    fn a_local_file_has_no_links() {
+        let mut own = song(true, 10.0);
+        (own.local, own.track_id, own.artwork) = (true, None, Some("localcover://localhost/0123456789abcdef0123456789abcdef".into()));
+        let s = Shown::from_song(&own, 1_000_000);
+        assert_eq!(s.image, LOGO);
+        let activity = serde_json::to_value(s.activity()).unwrap();
+        assert_eq!(activity["details"], "Song");
+        assert!(activity.get("buttons").is_none_or(|b| b.is_null()), "{activity}");
+        assert!(activity.get("details_url").is_none_or(|b| b.is_null()), "{activity}");
+        assert!(activity["assets"].get("large_url").is_none_or(|b| b.is_null()), "{activity}");
+        assert!(activity.get("timestamps").is_some());
     }
 
     #[test]

@@ -107,6 +107,9 @@ pub struct NowPlaying {
     /// "off", "all" or "one".
     #[serde(default)]
     repeat: Option<String>,
+    /// One of the listener's own files (local.rs): Discord shows it without Beatra's links.
+    #[serde(default)]
+    local: bool,
 }
 
 #[tauri::command(async)]
@@ -136,6 +139,7 @@ pub fn controls_update(app: AppHandle, now: NowPlaying) {
         track_id: now.track_id.clone(),
         listen_label: now.listen_label.clone(),
         get_label: now.get_label.clone(),
+        local: now.local,
     }));
     // Only the newest report is worth showing: one that waited (see
     // `with_controls`) and was overtaken is dropped.

@@ -69,7 +69,9 @@ function SongMenu() {
   const queued = menu.key.match(/^queue:(\d+)$/)
   const queuedAt = queued ? Number(queued[1]) : -1
   const isLiked = !!(track.videoId && liked[track.videoId])
-  const link = songLink(track.trackId)
+  // One of the listener's own files: no radio, likes, playlists or links (they're Beatra's).
+  const local = !!track.localId
+  const link = local ? null : songLink(track.trackId)
   const artist = mainArtist(track.artist)
   const run = (fn: () => void) => () => {
     menuStore.set(null)
@@ -91,19 +93,23 @@ function SongMenu() {
               <Close size={16} /> {t.removeFromQueue}
             </button>
           )}
-          <button role="menuitem" onClick={run(() => startRadio(track))}>
-            <Radio size={16} /> {t.startRadio}
-          </button>
-          <hr />
-          <button role="menuitem" className="to-playlists" aria-haspopup="menu" onClick={openSub}>
-            <ListMusic size={16} /> <span className="grow">{t.addToPlaylist}</span> <ChevronRight size={14} />
-          </button>
-          <button role="menuitem" onClick={run(() => void like(track))}>
-            <Heart size={16} filled={isLiked} /> {isLiked ? t.liked : t.like}
-          </button>
-          <button role="menuitem" onClick={run(() => void notForMe(track))}>
-            <ThumbDown size={16} /> {t.notForMe}
-          </button>
+          {!local && (
+            <>
+              <button role="menuitem" onClick={run(() => startRadio(track))}>
+                <Radio size={16} /> {t.startRadio}
+              </button>
+              <hr />
+              <button role="menuitem" className="to-playlists" aria-haspopup="menu" onClick={openSub}>
+                <ListMusic size={16} /> <span className="grow">{t.addToPlaylist}</span> <ChevronRight size={14} />
+              </button>
+              <button role="menuitem" onClick={run(() => void like(track))}>
+                <Heart size={16} filled={isLiked} /> {isLiked ? t.liked : t.like}
+              </button>
+              <button role="menuitem" onClick={run(() => void notForMe(track))}>
+                <ThumbDown size={16} /> {t.notForMe}
+              </button>
+            </>
+          )}
           {(artist || link) && <hr />}
           {artist && (
             <button role="menuitem" onClick={run(() => openArtistByName(track.artist))}>
