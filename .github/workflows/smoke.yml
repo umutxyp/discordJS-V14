@@ -20,6 +20,9 @@ permissions:
 env:
   TAG: ${{ inputs.tag }}
   REPO: ${{ github.repository }}
+  # The app started here is a test, not an install: it does not count itself
+  # (it also checks GITHUB_ACTIONS; this says it in so many words).
+  BEATRA_NO_PRESENCE: "1"
 
 jobs:
   windows:

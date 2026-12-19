@@ -54,6 +54,12 @@ fn platform() -> &'static str {
 /// Starts the once-a-minute ping. Failures are ignored: being offline must
 /// never bother the person.
 pub fn start(app: &AppHandle) {
+    // Automated runs (the release smoke test on GitHub's machines, a fresh
+    // machine every time) are not installs: they would each count as a new one.
+    if std::env::var_os("GITHUB_ACTIONS").is_some() || std::env::var_os("BEATRA_NO_PRESENCE").is_some() {
+        log::info!("presence: not counted (automated run)");
+        return;
+    }
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         let Some(id) = install_id(&app) else { return };
