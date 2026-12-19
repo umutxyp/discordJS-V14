@@ -50,9 +50,12 @@ pub fn preflight() -> Start {
     }
     let me = std::process::id();
     let mut closed = 0;
-    if let Some((pid, beat)) = read_sign() {
-        if pid != me && is_beatra(pid) {
-            let silent = Duration::from_millis(now_ms().saturating_sub(beat));
+    let sign = read_sign();
+    if let Some((pid, beat)) = sign {
+        let ours = pid != me && is_beatra(pid);
+        let silent = Duration::from_millis(now_ms().saturating_sub(beat));
+        log::info!("start-up check: process {pid} last answered {} s ago ({})", silent.as_secs(), if ours { "a copy of Beatra" } else { "not running" });
+        if ours {
             // After the computer slept, a healthy copy's sign is old too: give
             // it a moment to answer (it checks in every two seconds).
             if asked || (silent > STALE && !refreshes(pid, beat)) {
@@ -63,7 +66,11 @@ pub fn preflight() -> Start {
             }
         }
     }
-    for pid in others(asked) {
+    let others = others(asked);
+    if !others.is_empty() {
+        log::info!("start-up check: other copies {others:?}");
+    }
+    for pid in others {
         if pid != me {
             log::warn!("closing a copy of Beatra (process {pid}) that {}", if asked { "was running" } else { "the system reports as not responding" });
             if kill(pid) {
