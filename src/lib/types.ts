@@ -75,6 +75,8 @@ export interface Settings {
   autoUpdate: boolean
   /** Shows the diagnostic log in Settings (the log itself is always kept, in memory). */
   developerMode: boolean
+  /** Shows the song on the listener's Discord profile (src-tauri/src/discord.rs). */
+  discordPresence: boolean
 }
 
 export interface LyricLine {

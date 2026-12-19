@@ -50,6 +50,8 @@
     "allow-tray-labels",
     "allow-announcements-fetch",
     "allow-system-locales",
+    "allow-discord-status",
+    "allow-link-info",
     "allow-dev-log",
     "allow-dev-logs",
     "allow-dev-logs-clear",

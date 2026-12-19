@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState } from "react"
-import { useT } from "../lib/i18n"
+import { fill, useT } from "../lib/i18n"
 import { api, ApiError } from "../lib/api"
 import { navigate } from "../lib/app"
+import { ipc } from "../lib/ipc"
+import { useStore } from "../lib/store"
 import { artworkAt, trackKey } from "../lib/format"
+import { parseYouTubeLink } from "../lib/links"
+import { clearRecentSearches, forgetSearch, recentSearchesStore, rememberSearch } from "../lib/recent"
 import type { SearchResults, TopResult, Track } from "../lib/types"
 import { playTracks, startRadio } from "../player/player"
 import { ArtistCard, PlaylistCard, openArtist } from "../ui/Cards"
 import { Page } from "../ui/Shell"
 import { Art, Shelf } from "../ui/common"
 import { TrackList } from "../ui/TrackList"
-import { Play, Search as SearchIcon } from "../ui/icons"
+import { Clock, Close, Play, Search as SearchIcon } from "../ui/icons"
 
 export function Search({ q = "" }: { q?: string }) {
   const t = useT()
@@ -18,17 +22,28 @@ export function Search({ q = "" }: { q?: string }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
+  const [focused, setFocused] = useState(false)
+  const recent = useStore(recentSearchesStore)
   const inputRef = useRef<HTMLInputElement>(null)
+  /** Plays the pasted link (Enter in the field). */
+  const linkPlayer = useRef<(() => void) | null>(null)
+  // A YouTube / YouTube Music link is played, not searched for.
+  const link = parseYouTubeLink(input)
 
   useEffect(() => setInput(q), [q])
-  useEffect(() => inputRef.current?.focus(), [])
+  useEffect(() => {
+    inputRef.current?.focus()
+    // The focus event does not come while the window itself is not focused.
+    setFocused(document.activeElement === inputRef.current)
+  }, [])
 
   // Debounced: search while typing, but only once the typing pauses. The
   // catalogue's answer (quick) shows at once; the full one, which may wait on
   // the outside search, replaces it when it comes.
   useEffect(() => {
-    const query = input.trim()
-    if (query.length < 2) {
+    // Up to 500 characters may be typed (a long link); a search uses 200.
+    const query = input.trim().slice(0, 200)
+    if (query.length < 2 || parseYouTubeLink(input)) {
       setResults(null)
       setLoading(false)
       return
@@ -69,8 +84,16 @@ export function Search({ q = "" }: { q?: string }) {
 
   // What is opened or played from the results teaches the search (counted on the server, once a day per result).
   const picked = (type: "artist" | "song" | "playlist" | "video", id: string | null | undefined, position: number) => {
-    if (results) api.searchPicked(results.q, { type, id, position })
+    if (!results) return
+    api.searchPicked(results.q, { type, id, position })
+    rememberSearch(results.q)
   }
+  const runSearch = (query: string) => {
+    setInput(query)
+    navigate({ name: "search", q: query.trim() }, true)
+    rememberSearch(query)
+  }
+  const showRecent = focused && !input.trim() && recent.length > 0
   const songPicked = (track: Track, position: number) => (track.songId ? picked("song", track.songId, position) : picked("video", track.videoId, position))
 
   const empty = results && !results.top && !results.songs.length && !results.artists.length && !results.playlists.length
@@ -80,24 +103,74 @@ export function Search({ q = "" }: { q?: string }) {
 
   return (
     <Page title={t.search}>
-      <div className="search-hero">
-        <SearchIcon size={20} />
-        <input
-          maxLength={200}
-          ref={inputRef}
-          value={input}
-          placeholder={t.searchPlaceholder}
-          spellCheck={false}
-          onChange={(e) => {
-            setInput(e.target.value)
-            navigate({ name: "search", q: e.target.value.trim() }, true)
-          }}
-        />
-        {loading && results && <span className="spinner small" />}
+      <div
+        className="search-box"
+        onFocus={() => setFocused(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false)
+        }}
+      >
+        <div className="search-hero">
+          <SearchIcon size={20} />
+          <input
+            maxLength={500}
+            ref={inputRef}
+            value={input}
+            placeholder={t.searchPlaceholder}
+            spellCheck={false}
+            aria-label={t.search}
+            onChange={(e) => {
+              setInput(e.target.value)
+              navigate({ name: "search", q: e.target.value.trim() }, true)
+            }}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" || e.nativeEvent.isComposing) return
+              if (link?.kind === "video") linkPlayer.current?.()
+              else if (!link) rememberSearch(input)
+            }}
+          />
+          {loading && results && <span className="spinner small" />}
+        </div>
+
+        {showRecent && (
+          // Clicks here keep the focus in the field (WebKit does not focus a clicked button).
+          <section className="recent-searches" aria-label={t.recentSearches} onMouseDown={(e) => e.preventDefault()}>
+            <div className="section-head">
+              <h2>{t.recentSearches}</h2>
+              <button type="button" className="link-btn" onClick={clearRecentSearches}>
+                {t.clearRecentSearches}
+              </button>
+            </div>
+            <ul className="recent-list">
+              {recent.map((item) => (
+                <li key={item} className="recent-row">
+                  <button type="button" className="recent-q" onClick={() => runSearch(item)}>
+                    <Clock size={16} />
+                    <span>{item}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-btn x"
+                    aria-label={fill(t.removeRecentSearch, { query: item })}
+                    title={fill(t.removeRecentSearch, { query: item })}
+                    onClick={() => {
+                      forgetSearch(item)
+                      inputRef.current?.focus()
+                    }}
+                  >
+                    <Close size={14} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
 
-      {!results && !loading && !error && <div className="empty">{t.searchHint}</div>}
-      {error && (
+      {link?.kind === "video" && <LinkResult videoId={link.videoId} playRef={linkPlayer} />}
+      {link?.kind === "playlist" && <div className="empty">{t.playlistLinkUnsupported}</div>}
+      {!link && !showRecent && !results && !loading && !error && <div className="empty">{t.searchHint}</div>}
+      {!link && error && (
         <div className="empty">
           <p>{error}</p>
           <button className="btn" onClick={() => setAttempt((n) => n + 1)}>
@@ -105,10 +178,10 @@ export function Search({ q = "" }: { q?: string }) {
           </button>
         </div>
       )}
-      {loading && !results && <div className="empty">{t.loading}</div>}
-      {empty && <div className="empty">{t.noResults}</div>}
+      {!link && loading && !results && <div className="empty">{t.loading}</div>}
+      {!link && empty && <div className="empty">{t.noResults}</div>}
 
-      {results && !empty && (
+      {!link && results && !empty && (
         <>
           <div className="top-result">
             <section>
@@ -248,6 +321,64 @@ function TopCard({ top, songs, onPicked }: { top: TopResult; songs: Track[]; onP
       >
         <Play size={20} />
       </button>
+    </div>
+  )
+}
+
+/**
+ * A pasted YouTube link as the top result: "Play this". Its title and channel
+ * come from YouTube (links.rs); until they do, or if they cannot, the link
+ * plays under a plain name.
+ */
+function LinkResult({ videoId, playRef }: { videoId: string; playRef: React.MutableRefObject<(() => void) | null> }) {
+  const t = useT()
+  const [info, setInfo] = useState<{ title: string; artist: string | null } | null>(null)
+  const pending = useRef<Promise<{ title: string; artist: string | null } | null>>(Promise.resolve(null))
+  const artwork = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
+
+  useEffect(() => {
+    let alive = true
+    setInfo(null)
+    pending.current = ipc.linkInfo(videoId).catch(() => null)
+    void pending.current.then((i) => alive && setInfo(i))
+    return () => {
+      alive = false
+    }
+  }, [videoId])
+
+  const play = async () => {
+    // A moment for the name, not more: the song starts either way.
+    const known = info ?? (await Promise.race([pending.current, new Promise<null>((r) => setTimeout(() => r(null), 1500))]))
+    playTracks([{ videoId, trackId: null, songId: null, title: known?.title || `youtu.be/${videoId}`, artist: known?.artist ?? null, duration: 0, artwork }], 0)
+  }
+  playRef.current = () => void play()
+  useEffect(() => () => void (playRef.current = null), [playRef])
+
+  return (
+    <div className="top-result link-result">
+      <section>
+        <div className="section-head">
+          <h2>{t.topResult}</h2>
+        </div>
+        <div className="top-card" role="button" tabIndex={0} aria-label={`${t.playThis}: ${info?.title ?? t.youtubeLink}`} onClick={() => void play()} onKeyDown={(e) => activate(e, () => void play())}>
+          <Art src={artwork} />
+          <div>
+            <h3>{info?.title ?? t.youtubeLink}</h3>
+            <span className="kind-chip">{t.youtubeLink}</span>
+            {info?.artist && <span className="top-sub"> · {info.artist}</span>}
+          </div>
+          <button
+            type="button"
+            className="btn primary"
+            onClick={(e) => {
+              e.stopPropagation()
+              void play()
+            }}
+          >
+            <Play size={14} /> {t.playThis}
+          </button>
+        </div>
+      </section>
     </div>
   )
 }

@@ -22,6 +22,7 @@ import { planStore, showPremium } from "../lib/plan"
 import { navigate } from "../lib/app"
 import { Art, Slider } from "./common"
 import { ArtistLink } from "./Cards"
+import { SleepTimer } from "./SleepTimer"
 import { Heart, Mini, Next, Pause, Play, Prev, Quote, QueueIcon, Radio, Repeat, Shuffle, Volume } from "./icons"
 
 export function PlayerBar() {
@@ -109,6 +110,7 @@ export function PlayerBar() {
         <button className={`icon-btn ${ui.panel === "queue" ? "on" : ""}`} aria-label={t.queue} title={t.queue} onClick={() => togglePanel("queue")}>
           <QueueIcon size={17} />
         </button>
+        <SleepTimer />
         <button className="icon-btn" aria-label={t.mute} aria-pressed={s.muted} onClick={toggleMute}>
           <Volume size={17} level={s.muted ? 0 : s.volume} />
         </button>

@@ -1381,6 +1381,27 @@ html[data-platform="linux"] .player-bar {
   padding: 4px 9px 3px;
   font-weight: 600;
 }
+.menu.up {
+  transform-origin: bottom right;
+}
+.menu button:disabled {
+  opacity: 0.4;
+}
+.menu button:disabled:hover {
+  background: none;
+  color: inherit;
+}
+.menu .menu-check {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  flex: none;
+}
+.menu .sleep-left {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  padding-top: 0;
+}
 
 .toasts {
   position: fixed;
@@ -1576,6 +1597,62 @@ html[dir="rtl"] .update-card .u-close {
 }
 .search-hero input:focus {
   box-shadow: 0 0 0 3px rgba(31, 114, 254, 0.5);
+}
+/* Recent searches: under the empty, focused field. */
+.recent-searches {
+  max-width: 620px;
+  margin: -10px 0 30px;
+}
+.recent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.recent-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 6px;
+  border-radius: 6px;
+}
+.recent-row:hover,
+.recent-row:focus-within {
+  background: var(--fill);
+}
+.recent-q {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px;
+  text-align: start;
+}
+.recent-q svg {
+  flex: none;
+  color: var(--text-3);
+}
+.recent-q span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recent-row .x {
+  opacity: 0;
+}
+.recent-row:hover .x,
+.recent-row:focus-within .x {
+  opacity: 1;
+}
+@media (hover: none) {
+  .recent-row .x {
+    opacity: 1;
+  }
+}
+/* A pasted link: one card, as wide as a top result. */
+.link-result {
+  grid-template-columns: minmax(250px, 420px);
 }
 .vibe-chip {
   display: inline-flex;

@@ -353,5 +353,21 @@
   "devLogsCopied": "日志已复制",
   "repairTitle": "修复 Beatra",
   "repairHint": "关闭卡住的 Beatra 副本，重置窗口位置并清除显示缓存，然后重新启动。你的账户、设置、资料库和已保存的歌曲都会保留。",
-  "repairButton": "修复并重启"
+  "repairButton": "修复并重启",
+  "sleepTimer": "睡眠定时",
+  "sleepOff": "关闭",
+  "sleepMinutes": "{minutes} 分钟",
+  "sleepEndOfSong": "本曲结束时",
+  "sleepStopsIn": "{time} 后停止",
+  "sleepStopsAtEnd": "本曲结束时停止",
+  "recentSearches": "最近搜索",
+  "clearRecentSearches": "清除",
+  "removeRecentSearch": "从最近搜索中移除“{query}”",
+  "youtubeLink": "YouTube 链接",
+  "playThis": "播放此项",
+  "playlistLinkUnsupported": "暂不支持播放播放列表链接。请粘贴单首歌曲的链接。",
+  "discordPresence": "在 Discord 上显示",
+  "discordPresenceHint": "在你的 Discord 个人资料中显示正在听的歌曲。",
+  "discordConnected": "已连接到 Discord。",
+  "discordNotRunning": "Discord 未打开。Discord 启动后 Beatra 会自动连接。"
 }

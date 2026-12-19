@@ -353,5 +353,21 @@
   "devLogsCopied": "로그를 복사했어요",
   "repairTitle": "Beatra 복구",
   "repairHint": "멈춘 Beatra 사본을 닫고 창 위치를 초기화하며 화면 캐시를 지운 뒤 다시 시작합니다. 계정, 설정, 보관함, 저장한 노래는 그대로 유지됩니다.",
-  "repairButton": "복구 후 다시 시작"
+  "repairButton": "복구 후 다시 시작",
+  "sleepTimer": "취침 타이머",
+  "sleepOff": "끄기",
+  "sleepMinutes": "{minutes}분",
+  "sleepEndOfSong": "이 곡이 끝날 때",
+  "sleepStopsIn": "{time} 후 정지",
+  "sleepStopsAtEnd": "이 곡이 끝나면 정지",
+  "recentSearches": "최근 검색",
+  "clearRecentSearches": "지우기",
+  "removeRecentSearch": "최근 검색에서 “{query}” 삭제",
+  "youtubeLink": "YouTube 링크",
+  "playThis": "이 곡 재생",
+  "playlistLinkUnsupported": "재생목록 링크는 아직 재생할 수 없어요. 곡 하나의 링크를 붙여 넣으세요.",
+  "discordPresence": "Discord에 표시",
+  "discordPresenceHint": "듣고 있는 곡을 Discord 프로필에 표시합니다.",
+  "discordConnected": "Discord에 연결됨.",
+  "discordNotRunning": "Discord가 열려 있지 않아요. Discord가 시작되면 Beatra가 연결됩니다."
 }

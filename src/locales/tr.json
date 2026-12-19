@@ -355,5 +355,21 @@
   "devLogsCopied": "Kayıt kopyalandı",
   "repairTitle": "Beatra'yı onar",
   "repairHint": "Takılı kalmış Beatra kopyalarını kapatır, pencere konumlarını sıfırlar ve görüntü önbelleğini temizler, sonra yeniden başlatır. Hesabın, ayarların, kitaplığın ve kayıtlı şarkıların kalır.",
-  "repairButton": "Onar ve yeniden başlat"
+  "repairButton": "Onar ve yeniden başlat",
+  "sleepTimer": "Uyku zamanlayıcısı",
+  "sleepOff": "Kapalı",
+  "sleepMinutes": "{minutes} dk",
+  "sleepEndOfSong": "Bu şarkının sonu",
+  "sleepStopsIn": "{time} sonra durur",
+  "sleepStopsAtEnd": "Bu şarkı bitince durur",
+  "recentSearches": "Son aramalar",
+  "clearRecentSearches": "Temizle",
+  "removeRecentSearch": "“{query}” aramasını son aramalardan kaldır",
+  "youtubeLink": "YouTube bağlantısı",
+  "playThis": "Bunu çal",
+  "playlistLinkUnsupported": "Çalma listesi bağlantıları henüz çalınamıyor. Tek bir şarkının bağlantısını yapıştır.",
+  "discordPresence": "Discord'da göster",
+  "discordPresenceHint": "Dinlediğin şarkıyı Discord profilinde gösterir.",
+  "discordConnected": "Discord'a bağlı.",
+  "discordNotRunning": "Discord açık değil. Beatra, Discord açılınca bağlanır."
 }

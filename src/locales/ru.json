@@ -359,5 +359,21 @@
   "devLogsCopied": "Журнал скопирован",
   "repairTitle": "Восстановить Beatra",
   "repairHint": "Закрывает зависшие копии Beatra, сбрасывает положение окон и очищает кэш отображения, затем перезапускает приложение. Аккаунт, настройки, медиатека и сохранённые песни останутся.",
-  "repairButton": "Восстановить и перезапустить"
+  "repairButton": "Восстановить и перезапустить",
+  "sleepTimer": "Таймер сна",
+  "sleepOff": "Выкл.",
+  "sleepMinutes": "{minutes} мин",
+  "sleepEndOfSong": "Конец этого трека",
+  "sleepStopsIn": "Остановится через {time}",
+  "sleepStopsAtEnd": "Остановится в конце этого трека",
+  "recentSearches": "Недавние запросы",
+  "clearRecentSearches": "Очистить",
+  "removeRecentSearch": "Удалить «{query}» из недавних запросов",
+  "youtubeLink": "Ссылка YouTube",
+  "playThis": "Воспроизвести",
+  "playlistLinkUnsupported": "Ссылки на плейлисты пока не воспроизводятся. Вставьте ссылку на один трек.",
+  "discordPresence": "Показывать в Discord",
+  "discordPresenceHint": "Показывает трек, который вы слушаете, в вашем профиле Discord.",
+  "discordConnected": "Подключено к Discord.",
+  "discordNotRunning": "Discord не запущен. Beatra подключится, когда он откроется."
 }

@@ -353,5 +353,21 @@
   "devLogsCopied": "Log disalin",
   "repairTitle": "Perbaiki Beatra",
   "repairHint": "Menutup salinan Beatra yang macet, mengatur ulang posisi jendela, dan mengosongkan cache tampilan, lalu memulai ulang. Akun, pengaturan, pustaka, dan lagu tersimpan tetap ada.",
-  "repairButton": "Perbaiki dan mulai ulang"
+  "repairButton": "Perbaiki dan mulai ulang",
+  "sleepTimer": "Timer tidur",
+  "sleepOff": "Mati",
+  "sleepMinutes": "{minutes} mnt",
+  "sleepEndOfSong": "Akhir lagu ini",
+  "sleepStopsIn": "Berhenti dalam {time}",
+  "sleepStopsAtEnd": "Berhenti saat lagu ini selesai",
+  "recentSearches": "Pencarian terbaru",
+  "clearRecentSearches": "Hapus",
+  "removeRecentSearch": "Hapus “{query}” dari pencarian terbaru",
+  "youtubeLink": "Tautan YouTube",
+  "playThis": "Putar ini",
+  "playlistLinkUnsupported": "Tautan playlist belum bisa diputar. Tempel tautan ke satu lagu.",
+  "discordPresence": "Tampilkan di Discord",
+  "discordPresenceHint": "Menampilkan lagu yang kamu dengarkan di profil Discord-mu.",
+  "discordConnected": "Terhubung ke Discord.",
+  "discordNotRunning": "Discord tidak terbuka. Beatra akan terhubung saat Discord dimulai."
 }

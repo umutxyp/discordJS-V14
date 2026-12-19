@@ -355,5 +355,21 @@
   "devLogsCopied": "লগ কপি হয়েছে",
   "repairTitle": "Beatra মেরামত করুন",
   "repairHint": "আটকে থাকা Beatra কপিগুলো বন্ধ করে, উইন্ডোর অবস্থান রিসেট করে এবং ডিসপ্লে ক্যাশ মুছে, তারপর আবার চালু করে। আপনার অ্যাকাউন্ট, সেটিংস, লাইব্রেরি ও সংরক্ষিত গান থেকে যাবে।",
-  "repairButton": "মেরামত করে আবার চালু করুন"
+  "repairButton": "মেরামত করে আবার চালু করুন",
+  "sleepTimer": "স্লিপ টাইমার",
+  "sleepOff": "বন্ধ",
+  "sleepMinutes": "{minutes} মিনিট",
+  "sleepEndOfSong": "এই গানের শেষে",
+  "sleepStopsIn": "{time} পরে থামবে",
+  "sleepStopsAtEnd": "এই গান শেষ হলে থামবে",
+  "recentSearches": "সাম্প্রতিক অনুসন্ধান",
+  "clearRecentSearches": "মুছুন",
+  "removeRecentSearch": "সাম্প্রতিক অনুসন্ধান থেকে “{query}” সরান",
+  "youtubeLink": "YouTube লিংক",
+  "playThis": "এটি চালান",
+  "playlistLinkUnsupported": "প্লেলিস্টের লিংক এখনো চালানো যায় না। একটি গানের লিংক পেস্ট করুন।",
+  "discordPresence": "Discord-এ দেখান",
+  "discordPresenceHint": "আপনি যে গান শুনছেন তা আপনার Discord প্রোফাইলে দেখায়।",
+  "discordConnected": "Discord-এ সংযুক্ত।",
+  "discordNotRunning": "Discord খোলা নেই। Discord চালু হলে Beatra সংযুক্ত হবে।"
 }

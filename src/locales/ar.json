@@ -363,5 +363,21 @@
   "devLogsCopied": "تم نسخ السجل",
   "repairTitle": "إصلاح Beatra",
   "repairHint": "يغلق نسخ Beatra المعلّقة، ويعيد ضبط مواضع النوافذ، ويمسح ذاكرة العرض المؤقتة، ثم يعيد التشغيل. يبقى حسابك وإعداداتك ومكتبتك والأغاني المحفوظة كما هي.",
-  "repairButton": "إصلاح وإعادة التشغيل"
+  "repairButton": "إصلاح وإعادة التشغيل",
+  "sleepTimer": "مؤقت النوم",
+  "sleepOff": "إيقاف",
+  "sleepMinutes": "{minutes} د",
+  "sleepEndOfSong": "نهاية هذه الأغنية",
+  "sleepStopsIn": "يتوقف بعد {time}",
+  "sleepStopsAtEnd": "يتوقف عند انتهاء هذه الأغنية",
+  "recentSearches": "عمليات البحث الأخيرة",
+  "clearRecentSearches": "مسح",
+  "removeRecentSearch": "إزالة «{query}» من عمليات البحث الأخيرة",
+  "youtubeLink": "رابط YouTube",
+  "playThis": "تشغيل هذا",
+  "playlistLinkUnsupported": "لا يمكن تشغيل روابط قوائم التشغيل بعد. الصق رابط أغنية واحدة.",
+  "discordPresence": "العرض على Discord",
+  "discordPresenceHint": "يعرض الأغنية التي تستمع إليها في ملفك الشخصي على Discord.",
+  "discordConnected": "متصل بـ Discord.",
+  "discordNotRunning": "Discord غير مفتوح. سيتصل Beatra عند تشغيله."
 }

@@ -359,5 +359,21 @@
   "devLogsCopied": "Skopiowano dziennik",
   "repairTitle": "Napraw Beatra",
   "repairHint": "Zamyka zawieszone kopie Beatra, przywraca położenie okien i czyści pamięć podręczną wyświetlania, a potem uruchamia ponownie. Konto, ustawienia, biblioteka i zapisane utwory zostają.",
-  "repairButton": "Napraw i uruchom ponownie"
+  "repairButton": "Napraw i uruchom ponownie",
+  "sleepTimer": "Wyłącznik czasowy",
+  "sleepOff": "Wył.",
+  "sleepMinutes": "{minutes} min",
+  "sleepEndOfSong": "Koniec tego utworu",
+  "sleepStopsIn": "Zatrzyma się za {time}",
+  "sleepStopsAtEnd": "Zatrzyma się po tym utworze",
+  "recentSearches": "Ostatnie wyszukiwania",
+  "clearRecentSearches": "Wyczyść",
+  "removeRecentSearch": "Usuń „{query}” z ostatnich wyszukiwań",
+  "youtubeLink": "Link do YouTube",
+  "playThis": "Odtwórz",
+  "playlistLinkUnsupported": "Linków do playlist nie da się jeszcze odtwarzać. Wklej link do pojedynczego utworu.",
+  "discordPresence": "Pokazuj na Discordzie",
+  "discordPresenceHint": "Pokazuje słuchany utwór na Twoim profilu Discord.",
+  "discordConnected": "Połączono z Discordem.",
+  "discordNotRunning": "Discord nie jest otwarty. Beatra połączy się, gdy się uruchomi."
 }

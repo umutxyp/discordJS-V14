@@ -355,5 +355,21 @@
   "devLogsCopied": "گزارش کپی شد",
   "repairTitle": "تعمیر Beatra",
   "repairHint": "نسخه‌های گیرکرده Beatra را می‌بندد، جای پنجره‌ها را بازنشانی می‌کند و حافظه نهان نمایش را پاک می‌کند، سپس دوباره اجرا می‌شود. حساب، تنظیمات، کتابخانه و آهنگ‌های ذخیره‌شده شما می‌مانند.",
-  "repairButton": "تعمیر و اجرای دوباره"
+  "repairButton": "تعمیر و اجرای دوباره",
+  "sleepTimer": "زمان‌سنج خواب",
+  "sleepOff": "خاموش",
+  "sleepMinutes": "{minutes} دقیقه",
+  "sleepEndOfSong": "پایان این آهنگ",
+  "sleepStopsIn": "توقف پس از {time}",
+  "sleepStopsAtEnd": "با پایان این آهنگ متوقف می‌شود",
+  "recentSearches": "جست‌وجوهای اخیر",
+  "clearRecentSearches": "پاک کردن",
+  "removeRecentSearch": "حذف «{query}» از جست‌وجوهای اخیر",
+  "youtubeLink": "پیوند YouTube",
+  "playThis": "پخش این",
+  "playlistLinkUnsupported": "پیوندهای فهرست پخش هنوز پخش نمی‌شوند. پیوند یک آهنگ را جای‌گذاری کنید.",
+  "discordPresence": "نمایش در Discord",
+  "discordPresenceHint": "آهنگی را که گوش می‌دهید در نمایه Discord شما نشان می‌دهد.",
+  "discordConnected": "به Discord وصل است.",
+  "discordNotRunning": "Discord باز نیست. Beatra با اجرای آن وصل می‌شود."
 }

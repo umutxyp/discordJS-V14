@@ -353,5 +353,21 @@
   "devLogsCopied": "คัดลอกบันทึกแล้ว",
   "repairTitle": "ซ่อมแซม Beatra",
   "repairHint": "ปิด Beatra ที่ค้าง รีเซ็ตตำแหน่งหน้าต่าง และล้างแคชการแสดงผล แล้วเริ่มใหม่ บัญชี การตั้งค่า คลังเพลง และเพลงที่บันทึกไว้ยังอยู่ครบ",
-  "repairButton": "ซ่อมแซมและเริ่มใหม่"
+  "repairButton": "ซ่อมแซมและเริ่มใหม่",
+  "sleepTimer": "ตั้งเวลาปิด",
+  "sleepOff": "ปิด",
+  "sleepMinutes": "{minutes} นาที",
+  "sleepEndOfSong": "จบเพลงนี้",
+  "sleepStopsIn": "หยุดในอีก {time}",
+  "sleepStopsAtEnd": "หยุดเมื่อเพลงนี้จบ",
+  "recentSearches": "การค้นหาล่าสุด",
+  "clearRecentSearches": "ล้าง",
+  "removeRecentSearch": "ลบ “{query}” ออกจากการค้นหาล่าสุด",
+  "youtubeLink": "ลิงก์ YouTube",
+  "playThis": "เล่นรายการนี้",
+  "playlistLinkUnsupported": "ยังเล่นลิงก์เพลย์ลิสต์ไม่ได้ วางลิงก์ของเพลงเดียวแทน",
+  "discordPresence": "แสดงบน Discord",
+  "discordPresenceHint": "แสดงเพลงที่คุณกำลังฟังบนโปรไฟล์ Discord ของคุณ",
+  "discordConnected": "เชื่อมต่อกับ Discord แล้ว",
+  "discordNotRunning": "Discord ไม่ได้เปิดอยู่ Beatra จะเชื่อมต่อเมื่อ Discord เริ่มทำงาน"
 }

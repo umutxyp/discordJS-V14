@@ -353,5 +353,21 @@
   "devLogsCopied": "Log disalin",
   "repairTitle": "Baiki Beatra",
   "repairHint": "Menutup salinan Beatra yang tersekat, menetapkan semula kedudukan tetingkap dan mengosongkan cache paparan, kemudian bermula semula. Akaun, tetapan, pustaka dan lagu yang disimpan kekal.",
-  "repairButton": "Baiki dan mula semula"
+  "repairButton": "Baiki dan mula semula",
+  "sleepTimer": "Pemasa tidur",
+  "sleepOff": "Mati",
+  "sleepMinutes": "{minutes} min",
+  "sleepEndOfSong": "Hujung lagu ini",
+  "sleepStopsIn": "Berhenti dalam {time}",
+  "sleepStopsAtEnd": "Berhenti apabila lagu ini tamat",
+  "recentSearches": "Carian terkini",
+  "clearRecentSearches": "Kosongkan",
+  "removeRecentSearch": "Alih keluar “{query}” daripada carian terkini",
+  "youtubeLink": "Pautan YouTube",
+  "playThis": "Main ini",
+  "playlistLinkUnsupported": "Pautan senarai main belum boleh dimainkan. Tampal pautan kepada satu lagu.",
+  "discordPresence": "Tunjukkan di Discord",
+  "discordPresenceHint": "Menunjukkan lagu yang anda dengar pada profil Discord anda.",
+  "discordConnected": "Disambungkan ke Discord.",
+  "discordNotRunning": "Discord tidak dibuka. Beatra akan bersambung apabila ia dimulakan."
 }

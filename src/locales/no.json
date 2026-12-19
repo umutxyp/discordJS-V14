@@ -355,5 +355,21 @@
   "devLogsCopied": "Loggen er kopiert",
   "repairTitle": "Reparer Beatra",
   "repairHint": "Lukker Beatra-kopier som har hengt seg, tilbakestiller vindusplasseringer og tømmer visningshurtigbufferen, og starter så på nytt. Kontoen, innstillingene, biblioteket og lagrede sanger blir værende.",
-  "repairButton": "Reparer og start på nytt"
+  "repairButton": "Reparer og start på nytt",
+  "sleepTimer": "Sovetimer",
+  "sleepOff": "Av",
+  "sleepMinutes": "{minutes} min",
+  "sleepEndOfSong": "Slutten av denne sangen",
+  "sleepStopsIn": "Stopper om {time}",
+  "sleepStopsAtEnd": "Stopper når denne sangen er ferdig",
+  "recentSearches": "Nylige søk",
+  "clearRecentSearches": "Tøm",
+  "removeRecentSearch": "Fjern «{query}» fra nylige søk",
+  "youtubeLink": "YouTube-lenke",
+  "playThis": "Spill av",
+  "playlistLinkUnsupported": "Spillelistelenker kan ikke spilles av ennå. Lim inn en lenke til én enkelt sang.",
+  "discordPresence": "Vis på Discord",
+  "discordPresenceHint": "Viser sangen du hører på, på Discord-profilen din.",
+  "discordConnected": "Koblet til Discord.",
+  "discordNotRunning": "Discord er ikke åpent. Beatra kobler til når det starter."
 }

@@ -355,5 +355,21 @@
   "devLogsCopied": "लॉग कॉपी हो गया",
   "repairTitle": "Beatra ठीक करें",
   "repairHint": "अटकी हुई Beatra कॉपियाँ बंद करता है, विंडो की जगह रीसेट करता है और डिस्प्ले कैश साफ़ करता है, फिर दोबारा शुरू करता है। आपका खाता, सेटिंग्स, लाइब्रेरी और सहेजे गए गाने बने रहते हैं।",
-  "repairButton": "ठीक करें और दोबारा शुरू करें"
+  "repairButton": "ठीक करें और दोबारा शुरू करें",
+  "sleepTimer": "स्लीप टाइमर",
+  "sleepOff": "बंद",
+  "sleepMinutes": "{minutes} मिनट",
+  "sleepEndOfSong": "इस गाने के अंत में",
+  "sleepStopsIn": "{time} में रुकेगा",
+  "sleepStopsAtEnd": "यह गाना खत्म होने पर रुकेगा",
+  "recentSearches": "हाल की खोजें",
+  "clearRecentSearches": "साफ़ करें",
+  "removeRecentSearch": "“{query}” को हाल की खोजों से हटाएँ",
+  "youtubeLink": "YouTube लिंक",
+  "playThis": "इसे चलाएँ",
+  "playlistLinkUnsupported": "प्लेलिस्ट लिंक अभी नहीं चलाए जा सकते। किसी एक गाने का लिंक पेस्ट करें।",
+  "discordPresence": "Discord पर दिखाएँ",
+  "discordPresenceHint": "आप जो गाना सुन रहे हैं, उसे आपकी Discord प्रोफ़ाइल पर दिखाता है।",
+  "discordConnected": "Discord से कनेक्ट है।",
+  "discordNotRunning": "Discord खुला नहीं है। Discord शुरू होने पर Beatra कनेक्ट हो जाएगा।"
 }

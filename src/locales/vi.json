@@ -353,5 +353,21 @@
   "devLogsCopied": "Đã sao chép nhật ký",
   "repairTitle": "Sửa Beatra",
   "repairHint": "Đóng các bản Beatra bị treo, đặt lại vị trí cửa sổ và xoá bộ nhớ đệm hiển thị, rồi khởi động lại. Tài khoản, cài đặt, thư viện và bài hát đã lưu vẫn được giữ.",
-  "repairButton": "Sửa và khởi động lại"
+  "repairButton": "Sửa và khởi động lại",
+  "sleepTimer": "Hẹn giờ ngủ",
+  "sleepOff": "Tắt",
+  "sleepMinutes": "{minutes} phút",
+  "sleepEndOfSong": "Hết bài này",
+  "sleepStopsIn": "Dừng sau {time}",
+  "sleepStopsAtEnd": "Dừng khi bài này kết thúc",
+  "recentSearches": "Tìm kiếm gần đây",
+  "clearRecentSearches": "Xóa",
+  "removeRecentSearch": "Xóa “{query}” khỏi tìm kiếm gần đây",
+  "youtubeLink": "Liên kết YouTube",
+  "playThis": "Phát mục này",
+  "playlistLinkUnsupported": "Chưa phát được liên kết danh sách phát. Hãy dán liên kết của một bài hát.",
+  "discordPresence": "Hiển thị trên Discord",
+  "discordPresenceHint": "Hiển thị bài hát bạn đang nghe trên hồ sơ Discord của bạn.",
+  "discordConnected": "Đã kết nối với Discord.",
+  "discordNotRunning": "Discord chưa mở. Beatra sẽ kết nối khi Discord khởi động."
 }

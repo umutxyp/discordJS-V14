@@ -35,6 +35,8 @@ pub struct Settings {
     pub auto_update: bool,
     /// Shows the diagnostic log in Settings (the log itself is always kept, in memory).
     pub developer_mode: bool,
+    /// Shows the song on the listener's Discord profile (discord.rs); off by default.
+    pub discord_presence: bool,
     /// Which one-time changes of defaults this file has had (0 = written by 0.1.0-0.1.2).
     #[serde(default)]
     pub settings_version: u32,
@@ -62,6 +64,7 @@ impl Default for Settings {
             mini_on_top: true,
             auto_update: true,
             developer_mode: false,
+            discord_presence: false,
             settings_version: SETTINGS_VERSION,
         }
     }
@@ -172,6 +175,9 @@ pub fn settings_set(app: AppHandle, state: State<'_, AppState>, patch: Value) ->
     if next.cache_limit_mb != before.cache_limit_mb {
         state.media.set_limit(next.cache_limit_mb * 1024 * 1024);
     }
+    if next.discord_presence != before.discord_presence {
+        crate::discord::set_enabled(next.discord_presence);
+    }
     if next.mini_on_top != before.mini_on_top {
         if let Some(mini) = app.get_webview_window("mini") {
             let _ = mini.set_always_on_top(next.mini_on_top);
@@ -197,5 +203,15 @@ mod crossfade_default {
         // An old file with its own choice keeps it.
         let own: Settings = serde_json::from_str(r#"{"crossfadeSec":8}"#).unwrap();
         assert_eq!(own.sanitized().crossfade_sec, 8);
+    }
+
+    #[test]
+    fn discord_presence_is_off_unless_chosen() {
+        assert!(!Settings::default().discord_presence);
+        // A file from before the option: off.
+        let old: Settings = serde_json::from_str(r#"{"volume":0.5,"settingsVersion":1}"#).unwrap();
+        assert!(!old.sanitized().discord_presence);
+        let on: Settings = serde_json::from_str(r#"{"discordPresence":true,"settingsVersion":1}"#).unwrap();
+        assert!(on.sanitized().discord_presence);
     }
 }

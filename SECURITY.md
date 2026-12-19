@@ -61,6 +61,19 @@ beatra.app, or degrade the service for others.
   the UI sees them (plain text, length limits, direction-override characters
   removed; links only to `beatra.app` or this repository) and rendered as text,
   never as HTML.
+- Pasted links (`link_info`): the main window's one YouTube request, to the
+  public oEmbed endpoint, for a video id checked in Rust (exactly 11 of
+  `A-Za-z0-9_-`), with the resolver's https-only client (redirects only between
+  YouTube hosts), 8-second and 64 KB caps; only a title and a channel name
+  come back.
+- Discord Rich Presence (`discord.rs`, off by default): Discord's local IPC
+  only (Unix socket / named pipe), on a thread of its own, under the Beatra
+  bot's public application id; a cover is passed only as an https URL on the
+  image host allow-list, otherwise Beatra's logo on beatra.app.
+- SponsorBlock (`sponsor.rs`): to skip the parts of a music video that are not
+  music, the first 4 hex characters of the SHA-256 of the video id go to
+  sponsor.ajay.app over https (shared by many videos; the id itself never
+  leaves); no redirects, 8-second and 512 KB caps, answers cached for a week.
 - Usage count (`/api/desktop/v1/presence`): a random per-install ID, the app
   version and OS family, once a minute. No account, no device identifiers; the
   server stores only a hash of the ID.

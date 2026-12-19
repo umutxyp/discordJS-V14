@@ -357,5 +357,21 @@
   "devLogsCopied": "Registro copiado",
   "repairTitle": "Reparar Beatra",
   "repairHint": "Cierra las copias de Beatra bloqueadas, restablece la posición de las ventanas y vacía la caché de pantalla, y luego vuelve a abrir. Tu cuenta, ajustes, biblioteca y canciones guardadas se mantienen.",
-  "repairButton": "Reparar y reiniciar"
+  "repairButton": "Reparar y reiniciar",
+  "sleepTimer": "Temporizador de apagado",
+  "sleepOff": "Desactivado",
+  "sleepMinutes": "{minutes} min",
+  "sleepEndOfSong": "Final de esta canción",
+  "sleepStopsIn": "Se detiene en {time}",
+  "sleepStopsAtEnd": "Se detiene al terminar esta canción",
+  "recentSearches": "Búsquedas recientes",
+  "clearRecentSearches": "Borrar",
+  "removeRecentSearch": "Quitar «{query}» de las búsquedas recientes",
+  "youtubeLink": "Enlace de YouTube",
+  "playThis": "Reproducir",
+  "playlistLinkUnsupported": "Aún no se pueden reproducir enlaces de listas. Pega el enlace de una sola canción.",
+  "discordPresence": "Mostrar en Discord",
+  "discordPresenceHint": "Muestra la canción que escuchas en tu perfil de Discord.",
+  "discordConnected": "Conectado a Discord.",
+  "discordNotRunning": "Discord no está abierto. Beatra se conectará cuando se inicie."
 }

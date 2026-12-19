@@ -355,5 +355,21 @@
   "devLogsCopied": "لاگ کاپی ہو گیا",
   "repairTitle": "Beatra کی مرمت کریں",
   "repairHint": "اٹکی ہوئی Beatra کاپیاں بند کرتا ہے، ونڈو کی جگہ ری سیٹ کرتا ہے اور ڈسپلے کیش صاف کرتا ہے، پھر دوبارہ شروع کرتا ہے۔ آپ کا اکاؤنٹ، ترتیبات، لائبریری اور محفوظ گانے برقرار رہتے ہیں۔",
-  "repairButton": "مرمت کر کے دوبارہ شروع کریں"
+  "repairButton": "مرمت کر کے دوبارہ شروع کریں",
+  "sleepTimer": "سلیپ ٹائمر",
+  "sleepOff": "بند",
+  "sleepMinutes": "{minutes} منٹ",
+  "sleepEndOfSong": "اس گانے کے آخر میں",
+  "sleepStopsIn": "{time} میں رک جائے گا",
+  "sleepStopsAtEnd": "یہ گانا ختم ہونے پر رک جائے گا",
+  "recentSearches": "حالیہ تلاشیں",
+  "clearRecentSearches": "صاف کریں",
+  "removeRecentSearch": "“{query}” کو حالیہ تلاشوں سے ہٹائیں",
+  "youtubeLink": "YouTube لنک",
+  "playThis": "اسے چلائیں",
+  "playlistLinkUnsupported": "پلے لسٹ کے لنک ابھی نہیں چل سکتے۔ کسی ایک گانے کا لنک پیسٹ کریں۔",
+  "discordPresence": "Discord پر دکھائیں",
+  "discordPresenceHint": "آپ جو گانا سن رہے ہیں اسے آپ کی Discord پروفائل پر دکھاتا ہے۔",
+  "discordConnected": "Discord سے منسلک ہے۔",
+  "discordNotRunning": "Discord کھلا نہیں ہے۔ Discord شروع ہونے پر Beatra منسلک ہو جائے گا۔"
 }

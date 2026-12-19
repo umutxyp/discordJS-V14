@@ -357,5 +357,21 @@
   "devLogsCopied": "Jurnal copiat",
   "repairTitle": "Repară Beatra",
   "repairHint": "Închide copiile Beatra blocate, resetează poziția ferestrelor și golește memoria cache de afișare, apoi repornește. Contul, setările, biblioteca și melodiile salvate rămân.",
-  "repairButton": "Repară și repornește"
+  "repairButton": "Repară și repornește",
+  "sleepTimer": "Temporizator de somn",
+  "sleepOff": "Dezactivat",
+  "sleepMinutes": "{minutes} min",
+  "sleepEndOfSong": "Finalul acestei melodii",
+  "sleepStopsIn": "Se oprește în {time}",
+  "sleepStopsAtEnd": "Se oprește când se termină melodia",
+  "recentSearches": "Căutări recente",
+  "clearRecentSearches": "Șterge",
+  "removeRecentSearch": "Elimină „{query}” din căutările recente",
+  "youtubeLink": "Link YouTube",
+  "playThis": "Redă",
+  "playlistLinkUnsupported": "Linkurile de playlist nu pot fi redate încă. Lipește linkul unei singure melodii.",
+  "discordPresence": "Afișează pe Discord",
+  "discordPresenceHint": "Afișează melodia pe care o asculți în profilul tău de Discord.",
+  "discordConnected": "Conectat la Discord.",
+  "discordNotRunning": "Discord nu este deschis. Beatra se conectează când pornește."
 }

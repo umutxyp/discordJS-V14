@@ -355,5 +355,21 @@
   "devLogsCopied": "Loki kopioitu",
   "repairTitle": "Korjaa Beatra",
   "repairHint": "Sulkee jumiutuneet Beatra-kopiot, palauttaa ikkunoiden sijainnit ja tyhjentää näyttövälimuistin, ja käynnistää sitten uudelleen. Tilisi, asetuksesi, kirjastosi ja tallennetut kappaleet säilyvät.",
-  "repairButton": "Korjaa ja käynnistä uudelleen"
+  "repairButton": "Korjaa ja käynnistä uudelleen",
+  "sleepTimer": "Uniajastin",
+  "sleepOff": "Pois",
+  "sleepMinutes": "{minutes} min",
+  "sleepEndOfSong": "Tämän kappaleen loppu",
+  "sleepStopsIn": "Pysähtyy {time} kuluttua",
+  "sleepStopsAtEnd": "Pysähtyy, kun tämä kappale loppuu",
+  "recentSearches": "Viimeisimmät haut",
+  "clearRecentSearches": "Tyhjennä",
+  "removeRecentSearch": "Poista ”{query}” viimeisimmistä hauista",
+  "youtubeLink": "YouTube-linkki",
+  "playThis": "Toista",
+  "playlistLinkUnsupported": "Soittolistalinkkejä ei voi vielä toistaa. Liitä yksittäisen kappaleen linkki.",
+  "discordPresence": "Näytä Discordissa",
+  "discordPresenceHint": "Näyttää kuuntelemasi kappaleen Discord-profiilissasi.",
+  "discordConnected": "Yhdistetty Discordiin.",
+  "discordNotRunning": "Discord ei ole auki. Beatra yhdistää, kun se käynnistyy."
 }

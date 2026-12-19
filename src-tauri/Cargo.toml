@@ -51,6 +51,9 @@ cpal = "0.18"
 symphonia = { version = "0.6", default-features = false, features = ["isomp4", "aac"] }
 rubato = { version = "5", default-features = false }
 rtrb = "0.4"
+# Discord Rich Presence (discord.rs): Discord's local IPC socket / named pipe,
+# no system libraries.
+discord-rich-presence = "1.1"
 
 [target.'cfg(windows)'.dependencies]
 windows-version = "0.101"

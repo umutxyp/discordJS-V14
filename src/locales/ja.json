@@ -353,5 +353,21 @@
   "devLogsCopied": "ログをコピーしました",
   "repairTitle": "Beatra を修復",
   "repairHint": "応答しなくなった Beatra を終了し、ウィンドウの位置をリセットして表示キャッシュを消去してから再起動します。アカウント、設定、ライブラリ、保存した曲はそのまま残ります。",
-  "repairButton": "修復して再起動"
+  "repairButton": "修復して再起動",
+  "sleepTimer": "スリープタイマー",
+  "sleepOff": "オフ",
+  "sleepMinutes": "{minutes}分",
+  "sleepEndOfSong": "この曲の終わり",
+  "sleepStopsIn": "{time} 後に停止",
+  "sleepStopsAtEnd": "この曲が終わると停止",
+  "recentSearches": "最近の検索",
+  "clearRecentSearches": "消去",
+  "removeRecentSearch": "「{query}」を最近の検索から削除",
+  "youtubeLink": "YouTube リンク",
+  "playThis": "これを再生",
+  "playlistLinkUnsupported": "プレイリストのリンクはまだ再生できません。1 曲のリンクを貼り付けてください。",
+  "discordPresence": "Discord に表示",
+  "discordPresenceHint": "聴いている曲を Discord のプロフィールに表示します。",
+  "discordConnected": "Discord に接続しました。",
+  "discordNotRunning": "Discord が開いていません。起動すると Beatra が接続します。"
 }

@@ -355,5 +355,21 @@
   "devLogsCopied": "Protokoll kopiert",
   "repairTitle": "Beatra reparieren",
   "repairHint": "Schließt hängende Beatra-Kopien, setzt Fensterpositionen zurück und leert den Anzeige-Cache, dann startet Beatra neu. Konto, Einstellungen, Mediathek und gespeicherte Songs bleiben erhalten.",
-  "repairButton": "Reparieren und neu starten"
+  "repairButton": "Reparieren und neu starten",
+  "sleepTimer": "Sleep-Timer",
+  "sleepOff": "Aus",
+  "sleepMinutes": "{minutes} Min.",
+  "sleepEndOfSong": "Ende dieses Songs",
+  "sleepStopsIn": "Stoppt in {time}",
+  "sleepStopsAtEnd": "Stoppt am Ende dieses Songs",
+  "recentSearches": "Letzte Suchen",
+  "clearRecentSearches": "Löschen",
+  "removeRecentSearch": "„{query}“ aus den letzten Suchen entfernen",
+  "youtubeLink": "YouTube-Link",
+  "playThis": "Abspielen",
+  "playlistLinkUnsupported": "Playlist-Links können noch nicht abgespielt werden. Füge den Link zu einem einzelnen Song ein.",
+  "discordPresence": "Auf Discord anzeigen",
+  "discordPresenceHint": "Zeigt den Song, den du hörst, in deinem Discord-Profil.",
+  "discordConnected": "Mit Discord verbunden.",
+  "discordNotRunning": "Discord ist nicht geöffnet. Beatra verbindet sich, sobald es startet."
 }

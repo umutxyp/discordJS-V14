@@ -57,6 +57,10 @@ fn main() {
             // service announcements from beatra.app
             "announcements_fetch",
             "system_locales",
+            // Settings → Show on Discord (discord.rs)
+            "discord_status",
+            // Search → a pasted YouTube link (links.rs)
+            "link_info",
             // the diagnostic log (Settings → Developer mode)
             "dev_log",
             "dev_logs",

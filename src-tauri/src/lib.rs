@@ -14,11 +14,13 @@ mod auth_page;
 mod controls;
 mod crash;
 mod devlog;
+mod discord;
 mod error;
 mod extractor;
 mod fallback;
 mod images;
 mod instance;
+mod links;
 mod media;
 mod presence;
 mod settings;
@@ -151,6 +153,7 @@ pub fn run() {
             windows::build_tray(&handle)?;
             controls::init(&handle);
             presence::start(&handle);
+            discord::init(&handle);
             watchdog::start(&handle);
             updater::start(&handle);
 
@@ -267,6 +270,8 @@ pub fn run() {
             windows::tray_labels,
             announcements::announcements_fetch,
             windows::system_locales,
+            discord::discord_status,
+            links::link_info,
             devlog::dev_log,
             devlog::dev_logs,
             devlog::dev_logs_clear,
@@ -286,6 +291,7 @@ pub fn run() {
     app.run(|app, event| {
             if let RunEvent::Exit = event {
                 audio::shutdown(app);
+                discord::shutdown();
                 instance::end();
                 updater::install_on_exit(app);
             }

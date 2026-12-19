@@ -355,5 +355,21 @@
   "devLogsCopied": "Nakopya ang log",
   "repairTitle": "Ayusin ang Beatra",
   "repairHint": "Isinasara ang mga na-stuck na kopya ng Beatra, nire-reset ang posisyon ng mga window at nililinis ang display cache, saka magsisimula ulit. Mananatili ang iyong account, settings, library at mga naka-save na kanta.",
-  "repairButton": "Ayusin at i-restart"
+  "repairButton": "Ayusin at i-restart",
+  "sleepTimer": "Sleep timer",
+  "sleepOff": "Naka-off",
+  "sleepMinutes": "{minutes} min",
+  "sleepEndOfSong": "Katapusan ng kantang ito",
+  "sleepStopsIn": "Titigil sa loob ng {time}",
+  "sleepStopsAtEnd": "Titigil pagkatapos ng kantang ito",
+  "recentSearches": "Mga kamakailang paghahanap",
+  "clearRecentSearches": "I-clear",
+  "removeRecentSearch": "Alisin ang “{query}” sa mga kamakailang paghahanap",
+  "youtubeLink": "Link ng YouTube",
+  "playThis": "I-play ito",
+  "playlistLinkUnsupported": "Hindi pa mape-play ang mga link ng playlist. Mag-paste ng link ng iisang kanta.",
+  "discordPresence": "Ipakita sa Discord",
+  "discordPresenceHint": "Ipinapakita ang pinakikinggan mong kanta sa iyong Discord profile.",
+  "discordConnected": "Nakakonekta sa Discord.",
+  "discordNotRunning": "Hindi bukas ang Discord. Kokonekta ang Beatra kapag nagsimula ito."
 }

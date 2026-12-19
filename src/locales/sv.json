@@ -355,5 +355,21 @@
   "devLogsCopied": "Loggen har kopierats",
   "repairTitle": "Reparera Beatra",
   "repairHint": "Stänger Beatra-kopior som hängt sig, återställer fönsterlägen och tömmer visningscachen och startar sedan om. Ditt konto, dina inställningar, ditt bibliotek och sparade låtar finns kvar.",
-  "repairButton": "Reparera och starta om"
+  "repairButton": "Reparera och starta om",
+  "sleepTimer": "Insomningstimer",
+  "sleepOff": "Av",
+  "sleepMinutes": "{minutes} min",
+  "sleepEndOfSong": "Slutet av den här låten",
+  "sleepStopsIn": "Stoppar om {time}",
+  "sleepStopsAtEnd": "Stoppar när den här låten är slut",
+  "recentSearches": "Senaste sökningar",
+  "clearRecentSearches": "Rensa",
+  "removeRecentSearch": "Ta bort ”{query}” från senaste sökningar",
+  "youtubeLink": "YouTube-länk",
+  "playThis": "Spela",
+  "playlistLinkUnsupported": "Spellistelänkar kan inte spelas än. Klistra in en länk till en enskild låt.",
+  "discordPresence": "Visa på Discord",
+  "discordPresenceHint": "Visar låten du lyssnar på i din Discord-profil.",
+  "discordConnected": "Ansluten till Discord.",
+  "discordNotRunning": "Discord är inte öppet. Beatra ansluter när det startar."
 }

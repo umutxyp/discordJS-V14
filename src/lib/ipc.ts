@@ -109,6 +109,10 @@ export const ipc = {
   devLog: (level: "error" | "warn" | "info", message: string) => invoke<void>("dev_log", { level, message }),
   devLogs: () => invoke<string>("dev_logs"),
   devLogsClear: () => invoke<void>("dev_logs_clear"),
+  /** Settings → Show on Discord: whether this build has it, and whether Discord is connected (discord.rs). */
+  discordStatus: () => invoke<{ available: boolean; connected: boolean }>("discord_status"),
+  /** A pasted YouTube link's title and channel (links.rs; YouTube's oEmbed). */
+  linkInfo: (videoId: string) => invoke<{ title: string; artist: string | null }>("link_info", { videoId }),
   /** Closes Beatra and starts it again, repaired (see instance.rs). */
   repairRestart: () => invoke<void>("repair_restart"),
 }

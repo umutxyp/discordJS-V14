@@ -30,6 +30,7 @@ export function Settings() {
   const [version, setVersion] = useState("")
   const [repairing, setRepairing] = useState(false)
   const update = useStore(updateStore)
+  const discord = useDiscordStatus(!!s?.discordPresence)
 
   useEffect(() => {
     void ipc.cacheInfo().then(setCache, () => {})
@@ -232,6 +233,20 @@ export function Settings() {
               <div className="s-text">{t.launchAtLogin}</div>
               <Switch label={t.launchAtLogin} on={s.launchAtLogin} onChange={(v) => void updateSettings({ launchAtLogin: v })} />
             </div>
+            {discord?.available && (
+              <div className="setting">
+                <div className="s-text">
+                  <div>{t.discordPresence}</div>
+                  <div className="s-hint">{t.discordPresenceHint}</div>
+                  {s.discordPresence && (
+                    <div className="s-hint" aria-live="polite">
+                      {discord.connected ? t.discordConnected : t.discordNotRunning}
+                    </div>
+                  )}
+                </div>
+                <Switch label={t.discordPresence} on={s.discordPresence} onChange={(v) => void updateSettings({ discordPresence: v })} />
+              </div>
+            )}
           </div>
         </section>
 
@@ -320,6 +335,23 @@ export function Settings() {
       </div>
     </Page>
   )
+}
+
+/** Whether this build offers Discord Rich Presence, and (while it is on) whether Discord is connected. */
+function useDiscordStatus(on: boolean) {
+  const [status, setStatus] = useState<{ available: boolean; connected: boolean } | null>(null)
+  useEffect(() => {
+    let alive = true
+    const refresh = () => void ipc.discordStatus().then((s) => alive && setStatus(s), () => {})
+    refresh()
+    // Connecting takes a moment, and Discord may be opened or closed meanwhile.
+    const timer = on ? window.setInterval(() => document.visibilityState === "visible" && refresh(), 3000) : undefined
+    return () => {
+      alive = false
+      clearInterval(timer)
+    }
+  }, [on])
+  return status
 }
 
 /** The diagnostic log, newest at the bottom, refreshed while it is on screen. */

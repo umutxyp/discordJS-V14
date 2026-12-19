@@ -167,7 +167,14 @@ struct Logger;
 
 impl Log for Logger {
     fn enabled(&self, metadata: &Metadata) -> bool {
-        let floor = if is_ours(metadata.target()) { Level::Info } else { Level::Warn };
+        let floor = if is_ours(metadata.target()) {
+            Level::Info
+        } else if metadata.target().starts_with("discord_rich_presence") {
+            // It warns on every look for a Discord that is not running (discord.rs retries quietly).
+            Level::Error
+        } else {
+            Level::Warn
+        };
         metadata.level() <= floor
     }
 

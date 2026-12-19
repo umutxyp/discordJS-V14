@@ -87,6 +87,9 @@ What the app sends, and to whom:
 | App version, OS family, language | beatra.app | Fetching service announcements (outages, important notices) |
 | Update check | github.com | Automatic updates (can be turned off) |
 | Audio requests | YouTube | Songs are fetched by the app itself, on your computer |
+| The video id of a YouTube link you paste into Search | YouTube (oEmbed) | Showing the song's title and channel before it plays |
+| The song you are playing (title, artist, cover) | The Discord app on your computer | Settings → Show on Discord (off by default) |
+| The first 4 characters of a hash of the video id | SponsorBlock (sponsor.ajay.app) | Skipping the parts of a music video that are not music |
 
 There are no ads, no third-party analytics and no crash-reporting SDKs. The full
 policy is at [beatra.app/privacy](https://beatra.app/privacy).

@@ -355,5 +355,21 @@
   "devLogsCopied": "Log copied",
   "repairTitle": "Repair Beatra",
   "repairHint": "Closes stuck copies of Beatra, resets window positions and clears the display cache, then starts again. Your account, settings, library and saved songs stay.",
-  "repairButton": "Repair and restart"
+  "repairButton": "Repair and restart",
+  "sleepTimer": "Sleep timer",
+  "sleepOff": "Off",
+  "sleepMinutes": "{minutes} min",
+  "sleepEndOfSong": "End of this song",
+  "sleepStopsIn": "Stops in {time}",
+  "sleepStopsAtEnd": "Stops when this song ends",
+  "recentSearches": "Recent searches",
+  "clearRecentSearches": "Clear",
+  "removeRecentSearch": "Remove “{query}” from recent searches",
+  "youtubeLink": "YouTube link",
+  "playThis": "Play this",
+  "playlistLinkUnsupported": "Playlist links can't be played yet. Paste a link to a single song.",
+  "discordPresence": "Show on Discord",
+  "discordPresenceHint": "Shows the song you're listening to on your Discord profile.",
+  "discordConnected": "Connected to Discord.",
+  "discordNotRunning": "Discord isn't open. Beatra connects when it starts."
 }

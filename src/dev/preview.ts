@@ -111,6 +111,7 @@ const settings = {
   miniOnTop: true,
   autoUpdate: true,
   developerMode: false,
+  discordPresence: false,
 }
 
 const user = { id: "1", name: "Alex Morgan", avatar: null, plan: { tier: "free", isPremium: false }, links: { premium: "", account: "" } }
@@ -153,6 +154,10 @@ export function installPreview() {
           throw "unavailable"
         case "fallback_command":
           return { state: "error", position: 0, duration: 0, error: "preview" }
+        case "discord_status":
+          return { available: true, connected: settings.discordPresence }
+        case "link_info":
+          return { title: "Midnight City", artist: "Preview Artist" }
         case "dev_logs":
           return "Beatra 0.1.0 diagnostic log (preview)\n12:00:00.000 INFO  [lib] Beatra 0.1.0 on macos (aarch64)\n"
         default:

@@ -93,6 +93,16 @@ pub fn controls_update(app: AppHandle, now: NowPlaying) {
     }
     // try_from: a huge (but finite) number from a page must not bring the app down.
     let duration = (now.duration > 0.0).then(|| Duration::try_from_secs_f64(now.duration).ok()).flatten();
+    // Discord's status follows the same report (it runs on a thread of its own).
+    crate::discord::now_playing((!now.stopped && !now.title.is_empty() && now.duration.is_finite() && now.position.is_finite()).then(|| crate::discord::Song {
+        key: now.key.clone(),
+        title: now.title.clone(),
+        artist: now.artist.clone(),
+        artwork: now.artwork.clone(),
+        duration: now.duration,
+        position: now.position,
+        playing: now.playing,
+    }));
     let handle = app.clone();
     let _ = app.run_on_main_thread(move || {
         let _busy = crate::watchdog::busy("updating the system's media controls");
