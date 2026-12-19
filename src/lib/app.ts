@@ -22,6 +22,26 @@ export async function refreshAuth() {
 
 listen("auth:changed", () => void refreshAuth())
 
+/**
+ * The link of the sign-in under way, which auth.rs sends while it opens the
+ * browser (`opened` is null until that is known). The page offers it to copy,
+ * so nobody is left waiting for a browser that never came up.
+ */
+export const signInLinkStore = createStore<{ url: string; opened: boolean | null } | null>(null)
+
+listen<{ url: string; opened: boolean | null }>("auth:sign-in-url", ({ payload }) => {
+  if (typeof payload?.url !== "string" || !payload.url.startsWith("https://")) return
+  if (payload.opened === null) signInLinkStore.set({ url: payload.url, opened: null })
+  // The outcome of an earlier attempt (Open browser again replaced it) is not this one's.
+  else signInLinkStore.set((cur) => (cur?.url === payload.url ? { url: cur.url, opened: payload.opened === true } : cur))
+})
+
+/** Signs in in the browser (auth.rs); the link of an earlier attempt is forgotten first. */
+export function signIn() {
+  signInLinkStore.set(null)
+  return ipc.signIn()
+}
+
 // Back online: look again (and again every 30 s while the banner is up).
 window.addEventListener("online", () => void refreshAuth())
 setInterval(() => {
@@ -171,5 +191,5 @@ export { detectPlatform } from "./platform"
 
 /** Opens a link in the system browser; says so when that did not work. */
 export function openLink(url: string) {
-  ipc.openExternal(url).catch(() => toast(t().somethingWrong))
+  ipc.openExternal(url).catch((e) => toast(errorCode(e) === "no_browser" ? t().signInNoBrowser : t().somethingWrong))
 }

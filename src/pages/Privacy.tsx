@@ -3,10 +3,11 @@ import { useStore } from "../lib/store"
 import { fill, useT } from "../lib/i18n"
 import { ipc } from "../lib/ipc"
 import { api, ApiError } from "../lib/api"
-import { authStore, navigate, toast } from "../lib/app"
+import { authStore, navigate, signIn, toast } from "../lib/app"
 import { Page } from "../ui/Shell"
 import { Switch } from "../ui/common"
 import { Dialog } from "../ui/Dialog"
+import { SignInLink } from "../ui/SignInLink"
 
 type Privacy = { settings: Record<string, boolean>; keys: string[] }
 
@@ -239,7 +240,7 @@ function DeleteAccountDialog({ open, onClose }: { open: boolean; onClose: () => 
   const signInAgain = async () => {
     setPhase("signingIn")
     try {
-      await ipc.signIn()
+      await signIn()
       setPhase("reauth")
       setMessage(null)
     } catch {
@@ -247,8 +248,14 @@ function DeleteAccountDialog({ open, onClose }: { open: boolean; onClose: () => 
     }
   }
 
+  // Closing while the browser sign-in still waits ends that sign-in too.
+  const close = () => {
+    if (phase === "signingIn") void ipc.cancelSignIn().catch(() => {})
+    onClose()
+  }
+
   return (
-    <Dialog open={open} title={d.modalTitle} className="delete-sheet" onClose={phase === "deleting" ? () => {} : onClose}>
+    <Dialog open={open} title={d.modalTitle} className="delete-sheet" onClose={phase === "deleting" ? () => {} : close}>
       <div className="delete-dialog">
         <p className="dialog-text">{d.modalSubtitle}</p>
         {loadFailed ? (
@@ -295,8 +302,9 @@ function DeleteAccountDialog({ open, onClose }: { open: boolean; onClose: () => 
           </>
         )}
         {message && <p className="dialog-error">{message}</p>}
+        {phase === "signingIn" && <SignInLink className="in-dialog" />}
         <div className="dialog-actions">
-          <button className="btn" disabled={phase === "deleting"} onClick={onClose}>
+          <button className="btn" disabled={phase === "deleting"} onClick={close}>
             {d.keep}
           </button>
           {phase === "reauth" || phase === "signingIn" ? (

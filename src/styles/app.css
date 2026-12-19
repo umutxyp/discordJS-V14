@@ -2044,6 +2044,49 @@ html[data-platform="windows"] .welcome {
   width: 100%;
 }
 
+/* The sign-in link to copy (ui/SignInLink.tsx): quiet below the waiting
+   buttons, plainer once the browser could not be opened or the person came back. */
+.sign-in-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 16px;
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.sign-in-link p {
+  margin: 0;
+  max-width: 320px;
+}
+.sign-in-link.loud {
+  color: var(--text-2);
+  font-size: 13px;
+}
+.sign-in-link .sign-in-url {
+  width: 100%;
+  max-width: 320px;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--hair-strong);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  text-overflow: ellipsis;
+}
+.sign-in-link.in-dialog {
+  align-items: flex-start;
+  margin-top: 0;
+}
+.sign-in-link.in-dialog p,
+.sign-in-link.in-dialog .sign-in-url {
+  max-width: none;
+}
+
 /* ── Responsive ────────────────────────────────────────────────────────
    Content adapts to the width of the content column (container queries),
    the chrome adapts to the window (media queries). */

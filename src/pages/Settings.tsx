@@ -4,6 +4,7 @@ import { useStore } from "../lib/store"
 import { fill, useT, LANGUAGES } from "../lib/i18n"
 import { ipc } from "../lib/ipc"
 import { formatBytes } from "../lib/format"
+import { copyText } from "../lib/clipboard"
 import { authStore, loadSettings, navigate, settingsStore, updateSettings, toast, openLink } from "../lib/app"
 import { planStore, showPremium } from "../lib/plan"
 import type { CacheInfo } from "../lib/types"
@@ -406,26 +407,6 @@ function DevLog() {
       </div>
     </>
   )
-}
-
-/** The clipboard API, or the older way where the web view does not offer it. */
-async function copyText(text: string) {
-  try {
-    await navigator.clipboard.writeText(text)
-    return
-  } catch {
-    // Falls through to the older way.
-  }
-  const area = document.createElement("textarea")
-  area.value = text
-  area.setAttribute("readonly", "")
-  area.style.position = "fixed"
-  area.style.opacity = "0"
-  document.body.appendChild(area)
-  area.select()
-  const ok = document.execCommand("copy")
-  area.remove()
-  if (!ok) throw new Error("copy failed")
 }
 
 function updateLine(u: UpdateStatus | null, t: ReturnType<typeof useT>): string {

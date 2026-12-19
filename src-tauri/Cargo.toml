@@ -58,6 +58,12 @@ discord-rich-presence = "1.1"
 [target.'cfg(windows)'.dependencies]
 windows-version = "0.101"
 
+# Linux: the browser launchers (xdg-open, gio, …) in the open crate's order,
+# started by browser.rs itself with the AppImage's environment taken out.
+# Already used by the opener plugin; this is the same version.
+[target.'cfg(target_os = "linux")'.dependencies]
+open = "5.4"
+
 [profile.release]
 # Small and fast: one codegen unit, LTO, symbols stripped. A panic unwinds,
 # so a failure on a background thread ends that thread, not the whole app

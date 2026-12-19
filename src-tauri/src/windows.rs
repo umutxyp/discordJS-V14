@@ -6,7 +6,6 @@ use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_notification::NotificationExt;
-use tauri_plugin_opener::OpenerExt;
 
 use crate::controls::show_main;
 use crate::error::{AppError, AppResult};
@@ -381,15 +380,19 @@ pub fn notify_track(app: AppHandle, title: String, artist: Option<String>) {
 }
 
 /// Open a link in the system browser — https only, and only to places the app links to.
-#[tauri::command(async)]
-pub fn open_external(app: AppHandle, url: String) -> AppResult<()> {
+#[tauri::command]
+pub async fn open_external(app: AppHandle, url: String) -> AppResult<()> {
     const HOSTS: &[&str] = &["beatra.app", "www.beatra.app", "github.com", "discord.com", "www.youtube.com", "music.youtube.com"];
     let parsed = url::Url::parse(&url).map_err(|_| AppError::InvalidInput)?;
     let host_ok = parsed.host_str().map(|h| HOSTS.contains(&h)).unwrap_or(false);
     if parsed.scheme() != "https" || !host_ok || !parsed.username().is_empty() || parsed.password().is_some() {
         return Err(AppError::Forbidden);
     }
-    app.opener().open_url(parsed.as_str(), None::<&str>).map_err(|_| AppError::Internal)
+    if crate::browser::open(&app, &parsed).await {
+        Ok(())
+    } else {
+        Err(AppError::NoBrowser)
+    }
 }
 
 /// The tray menu's items, so their text can follow the app's language.

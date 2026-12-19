@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react"
 import { useT } from "../lib/i18n"
 import { ipc, errorCode } from "../lib/ipc"
-import { authStore } from "../lib/app"
+import { authStore, signIn as startSignIn } from "../lib/app"
 import { imageUrl } from "../lib/format"
 import { WindowControls } from "../ui/Shell"
 import { Download, ListMusic, Quote } from "../ui/icons"
 import { AnnouncementBar } from "../ui/AnnouncementBar"
+import { SignInLink } from "../ui/SignInLink"
 
 /** First run / signed out — laid out like Apple's "What's New" sheet. */
 export function Welcome() {
@@ -21,7 +22,7 @@ export function Welcome() {
     setStalled(false)
     setWaiting(true)
     try {
-      const status = await ipc.signIn()
+      const status = await startSignIn()
       if (mine !== attempt.current) return
       authStore.set({ ...status, user: status.user && { ...status.user, avatar: imageUrl(status.user.avatar) }, ready: true })
     } catch (e) {
@@ -109,6 +110,7 @@ export function Welcome() {
                 {t.cancel}
               </button>
             </div>
+            <SignInLink prominent={stalled} />
           </>
         ) : (
           <button className="btn lg primary" onClick={() => void signIn()}>

@@ -17,7 +17,6 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use tauri::{AppHandle, Emitter, Manager, State};
-use tauri_plugin_opener::OpenerExt;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{oneshot, Mutex};
@@ -351,7 +350,7 @@ pub async fn auth_status(app: AppHandle, state: State<'_, AppState>) -> AppResul
 }
 
 #[tauri::command]
-pub async fn auth_sign_in(app: AppHandle, state: State<'_, AppState>) -> AppResult<AuthStatus> {
+pub async fn auth_sign_in(app: AppHandle, window: tauri::WebviewWindow, state: State<'_, AppState>) -> AppResult<AuthStatus> {
     let listener = TcpListener::bind(("127.0.0.1", 0)).await?;
     let port = listener.local_addr()?.port();
     let verifier = random_b64(48);
@@ -375,11 +374,22 @@ pub async fn auth_sign_in(app: AppHandle, state: State<'_, AppState>) -> AppResu
         // A second click replaces (and thereby cancels) an earlier attempt.
         *slot = Some(cancel_tx);
     }
-    if app.opener().open_url(url.as_str(), None::<&str>).is_err() {
-        if let Ok(mut slot) = state.auth.cancel.lock() {
-            slot.take();
-        }
-        return Err(AppError::NoBrowser);
+    // The page that asked gets the link itself, first while the browser is still
+    // being opened (opened: null), then with the outcome. When no browser comes up
+    // (none set, or one that won't start) the person copies the link into one by
+    // hand, and the listener below waits just the same. The link holds only the
+    // PKCE challenge and the state; the verifier never leaves this process.
+    let caller = window.label().to_string();
+    let _ = app.emit_to(caller.as_str(), "auth:sign-in-url", json!({ "url": url.as_str(), "opened": null }));
+    {
+        let (app, url) = (app.clone(), url.clone());
+        tauri::async_runtime::spawn(async move {
+            let opened = crate::browser::open(&app, &url).await;
+            if !opened {
+                log::warn!("auth: the browser could not be opened; the sign-in link is offered to copy");
+            }
+            let _ = app.emit_to(caller.as_str(), "auth:sign-in-url", json!({ "url": url.as_str(), "opened": opened }));
+        });
     }
 
     let code = tokio::select! {

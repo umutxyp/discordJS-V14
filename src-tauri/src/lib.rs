@@ -11,6 +11,7 @@ mod attest;
 mod audio;
 mod auth;
 mod auth_page;
+mod browser;
 mod controls;
 mod crash;
 mod devlog;
