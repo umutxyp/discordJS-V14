@@ -136,6 +136,32 @@ pub fn controls_update(app: AppHandle, now: NowPlaying) {
 /// Fetches the cover through the image cache (allowed hosts, JPEG/PNG only) and
 /// hands the widget a local file — if the song is still the one playing.
 fn spawn_cover(app: AppHandle, key: String, title: String, artist: Option<String>, duration: Option<Duration>, artwork: String) {
+    // Windows: the widget is handed the picture's https address, which it loads
+    // by itself. A local file would make souvlaki wait on the main thread for
+    // Windows to open it (StorageFile ... join()), and while the main thread
+    // waits, no command from the page is answered: the whole app froze after
+    // the first song started (version blank, buttons dead, pages loading).
+    #[cfg(target_os = "windows")]
+    {
+        let Some(cover) = crate::images::cover_source(&artwork) else { return };
+        let _ = app.run_on_main_thread(move || {
+            if LAST_KEY.with(|k| *k.borrow() != key) {
+                return;
+            }
+            CONTROLS.with(|cell| {
+                if let Some(controls) = cell.borrow_mut().as_mut() {
+                    let _ = controls.set_metadata(MediaMetadata {
+                        title: Some(&title),
+                        artist: artist.as_deref(),
+                        album: None,
+                        cover_url: Some(&cover),
+                        duration,
+                    });
+                }
+            });
+        });
+    }
+    #[cfg(not(target_os = "windows"))]
     tauri::async_runtime::spawn(async move {
         let images = app.state::<crate::AppState>().images.clone();
         let Some(path) = images.now_playing_file(&artwork).await else { return };
@@ -161,13 +187,7 @@ fn spawn_cover(app: AppHandle, key: String, title: String, artist: Option<String
 
 /// A local file as each platform's widget wants it: Windows' code takes the
 /// bare path after `file://`; macOS and MPRIS want a proper file URL.
+#[cfg(not(target_os = "windows"))]
 fn cover_url(path: &std::path::Path) -> Option<String> {
-    #[cfg(target_os = "windows")]
-    {
-        Some(format!("file://{}", path.to_str()?))
-    }
-    #[cfg(not(target_os = "windows"))]
-    {
-        url::Url::from_file_path(path).ok().map(|u| u.to_string())
-    }
+    url::Url::from_file_path(path).ok().map(|u| u.to_string())
 }

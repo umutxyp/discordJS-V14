@@ -29,6 +29,16 @@ const PARALLEL: usize = 6;
 /// A file's "last used" time is refreshed at most this often.
 const TOUCH_AFTER: Duration = Duration::from_secs(24 * 3600);
 
+/// A cover picture's address as the system's media widget may load it:
+/// https on one of the image hosts the app uses, no port or credentials.
+pub fn cover_source(raw: &str) -> Option<String> {
+    let url = url::Url::parse(raw).ok()?;
+    if url.scheme() != "https" || url.port().is_some() || !url.username().is_empty() || url.password().is_some() {
+        return None;
+    }
+    host_allowed(url.host_str()?).then(|| url.to_string())
+}
+
 /// Hosts that serve the artwork Beatra's data points to.
 pub fn host_allowed(host: &str) -> bool {
     const EXACT: &[&str] = &[
@@ -258,14 +268,10 @@ impl ImageCache {
     /// picture would not load. Here it comes through this cache, so only from
     /// the allowed hosts, and only a JPEG or PNG (the formats every platform's
     /// widget decodes) is handed over, from a file with the matching extension.
+    /// (see `cover_source`)
+    #[cfg_attr(target_os = "windows", allow(dead_code))]
     pub async fn now_playing_file(&self, raw: &str) -> Option<PathBuf> {
-        let url = url::Url::parse(raw).ok()?;
-        if url.scheme() != "https" || url.port().is_some() || !url.username().is_empty() || url.password().is_some() {
-            return None;
-        }
-        if !host_allowed(url.host_str()?) {
-            return None;
-        }
+        let url = url::Url::parse(&cover_source(raw)?).ok()?;
         let (bytes, mime) = self.get(&url).await?;
         let ext = match mime {
             "image/jpeg" => "jpg",
