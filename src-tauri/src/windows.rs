@@ -165,7 +165,7 @@ pub fn toggle_mini(app: &AppHandle) -> AppResult<()> {
 
     let on_top = app.state::<AppState>().settings.get().mini_on_top;
     let builder = WebviewWindowBuilder::new(app, "mini", WebviewUrl::App("mini.html".into()))
-        .title("Beatra Mini Player")
+        .title(mini_title(&load_tray_labels(app)))
         .inner_size(380.0, 112.0)
         .resizable(false)
         .maximizable(false)
@@ -388,6 +388,11 @@ fn song_line(title: &str, artist: Option<&str>) -> String {
     }
 }
 
+/// The mini player window's title (the taskbar, Alt+Tab), in the app's language.
+fn mini_title(labels: &HashMap<String, String>) -> String {
+    format!("Beatra — {}", tray_text(labels, "mini"))
+}
+
 fn tray_labels_file(app: &AppHandle) -> Option<std::path::PathBuf> {
     app.path().app_config_dir().ok().map(|d| d.join("tray-labels.json"))
 }
@@ -580,6 +585,9 @@ pub fn tray_labels(app: AppHandle, labels: HashMap<String, String>) -> AppResult
     };
     let Some(saved) = changed else { return Ok(()) };
     tray.refresh();
+    if let Some(mini) = app.get_webview_window("mini") {
+        let _ = mini.set_title(&mini_title(&saved));
+    }
     if let Some(path) = tray_labels_file(&app) {
         let bytes = serde_json::to_vec_pretty(&saved).map_err(|_| AppError::Internal)?;
         let tmp = path.with_extension("json.tmp");
