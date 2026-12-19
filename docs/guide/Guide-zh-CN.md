@@ -11,7 +11,7 @@ Beatra 是 [Beatra](https://beatra.app) 的桌面客户端。你的歌单、喜�
 支持的系统：
 
 - Windows 10 和 11
-- macOS 11（Big Sur）及更高版本
+- macOS 10.14.6（Mojave）及更高版本
 - Linux：Ubuntu 22.04、Debian 12、Fedora 36 及更高版本（只要有 WebKitGTK 4.1 即可）
 
 ![Beatra 主页](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)

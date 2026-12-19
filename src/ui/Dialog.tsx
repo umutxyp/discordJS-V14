@@ -8,8 +8,11 @@ import type { PlaylistSummary, Track } from "../lib/types"
 import { loadMyPlaylists } from "./ui"
 import { Switch, usePresence } from "./common"
 
-/** A centred sheet over a dimmed window. Escape or a click outside closes it. */
-export function Dialog({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: ReactNode }) {
+/**
+ * A centred sheet over a dimmed window. Escape or a click outside closes it.
+ * `className` is added to the sheet, for a sheet with a layout of its own.
+ */
+export function Dialog({ open, title, onClose, children, className }: { open: boolean; title: string; onClose: () => void; children: ReactNode; className?: string }) {
   const { mounted, shown } = usePresence(open, 220)
   const box = useRef<HTMLDivElement>(null)
   // The latest onClose, without re-running the effect below (it changes on
@@ -51,7 +54,7 @@ export function Dialog({ open, title, onClose, children }: { open: boolean; titl
   if (!mounted) return null
   return (
     <div className={`dialog-backdrop ${shown ? "open" : ""}`} onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={box} className="dialog" role="dialog" aria-modal="true" aria-label={title}>
+      <div ref={box} className={className ? `dialog ${className}` : "dialog"} role="dialog" aria-modal="true" aria-label={title}>
         <h2>{title}</h2>
         {children}
       </div>

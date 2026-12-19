@@ -11,7 +11,7 @@ Beatra — це застосунок для комп'ютера з вашою б
 Beatra працює на:
 
 - Windows 10 і 11
-- macOS 11 (Big Sur) і новіших
+- macOS 10.14.6 (Mojave) і новіших
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 і новіших (будь-який дистрибутив із WebKitGTK 4.1)
 
 ![Головний екран Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)

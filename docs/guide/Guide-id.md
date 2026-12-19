@@ -11,7 +11,7 @@ Bedanya dengan pemutar web: lagu yang Anda putar disimpan di komputer. Hasilnya 
 Beatra berjalan di:
 
 - Windows 10 dan 11
-- macOS 11 (Big Sur) atau yang lebih baru
+- macOS 10.14.6 (Mojave) atau yang lebih baru
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 atau yang lebih baru (distribusi apa pun yang memiliki WebKitGTK 4.1)
 
 ![Layar beranda Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)

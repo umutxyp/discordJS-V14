@@ -11,7 +11,7 @@ Den viktigste forskjellen fra nettspilleren: låtene du spiller, lagres på data
 Beatra kjører på:
 
 - Windows 10 og 11
-- macOS 11 (Big Sur) eller nyere
+- macOS 10.14.6 (Mojave) eller nyere
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 eller nyere (alt som har WebKitGTK 4.1)
 
 ![Startsiden i Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)

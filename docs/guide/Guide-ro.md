@@ -11,7 +11,7 @@ Diferența principală față de playerul web: melodiile pe care le asculți sun
 Beatra rulează pe:
 
 - Windows 10 și 11
-- macOS 11 (Big Sur) sau mai nou
+- macOS 10.14.6 (Mojave) sau mai nou
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 sau mai noi (orice distribuție cu WebKitGTK 4.1)
 
 ![Ecranul principal Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)

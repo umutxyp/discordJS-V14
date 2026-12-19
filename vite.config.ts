@@ -37,7 +37,12 @@ export default defineConfig({
   },
   envPrefix: ["VITE_", "TAURI_ENV_"],
   build: {
-    target: "es2022",
+    // The oldest web view Beatra supports: the WebKit of Safari 14 (macOS
+    // 10.14.6 and 10.15 with Safari updates, README "Supported systems").
+    // Newer syntax (class fields, private methods…) is rewritten for it, and
+    // the CSS is minified for it too; missing built-ins come from src/compat.ts.
+    // WebView2 (Windows) and WebKitGTK (Linux) are newer than this anyway.
+    target: ["es2020", "safari14"],
     sourcemap: false,
     chunkSizeWarningLimit: 2500,
     rollupOptions: {

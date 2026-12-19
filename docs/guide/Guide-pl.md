@@ -11,7 +11,7 @@ Najważniejsza różnica w porównaniu z odtwarzaczem w przeglądarce: utwory, k
 Beatra działa na:
 
 - Windows 10 i 11
-- macOS 11 (Big Sur) lub nowszym
+- macOS 10.14.6 (Mojave) lub nowszym
 - Linuksie: Ubuntu 22.04, Debian 12, Fedora 36 lub nowsze (każda dystrybucja z WebKitGTK 4.1)
 
 ![Ekran główny aplikacji Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)

@@ -71,8 +71,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # macOS: tauri.conf.json's minimumSystemVersion (10.14.6) is the Intel
+          # build's floor; the CLI also builds with it as MACOSX_DEPLOYMENT_TARGET.
+          # Apple silicon Macs start at macOS 11, which their build says.
           - platform: macos-latest
-            args: --target aarch64-apple-darwin
+            args: --target aarch64-apple-darwin --config '{"bundle":{"macOS":{"minimumSystemVersion":"11.0"}}}'
           - platform: macos-latest
             args: --target x86_64-apple-darwin
           - platform: windows-latest

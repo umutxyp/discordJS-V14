@@ -248,7 +248,7 @@ function DeleteAccountDialog({ open, onClose }: { open: boolean; onClose: () => 
   }
 
   return (
-    <Dialog open={open} title={d.modalTitle} onClose={phase === "deleting" ? () => {} : onClose}>
+    <Dialog open={open} title={d.modalTitle} className="delete-sheet" onClose={phase === "deleting" ? () => {} : onClose}>
       <div className="delete-dialog">
         <p className="dialog-text">{d.modalSubtitle}</p>
         {loadFailed ? (

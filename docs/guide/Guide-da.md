@@ -11,7 +11,7 @@ Den største forskel fra webafspilleren: de sange, du afspiller, gemmes på comp
 Beatra kører på:
 
 - Windows 10 og 11
-- macOS 11 (Big Sur) eller nyere
+- macOS 10.14.6 (Mojave) eller nyere
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 eller nyere (alt med WebKitGTK 4.1)
 
 ![Beatras startside](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)

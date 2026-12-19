@@ -11,7 +11,7 @@ Beatra คือแอปเดสก์ท็อปสำหรับคลั�
 Beatra ใช้งานได้บน:
 
 - Windows 10 และ 11
-- macOS 11 (Big Sur) ขึ้นไป
+- macOS 10.14.6 (Mojave) ขึ้นไป
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 ขึ้นไป (ระบบใดก็ได้ที่มี WebKitGTK 4.1)
 
 ![หน้าแรกของ Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)

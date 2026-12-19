@@ -11,7 +11,7 @@ Suurin ero verkkosoittimeen: kuuntelemasi kappaleet tallennetaan tietokoneelle. 
 Beatra toimii näillä:
 
 - Windows 10 ja 11
-- macOS 11 (Big Sur) tai uudempi
+- macOS 10.14.6 (Mojave) tai uudempi
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 tai uudempi (mikä tahansa, jossa on WebKitGTK 4.1)
 
 ![Beatran aloitusnäkymä](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)

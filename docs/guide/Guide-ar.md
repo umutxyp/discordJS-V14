@@ -13,7 +13,7 @@ Beatra هو تطبيق سطح المكتب لمكتبتك على [Beatra](https:
 يعمل Beatra على:
 
 - Windows 10 و11
-- macOS 11 (Big Sur) أو أحدث
+- macOS 10.14.6 (Mojave) أو أحدث
 - Linux: ‏Ubuntu 22.04 وDebian 12 وFedora 36 أو أحدث (أي نظام يتوفر فيه WebKitGTK 4.1)
 
 ![الشاشة الرئيسية في Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)

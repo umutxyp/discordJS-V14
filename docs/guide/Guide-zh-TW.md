@@ -11,7 +11,7 @@ Beatra 是 [Beatra](https://beatra.app) 的桌面版 App。你的播放清單、
 支援的系統：
 
 - Windows 10 與 11
-- macOS 11（Big Sur）或更新版本
+- macOS 10.14.6（Mojave）或更新版本
 - Linux：Ubuntu 22.04、Debian 12、Fedora 36 或更新版本（只要能用 WebKitGTK 4.1 即可）
 
 ![Beatra 首頁](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)

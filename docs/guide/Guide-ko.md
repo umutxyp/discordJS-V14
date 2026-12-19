@@ -11,7 +11,7 @@ Beatra는 [Beatra](https://beatra.app) 보관함을 컴퓨터에서 쓰기 위�
 지원 환경:
 
 - Windows 10, 11
-- macOS 11(Big Sur) 이상
+- macOS 10.14.6(Mojave) 이상
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 이상(WebKitGTK 4.1을 쓸 수 있는 배포판)
 
 ![Beatra 홈 화면](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)

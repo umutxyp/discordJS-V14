@@ -1,4 +1,15 @@
 fn main() {
+    // macOS: Core Audio is linked weakly. cpal refers to
+    // AudioHardwareDestroyProcessTap (macOS 14.2+, for recording what the
+    // system plays, which Beatra never does) from code every output stream
+    // carries. Linked normally, the missing function stopped Beatra from
+    // starting at all on macOS before 14.2 ("Symbol not found"). Weakly linked,
+    // it is simply absent there, and every function older systems have is
+    // found as before.
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
+        println!("cargo:rustc-link-arg=-Wl,-weak_framework,CoreAudio");
+    }
+
     // Every app command is listed here so that capabilities/*.json can grant
     // each window exactly the commands it needs and nothing else.
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(

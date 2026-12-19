@@ -11,7 +11,7 @@ Den stora skillnaden mot webbspelaren: låtar du spelar sparas på datorn. Det g
 Beatra fungerar på:
 
 - Windows 10 och 11
-- macOS 11 (Big Sur) eller senare
+- macOS 10.14.6 (Mojave) eller senare
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 eller senare (allt som har WebKitGTK 4.1)
 
 ![Beatras startsida](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)

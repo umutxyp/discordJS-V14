@@ -11,7 +11,7 @@ La differenza principale rispetto al player web: i brani che ascolti vengono con
 Beatra funziona su:
 
 - Windows 10 e 11
-- macOS 11 (Big Sur) o successivo
+- macOS 10.14.6 (Mojave) o successivo
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 o successivi (qualsiasi distribuzione con WebKitGTK 4.1)
 
 ![La schermata Home di Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)

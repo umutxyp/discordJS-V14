@@ -118,12 +118,16 @@ img {
   container-type: size;
 }
 .art-fallback svg {
+  /* 38% of the (square) frame where container units are missing (Safari before 16). */
+  width: 38%;
+  height: 38%;
   width: 38cqmin;
   height: 38cqmin;
   min-width: 10px;
   min-height: 10px;
 }
 .art-fallback b {
+  font-size: 22px; /* without container units (Safari before 16) */
   font-size: 46cqmin;
   font-weight: 600;
   line-height: 1;
@@ -629,6 +633,27 @@ html[dir="rtl"] .shelf-nav svg {
   object-fit: cover;
   display: block;
 }
+/* Square without aspect-ratio (Safari before 15): a full-width padding sets the
+   height, and the picture fills the frame. */
+@supports not (aspect-ratio: 1) {
+  .card .art::before {
+    content: "";
+    display: block;
+    padding-top: 100%;
+  }
+  .card .art > :not(.play-fab) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* Its usual size, 50vh square; in a column narrower than that it is cropped
+     to a taller frame instead. */
+  .now-view .big-art {
+    height: 50vh;
+  }
+}
 .card .art::after {
   content: "";
   position: absolute;
@@ -977,6 +1002,7 @@ html[data-platform="linux"] .player-bar {
 .play-btn.loading .spinner {
   width: 20px;
   height: 20px;
+  border-color: rgba(128, 128, 128, 0.3);
   border-color: color-mix(in srgb, currentColor 22%, transparent);
   border-top-color: currentColor;
 }
@@ -2047,6 +2073,22 @@ html[data-platform="windows"] .welcome {
 @container main (max-width: 480px) {
   .shelf { --cols: 2; }
 }
+/* The same for web views without container queries (Safari before 16): App.tsx
+   writes the column's width on it as data-cq. :where() keeps the weight of the
+   rules above. Kept in step with them. */
+:where(.main[data-cq~="min1250"]) .shelf { --cols: 6; }
+:where(.main[data-cq~="min1600"]) .shelf { --cols: 7; }
+:where(.main[data-cq~="min1950"]) .shelf { --cols: 8; }
+:where(.main[data-cq~="max900"]) .shelf { --cols: 4; }
+:where(.main[data-cq~="max900"]) .top-result { grid-template-columns: 1fr; }
+:where(.main[data-cq~="max680"]) .shelf { --cols: 3; }
+:where(.main[data-cq~="max680"]) .grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+:where(.main[data-cq~="max680"]) .track-row { grid-template-columns: 26px minmax(0, 1fr) 28px 28px; }
+:where(.main[data-cq~="max680"]) .track-row .t-dur { display: none; }
+:where(.main[data-cq~="max680"]) .collection-head { flex-direction: column; align-items: flex-start; }
+:where(.main[data-cq~="max680"]) .settings .setting { flex-wrap: wrap; }
+:where(.main[data-cq~="max680"]) .eq { gap: 2px; padding: 12px 8px; }
+:where(.main[data-cq~="max480"]) .shelf { --cols: 2; }
 
 /* Narrow window: the sidebar folds to icons. */
 @media (max-width: 920px) {
@@ -2069,6 +2111,9 @@ html[data-platform="windows"] .welcome {
   /* One column: the cover and title on top, the lyrics under them. */
   .now-view { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 18px; padding: 56px var(--pad) 24px; }
   .now-view .big-art { width: min(100%, 30vh); }
+  @supports not (aspect-ratio: 1) {
+    .now-view .big-art { height: 30vh; }
+  }
   .now-view .info { width: min(100%, 520px); margin-top: 14px; }
   .now-view .right .lyrics { padding-top: 24px; }
   .now-view .right .lyrics p { font-size: 22px; }
@@ -2614,7 +2659,8 @@ html[data-platform="windows"] .welcome {
 }
 
 /* ── Privacy & data: the account deletion dialog ─────────────────────────── */
-.dialog:has(.delete-dialog) {
+/* A class, not .dialog:has(.delete-dialog): :has() needs Safari 15.4. */
+.dialog.delete-sheet {
   width: min(560px, calc(100vw - 48px));
   max-height: calc(100vh - 64px);
   overflow-y: auto;
@@ -2716,8 +2762,12 @@ html[data-platform="windows"] .welcome {
 .track-row:focus-within .t-like,
 .track-row:focus-within .t-more,
 .card:focus-within .play-fab,
-.slider:focus-visible .knob,
 .slider:focus-within .knob {
+  opacity: 1;
+}
+/* On its own: a web view without :focus-visible (Safari before 15.4) drops the
+   whole rule a selector it does not know is in. */
+.slider:focus-visible .knob {
   opacity: 1;
 }
 .track-row:focus-within .t-num .n {

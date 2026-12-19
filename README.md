@@ -62,7 +62,7 @@ or pick a file from [Releases](https://github.com/umutxyp/beatra-player/releases
 | System | File |
 | --- | --- |
 | Windows 10 / 11 | `Beatra-<version>-Windows-x64-Setup.exe` (or the `.msi`) · `Beatra-<version>-Windows-arm64-Setup.exe` (ARM) |
-| macOS 11 or newer | `Beatra-<version>-macOS-arm64.dmg` (Apple silicon) · `Beatra-<version>-macOS-x64.dmg` (Intel) |
+| macOS 10.14.6 or newer (Apple silicon: 11 or newer) | `Beatra-<version>-macOS-arm64.dmg` (Apple silicon) · `Beatra-<version>-macOS-x64.dmg` (Intel) |
 | Linux (x86_64 and ARM64) | `Beatra-<version>-Linux-<arch>.AppImage` · `.deb` · `.rpm` (needs WebKitGTK 4.1: Ubuntu 22.04, Debian 12, Fedora 36 or newer) |
 
 Installers are not code-signed by Apple or Microsoft yet. On macOS, if the app
@@ -74,6 +74,26 @@ project's own key and checked before it is installed.
 
 The [user guide](docs/guide/README.md) explains sign-in,
 settings, the cache and troubleshooting in 30 languages.
+
+### Supported systems
+
+Beatra draws its window with the system's own web view (WebView2 on Windows,
+WebKit on macOS and Linux), so the oldest system it runs on is set by that web
+view as much as by the app.
+
+| System | Oldest supported | Why not older |
+| --- | --- | --- |
+| Windows (x64, ARM64) | Windows 10 version 1709 (Enterprise LTSC: 2015 or later), Windows Server 2016 | WebView2 and Rust support Windows 10 and newer only. Windows 7, 8 and 8.1 stopped at WebView2 109 (January 2023), which gets no security fixes any more, and Rust dropped them in 2024. |
+| macOS, Intel | macOS 10.14.6 Mojave, with Safari 14.1 or newer installed (Software Update) | The window uses the system's WebKit, which Safari updates. Safari 14.1 is the oldest whose WebKit lays the interface out correctly; macOS 10.13 cannot install it. |
+| macOS, Apple silicon | macOS 11 Big Sur (every Apple silicon Mac) | — |
+| Linux `.deb` | Ubuntu 22.04, Debian 12 or newer (and distributions based on them, such as Linux Mint 21) | Tauri 2 needs WebKitGTK 4.1, which older releases do not have. |
+| Linux `.rpm` | Fedora 36 or newer | The same. |
+| Linux AppImage | A distribution with glibc 2.35 or newer (Ubuntu 22.04's) and FUSE 2 (`libfuse2`) | It is built on Ubuntu 22.04 and runs where that system's libraries would. |
+
+Windows 10 versions before 1709 may work but are not supported by WebView2.
+Windows installs the WebView2 runtime by itself on almost every Windows 10
+computer; where it is missing, the installer downloads and installs it, which
+needs an internet connection once.
 
 ## Privacy
 

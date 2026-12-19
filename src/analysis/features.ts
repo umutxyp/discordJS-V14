@@ -1,6 +1,10 @@
 import { createStore } from "../lib/store"
 import { ipc } from "../lib/ipc"
 import type { AudioFeatures } from "./analyze"
+// Vite's worker import: a module worker while developing, and in the built app
+// a classic worker of one bundled file, which every web view can start (module
+// workers need Safari 15 or newer; older macOS web views refuse them).
+import AnalyzeWorker from "./analyze.worker.ts?worker"
 
 /**
  * Tempo/key per song: measured on this computer while the song plays, kept
@@ -46,7 +50,7 @@ export function featuresOf(videoId: string | null | undefined): AudioFeatures | 
 let worker: Worker | null = null
 function getWorker() {
   if (!worker) {
-    worker = new Worker(new URL("./analyze.worker.ts", import.meta.url), { type: "module" })
+    worker = new AnalyzeWorker()
     worker.onmessage = (e: MessageEvent<{ id: string; features?: AudioFeatures; error?: string }>) => {
       const { id, features } = e.data
       if (!features || !features.bpm) return

@@ -42,7 +42,7 @@
       "icons/icon.ico"
     ],
     "macOS": {
-      "minimumSystemVersion": "11.0",
+      "minimumSystemVersion": "10.14.6",
       "signingIdentity": "-",
       "dmg": {
         "background": "installer/dmg-background.png",

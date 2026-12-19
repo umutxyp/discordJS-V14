@@ -1,5 +1,7 @@
 // First: freezes Object.prototype in this page's top frame (see harden.ts).
 import "../harden"
+// Then: the built-ins older web views lack (see compat.ts).
+import "../compat"
 import { installDevLog } from "../lib/devlog"
 import { Innertube, Platform, UniversalCache } from "youtubei.js/web"
 import { listen } from "@tauri-apps/api/event"

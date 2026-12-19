@@ -11,7 +11,7 @@ Het belangrijkste verschil met de webspeler: nummers die je afspeelt, worden op 
 Beatra werkt op:
 
 - Windows 10 en 11
-- macOS 11 (Big Sur) of nieuwer
+- macOS 10.14.6 (Mojave) of nieuwer
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 of nieuwer (alles met WebKitGTK 4.1)
 
 ![Het startscherm van Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)

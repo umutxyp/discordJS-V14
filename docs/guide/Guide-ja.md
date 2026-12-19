@@ -11,7 +11,7 @@ Web プレーヤーとのいちばんの違いは、再生した曲がパソコ�
 対応環境:
 
 - Windows 10 / 11
-- macOS 11（Big Sur）以降
+- macOS 10.14.6（Mojave）以降
 - Linux: Ubuntu 22.04、Debian 12、Fedora 36 以降（WebKitGTK 4.1 が使える環境）
 
 ![Beatra のホーム画面](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)

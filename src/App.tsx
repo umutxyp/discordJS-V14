@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { useStore } from "./lib/store"
 import { useT } from "./lib/i18n"
 import { authStore, navStore, toastStore, goBack, goForward, navigate } from "./lib/app"
@@ -75,6 +75,8 @@ function Main() {
   const offline = useStore(authStore, (s) => s.offline)
   const route = nav.stack[nav.index]
   useShortcuts()
+  const mainRef = useRef<HTMLElement>(null)
+  useContainerWidthFallback(mainRef)
 
   let page
   switch (route.name) {
@@ -119,7 +121,7 @@ function Main() {
   return (
     <div className="shell">
       <Sidebar />
-      <main className="main">
+      <main className="main" ref={mainRef}>
         <AnnouncementBar />
         {offline && <div className="offline-banner">{t.offline}</div>}
         {/* A page that fails leaves the rest of the window (and the music) alone; another page starts afresh. */}
@@ -138,6 +140,39 @@ function Main() {
       <Toasts />
     </div>
   )
+}
+
+/**
+ * The content column adapts to its own width with container queries (app.css,
+ * "Responsive"). Web views without them (Safari before 16: macOS 10.14 to 12
+ * unless updated) get the same breakpoints from here: the column's width,
+ * written on it as data-cq, which app.css reads instead.
+ */
+const CONTAINER_STEPS: [token: string, matches: (width: number) => boolean][] = [
+  ["min1250", (w) => w >= 1250],
+  ["min1600", (w) => w >= 1600],
+  ["min1950", (w) => w >= 1950],
+  ["max900", (w) => w <= 900],
+  ["max680", (w) => w <= 680],
+  ["max480", (w) => w <= 480],
+]
+
+function useContainerWidthFallback(ref: { current: HTMLElement | null }) {
+  useEffect(() => {
+    const el = ref.current
+    if (!el || typeof CSS === "undefined" || CSS.supports("container-type: inline-size") || typeof ResizeObserver === "undefined") return
+    const update = () => {
+      // A container query measures the content box.
+      const style = getComputedStyle(el)
+      const width = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      const tokens = CONTAINER_STEPS.filter(([, matches]) => matches(width)).map(([token]) => token).join(" ")
+      if (el.dataset.cq !== tokens) el.dataset.cq = tokens
+    }
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    update()
+    return () => ro.disconnect()
+  }, [ref])
 }
 
 function Toasts() {

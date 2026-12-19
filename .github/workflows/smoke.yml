@@ -206,6 +206,16 @@ jobs:
             want=$([ "$arch" = x64 ] && echo x86_64 || echo arm64)
             lipo -archs "Beatra-$arch.app/Contents/MacOS/Beatra" | grep -qx "$want"
             /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "Beatra-$arch.app/Contents/Info.plist" | grep -qx "${TAG#v}"
+            # The oldest macOS each build is for (README, "Supported systems"),
+            # in the bundle and in the program.
+            min=$([ "$arch" = x64 ] && echo 10.14.6 || echo 11.0)
+            /usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "Beatra-$arch.app/Contents/Info.plist" | grep -qx "$min"
+            otool -l "Beatra-$arch.app/Contents/MacOS/Beatra" | grep -A3 -E 'LC_BUILD_VERSION|LC_VERSION_MIN_MACOSX' | grep -qE "(minos|version) $min$"
+            # Core Audio is linked weakly (src-tauri/build.rs): a function of a
+            # newer macOS linked normally stops the app before it starts on older ones.
+            if nm -um "Beatra-$arch.app/Contents/MacOS/Beatra" | grep '(from CoreAudio)' | grep -qv ' weak '; then
+              echo "macOS $arch: Core Audio is linked strongly"; exit 1
+            fi
             # The update archive carries the same, valid bundle.
             rm -rf upd && mkdir upd && tar -xzf dl/*-macOS-$arch.app.tar.gz -C upd
             codesign --verify --deep --strict "upd/Beatra.app"

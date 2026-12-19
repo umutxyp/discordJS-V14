@@ -13,7 +13,7 @@ Beatra آپ کی [Beatra](https://beatra.app) لائبریری کی ڈیسک ٹ�
 Beatra ان سسٹمز پر چلتی ہے:
 
 - Windows 10 اور 11
-- macOS 11 (Big Sur) یا اس سے نیا
+- macOS 10.14.6 (Mojave) یا اس سے نیا
 - Linux: Ubuntu 22.04، Debian 12، Fedora 36 یا اس سے نیا (کوئی بھی سسٹم جس میں WebKitGTK 4.1 موجود ہو)
 
 ![Beatra کی ہوم اسکرین](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)

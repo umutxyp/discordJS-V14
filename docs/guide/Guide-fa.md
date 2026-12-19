@@ -13,7 +13,7 @@ Beatra نسخهٔ دسکتاپ کتابخانهٔ شما در [Beatra](https://b
 Beatra روی این سیستم‌ها کار می‌کند:
 
 - Windows 10 و 11
-- macOS 11 (Big Sur) یا جدیدتر
+- macOS 10.14.6 (Mojave) یا جدیدتر
 - Linux: ‏Ubuntu 22.04، Debian 12، Fedora 36 یا جدیدتر (هر سیستمی که WebKitGTK 4.1 داشته باشد)
 
 ![صفحهٔ اصلی Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)

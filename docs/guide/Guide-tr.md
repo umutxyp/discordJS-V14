@@ -11,7 +11,7 @@ Web oynatıcıdan asıl farkı şu: çaldığın şarkılar bilgisayarında sakl
 Beatra şu sistemlerde çalışır:
 
 - Windows 10 ve 11
-- macOS 11 (Big Sur) veya daha yenisi
+- macOS 10.14.6 (Mojave) veya daha yenisi
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 veya daha yenisi (WebKitGTK 4.1 bulunan her dağıtım)
 
 ![Beatra ana ekranı](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)

@@ -11,7 +11,7 @@ Khác biệt chính so với trình phát trên web: bài hát bạn đã phát 
 Beatra chạy trên:
 
 - Windows 10 và 11
-- macOS 11 (Big Sur) trở lên
+- macOS 10.14.6 (Mojave) trở lên
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 trở lên (bất kỳ bản nào có WebKitGTK 4.1)
 
 ![Màn hình chính của Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)

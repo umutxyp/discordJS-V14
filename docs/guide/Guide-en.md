@@ -11,7 +11,7 @@ The main difference from the web player: songs you play are kept on your compute
 Beatra runs on:
 
 - Windows 10 and 11
-- macOS 11 (Big Sur) or newer
+- macOS 10.14.6 (Mojave) or newer
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 or newer (anything with WebKitGTK 4.1)
 
 ![The Beatra home screen](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)

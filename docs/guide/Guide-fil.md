@@ -11,7 +11,7 @@ Ang pangunahing pagkakaiba sa web player: naka-save sa computer mo ang mga kanta
 Gumagana ang Beatra sa:
 
 - Windows 10 at 11
-- macOS 11 (Big Sur) o mas bago
+- macOS 10.14.6 (Mojave) o mas bago
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 o mas bago (anumang may WebKitGTK 4.1)
 
 ![Ang home screen ng Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)

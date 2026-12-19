@@ -1,5 +1,7 @@
 // First: freezes Object.prototype in this page's top frame (see harden.ts).
 import "../harden"
+// Then: the built-ins older web views lack (see compat.ts).
+import "../compat"
 import { useEffect, useState } from "react"
 import { createRoot } from "react-dom/client"
 import { listen } from "@tauri-apps/api/event"

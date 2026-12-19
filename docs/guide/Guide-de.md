@@ -11,7 +11,7 @@ Der wichtigste Unterschied zum Webplayer: Songs, die du abspielst, werden auf de
 Beatra läuft auf:
 
 - Windows 10 und 11
-- macOS 11 (Big Sur) oder neuer
+- macOS 10.14.6 (Mojave) oder neuer
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 oder neuer (jede Distribution mit WebKitGTK 4.1)
 
 ![Der Startbildschirm von Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)
