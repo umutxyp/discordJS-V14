@@ -25,6 +25,12 @@ export function Sidebar() {
     void loadMyPlaylists()
   }, [])
 
+  // Keep this field in step with the Search page's own field.
+  const routeQ = route.name === "search" ? (route.q ?? "") : null
+  useEffect(() => {
+    if (routeQ !== null) setQ((cur) => (cur.trim() === routeQ ? cur : routeQ))
+  }, [routeQ])
+
   const item = (active: boolean, icon: ReactNode, label: string, onClick: () => void) => (
     <button className={`nav-item ${active ? "active" : ""}`} onClick={onClick} title={label}>
       {icon}
@@ -57,7 +63,7 @@ export function Sidebar() {
             setQ(e.target.value)
             navigate({ name: "search", q: e.target.value.trim() }, currentRoute().name === "search")
           }}
-          onFocus={() => currentRoute().name !== "search" && navigate({ name: "search", q: q.trim() })}
+          onClick={() => currentRoute().name !== "search" && navigate({ name: "search", q: q.trim() })}
         />
       </form>
       {item(route.name === "home", <Home size={18} />, t.home, () => navigate({ name: "home" }))}

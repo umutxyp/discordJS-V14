@@ -85,6 +85,7 @@ html[data-platform="linux"] .mini {
   gap: 8px;
 }
 .mini-title {
+  unicode-bidi: plaintext;
   font-weight: 650;
   font-size: 14px;
   white-space: nowrap;
@@ -92,6 +93,7 @@ html[data-platform="linux"] .mini {
   text-overflow: ellipsis;
 }
 .mini-artist {
+  unicode-bidi: plaintext;
   font-size: 12.5px;
   color: rgba(255, 255, 255, 0.65);
   white-space: nowrap;
@@ -102,6 +104,8 @@ html[data-platform="linux"] .mini {
   display: flex;
   align-items: center;
   gap: 4px;
+  /* Previous, play and next keep their order in right-to-left languages too. */
+  direction: ltr;
 }
 .mini-controls button {
   width: 30px;
@@ -139,6 +143,7 @@ html[data-platform="linux"] .mini {
   margin-left: auto;
 }
 .mini-progress {
+  direction: ltr;
   position: absolute !important;
   left: 0;
   right: 0;

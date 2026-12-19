@@ -37,15 +37,17 @@ export function Dialog({ open, title, onClose, children }: { open: boolean; titl
       }
     }
     window.addEventListener("keydown", onKey)
-    // Focus the first field (or the main button) once, when it opens.
-    const first = box.current?.querySelector<HTMLElement>("input, textarea, button.primary")
-    first?.focus()
     return () => {
       window.removeEventListener("keydown", onKey)
       // Give the focus back to what had it.
       before?.focus?.()
     }
   }, [open])
+  // Focus the first field (or the main button) once the sheet is in the page:
+  // on the render that sets `open`, it is not mounted yet.
+  useEffect(() => {
+    if (open && mounted) box.current?.querySelector<HTMLElement>("input, textarea, button.primary")?.focus()
+  }, [open, mounted])
   if (!mounted) return null
   return (
     <div className={`dialog-backdrop ${shown ? "open" : ""}`} onPointerDown={(e) => e.target === e.currentTarget && onClose()}>

@@ -88,7 +88,7 @@ function QueueRow({ track, now, onClick, onRemove }: { track: Track; now?: boole
       }} onContextMenu={(e) => openTrackMenu(e, track, `q:${trackKey(track)}`)}>
       <Art src={track.artwork} />
       <div style={{ minWidth: 0 }}>
-        <div className="t-title" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontWeight: 560 }}>
+        <div className="t-title" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
           {track.title}
         </div>
         <div style={{ color: "var(--text-2)", fontSize: 12.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
