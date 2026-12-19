@@ -106,7 +106,7 @@ const settings = {
   eqEnabled: false,
   eqPreset: "flat",
   eqBands: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  volume: 0.8,
+  volume: 1,
   cacheLimitMb: 2048,
   miniOnTop: true,
   autoUpdate: true,

@@ -22,7 +22,7 @@ export class RemoteDeck {
   private seq = 0
   private timer = 0
   private wantPlaying = false
-  private volume = 0.8
+  private volume = 1
   private ended = false
 
   on(listener: Listener) {

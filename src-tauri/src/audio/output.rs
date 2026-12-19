@@ -58,7 +58,7 @@ impl OutShared {
         Self {
             playing: AtomicBool::new(false),
             fade_frames: AtomicU32::new(((rate as f64 * PAUSE_FADE_SEC) as u32).max(1)),
-            volume: AtomicU32::new(0.64f32.to_bits()),
+            volume: AtomicU32::new(1.0f32.to_bits()),
             discard_until: AtomicU64::new(0),
             popped: AtomicU64::new(0),
             expect: AtomicBool::new(false),

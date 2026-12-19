@@ -27,6 +27,9 @@ pub struct Settings {
     pub eq_preset: String,
     /// Gain in dB for 32, 64, 125, 250, 500, 1k, 2k, 4k, 8k, 16k Hz.
     pub eq_bands: [f32; 10],
+    /// Perceived volume 0..1 (squared on the way out). Full by default: with
+    /// loudness correction on, songs then play at the streaming reference level
+    /// and the system volume does the rest; the limiter keeps peaks under -1 dBFS.
     pub volume: f32,
     /// Upper bound for the offline cache.
     pub cache_limit_mb: u64,
@@ -43,8 +46,13 @@ pub struct Settings {
 }
 
 /// The current settings_version: 1 made 5 s of crossfade the default, 2
-/// turned Show on Discord on.
-const SETTINGS_VERSION: u32 = 2;
+/// turned Show on Discord on, 3 made full volume the default.
+const SETTINGS_VERSION: u32 = 3;
+
+/// The volume of new installs.
+const DEFAULT_VOLUME: f32 = 1.0;
+/// The volume every file had until 0.3.5, unless the listener moved the slider.
+const OLD_DEFAULT_VOLUME: f32 = 0.8;
 
 impl Default for Settings {
     fn default() -> Self {
@@ -60,7 +68,7 @@ impl Default for Settings {
             eq_enabled: false,
             eq_preset: "flat".into(),
             eq_bands: [0.0; 10],
-            volume: 0.8,
+            volume: DEFAULT_VOLUME,
             cache_limit_mb: 2048,
             mini_on_top: true,
             auto_update: true,
@@ -89,6 +97,15 @@ impl Settings {
             self.discord_presence = true;
             self.settings_version = 2;
         }
+        // The volume was 80 % by default until 0.3.5 (about 4 dB under the
+        // reference level). A file still at exactly that, the slider never
+        // moved, gets the new default once; any other volume is the listener's.
+        if self.settings_version < 3 {
+            if self.volume == OLD_DEFAULT_VOLUME {
+                self.volume = DEFAULT_VOLUME;
+            }
+            self.settings_version = 3;
+        }
         // The 30 languages of the Beatra website and bot (src/lib/i18n.ts).
         let languages = [
             "auto", "en", "tr", "de", "fr", "es", "it", "pt", "ru", "uk", "pl", "nl", "sv", "no", "da", "fi", "ro", "ja", "ko", "zh-CN",
@@ -104,7 +121,7 @@ impl Settings {
         if self.eq_preset.len() > 32 || !self.eq_preset.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
             self.eq_preset = "custom".into();
         }
-        self.volume = if self.volume.is_finite() { self.volume.clamp(0.0, 1.0) } else { 0.8 };
+        self.volume = if self.volume.is_finite() { self.volume.clamp(0.0, 1.0) } else { DEFAULT_VOLUME };
         self.cache_limit_mb = self.cache_limit_mb.clamp(256, 51_200);
         self
     }
@@ -195,7 +212,7 @@ pub fn settings_set(app: AppHandle, state: State<'_, AppState>, patch: Value) ->
 
 #[cfg(test)]
 mod crossfade_default {
-    use super::Settings;
+    use super::{Settings, SETTINGS_VERSION};
 
     #[test]
     fn new_and_old_files_get_five_seconds_once() {
@@ -203,7 +220,7 @@ mod crossfade_default {
         // A file of 0.1.0-0.1.2: crossfade 0, no version.
         let old: Settings = serde_json::from_str(r#"{"crossfadeSec":0,"volume":0.5}"#).unwrap();
         let old = old.sanitized();
-        assert_eq!((old.crossfade_sec, old.settings_version), (5, 2));
+        assert_eq!((old.crossfade_sec, old.settings_version), (5, SETTINGS_VERSION));
         // Turned off again afterwards: stays off.
         let off: Settings = serde_json::from_str(r#"{"crossfadeSec":0,"settingsVersion":1}"#).unwrap();
         assert_eq!(off.sanitized().crossfade_sec, 0);
@@ -221,9 +238,37 @@ mod crossfade_default {
         // Off as 0.3.0 left it: on, once.
         let v030: Settings = serde_json::from_str(r#"{"discordPresence":false,"settingsVersion":1}"#).unwrap();
         let v030 = v030.sanitized();
-        assert_eq!((v030.discord_presence, v030.settings_version), (true, 2));
+        assert_eq!((v030.discord_presence, v030.settings_version), (true, SETTINGS_VERSION));
         // Turned off since: stays off.
         let off: Settings = serde_json::from_str(r#"{"discordPresence":false,"settingsVersion":2}"#).unwrap();
         assert!(!off.sanitized().discord_presence);
+    }
+
+    #[test]
+    fn volume_is_full_unless_moved() {
+        // New installs, and files that never had a volume.
+        assert_eq!(Settings::default().sanitized().volume, 1.0);
+        let none: Settings = serde_json::from_str(r#"{"settingsVersion":2}"#).unwrap();
+        assert_eq!(none.sanitized().volume, 1.0);
+        // The old default, the slider never moved (0.3.5 and before, and 0.1.x files): full, once.
+        for file in [r#"{"volume":0.8,"settingsVersion":2}"#, r#"{"volume":0.8,"settingsVersion":1}"#, r#"{"volume":0.8}"#] {
+            let old: Settings = serde_json::from_str(file).unwrap();
+            let old = old.sanitized();
+            assert_eq!((old.volume, old.settings_version), (1.0, SETTINGS_VERSION), "{file}");
+        }
+        // The file as 0.3.5 wrote it, round-tripped through JSON: same result.
+        let written = serde_json::to_string(&Settings { volume: 0.8, settings_version: 2, ..Settings::default() }).unwrap();
+        assert_eq!(serde_json::from_str::<Settings>(&written).unwrap().sanitized().volume, 1.0);
+        // A volume the listener chose is kept.
+        for v in [0.0, 0.35, 0.79, 0.81, 0.5] {
+            let own: Settings = serde_json::from_str(&format!(r#"{{"volume":{v},"settingsVersion":2}}"#)).unwrap();
+            assert_eq!(own.sanitized().volume, v);
+        }
+        // 80 % chosen after the update stays 80 %.
+        let later: Settings = serde_json::from_str(r#"{"volume":0.8,"settingsVersion":3}"#).unwrap();
+        assert_eq!(later.sanitized().volume, 0.8);
+        // A broken value falls back to the default.
+        let broken = Settings { volume: f32::NAN, ..Settings::default() };
+        assert_eq!(broken.sanitized().volume, 1.0);
     }
 }

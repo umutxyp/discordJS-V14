@@ -53,7 +53,7 @@ export const playerStore = createStore<PlayerState>({
   shuffle: false,
   repeat: "off",
   radio: true,
-  volume: 0.8,
+  volume: 1,
   muted: false,
   downloaded: 0,
   liked: {},

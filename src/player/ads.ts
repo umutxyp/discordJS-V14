@@ -122,7 +122,7 @@ function listen(url: string, duration: number): Promise<boolean> {
     const el = new Audio()
     audio = el
     el.preload = "auto"
-    const vol = Math.max(0.3, settingsStore.get()?.volume ?? 0.8)
+    const vol = Math.max(0.3, settingsStore.get()?.volume ?? 1)
     el.volume = vol * vol
     let finished = false
     const finish = (heard: boolean) => {

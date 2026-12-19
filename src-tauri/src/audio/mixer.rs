@@ -264,7 +264,7 @@ impl Mixer {
             active: 0,
             eq: Equalizer::new(rate),
             limiter: Limiter::new(rate),
-            volume: 0.8,
+            volume: 1.0,
             track_gain: 1.0,
             paused: true,
             fade_until: None,

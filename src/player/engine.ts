@@ -47,7 +47,7 @@ export class AudioEngine implements PlaybackEngine {
   private tap: { node: ScriptProcessorNode; mute: GainNode } | null = null
   private captureListener: ((msg: CaptureMessage) => void) | null = null
   private listeners = new Set<Listener>()
-  private volume = 0.8
+  private volume = 1
   private eqBands = EQ_PRESETS.flat
   private eqEnabled = false
   /** The loudness correction for what's on the active deck (linear). */
