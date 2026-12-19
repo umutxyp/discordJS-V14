@@ -1420,13 +1420,14 @@ html[data-platform="linux"] .player-bar {
 }
 /*
  * Closing Now Playing: a round button that stands out on any cover's colours,
- * at the top corner on the side away from the window's own close button
- * (Windows, Linux) and just after the traffic lights (macOS).
+ * in the top right corner (the left belongs to the cover and the title). On
+ * macOS it lines up with the traffic lights; on Windows and Linux it sits just
+ * under the window's own buttons, which hold the very corner.
  */
 .now-view > .close-now {
   position: absolute;
   top: 8px;
-  left: 16px;
+  right: 16px;
   z-index: 2;
   display: grid;
   place-items: center;
@@ -1444,10 +1445,19 @@ html[data-platform="linux"] .player-bar {
 .now-view > .close-now:active {
   background: rgba(255, 255, 255, 0.1);
 }
-html[data-platform="macos"] .now-view > .close-now {
-  left: 88px;
+/* Under the 32 px caption buttons (Windows) and GNOME's buttons (Linux). */
+html[data-platform="windows"] .now-view > .close-now {
+  top: 42px;
 }
+html[data-platform="linux"] .now-view > .close-now {
+  top: 46px;
+}
+/* Right to left: the mirror image (on macOS the traffic lights stay on the left). */
 html[dir="rtl"] .now-view > .close-now {
+  right: auto;
+  left: 16px;
+}
+html[data-platform="macos"][dir="rtl"] .now-view > .close-now {
   left: auto;
   right: 16px;
 }
