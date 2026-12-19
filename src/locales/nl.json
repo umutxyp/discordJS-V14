@@ -86,7 +86,7 @@
   "lyricsTimingReset": "Timing herstellen",
   "lyricsOffsetValue": "{sec} s",
   "integrations": "Integraties",
-  "listenbrainzHint": "Houd alles wat je luistert bij op ListenBrainz, de open luistergeschiedenis voor muziek.",
+  "listenbrainzHint": "Houd alles waar je naar luistert bij op ListenBrainz, de open luistergeschiedenis voor muziek.",
   "listenbrainzToken": "Gebruikerstoken",
   "listenbrainzTokenHint": "Kopieer hem van je ListenBrainz-instellingenpagina. Beatra bewaart hem in de sleutelhanger van je systeem.",
   "listenbrainzGetToken": "Mijn token ophalen",
@@ -98,8 +98,8 @@
   "listenbrainzDisconnectTitle": "ListenBrainz ontkoppelen?",
   "listenbrainzDisconnectText": "Beatra vergeet je token en stuurt je geluisterde nummers niet meer door. Nummers die nog niet zijn verstuurd, worden verwijderd.",
   "listenbrainzSend": "Mijn geluisterde nummers versturen",
-  "listenbrainzSendHint": "Een nummer telt zodra je de helft ervan of vier minuten hebt geluisterd.",
-  "listenbrainzPending": "Wacht op versturen: {count}",
+  "listenbrainzSendHint": "Een nummer telt zodra je de helft ervan of vier minuten hebt beluisterd.",
+  "listenbrainzPending": "Nog te versturen: {count}",
   "listenbrainzNotToken": "Dat lijkt geen ListenBrainz-gebruikerstoken.",
   "listenbrainzBadToken": "ListenBrainz heeft deze token niet geaccepteerd. Controleer hem en probeer het opnieuw.",
   "listenbrainzOffline": "ListenBrainz is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.",
@@ -170,12 +170,12 @@
   "importHelpAppleTitle": "Apple Music en iTunes",
   "importHelpApple": "Selecteer een afspeellijst en kies Archief > Bibliotheek > Exporteer afspeellijst. Bewaar hem als XML of als platte tekst en kies dat bestand hier.",
   "importHelpYouTubeTitle": "YouTube en YouTube Music",
-  "importHelpYouTube": "Open de afspeellijst, kies Delen > Link kopiëren en plak de link hierboven. De afspeellijst moet openbaar of verborgen zijn.",
+  "importHelpYouTube": "Open de afspeellijst, kies Delen > Link kopiëren en plak de link hierboven. De afspeellijst moet openbaar of niet vermeld zijn.",
   "importHelpOtherTitle": "Andere apps",
   "importHelpOther": "De meeste apps kunnen een afspeellijst opslaan als M3U of CSV. Een tekstbestand met ‘Artiest - Titel’ op elke regel werkt ook.",
   "importLinkInvalid": "Dat is geen link naar een YouTube-afspeellijst.",
   "importServiceLink": "Hier kunnen alleen YouTube-links worden gelezen. Exporteer een afspeellijst uit een andere app naar een bestand; hieronder lees je hoe.",
-  "importPrivate": "Deze afspeellijst is privé. Maak hem openbaar of verborgen op YouTube en probeer het opnieuw.",
+  "importPrivate": "Deze afspeellijst is privé. Maak hem openbaar of niet vermeld op YouTube en probeer het opnieuw.",
   "importNotFound": "Deze afspeellijst is niet gevonden. Misschien is hij verwijderd.",
   "importNetwork": "Kan YouTube niet bereiken. Controleer je verbinding en probeer het opnieuw.",
   "importBusy": "YouTube is nu overbelast. Probeer het over een minuut opnieuw.",
@@ -261,10 +261,10 @@
   "refresh": "Vernieuwen",
   "rename": "Naam wijzigen",
   "yourPlaylists": "Jouw afspeellijsten",
-  "like": "Leuk",
-  "liked": "Vind je leuk",
+  "like": "Liken",
+  "liked": "Geliket",
   "notForMe": "Niets voor mij",
-  "more": "Meer",
+  "more": "Meer opties",
   "volume": "Volume",
   "mute": "Dempen",
   "searchPlaceholder": "Nummers, artiesten, een stemming…",
@@ -289,7 +289,7 @@
   "filterLibrary": "In je bibliotheek",
   "searchFilters": "Resultaten filteren",
   "browseAll": "Alles verkennen",
-  "libraryNoMatch": "Niets in je bibliotheek komt overeen met “{query}”.",
+  "libraryNoMatch": "Niets in je bibliotheek komt overeen met ‘{query}’.",
   "moods": {
     "chill": "Chill",
     "focus": "Focus",
@@ -353,16 +353,16 @@
   "whatsNewNotes": "Volledige releasenotes",
   "whatsNewDone": "Doorgaan",
   "news": {
-    "nowPlayingTitle": "Een soepeler Speelt nu-scherm",
-    "nowPlayingText": "Een duidelijke sluitknop, en als je er een artiest opent, ga je daar meteen heen. Terug sluit het scherm eerst.",
+    "importTitle": "Neem je afspeellijsten mee",
+    "importText": "Importeer afspeellijsten uit Spotify, YouTube, YouTube Music, Apple Music of een bestand. Controleer de nummers en sla ze in één keer op.",
+    "localTitle": "Je eigen muziekbestanden",
+    "localText": "Voeg je muziekmappen toe en speel MP3, FLAC, AAC en meer gewoon hier af, per nummer, album of artiest. Ze verlaten je computer nooit.",
+    "lookTitle": "Licht, donker of jouw kleur",
+    "lookText": "Kies een licht of donker thema of volg je computer, met een eigen accentkleur of een kleur uit de hoes van het nummer dat speelt.",
     "queueTitle": "Je wachtrij en afspeellijsten, in jouw volgorde",
     "queueText": "De wachtrij toont wat jij hebt toegevoegd en wat de radio heeft gekozen. Sleep nummers om de volgorde te wijzigen, en sorteer of filter elke afspeellijst.",
-    "shareTitle": "Delen en luisteren zoals jij wilt",
-    "shareText": "Kopieer een link naar een nummer of afspeellijst om te delen, en kies op welke speakers of koptelefoon Beatra speelt.",
-    "shortcutsTitle": "Sneltoetsen",
-    "shortcutsText": "Liken, shuffle, herhalen en meer met één toets. Druk op {keys} om ze allemaal te zien.",
-    "windowTitle": "Thuis op Windows en Linux",
-    "windowText": "Vensterknoppen die eruitzien en werken zoals die van het systeem zelf."
+    "moreTitle": "En nog veel meer",
+    "moreText": "ListenBrainz, een ‘Speelt nu’-bestand voor OBS, songteksten die je kunt aanklikken en bijstellen, keuze uit speakers, een aftelling op de slaaptimer en sneltoetsen (druk op {keys})."
   },
   "welcomeExisting": "Gebruik je de Beatra-bot of webplayer al? Je afspeellijsten staan klaar.",
   "offline": "Je bent offline. Nummers die je eerder hebt afgespeeld, blijven gewoon spelen.",
@@ -440,7 +440,7 @@
   "forward": "Vooruit",
   "minimize": "Minimaliseren",
   "trayIdle": "Er speelt niets",
-  "trayUnlike": "Verwijderen uit Vind je leuk",
+  "trayUnlike": "Verwijderen uit Gelikete nummers",
   "outputDevice": "Uitvoerapparaat",
   "outputDeviceHint": "Waar Beatra afspeelt. Bij wisselen speelt het nummer gewoon door.",
   "systemDefault": "Systeemstandaard",
@@ -458,7 +458,7 @@
   "shortcutsTakenHint": "Sommige toetsen worden al gebruikt door een andere app of het systeem.",
   "deepLinkSongMissing": "Dit nummer kon hier niet worden geopend. Zoek ernaar om het af te spelen.",
   "maximize": "Maximaliseren",
-  "restoreWindow": "Vorig formaat",
+  "restoreWindow": "Vorige grootte",
   "close": "Sluiten",
   "learnMore": "Meer info",
   "expand": "Beatra openen",
@@ -572,39 +572,39 @@
   "privacyKeys": {
     "profilePublic": {
       "label": "Openbaar profiel",
-      "hint": "Sta anderen toe uw profiel te bekijken"
+      "hint": "Sta anderen toe je profiel te bekijken"
     },
     "showLeaderboardPresence": {
       "label": "Tonen in ranglijsten",
-      "hint": "Verschijn in openbare ranglijsten en rankings"
+      "hint": "Verschijn in openbare ranglijsten"
     },
     "showListeningHistory": {
       "label": "Luistergeschiedenis delen",
-      "hint": "Toon wat u momenteel luistert"
+      "hint": "Toon waar je nu naar luistert"
     },
     "showServers": {
       "label": "Servers weergeven",
-      "hint": "Toon de servers waarvan u lid bent"
+      "hint": "Toon de servers waarvan je lid bent"
     },
     "showHabits": {
       "label": "Muziekgewoontes delen",
-      "hint": "Toon uw muziekvoorkeuren en gewoontes"
+      "hint": "Toon je muziekvoorkeuren en -gewoontes"
     },
     "showTopTracks": {
-      "label": "Top nummers weergeven",
-      "hint": "Toon uw meest gespeelde nummers"
+      "label": "Topnummers weergeven",
+      "hint": "Toon je meest gespeelde nummers"
     },
     "showTopArtists": {
-      "label": "Top artiesten weergeven",
-      "hint": "Toon uw meest beluisterde artiesten"
+      "label": "Topartiesten weergeven",
+      "hint": "Toon je meest beluisterde artiesten"
     },
     "showRecommendations": {
       "label": "Aanbevelingen delen",
-      "hint": "Sta anderen toe uw aanbevelingen te zien"
+      "hint": "Sta anderen toe je aanbevelingen te zien"
     },
     "showSummaryPresence": {
       "label": "Samenvatting weergeven",
-      "hint": "Toon uw jaarlijkse muziekoverzicht"
+      "hint": "Toon je jaarlijkse muziekoverzicht"
     },
     "notifyOnChange": {
       "label": "Melden bij wijzigingen",
@@ -617,30 +617,30 @@
   },
   "accountDelete": {
     "title": "Account verwijderen",
-    "subtitle": "Verwijder uw Beatra-account en alles wat wij over u bewaren permanent.",
+    "subtitle": "Verwijder je Beatra-account en alles wat we over je bewaren voorgoed.",
     "openButton": "Mijn account verwijderen",
-    "modalTitle": "Uw Beatra-account verwijderen?",
+    "modalTitle": "Je Beatra-account verwijderen?",
     "modalSubtitle": "Lees dit zorgvuldig. Verwijderen gebeurt direct en kan niet ongedaan worden gemaakt.",
     "keep": "Account behouden",
     "confirmButton": "Mijn account permanent verwijderen",
     "deleting": "Bezig met verwijderen…",
-    "loadError": "We konden uw account niet controleren. Probeer het opnieuw.",
-    "deleteError": "Er ging iets mis bij het verwijderen van uw account. Probeer het opnieuw.",
-    "blockedIntro": "U heeft nog een abonnement dat kan worden verlengd. Zeg het eerst op, zodat u na het verwijderen van uw account niets meer betaalt, en kom daarna hier terug.",
-    "blockerPersonal": "Uw persoonlijke Premium-abonnement",
+    "loadError": "We konden je account niet controleren. Probeer het opnieuw.",
+    "deleteError": "Er ging iets mis bij het verwijderen van je account. Probeer het opnieuw.",
+    "blockedIntro": "Je hebt nog een abonnement dat kan worden verlengd. Zeg het eerst op, zodat je na het verwijderen van je account niets meer betaalt, en kom daarna hier terug.",
+    "blockerPersonal": "Je persoonlijke Premium-abonnement",
     "blockerGuild": "Server-Premium voor {name}",
-    "blockerCustomBot": "Uw Custom Bot-abonnement",
-    "blockerPaypal": "Gefactureerd via PayPal. U kunt het opzeggen op de pagina voor abonnementsbeheer.",
+    "blockerCustomBot": "Je Custom Bot-abonnement",
+    "blockerPaypal": "Gefactureerd via PayPal. Je kunt het opzeggen op de pagina voor abonnementsbeheer.",
     "blockerDiscord": "Gefactureerd via Discord. Zeg het op in de abonnementsinstellingen van Discord.",
     "deletedTitle": "Wat wordt verwijderd",
-    "itemListening": "Uw luistergeschiedenis van alle servers en de webplayer, samen met uw statistieken, ranglijsten en badges",
-    "itemProfile": "Uw profiel, profielweergaven en opgeslagen Discord-profielgegevens",
-    "itemPlaylists": "Uw playlists en overzichten, plus uw likes en opgeslagen items bij playlists van anderen",
-    "itemSettings": "Uw privacy-, taal- en andere voorkeuren",
-    "itemEmails": "Uw e-mailadressen, enquêteantwoorden en e-mailgeschiedenis",
-    "itemSessions": "Uw sessies op alle apparaten — u wordt direct uitgelogd",
+    "itemListening": "Je luistergeschiedenis van alle servers en de webplayer, samen met je statistieken, ranglijsten en badges",
+    "itemProfile": "Je profiel, profielweergaven en opgeslagen Discord-profielgegevens",
+    "itemPlaylists": "Je afspeellijsten en overzichten, plus afspeellijsten van anderen die je hebt geliket of opgeslagen",
+    "itemSettings": "Je privacy-, taal- en andere voorkeuren",
+    "itemEmails": "Je e-mailadressen, enquêteantwoorden en e-mailgeschiedenis",
+    "itemSessions": "Je sessies op alle apparaten — je wordt direct uitgelogd",
     "retainedTitle": "Wat we bewaren:",
-    "retainedBody": "facturen en betalingsgegevens, omdat de belastingwetgeving dat vereist. Ze worden nergens anders voor gebruikt en u ontvangt geen marketingmails van ons.",
+    "retainedBody": "facturen en betalingsgegevens, omdat de belastingwetgeving dat vereist. Ze worden nergens anders voor gebruikt en je ontvangt geen marketingmails van ons.",
     "confirm": {
       "permanent": "Ik begrijp dat mijn account en gegevens permanent worden verwijderd en niet kunnen worden hersteld.",
       "voluntary": "Ik verwijder mijn account uit eigen beweging; Beatra heeft mij dit niet gevraagd of opgelegd.",
@@ -684,7 +684,7 @@
   "devLogsClear": "Wissen",
   "devLogsCopied": "Logboek gekopieerd",
   "repairTitle": "Beatra herstellen",
-  "repairHint": "Sluit vastgelopen kopieën van Beatra, zet vensterposities terug en leegt de weergavecache, en start daarna opnieuw. Je account, instellingen, bibliotheek en opgeslagen nummers blijven.",
+  "repairHint": "Sluit vastgelopen Beatra-processen, zet vensterposities terug, leegt de weergavecache en start daarna opnieuw. Je account, instellingen, bibliotheek en opgeslagen nummers blijven bewaard.",
   "repairButton": "Herstellen en opnieuw starten",
   "sleepTimer": "Slaaptimer",
   "sleepOff": "Uit",
@@ -694,12 +694,12 @@
   "sleepStopsAtEnd": "Stopt aan het einde van dit nummer",
   "recentSearches": "Recente zoekopdrachten",
   "clearRecentSearches": "Wissen",
-  "removeRecentSearch": "“{query}” verwijderen uit recente zoekopdrachten",
+  "removeRecentSearch": "‘{query}’ verwijderen uit recente zoekopdrachten",
   "youtubeLink": "YouTube-link",
   "playThis": "Afspelen",
   "discordPresence": "Tonen op Discord",
   "discordPresenceHint": "Toont het nummer waar je naar luistert op je Discord-profiel.",
-  "discordListen": "Luister dit nummer op Beatra",
+  "discordListen": "Beluister dit nummer op Beatra",
   "discordGet": "Luister ook muziek met Beatra",
   "discordConnected": "Verbonden met Discord.",
   "discordNotRunning": "Discord is niet geopend. Beatra maakt verbinding zodra het start."

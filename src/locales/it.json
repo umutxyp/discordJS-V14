@@ -91,7 +91,7 @@
   "listenbrainzTokenHint": "Copialo dalla pagina delle impostazioni di ListenBrainz. Beatra lo conserva nel portachiavi del sistema.",
   "listenbrainzGetToken": "Ottieni il mio token",
   "listenbrainzConnect": "Collega",
-  "listenbrainzChecking": "Verifica…",
+  "listenbrainzChecking": "Verifica in corso…",
   "listenbrainzConnectedAs": "Collegato come {user}",
   "listenbrainzConnected": "Collegato",
   "listenbrainzDisconnect": "Scollega",
@@ -353,16 +353,16 @@
   "whatsNewNotes": "Note di rilascio complete",
   "whatsNewDone": "Continua",
   "news": {
-    "nowPlayingTitle": "Una schermata In riproduzione più fluida",
-    "nowPlayingText": "Un pulsante di chiusura ben visibile, e se apri un artista da lì ci vai direttamente. Indietro la chiude per prima.",
+    "importTitle": "Porta con te le tue playlist",
+    "importText": "Importa playlist da Spotify, YouTube, YouTube Music, Apple Music o da un file. Controlla i brani, poi salvali tutti in una volta.",
+    "localTitle": "I tuoi file musicali",
+    "localText": "Aggiungi le tue cartelle di musica e ascolta MP3, FLAC, AAC e altro direttamente qui, per brano, album o artista. I file non lasciano mai il tuo computer.",
+    "lookTitle": "Chiaro, scuro o del tuo colore",
+    "lookText": "Scegli un tema chiaro o scuro, oppure segui il computer, con un colore di evidenziazione tutto tuo o preso dalla copertina del brano in riproduzione.",
     "queueTitle": "La tua coda e le tue playlist, nel tuo ordine",
     "queueText": "La coda mostra cosa hai aggiunto tu e cosa ha scelto la radio. Trascina i brani per riordinarli, e ordina o filtra qualsiasi playlist.",
-    "shareTitle": "Condividi e ascolta a modo tuo",
-    "shareText": "Copia il link di un brano o di una playlist per condividerlo, e scegli su quali altoparlanti o cuffie suona Beatra.",
-    "shortcutsTitle": "Scorciatoie da tastiera",
-    "shortcutsText": "Mi piace, casuale, ripeti e altro con un solo tasto. Premi {keys} per vederle tutte.",
-    "windowTitle": "Di casa su Windows e Linux",
-    "windowText": "Pulsanti della finestra che hanno l'aspetto e il comportamento di quelli del sistema."
+    "moreTitle": "E molto altro",
+    "moreText": "ListenBrainz, un file «In riproduzione» per OBS, testi cliccabili con sincronia regolabile, scelta degli altoparlanti, conto alla rovescia del timer di spegnimento e scorciatoie da tastiera (premi {keys})."
   },
   "welcomeExisting": "Usi già il bot o il web player di Beatra? Le tue playlist ti aspettano.",
   "offline": "Sei offline. I brani che hai già ascoltato funzionano comunque.",
@@ -440,7 +440,7 @@
   "forward": "Avanti",
   "minimize": "Riduci a icona",
   "trayIdle": "Nessuna riproduzione",
-  "trayUnlike": "Rimuovi da Ti piace",
+  "trayUnlike": "Rimuovi dai Brani che ti piacciono",
   "outputDevice": "Dispositivo di uscita",
   "outputDeviceHint": "Dove suona Beatra. Cambiandolo, il brano continua senza interruzioni.",
   "systemDefault": "Predefinito di sistema",
@@ -578,7 +578,7 @@
     },
     "showLeaderboardPresence": {
       "label": "Mostra nelle classifiche",
-      "hint": "Appari nelle classifiche e nei ranking pubblici"
+      "hint": "Appari nelle classifiche pubbliche"
     },
     "showListeningHistory": {
       "label": "Condividi cronologia di ascolto",
@@ -593,11 +593,11 @@
       "hint": "Mostra le tue preferenze e abitudini musicali"
     },
     "showTopTracks": {
-      "label": "Mostra brani principali",
+      "label": "Mostra i brani più ascoltati",
       "hint": "Mostra i tuoi brani più ascoltati"
     },
     "showTopArtists": {
-      "label": "Mostra artisti principali",
+      "label": "Mostra gli artisti più ascoltati",
       "hint": "Mostra i tuoi artisti più ascoltati"
     },
     "showRecommendations": {
@@ -605,7 +605,7 @@
       "hint": "Consenti agli altri di vedere i tuoi consigli"
     },
     "showSummaryPresence": {
-      "label": "Mostra Riepilogo",
+      "label": "Mostra il riepilogo",
       "hint": "Mostra il tuo riepilogo musicale annuale"
     },
     "notifyOnChange": {

@@ -95,7 +95,7 @@
   "listenbrainzConnectedAs": "已以 {user} 身份连接",
   "listenbrainzConnected": "已连接",
   "listenbrainzDisconnect": "断开连接",
-  "listenbrainzDisconnectTitle": "要断开 ListenBrainz 吗？",
+  "listenbrainzDisconnectTitle": "要断开与 ListenBrainz 的连接吗？",
   "listenbrainzDisconnectText": "Beatra 将删除你的令牌并停止发送收听记录。尚未发送的记录将被丢弃。",
   "listenbrainzSend": "发送我的收听记录",
   "listenbrainzSendHint": "听完一首歌的一半或四分钟即记为一次收听。",
@@ -105,7 +105,7 @@
   "listenbrainzOffline": "无法连接到 ListenBrainz。请检查网络后重试。",
   "listenbrainzRejected": "ListenBrainz 已不再接受保存的令牌。请使用当前令牌重新连接。",
   "listenbrainzSessionOnly": "你的系统没有钥匙串，关闭 Beatra 后令牌将被清除。",
-  "nowPlayingFile": "正在播放文件",
+  "nowPlayingFile": "“正在播放”文件",
   "nowPlayingFileHint": "将正在播放的歌曲写入文件夹中的文件，供 OBS 等直播软件使用。",
   "nowPlayingFolderIs": "文件夹：{path}",
   "nowPlayingNoFolder": "选择一个文件夹即可开启。",
@@ -124,7 +124,7 @@
   "nowPlaying": "正在播放",
   "playingFrom": "播放来源",
   "nextInQueue": "队列中的下一首",
-  "nextFrom": "接下来来自：{name}",
+  "nextFrom": "接下来播放：{name}",
   "autoplaySection": "自动播放",
   "autoplaySimilar": "自动播放相似歌曲",
   "autoplayOn": "自动播放相似歌曲：开",
@@ -164,7 +164,7 @@
   "importChooseFile": "选择文件",
   "importHelpTitle": "去哪里找我的歌单？",
   "importHelpSpotifyTitle": "Spotify",
-  "importHelpSpotify": "打开 Exportify，用 Spotify 账号登录，然后将歌单导出为 CSV。你也可以向 Spotify 申请下载账户数据；收到后，选择 Playlist1.json（你的歌单）或 YourLibrary.json（你喜欢的歌曲）。",
+  "importHelpSpotify": "打开 Exportify，用 Spotify 账号登录，然后将歌单导出为 CSV。你也可以向 Spotify 申请下载账号数据；收到后，选择 Playlist1.json（你的歌单）或 YourLibrary.json（你喜欢的歌曲）。",
   "importOpenExportify": "打开 Exportify",
   "importOpenSpotifyData": "申请 Spotify 数据",
   "importHelpAppleTitle": "Apple Music 和 iTunes",
@@ -297,7 +297,7 @@
     "rainyDay": "雨天",
     "party": "派对",
     "sleep": "助眠",
-    "roadTrip": "自驾",
+    "roadTrip": "自驾游",
     "nineties": "90年代",
     "turkishPop": "土耳其流行",
     "rap": "说唱",
@@ -353,16 +353,16 @@
   "whatsNewNotes": "完整更新说明",
   "whatsNewDone": "继续",
   "news": {
-    "nowPlayingTitle": "“正在播放”更顺手了",
-    "nowPlayingText": "关闭按钮一目了然；从这里打开艺人会直接跳转过去。按后退会先关闭它。",
+    "importTitle": "把歌单搬过来",
+    "importText": "从 Spotify、YouTube、YouTube Music、Apple Music 或文件导入歌单。核对好歌曲后，一次全部保存。",
+    "localTitle": "你自己的音乐文件",
+    "localText": "添加你的音乐文件夹，就能在这里直接播放 MP3、FLAC、AAC 等格式，按歌曲、专辑或艺人浏览。文件始终留在你的电脑上。",
+    "lookTitle": "浅色、深色，或你的专属色",
+    "lookText": "选择浅色或深色主题，或跟随系统；强调色可以自己挑，也可以取自正在播放的歌曲封面。",
     "queueTitle": "播放队列和歌单，按你的顺序来",
     "queueText": "播放队列会区分你添加的歌曲和电台挑选的歌曲。拖动歌曲即可调整顺序，任意歌单都能排序或筛选。",
-    "shareTitle": "分享与收听，随你所想",
-    "shareText": "复制任意歌曲或歌单的链接即可分享，还能选择 Beatra 用哪个扬声器或耳机播放。",
-    "shortcutsTitle": "键盘快捷键",
-    "shortcutsText": "喜欢、随机播放、循环等操作，一键搞定。按 {keys} 查看全部。",
-    "windowTitle": "在 Windows 和 Linux 上同样自然",
-    "windowText": "窗口按钮的外观和操作都与系统原生按钮一致。"
+    "moreTitle": "还有更多",
+    "moreText": "ListenBrainz、供 OBS 使用的“正在播放”文件、可点击跳转并调整同步的歌词、输出设备选择、睡眠定时倒计时，以及键盘快捷键（按 {keys} 查看）。"
   },
   "welcomeExisting": "已经在用 Beatra 机器人或网页播放器？你的歌单都在这里等你。",
   "offline": "你已离线。之前播放过的歌曲仍可播放。",
@@ -403,7 +403,7 @@
   "updateUpToDate": "Beatra 已是最新版本。",
   "updateDownloading": "正在下载 Beatra {version}… {percent}",
   "updateReadyTitle": "Beatra {version} 已就绪",
-  "updateReadyText": "立即重启，或在下次打开 Beatra 时生效。",
+  "updateReadyText": "立即重启即可使用，否则将在下次打开 Beatra 时生效。",
   "updateRestart": "重启",
   "updateLater": "稍后",
   "updateFailedTitle": "无法更新 Beatra",
@@ -442,7 +442,7 @@
   "trayIdle": "当前没有播放",
   "trayUnlike": "取消喜欢",
   "outputDevice": "输出设备",
-  "outputDeviceHint": "Beatra 从哪里出声。切换时歌曲会继续播放。",
+  "outputDeviceHint": "Beatra 用来播放声音的设备。切换时歌曲不会中断。",
   "systemDefault": "系统默认",
   "systemDefaultNamed": "系统默认（{name}）",
   "outputDeviceMissing": "所选设备未连接。Beatra 会先用系统默认设备播放，设备重新连接后自动切回。",
@@ -570,39 +570,39 @@
   "privacyKeys": {
     "profilePublic": {
       "label": "公开个人资料",
-      "hint": "允许其他人查看您的个人资料"
+      "hint": "允许其他人查看你的个人资料"
     },
     "showLeaderboardPresence": {
       "label": "在排行榜中显示",
-      "hint": "在公共排行榜和排名中出现"
+      "hint": "出现在公开排行榜和排名中"
     },
     "showListeningHistory": {
-      "label": "分享收听历史",
-      "hint": "显示您当前正在收听的内容"
+      "label": "分享收听记录",
+      "hint": "显示你当前正在听的内容"
     },
     "showServers": {
       "label": "显示服务器",
-      "hint": "显示您是其中成员的服务器"
+      "hint": "显示你加入的服务器"
     },
     "showHabits": {
       "label": "分享音乐习惯",
-      "hint": "显示您的音乐偏好和习惯"
+      "hint": "显示你的音乐偏好和习惯"
     },
     "showTopTracks": {
-      "label": "显示TOP歌曲",
-      "hint": "显示您最常播放的歌曲"
+      "label": "显示热门歌曲",
+      "hint": "显示你最常播放的歌曲"
     },
     "showTopArtists": {
-      "label": "显示TOP艺术家",
-      "hint": "显示您最常听的艺术家"
+      "label": "显示热门艺人",
+      "hint": "显示你最常听的艺人"
     },
     "showRecommendations": {
       "label": "分享推荐",
-      "hint": "允许他人查看您的推荐"
+      "hint": "允许他人查看你的推荐"
     },
     "showSummaryPresence": {
       "label": "显示总结",
-      "hint": "显示您的年度音乐总结"
+      "hint": "显示你的年度音乐总结"
     },
     "notifyOnChange": {
       "label": "变更时通知",
@@ -614,40 +614,40 @@
     }
   },
   "accountDelete": {
-    "title": "删除账户",
-    "subtitle": "永久删除您的 Beatra 账户以及我们保存的所有关于您的数据。",
-    "openButton": "删除我的账户",
-    "modalTitle": "要删除您的 Beatra 账户吗？",
+    "title": "删除账号",
+    "subtitle": "永久删除你的 Beatra 账号，以及我们保存的所有与你有关的数据。",
+    "openButton": "删除我的账号",
+    "modalTitle": "要删除你的 Beatra 账号吗？",
     "modalSubtitle": "请仔细阅读。删除会立即执行，且无法撤销。",
-    "keep": "保留我的账户",
-    "confirmButton": "永久删除我的账户",
+    "keep": "保留我的账号",
+    "confirmButton": "永久删除我的账号",
     "deleting": "正在删除…",
-    "loadError": "无法检查您的账户，请重试。",
-    "deleteError": "删除账户时出现问题，请重试。",
-    "blockedIntro": "您仍有可能自动续订的订阅。请先取消订阅，以免账户删除后继续扣费，然后再回到这里。",
-    "blockerPersonal": "您的个人 Premium 订阅",
+    "loadError": "无法检查你的账号，请重试。",
+    "deleteError": "删除账号时出现问题，请重试。",
+    "blockedIntro": "你还有可自动续订的订阅。请先取消订阅，以免账号删除后继续扣费，然后再回到这里。",
+    "blockerPersonal": "你的个人 Premium 订阅",
     "blockerGuild": "服务器 {name} 的 Premium",
-    "blockerCustomBot": "您的 Custom Bot 订阅",
-    "blockerPaypal": "通过 PayPal 计费。您可以在订阅管理页面取消。",
+    "blockerCustomBot": "你的 Custom Bot 订阅",
+    "blockerPaypal": "通过 PayPal 计费。你可以在订阅管理页面取消。",
     "blockerDiscord": "通过 Discord 计费。请在 Discord 的订阅设置中取消。",
     "deletedTitle": "将被删除的内容",
-    "itemListening": "您在所有服务器和网页播放器中的收听记录，以及您的统计数据、排名和徽章",
-    "itemProfile": "您的个人资料、资料浏览量以及已保存的 Discord 资料信息",
-    "itemPlaylists": "您的播放列表和总结，以及您对他人播放列表的点赞和收藏",
-    "itemSettings": "您的隐私、语言及其他偏好设置",
-    "itemEmails": "您的电子邮件地址、问卷回答和邮件记录",
-    "itemSessions": "您在所有设备上的会话——您将立即退出登录",
+    "itemListening": "你在所有服务器和网页播放器中的收听记录，以及你的统计数据、排名和徽章",
+    "itemProfile": "你的个人资料、个人资料浏览量，以及已保存的 Discord 个人资料信息",
+    "itemPlaylists": "你的歌单和总结，以及你对他人歌单的点赞和收藏",
+    "itemSettings": "你的隐私、语言及其他偏好设置",
+    "itemEmails": "你的电子邮件地址、问卷回答和邮件记录",
+    "itemSessions": "你在所有设备上的登录会话（你将立即退出登录）",
     "retainedTitle": "我们保留的内容：",
-    "retainedBody": "发票和付款记录，因为税法要求保留。这些记录不会用于任何其他用途，您也不会再收到我们的营销邮件。",
+    "retainedBody": "发票和付款记录，因为税法要求保留。这些记录不会用于任何其他用途，你也不会收到我们的营销邮件。",
     "confirm": {
-      "permanent": "我了解我的账户和数据将被永久删除，且无法恢复。",
-      "voluntary": "我是出于个人意愿删除账户的；Beatra 并未要求或强制我这样做。",
+      "permanent": "我了解我的账号和数据将被永久删除，且无法恢复。",
+      "voluntary": "我是出于个人意愿删除账号的；Beatra 并未要求或强制我这样做。",
       "retained": "我了解发票和付款记录将依法保留。"
     }
   },
   "artistNotFound": "找不到这位艺人。",
   "privacyData": "隐私与数据",
-  "privacyDataHint": "谁能看到你的个人资料、获取数据副本、删除账户",
+  "privacyDataHint": "谁能看到你的个人资料、获取数据副本、删除账号",
   "privacyVisibility": "他人可见的内容",
   "privacyAllPublic": "全部显示",
   "privacyAllPrivate": "全部隐藏",
@@ -660,12 +660,12 @@
   "exportSent": "正在发送至 {email}。",
   "exportFailed": "发送失败，请稍后重试。",
   "exportCooldown": "你刚刚已申请过，请在 {minutes} 分钟后重试。",
-  "exportNoEmail": "你的账户没有可接收的电子邮件地址。",
+  "exportNoEmail": "你的账号没有可接收的电子邮件地址。",
   "deleteNameLabel": "请输入你的用户名以确认：{name}",
   "deleteNameMismatch": "用户名不正确。",
   "deleteReauth": "为了你的安全，请在浏览器中重新登录一次，然后再次点击删除。",
   "deleteReauthButton": "重新登录",
-  "accountDeleted": "你的账户已删除。",
+  "accountDeleted": "你的账号已删除。",
   "tooManyTries": "尝试次数过多，请稍后再试。",
   "profileLabel": "个人资料",
   "profilePrivate": "此个人资料未公开。",
@@ -682,7 +682,7 @@
   "devLogsClear": "清空",
   "devLogsCopied": "日志已复制",
   "repairTitle": "修复 Beatra",
-  "repairHint": "关闭卡住的 Beatra 副本，重置窗口位置并清除显示缓存，然后重新启动。你的账户、设置、资料库和已保存的歌曲都会保留。",
+  "repairHint": "关闭卡住的 Beatra 进程，重置窗口位置并清除显示缓存，然后重新启动。你的账号、设置、音乐库和已保存的歌曲都会保留。",
   "repairButton": "修复并重启",
   "sleepTimer": "睡眠定时",
   "sleepOff": "关闭",

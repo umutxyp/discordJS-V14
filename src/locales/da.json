@@ -40,7 +40,7 @@
   "themeDark": "Mørkt",
   "themeLight": "Lyst",
   "themeSystem": "System",
-  "themeHint": "“System” følger computerens lyse eller mørke tilstand.",
+  "themeHint": "»System« følger computerens lyse eller mørke tilstand.",
   "accentColour": "Accentfarve",
   "accentHint": "Bruges til knapper, kontakter og fremhævninger.",
   "accentFromArtwork": "Fra coveret",
@@ -80,7 +80,7 @@
   "queue": "Kø",
   "lyrics": "Sangtekst",
   "lyricsTiming": "Synkronisering",
-  "lyricsTimingHint": "Er sangteksten ude af takt? Flyt den med [ og ].",
+  "lyricsTimingHint": "Passer sangteksten ikke til musikken? Flyt den med [ og ].",
   "lyricsEarlier": "Vis sangteksten tidligere",
   "lyricsLater": "Vis sangteksten senere",
   "lyricsTimingReset": "Nulstil synkronisering",
@@ -105,7 +105,7 @@
   "listenbrainzOffline": "Kunne ikke få forbindelse til ListenBrainz. Tjek din forbindelse, og prøv igen.",
   "listenbrainzRejected": "ListenBrainz godtager ikke længere det gemte token. Forbind igen med dit aktuelle token.",
   "listenbrainzSessionOnly": "Dit system har ingen nøglering, så tokenet bliver glemt, når Beatra lukkes.",
-  "nowPlayingFile": "Fil til “Afspilles nu”",
+  "nowPlayingFile": "Fil til »Afspilles nu«",
   "nowPlayingFileHint": "Skriver den sang, der spiller, til filer i en mappe – til streamingapps som OBS.",
   "nowPlayingFolderIs": "Mappe: {path}",
   "nowPlayingNoFolder": "Vælg en mappe for at slå det til.",
@@ -113,7 +113,7 @@
   "nowPlayingChooseFolder": "Vælg mappe …",
   "nowPlayingChangeFolder": "Skift mappe …",
   "nowPlayingOpenFolder": "Åbn mappen",
-  "nowPlayingPickTitle": "Vælg en mappe til “Afspilles nu”-filerne",
+  "nowPlayingPickTitle": "Vælg en mappe til »Afspilles nu«-filerne",
   "nowPlayingFormat": "Tekstformat",
   "nowPlayingFormatHint": "{title}, {artist} og {album} udskiftes med sangens oplysninger.",
   "nowPlayingFormatInvalid": "Én linje på højst 200 tegn.",
@@ -144,7 +144,7 @@
   "repeatOne": "Gentag sangen",
   "unmute": "Slå lyd til",
   "seekBar": "Afspilningsposition",
-  "upNext": "Næste i køen",
+  "upNext": "Næste",
   "clearQueue": "Ryd",
   "emptyQueue": "Din kø er tom. Afspil noget, så holder radioen musikken kørende.",
   "radio": "Radio",
@@ -245,7 +245,7 @@
   "originalOrder": "Oprindelig rækkefølge",
   "filterSongs": "Filtrér",
   "clearFilter": "Ryd",
-  "noFilterMatches": "Ingen sange matcher “{q}”.",
+  "noFilterMatches": "Ingen sange matcher »{q}«.",
   "loadingMoreSongs": "Henter flere sange…",
   "lengthHoursMinutes": "{h} t. {m} min.",
   "lengthMinutes": "{m} min.",
@@ -264,7 +264,7 @@
   "like": "Synes godt om",
   "liked": "Synes du godt om",
   "notForMe": "Ikke noget for mig",
-  "more": "Mere",
+  "more": "Flere muligheder",
   "volume": "Lydstyrke",
   "mute": "Lyd fra",
   "searchPlaceholder": "Sange, kunstnere, en stemning …",
@@ -353,16 +353,16 @@
   "whatsNewNotes": "Alle udgivelsesnoter",
   "whatsNewDone": "Fortsæt",
   "news": {
-    "nowPlayingTitle": "Et mere glidende »Afspilles nu«",
-    "nowPlayingText": "En tydelig lukkeknap, og åbner du en kunstner derfra, kommer du direkte derhen. Tilbage lukker den først.",
+    "importTitle": "Tag dine playlister med",
+    "importText": "Importér playlister fra Spotify, YouTube, YouTube Music, Apple Music eller en fil. Tjek sangene, og gem dem alle på én gang.",
+    "localTitle": "Dine egne musikfiler",
+    "localText": "Tilføj dine musikmapper, og afspil MP3, FLAC, AAC og meget mere direkte her, efter sang, album eller kunstner. Filerne forlader aldrig din computer.",
+    "lookTitle": "Lyst, mørkt eller din egen farve",
+    "lookText": "Vælg et lyst eller mørkt tema, eller følg din computer, med din egen accentfarve eller en fra coveret på den sang, der spiller.",
     "queueTitle": "Din kø og dine playlister i din rækkefølge",
     "queueText": "Køen viser, hvad du har tilføjet, og hvad radioen har valgt. Træk sange for at ændre rækkefølgen, og sortér eller filtrer enhver playliste.",
-    "shareTitle": "Del og lyt på din måde",
-    "shareText": "Kopiér et link til en sang eller playliste for at dele den, og vælg, hvilke højttalere eller hovedtelefoner Beatra spiller på.",
-    "shortcutsTitle": "Tastaturgenveje",
-    "shortcutsText": "Synes godt om, bland, gentag og meget mere med en enkelt tast. Tryk på {keys} for at se dem alle.",
-    "windowTitle": "Hjemme på Windows og Linux",
-    "windowText": "Vinduesknapper, der ser ud og opfører sig som systemets egne."
+    "moreTitle": "Og meget mere",
+    "moreText": "ListenBrainz, en »Afspilles nu«-fil til OBS, sangtekster, du kan klikke i og synkronisere, valg af højttalere, nedtælling på sleep-timeren og tastaturgenveje (tryk på {keys})."
   },
   "welcomeExisting": "Bruger du allerede Beatra-botten eller webafspilleren? Dine playlister venter.",
   "offline": "Du er offline. Sange, du har afspillet før, kan stadig afspilles.",
@@ -440,9 +440,9 @@
   "forward": "Frem",
   "minimize": "Minimer",
   "trayIdle": "Der afspilles intet",
-  "trayUnlike": "Fjern fra Synes godt om",
+  "trayUnlike": "Fjern fra Synes godt om-sange",
   "outputDevice": "Lydudgang",
-  "outputDeviceHint": "Hvor Beatra spiller. Nummeret fortsætter, når du skifter.",
+  "outputDeviceHint": "Hvor Beatra spiller. Sangen fortsætter, når du skifter.",
   "systemDefault": "Systemets standard",
   "systemDefaultNamed": "Systemets standard ({name})",
   "outputDeviceMissing": "Den valgte enhed er ikke tilsluttet. Beatra spiller via systemets standard og skifter tilbage, når den er der igen.",
@@ -452,11 +452,11 @@
   "outputDeviceFailed": "Lydudgangen kunne ikke skiftes.",
   "globalShortcuts": "Globale genveje",
   "globalShortcutsHint": "Styr musikken med disse taster, også når du er i en anden app.",
-  "globalShortcutsWayland": "Ikke tilgængelig på Wayland-skriveborde.",
+  "globalShortcutsWayland": "Ikke tilgængelig i Wayland-skrivebordsmiljøer.",
   "shortcutShowHide": "Vis / skjul Beatra",
   "shortcutTaken": "Optaget",
   "shortcutsTakenHint": "Nogle taster bruges allerede af en anden app eller af systemet.",
-  "deepLinkSongMissing": "Nummeret kunne ikke åbnes her. Søg efter det for at afspille det.",
+  "deepLinkSongMissing": "Sangen kunne ikke åbnes her. Søg efter den for at afspille den.",
   "maximize": "Maksimer",
   "restoreWindow": "Gendan",
   "close": "Luk",
@@ -517,7 +517,7 @@
   "premiumActiveText": "Ingen reklamer, den bedste kvalitet og alle funktioner er dine. Tak, fordi du støtter Beatra.",
   "premiumNotNeeded": "Alt i Beatra er gratis for dig.",
   "premiumBadge": "Premium",
-  "customEqPremium": "Forudindstillinger er inkluderet. At justere hvert bånd selv er en del af Premium.",
+  "customEqPremium": "Forudindstillinger er inkluderet. Med Premium kan du selv justere hvert bånd.",
   "adLabel": "Reklame",
   "adPlaying": "Din musik fortsætter efter denne korte reklame",
   "adUpsell": "Lyt uden reklamer med Premium",
@@ -571,44 +571,44 @@
   "mixGone": "Dette mix er blevet fornyet. Dagens mix finder du på Hjem.",
   "privacyKeys": {
     "profilePublic": {
-      "label": "Offentligt profil",
-      "hint": "Tillad andre at se dit profil"
+      "label": "Offentlig profil",
+      "hint": "Tillad andre at se din profil"
     },
     "showLeaderboardPresence": {
       "label": "Vis i ranglister",
-      "hint": "Ses i offentlige ranglister og rankings"
+      "hint": "Vær synlig på offentlige ranglister"
     },
     "showListeningHistory": {
       "label": "Del lyttehistorik",
-      "hint": "Vis hvad du lytter til lige nu"
+      "hint": "Vis, hvad du lytter til lige nu"
     },
     "showServers": {
       "label": "Vis servere",
-      "hint": "Vis servere du er medlem af"
+      "hint": "Vis servere, du er medlem af"
     },
     "showHabits": {
       "label": "Del musikvaner",
       "hint": "Vis dine musikpræferencer og vaner"
     },
     "showTopTracks": {
-      "label": "Vis topnumre",
-      "hint": "Vis dine mest afspillede numre"
+      "label": "Vis topsange",
+      "hint": "Vis dine mest afspillede sange"
     },
     "showTopArtists": {
       "label": "Vis topkunstnere",
-      "hint": "Vis dine mest lyttede kunstnere"
+      "hint": "Vis de kunstnere, du lytter mest til"
     },
     "showRecommendations": {
       "label": "Del anbefalinger",
       "hint": "Tillad andre at se dine anbefalinger"
     },
     "showSummaryPresence": {
-      "label": "Vis Opsummering",
-      "hint": "Vis dit årlige musikoversigt"
+      "label": "Vis opsummering",
+      "hint": "Vis din årlige musikoversigt"
     },
     "notifyOnChange": {
-      "label": "Varsle ved ændringer",
-      "hint": "Modtag notifikationer når privatlivsindstillinger ændres"
+      "label": "Giv besked ved ændringer",
+      "hint": "Modtag notifikationer, når privatlivsindstillinger ændres"
     },
     "showQuizStats": {
       "label": "Vis statistik for Musikquiz",
@@ -635,7 +635,7 @@
     "deletedTitle": "Det bliver slettet",
     "itemListening": "Din lyttehistorik fra alle servere og webafspilleren sammen med dine statistikker, ranglister og badges",
     "itemProfile": "Din profil, profilvisninger og gemte oplysninger fra din Discord-profil",
-    "itemPlaylists": "Dine playlister og opsummeringer samt dine likes og gemte på andres playlister",
+    "itemPlaylists": "Dine playlister og opsummeringer samt andres playlister, du har liket eller gemt",
     "itemSettings": "Dine indstillinger for privatliv, sprog og andet",
     "itemEmails": "Dine e-mailadresser, svar på spørgeundersøgelser og e-mailhistorik",
     "itemSessions": "Dine sessioner på alle enheder — du bliver logget ud med det samme",
@@ -665,7 +665,7 @@
   "exportNoEmail": "Der er ingen e-mailadresse på din konto, vi kan sende den til.",
   "deleteNameLabel": "Skriv dit brugernavn for at bekræfte: {name}",
   "deleteNameMismatch": "Det er ikke dit brugernavn.",
-  "deleteReauth": "Af hensyn til din sikkerhed skal du logge ind én gang til i din browser og derefter klikke på slet igen.",
+  "deleteReauth": "Af hensyn til din sikkerhed skal du logge ind én gang til i din browser og derefter klikke på »Slet« igen.",
   "deleteReauthButton": "Log ind igen",
   "accountDeleted": "Din konto er slettet.",
   "tooManyTries": "For mange forsøg. Vent lidt, og prøv igen.",
@@ -684,7 +684,7 @@
   "devLogsClear": "Ryd",
   "devLogsCopied": "Loggen er kopieret",
   "repairTitle": "Reparer Beatra",
-  "repairHint": "Lukker Beatra-kopier, der hænger, nulstiller vinduespositioner og tømmer visningscachen og starter derefter igen. Din konto, dine indstillinger, dit bibliotek og gemte sange bevares.",
+  "repairHint": "Lukker Beatra-processer, der hænger, nulstiller vinduespositioner, tømmer visningscachen og starter derefter igen. Din konto, dine indstillinger, dit bibliotek og dine gemte sange bevares.",
   "repairButton": "Reparer og genstart",
   "sleepTimer": "Sleep-timer",
   "sleepOff": "Fra",
@@ -694,7 +694,7 @@
   "sleepStopsAtEnd": "Stopper, når denne sang slutter",
   "recentSearches": "Seneste søgninger",
   "clearRecentSearches": "Ryd",
-  "removeRecentSearch": "Fjern “{query}” fra seneste søgninger",
+  "removeRecentSearch": "Fjern »{query}« fra seneste søgninger",
   "youtubeLink": "YouTube-link",
   "playThis": "Afspil",
   "discordPresence": "Vis på Discord",
@@ -702,5 +702,5 @@
   "discordListen": "Lyt til sangen på Beatra",
   "discordGet": "Lyt også til musik med Beatra",
   "discordConnected": "Forbundet til Discord.",
-  "discordNotRunning": "Discord er ikke åben. Beatra forbinder, når det starter."
+  "discordNotRunning": "Discord er ikke åben. Beatra opretter forbindelse, når Discord starter."
 }

@@ -116,8 +116,36 @@ export function useT(): Dict {
   return useStore(dictStore)
 }
 
+/** The current language's digits (Persian ۰–۹, Bengali ০–৯…), or null for 0–9. */
+let digits: { lang: string; map: string[] | null } = { lang: "", map: null }
+function digitMap(): string[] | null {
+  const lang = langStore.get()
+  if (digits.lang !== lang) {
+    let map: string[] | null = null
+    try {
+      const f = new Intl.NumberFormat(lang, { useGrouping: false })
+      const d = Array.from({ length: 10 }, (_, i) => f.format(i))
+      map = d[1] === "1" ? null : d
+    } catch {
+      // An unknown language: plain digits.
+    }
+    digits = { lang, map }
+  }
+  return digits.map
+}
+
+/** Writes 0–9 in `text` with the language's own digits (times, sizes), as counts already are. */
+export function localDigits(text: string): string {
+  const map = digitMap()
+  return map ? text.replace(/[0-9]/g, (c) => map[Number(c)]) : text
+}
+
 export function fill(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (_, k) => String(values[k] ?? ""))
+  return template.replace(/\{(\w+)\}/g, (_, k) => {
+    const v = values[k]
+    // Numbers in the language's own digits, like the counts (plural) are.
+    return typeof v === "number" ? localDigits(String(v)) : String(v ?? "")
+  })
 }
 
 /** A count with the right plural form for the current language. */

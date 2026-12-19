@@ -5,8 +5,9 @@ import { openLink } from "../lib/app"
 import { RELEASES_URL } from "../lib/update"
 import { versionsToShow } from "../lib/versions"
 import { Dialog } from "./Dialog"
-import { Expand, ListMusic, LinkIcon } from "./icons"
-import { Keyboard, Window } from "./states"
+import { Download, ListMusic, Palette } from "./icons"
+import { Keyboard } from "./states"
+import { FolderIcon } from "../pages/LocalFiles"
 import { shortcutsKeys } from "./Shortcuts"
 
 /**
@@ -29,11 +30,11 @@ const RELEASES: { version: string; highlights: (t: Dict) => Highlight[] }[] = [
   {
     version: "0.3.8",
     highlights: (t) => [
-      { icon: <Expand size={22} />, title: t.news.nowPlayingTitle, text: t.news.nowPlayingText },
+      { icon: <Download size={22} />, title: t.news.importTitle, text: t.news.importText },
+      { icon: <FolderIcon size={22} />, title: t.news.localTitle, text: t.news.localText },
+      { icon: <Palette size={22} />, title: t.news.lookTitle, text: t.news.lookText },
       { icon: <ListMusic size={22} />, title: t.news.queueTitle, text: t.news.queueText },
-      { icon: <LinkIcon size={22} />, title: t.news.shareTitle, text: t.news.shareText },
-      { icon: <Keyboard size={22} />, title: t.news.shortcutsTitle, text: fill(t.news.shortcutsText, { keys: shortcutsKeys() }) },
-      { icon: <Window size={22} />, title: t.news.windowTitle, text: t.news.windowText },
+      { icon: <Keyboard size={22} />, title: t.news.moreTitle, text: fill(t.news.moreText, { keys: shortcutsKeys() }) },
     ],
   },
 ]

@@ -124,7 +124,7 @@
   "nowPlaying": "Reproduciendo ahora",
   "playingFrom": "Reproduciendo desde",
   "nextInQueue": "A continuación en la cola",
-  "nextFrom": "A continuación de: {name}",
+  "nextFrom": "Siguiente de: {name}",
   "autoplaySection": "Reproducción automática",
   "autoplaySimilar": "Reproducir automáticamente canciones similares",
   "autoplayOn": "Reproducir automáticamente canciones similares: activado",
@@ -208,7 +208,7 @@
   "importShowMore": "Mostrar más",
   "importNothingHere": "No hay nada aquí.",
   "importNoneToAdd": "Aún no has seleccionado canciones",
-  "importReady": "Listo para importar: {songs}",
+  "importReady": "Para importar: {songs}",
   "importTruncated": "Solo se importan las primeras {count} canciones.",
   "importUnavailable": "Vídeos no disponibles omitidos: {count}.",
   "importPerPlaylistLimit": "Tu plan permite {count} canciones por playlist, así que solo se añadirán las primeras {count}.",
@@ -353,16 +353,16 @@
   "whatsNewNotes": "Notas de la versión completas",
   "whatsNewDone": "Continuar",
   "news": {
-    "nowPlayingTitle": "Reproduciendo ahora, más fluido",
-    "nowPlayingText": "Un botón de cerrar bien visible, y si abres un artista desde ahí, vas directo a él. Atrás lo cierra primero.",
+    "importTitle": "Trae tus playlists",
+    "importText": "Importa playlists de Spotify, YouTube, YouTube Music, Apple Music o un archivo. Revisa las canciones y guárdalas todas de una vez.",
+    "localTitle": "Tus propios archivos de música",
+    "localText": "Añade tus carpetas de música y reproduce MP3, FLAC, AAC y más aquí mismo, por canción, álbum o artista. Nunca salen de tu ordenador.",
+    "lookTitle": "Claro, oscuro o a tu color",
+    "lookText": "Elige un tema claro u oscuro o sigue el de tu ordenador, con un color de énfasis propio o uno tomado de la portada de la canción que está sonando.",
     "queueTitle": "Tu cola y tus playlists, en tu orden",
     "queueText": "La cola muestra lo que añadiste y lo que eligió la radio. Arrastra canciones para cambiar su orden y ordena o filtra cualquier playlist.",
-    "shareTitle": "Comparte y escucha a tu manera",
-    "shareText": "Copia el enlace de cualquier canción o playlist para compartirla y elige en qué altavoces o auriculares suena Beatra.",
-    "shortcutsTitle": "Atajos de teclado",
-    "shortcutsText": "Me gusta, aleatorio, repetir y más con una sola tecla. Pulsa {keys} para verlos todos.",
-    "windowTitle": "Como en casa en Windows y Linux",
-    "windowText": "Botones de ventana que se ven y funcionan como los del propio sistema."
+    "moreTitle": "Y mucho más",
+    "moreText": "ListenBrainz, un archivo de reproducción actual para OBS, letras en las que puedes hacer clic y ajustar la sincronización, elección de altavoces, cuenta atrás del temporizador de apagado y atajos de teclado (pulsa {keys})."
   },
   "welcomeExisting": "¿Ya usas el bot o el reproductor web de Beatra? Tus playlists te están esperando.",
   "offline": "Estás sin conexión. Las canciones que ya escuchaste siguen sonando.",
@@ -440,9 +440,9 @@
   "forward": "Adelante",
   "minimize": "Minimizar",
   "trayIdle": "No se está reproduciendo nada",
-  "trayUnlike": "Quitar de Te gusta",
+  "trayUnlike": "Quitar de Canciones que me gustan",
   "outputDevice": "Dispositivo de salida",
-  "outputDeviceHint": "Dónde suena Beatra. Al cambiarlo, la canción sigue sonando.",
+  "outputDeviceHint": "El dispositivo por el que suena Beatra. Al cambiarlo, la canción sigue sonando.",
   "systemDefault": "Predeterminado del sistema",
   "systemDefaultNamed": "Predeterminado del sistema ({name})",
   "outputDeviceMissing": "El dispositivo elegido no está conectado. Beatra suena por el predeterminado del sistema y vuelve a él en cuanto se conecte.",
@@ -574,43 +574,43 @@
   "privacyKeys": {
     "profilePublic": {
       "label": "Perfil público",
-      "hint": "Permita que otros vean su perfil"
+      "hint": "Permite que otros vean tu perfil"
     },
     "showLeaderboardPresence": {
       "label": "Mostrar en clasificaciones",
-      "hint": "Aparezca en clasificaciones y rankings públicos"
+      "hint": "Aparece en las clasificaciones públicas"
     },
     "showListeningHistory": {
       "label": "Compartir historial de escucha",
-      "hint": "Muestre qué está escuchando actualmente"
+      "hint": "Muestra lo que estás escuchando ahora"
     },
     "showServers": {
       "label": "Mostrar servidores",
-      "hint": "Muestre los servidores de los que es miembro"
+      "hint": "Muestra los servidores de los que eres miembro"
     },
     "showHabits": {
       "label": "Compartir hábitos musicales",
-      "hint": "Muestre sus preferencias y hábitos musicales"
+      "hint": "Muestra tus preferencias y hábitos musicales"
     },
     "showTopTracks": {
-      "label": "Mostrar canciones principales",
-      "hint": "Muestre sus canciones más reproducidas"
+      "label": "Mostrar canciones más escuchadas",
+      "hint": "Muestra las canciones que más escuchas"
     },
     "showTopArtists": {
-      "label": "Mostrar artistas principales",
-      "hint": "Muestre sus artistas más escuchados"
+      "label": "Mostrar artistas más escuchados",
+      "hint": "Muestra los artistas que más escuchas"
     },
     "showRecommendations": {
       "label": "Compartir recomendaciones",
-      "hint": "Permita que otros vean sus recomendaciones"
+      "hint": "Permite que otros vean tus recomendaciones"
     },
     "showSummaryPresence": {
-      "label": "Mostrar Resumen",
-      "hint": "Muestre su resumen musical anual"
+      "label": "Mostrar el resumen",
+      "hint": "Muestra tu resumen musical del año"
     },
     "notifyOnChange": {
       "label": "Notificar en caso de cambios",
-      "hint": "Reciba notificaciones cuando cambie la configuración de privacidad"
+      "hint": "Recibe una notificación cuando cambien tus ajustes de privacidad"
     },
     "showQuizStats": {
       "label": "Mostrar estadísticas del Quiz Musical",
@@ -619,30 +619,30 @@
   },
   "accountDelete": {
     "title": "Eliminar cuenta",
-    "subtitle": "Elimine de forma permanente su cuenta de Beatra y todos los datos que tenemos sobre usted.",
+    "subtitle": "Elimina de forma permanente tu cuenta de Beatra y todos los datos que tenemos sobre ti.",
     "openButton": "Eliminar mi cuenta",
-    "modalTitle": "¿Eliminar su cuenta de Beatra?",
-    "modalSubtitle": "Lea con atención. La eliminación es inmediata y no se puede deshacer.",
+    "modalTitle": "¿Eliminar tu cuenta de Beatra?",
+    "modalSubtitle": "Lee con atención. La eliminación es inmediata y no se puede deshacer.",
     "keep": "Conservar mi cuenta",
     "confirmButton": "Eliminar mi cuenta definitivamente",
     "deleting": "Eliminando…",
-    "loadError": "No pudimos comprobar su cuenta. Inténtelo de nuevo.",
-    "deleteError": "Se produjo un error al eliminar su cuenta. Inténtelo de nuevo.",
-    "blockedIntro": "Todavía tiene una suscripción que puede renovarse. Cancélela primero para que no se le cobre nada después de eliminar su cuenta y luego vuelva aquí.",
-    "blockerPersonal": "Su suscripción Premium personal",
+    "loadError": "No hemos podido comprobar tu cuenta. Inténtalo de nuevo.",
+    "deleteError": "Se ha producido un error al eliminar tu cuenta. Inténtalo de nuevo.",
+    "blockedIntro": "Todavía tienes una suscripción que puede renovarse. Cancélala primero para que no se te cobre nada después de eliminar tu cuenta y luego vuelve aquí.",
+    "blockerPersonal": "Tu suscripción Premium personal",
     "blockerGuild": "Premium del servidor {name}",
-    "blockerCustomBot": "Su suscripción de Custom Bot",
-    "blockerPaypal": "Se factura a través de PayPal. Puede cancelarla en la página de gestión de suscripciones.",
-    "blockerDiscord": "Se factura a través de Discord. Cancélela en los ajustes de suscripción de Discord.",
+    "blockerCustomBot": "Tu suscripción de Custom Bot",
+    "blockerPaypal": "Se factura a través de PayPal. Puedes cancelarla en la página de gestión de suscripciones.",
+    "blockerDiscord": "Se factura a través de Discord. Cancélala en los ajustes de suscripción de Discord.",
     "deletedTitle": "Qué se eliminará",
-    "itemListening": "Su historial de escucha de todos los servidores y del reproductor web, junto con sus estadísticas, clasificaciones e insignias",
-    "itemProfile": "Su perfil, las visitas a su perfil y los datos guardados de su perfil de Discord",
-    "itemPlaylists": "Sus playlists y resúmenes, además de sus «me gusta» y guardados en playlists de otras personas",
-    "itemSettings": "Sus preferencias de privacidad, idioma y demás",
-    "itemEmails": "Sus direcciones de correo, respuestas a encuestas e historial de correos",
-    "itemSessions": "Sus sesiones en todos los dispositivos: se cerrarán de inmediato",
+    "itemListening": "Tu historial de escucha de todos los servidores y del reproductor web, junto con tus estadísticas, clasificaciones e insignias",
+    "itemProfile": "Tu perfil, las visitas a tu perfil y los datos guardados de tu perfil de Discord",
+    "itemPlaylists": "Tus playlists y resúmenes, además de tus «me gusta» y guardados en playlists de otras personas",
+    "itemSettings": "Tus preferencias de privacidad, idioma y demás",
+    "itemEmails": "Tus direcciones de correo, respuestas a encuestas e historial de correos",
+    "itemSessions": "Tus sesiones en todos los dispositivos: se cerrarán de inmediato",
     "retainedTitle": "Lo que conservamos:",
-    "retainedBody": "facturas y registros de pago, porque la normativa fiscal lo exige. No se usan para nada más y no recibirá correos de marketing de nuestra parte.",
+    "retainedBody": "facturas y registros de pago, porque la normativa fiscal lo exige. No se usan para nada más y no recibirás correos de marketing de nuestra parte.",
     "confirm": {
       "permanent": "Entiendo que mi cuenta y mis datos se eliminarán de forma permanente y no se podrán recuperar.",
       "voluntary": "Elimino mi cuenta por decisión propia; Beatra no me lo ha pedido ni exigido.",

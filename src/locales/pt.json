@@ -88,8 +88,8 @@
   "integrations": "Integrações",
   "listenbrainzHint": "Mantenha um registro de tudo o que você ouve no ListenBrainz, o histórico de audição aberto.",
   "listenbrainzToken": "Token de usuário",
-  "listenbrainzTokenHint": "Copie na sua página de configurações do ListenBrainz. O Beatra guarda o token no chaveiro do seu sistema.",
-  "listenbrainzGetToken": "Pegar meu token",
+  "listenbrainzTokenHint": "Copie o token na página de configurações do ListenBrainz. O Beatra o guarda no chaveiro do seu sistema.",
+  "listenbrainzGetToken": "Obter meu token",
   "listenbrainzConnect": "Conectar",
   "listenbrainzChecking": "Verificando…",
   "listenbrainzConnectedAs": "Conectado como {user}",
@@ -118,7 +118,7 @@
   "nowPlayingFormatHint": "{title}, {artist} e {album} são trocados pelos dados da música.",
   "nowPlayingFormatInvalid": "Uma linha só, com até 200 caracteres.",
   "miniPlayer": "Miniplayer",
-  "playPause": "Reproduzir / Pausar",
+  "playPause": "Tocar / Pausar",
   "showBeatra": "Mostrar o Beatra",
   "quitBeatra": "Sair do Beatra",
   "nowPlaying": "Tocando agora",
@@ -135,7 +135,7 @@
   "timeLeftHours": "Faltam {hours} h {minutes} min",
   "timeLeftMinutes": "Faltam {minutes} min",
   "radioOf": "Rádio {name}",
-  "searchOf": "Busca: {name}",
+  "searchOf": "Pesquisa: {name}",
   "dragToReorder": "Arraste para reordenar (Alt+↑ / Alt+↓)",
   "savedOffline": "Salva para ouvir offline",
   "downloadingPercent": "Baixando {percent}%",
@@ -202,8 +202,8 @@
   "importChooseMatch": "Escolha a versão certa",
   "importNoneOfThese": "Nenhuma destas",
   "importChange": "Trocar",
-  "importEditSearch": "Editar busca",
-  "importSearchAgain": "Buscar de novo",
+  "importEditSearch": "Editar pesquisa",
+  "importSearchAgain": "Pesquisar de novo",
   "importRemove": "Remover",
   "importShowMore": "Mostrar mais",
   "importNothingHere": "Nada por aqui.",
@@ -253,7 +253,7 @@
   "playlistEmptyOwn": "Esta playlist está vazia. Encontre músicas para ela abaixo.",
   "playlistEmptyToPlay": "Esta playlist ainda não tem músicas.",
   "findSongsForPlaylist": "Encontre músicas para sua playlist",
-  "searchSongsToAdd": "Buscar músicas",
+  "searchSongsToAdd": "Pesquisar músicas",
   "addToNamedPlaylist": "Adicionar a {name}",
   "recommended": "Recomendadas",
   "recommendedFromPlaylist": "Com base nas músicas desta playlist",
@@ -307,7 +307,7 @@
   "playback": "Reprodução",
   "settingsSections": "Seções das configurações",
   "autoplay": "Tocar automaticamente músicas parecidas quando a fila acabar",
-  "autoplayHint": "O rádio mantém a música tocando com faixas parecidas com as que você ouviu.",
+  "autoplayHint": "O rádio mantém a música tocando com músicas parecidas com as que você ouviu.",
   "eqReset": "Redefinir",
   "clearCacheTitle": "Limpar o cache offline?",
   "clearCacheConfirm": "As músicas salvas neste computador serão removidas. Elas serão baixadas de novo na próxima vez que você tocá-las.",
@@ -327,7 +327,7 @@
     "playback": "Reprodução",
     "navigation": "Navegação",
     "view": "Exibição",
-    "playPause": "Reproduzir ou pausar",
+    "playPause": "Tocar ou pausar",
     "next": "Próxima música",
     "previous": "Música anterior",
     "seekForward": "Avançar 5 segundos",
@@ -353,21 +353,21 @@
   "whatsNewNotes": "Notas da versão completas",
   "whatsNewDone": "Continuar",
   "news": {
-    "nowPlayingTitle": "Um Tocando agora mais fluido",
-    "nowPlayingText": "Um botão de fechar bem visível, e abrir um artista a partir dele leva você direto para lá. Voltar fecha a tela primeiro.",
+    "importTitle": "Traga suas playlists",
+    "importText": "Importe playlists do Spotify, YouTube, YouTube Music, Apple Music ou de um arquivo. Confira as músicas e salve tudo de uma vez.",
+    "localTitle": "Seus próprios arquivos de música",
+    "localText": "Adicione suas pastas de música e toque MP3, FLAC, AAC e mais aqui mesmo, por música, álbum ou artista. Os arquivos nunca saem do seu computador.",
+    "lookTitle": "Claro, escuro ou com a sua cor",
+    "lookText": "Escolha o tema claro ou escuro, ou acompanhe o seu computador, com uma cor de destaque à sua escolha ou tirada da capa da música que está tocando.",
     "queueTitle": "Sua fila e suas playlists, na sua ordem",
     "queueText": "A fila mostra o que você adicionou e o que o rádio escolheu. Arraste músicas para reordenar e ordene ou filtre qualquer playlist.",
-    "shareTitle": "Compartilhe e ouça do seu jeito",
-    "shareText": "Copie o link de qualquer música ou playlist para compartilhar e escolha em quais caixas de som ou fones o Beatra toca.",
-    "shortcutsTitle": "Atalhos de teclado",
-    "shortcutsText": "Curtir, aleatório, repetir e mais com uma única tecla. Pressione {keys} para ver todos.",
-    "windowTitle": "Em casa no Windows e no Linux",
-    "windowText": "Botões da janela com a aparência e o comportamento dos botões do próprio sistema."
+    "moreTitle": "E muito mais",
+    "moreText": "ListenBrainz, um arquivo “Tocando agora” para o OBS, letras em que você clica para pular e ajusta a sincronia, escolha de caixas de som, contagem regressiva no timer de sono e atalhos de teclado (pressione {keys})."
   },
   "welcomeExisting": "Já usa o bot ou o player web do Beatra? Suas playlists estão esperando.",
   "offline": "Você está offline. As músicas que você já ouviu continuam tocando.",
   "welcomeTitle": "Boas-vindas ao Beatra",
-  "featureQualityTitle": "A melhor qualidade, até offline",
+  "featureQualityTitle": "A melhor qualidade, mesmo offline",
   "featureQualityText": "As músicas são baixadas no seu computador enquanto tocam, então começam na hora e continuam tocando sem conexão.",
   "featureLibraryTitle": "Sua biblioteca completa",
   "featureLibraryText": "Suas playlists, músicas curtidas e histórico do Beatra no Discord e na web.",
@@ -388,7 +388,7 @@
   "signInLinkFailed": "Não foi possível abrir seu navegador. Copie este link, cole no navegador e entre por lá.",
   "signInCopyLink": "Copiar link",
   "signInLinkCopied": "Copiado",
-  "signInLinkLabel": "Link de entrada",
+  "signInLinkLabel": "Link de login",
   "privacyNote": "O login acontece em beatra.app, no seu navegador. O Beatra nunca vê sua senha do Discord.",
   "general": "Geral",
   "audio": "Áudio",
@@ -440,7 +440,7 @@
   "forward": "Avançar",
   "minimize": "Minimizar",
   "trayIdle": "Nada tocando",
-  "trayUnlike": "Remover das curtidas",
+  "trayUnlike": "Remover das Músicas curtidas",
   "outputDevice": "Dispositivo de saída",
   "outputDeviceHint": "Onde o Beatra toca. Ao trocar, a música continua de onde estava.",
   "systemDefault": "Padrão do sistema",
@@ -577,8 +577,8 @@
       "hint": "Permita que outros vejam seu perfil"
     },
     "showLeaderboardPresence": {
-      "label": "Mostrar em rankings",
-      "hint": "Apareça em rankings e placares públicos"
+      "label": "Aparecer nos rankings",
+      "hint": "Apareça nos rankings públicos"
     },
     "showListeningHistory": {
       "label": "Compartilhar histórico de audição",
@@ -593,11 +593,11 @@
       "hint": "Mostre suas preferências e hábitos musicais"
     },
     "showTopTracks": {
-      "label": "Mostrar faixas principais",
-      "hint": "Mostre suas faixas mais tocadas"
+      "label": "Mostrar músicas mais ouvidas",
+      "hint": "Mostre as músicas que você mais ouve"
     },
     "showTopArtists": {
-      "label": "Mostrar artistas principais",
+      "label": "Mostrar artistas mais ouvidos",
       "hint": "Mostre seus artistas mais ouvidos"
     },
     "showRecommendations": {
@@ -605,7 +605,7 @@
       "hint": "Permita que outros vejam suas recomendações"
     },
     "showSummaryPresence": {
-      "label": "Mostrar Resumo",
+      "label": "Mostrar o resumo",
       "hint": "Mostre seu resumo musical anual"
     },
     "notifyOnChange": {
@@ -645,7 +645,7 @@
     "retainedBody": "faturas e registros de pagamento, porque a legislação fiscal exige. Eles não são usados para mais nada e você não receberá e-mails de marketing nossos.",
     "confirm": {
       "permanent": "Entendo que minha conta e meus dados serão excluídos permanentemente e não poderão ser recuperados.",
-      "voluntary": "Estou excluindo minha conta por vontade própria; a Beatra não me pediu nem me obrigou a isso.",
+      "voluntary": "Estou excluindo minha conta por vontade própria; o Beatra não me pediu nem me obrigou a isso.",
       "retained": "Entendo que faturas e registros de pagamento são mantidos conforme exigido por lei."
     }
   },
@@ -688,11 +688,11 @@
   "repairTitle": "Reparar o Beatra",
   "repairHint": "Fecha cópias do Beatra travadas, redefine a posição das janelas e limpa o cache de exibição, depois reinicia. Sua conta, configurações, biblioteca e músicas salvas permanecem.",
   "repairButton": "Reparar e reiniciar",
-  "sleepTimer": "Temporizador",
+  "sleepTimer": "Timer de sono",
   "sleepOff": "Desligado",
   "sleepMinutes": "{minutes} min",
   "sleepEndOfSong": "Fim desta música",
-  "sleepStopsIn": "Para em {time}",
+  "sleepStopsIn": "Termina em {time}",
   "sleepStopsAtEnd": "Para quando esta música acabar",
   "recentSearches": "Pesquisas recentes",
   "clearRecentSearches": "Limpar",

@@ -91,7 +91,7 @@
   "listenbrainzTokenHint": "Kopiera den från din inställningssida på ListenBrainz. Beatra sparar den i systemets nyckelring.",
   "listenbrainzGetToken": "Hämta min token",
   "listenbrainzConnect": "Anslut",
-  "listenbrainzChecking": "Kontrollerar …",
+  "listenbrainzChecking": "Kontrollerar…",
   "listenbrainzConnectedAs": "Ansluten som {user}",
   "listenbrainzConnected": "Ansluten",
   "listenbrainzDisconnect": "Koppla från",
@@ -110,8 +110,8 @@
   "nowPlayingFolderIs": "Mapp: {path}",
   "nowPlayingNoFolder": "Välj en mapp för att slå på det här.",
   "nowPlayingFolderMissing": "Mappen går inte att hitta längre. Välj den igen.",
-  "nowPlayingChooseFolder": "Välj mapp …",
-  "nowPlayingChangeFolder": "Byt mapp …",
+  "nowPlayingChooseFolder": "Välj mapp…",
+  "nowPlayingChangeFolder": "Byt mapp…",
   "nowPlayingOpenFolder": "Öppna mappen",
   "nowPlayingPickTitle": "Välj en mapp för Spelas nu-filerna",
   "nowPlayingFormat": "Textformat",
@@ -150,7 +150,7 @@
   "radio": "Radio",
   "startRadio": "Starta radio",
   "playNext": "Spela härnäst",
-  "addToQueue": "Lägg till i kö",
+  "addToQueue": "Lägg till i kön",
   "addToPlaylist": "Lägg till i spellista",
   "importPlaylist": "Importera spellista",
   "importFromApps": "Musik från andra appar",
@@ -271,7 +271,7 @@
   "songs": "Låtar",
   "fromYouTube": "Fler resultat",
   "noResults": "Inga träffar. Prova andra ord.",
-  "searchHint": "Sök efter en låt eller artist — eller beskriv en stämning, som ”nattlig bilfärd i regnet”.",
+  "searchHint": "Sök efter en låt eller artist – eller beskriv en stämning, som ”nattlig bilfärd i regnet”.",
   "title": "Titel",
   "duration": "Längd",
   "noLyrics": "Ingen låttext för den här låten.",
@@ -353,16 +353,16 @@
   "whatsNewNotes": "Fullständiga versionsanteckningar",
   "whatsNewDone": "Fortsätt",
   "news": {
-    "nowPlayingTitle": "Ett smidigare Spelas nu",
-    "nowPlayingText": "En tydlig stängknapp, och öppnar du en artist därifrån kommer du direkt dit. Tillbaka stänger den först.",
+    "importTitle": "Ta med dina spellistor",
+    "importText": "Importera spellistor från Spotify, YouTube, YouTube Music, Apple Music eller en fil. Granska låtarna och spara allt på en gång.",
+    "localTitle": "Dina egna musikfiler",
+    "localText": "Lägg till dina musikmappar och spela MP3, FLAC, AAC med mera direkt här, efter låt, album eller artist. Filerna lämnar aldrig din dator.",
+    "lookTitle": "Ljust, mörkt eller din färg",
+    "lookText": "Välj ett ljust eller mörkt tema eller följ datorn, med en egen accentfärg eller en från omslaget till låten som spelas.",
     "queueTitle": "Din kö och dina spellistor, i din ordning",
     "queueText": "Kön visar vad du har lagt till och vad radion har valt. Dra låtar för att ändra ordningen, och sortera eller filtrera vilken spellista som helst.",
-    "shareTitle": "Dela och lyssna på ditt sätt",
-    "shareText": "Kopiera en länk till valfri låt eller spellista för att dela den, och välj vilka högtalare eller hörlurar Beatra spelar i.",
-    "shortcutsTitle": "Kortkommandon",
-    "shortcutsText": "Gilla, blanda, upprepa och mer med en enda tangent. Tryck på {keys} för att se alla.",
-    "windowTitle": "Hemma i Windows och Linux",
-    "windowText": "Fönsterknappar som ser ut och fungerar som systemets egna."
+    "moreTitle": "Och mycket mer",
+    "moreText": "ListenBrainz, en ”Spelas nu”-fil för OBS, låttexter du kan klicka på och synka om, val av högtalare, nedräkning på insomningstimern och kortkommandon (tryck på {keys})."
   },
   "welcomeExisting": "Använder du redan Beatra-boten eller webbspelaren? Dina spellistor väntar.",
   "offline": "Du är offline. Låtar du har spelat tidigare fungerar fortfarande.",
@@ -373,7 +373,7 @@
   "featureLibraryText": "Dina spellistor, gillade låtar och din historik från Beatra på Discord och webben.",
   "featureLyricsTitle": "Låttexter och radio",
   "featureLyricsText": "Tidssynkade låttexter och en radio som fortsätter med låtar utvalda åt dig.",
-  "welcomeLead": "Beatra på datorn: dina spellistor, gillade låtar, radio och låttexter — i hög kvalitet, med offlinecache.",
+  "welcomeLead": "Beatra på datorn: dina spellistor, gillade låtar, radio och låttexter – i hög kvalitet, med offlinecache.",
   "signInDiscord": "Fortsätt med Discord",
   "signInWaiting": "Slutför inloggningen i webbläsaren…",
   "cancel": "Avbryt",
@@ -445,7 +445,7 @@
   "outputDeviceHint": "Var Beatra spelar. Låten fortsätter när du byter.",
   "systemDefault": "Systemets standard",
   "systemDefaultNamed": "Systemets standard ({name})",
-  "outputDeviceMissing": "Den valda enheten är inte ansluten. Beatra spelar via systemets standard och byter tillbaka när den är tillbaka.",
+  "outputDeviceMissing": "Den valda enheten är inte ansluten. Beatra spelar via systemets standard och byter tillbaka när enheten är ansluten igen.",
   "outputDeviceDisconnected": "Vald enhet (inte ansluten)",
   "outputDevicesNone": "Inga ljudutgångar hittades.",
   "outputDevicesFailed": "Det gick inte att visa ljudutgångarna.",
@@ -470,7 +470,7 @@
   "addedToQueue": "Tillagd i kön",
   "addedToPlaylist": "Tillagd i {name}",
   "likedToast": "Tillagd i Gillade låtar",
-  "dislikedToast": "Uppfattat — du får höra mindre av det här.",
+  "dislikedToast": "Uppfattat – du får höra mindre av det här.",
   "downloading": "Laddar ned",
   "cached": "Tillgänglig offline",
   "highQuality": "Hög kvalitet",
@@ -538,7 +538,7 @@
   "playlistCreated": "Spellistan har skapats",
   "playlistSaved": "Ändringarna har sparats",
   "playlistDeleted": "Spellistan har tagits bort",
-  "playlistLimitReached": "Du har nått din plans gräns för spellistor",
+  "playlistLimitReached": "Du har nått gränsen för antal spellistor i ditt abonnemang",
   "playlistsEmptyNew": "Du har inga spellistor än. Skapa din första.",
   "removeFromPlaylist": "Ta bort från den här spellistan",
   "removedFromPlaylist": "Borttagen från spellistan",
@@ -575,8 +575,8 @@
       "hint": "Tillåt andra att se din profil"
     },
     "showLeaderboardPresence": {
-      "label": "Visa i rankingar",
-      "hint": "Visas i offentliga rankningar och toplistor"
+      "label": "Visa på topplistor",
+      "hint": "Visas på offentliga topplistor och rankningar"
     },
     "showListeningHistory": {
       "label": "Dela lyssningshistorik",
@@ -591,11 +591,11 @@
       "hint": "Visa dina musikpreferenser och vanor"
     },
     "showTopTracks": {
-      "label": "Visa toppspår",
-      "hint": "Visa dina mest spelade spår"
+      "label": "Visa topplåtar",
+      "hint": "Visa dina mest spelade låtar"
     },
     "showTopArtists": {
-      "label": "Visa toppkonstnärer",
+      "label": "Visa toppartister",
       "hint": "Visa dina mest lyssnade artister"
     },
     "showRecommendations": {
@@ -603,12 +603,12 @@
       "hint": "Tillåt andra att se dina rekommendationer"
     },
     "showSummaryPresence": {
-      "label": "Visa Sammanfattning",
+      "label": "Visa sammanfattning",
       "hint": "Visa din årliga musiksammanfattning"
     },
     "notifyOnChange": {
       "label": "Meddela vid ändringar",
-      "hint": "Få meddelanden när sekretessinställningar ändras"
+      "hint": "Få en avisering när dina integritetsinställningar ändras"
     },
     "showQuizStats": {
       "label": "Visa statistik för Musikquiz",
@@ -638,7 +638,7 @@
     "itemPlaylists": "Dina spellistor och sammanfattningar, samt dina gillanden och sparningar på andras spellistor",
     "itemSettings": "Dina inställningar för integritet, språk och annat",
     "itemEmails": "Dina e-postadresser, enkätsvar och din e-posthistorik",
-    "itemSessions": "Dina sessioner på alla enheter — du loggas ut direkt",
+    "itemSessions": "Dina sessioner på alla enheter – du loggas ut direkt",
     "retainedTitle": "Det här behåller vi:",
     "retainedBody": "fakturor och betalningsuppgifter, eftersom skattelagstiftningen kräver det. De används inte till något annat och du får inga marknadsföringsmejl från oss.",
     "confirm": {
@@ -649,14 +649,14 @@
   },
   "artistNotFound": "Vi kunde inte hitta den här artisten.",
   "privacyData": "Integritet och data",
-  "privacyDataHint": "Vem som ser din profil, en kopia av din data, radera ditt konto",
+  "privacyDataHint": "Vem som ser din profil, en kopia av dina data, radering av kontot",
   "privacyVisibility": "Vad andra kan se",
   "privacyAllPublic": "Visa allt",
   "privacyAllPrivate": "Dölj allt",
   "privacySaveFailed": "Det gick inte att spara. Försök igen.",
   "viewMyProfile": "Visa min profil",
   "open": "Öppna",
-  "exportTitle": "Ladda ner din data",
+  "exportTitle": "Ladda ned dina data",
   "exportHint": "Vi mejlar dig en fil med allt Beatra har sparat om dig.",
   "exportButton": "Mejla mig en kopia",
   "exportSent": "På väg till {email}.",
@@ -700,7 +700,7 @@
   "discordPresence": "Visa på Discord",
   "discordPresenceHint": "Visar låten du lyssnar på i din Discord-profil.",
   "discordListen": "Lyssna på låten i Beatra",
-  "discordGet": "Lyssna du med på Beatra",
+  "discordGet": "Lyssna du också med Beatra",
   "discordConnected": "Ansluten till Discord.",
   "discordNotRunning": "Discord är inte öppet. Beatra ansluter när det startar."
 }

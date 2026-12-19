@@ -46,8 +46,8 @@
   "accentFromArtwork": "Mula sa cover",
   "accentArtworkHint": "Nagbabago ayon sa cover ng kantang tumutugtog.",
   "accents": {
-    "beatra": "Beatra blue",
-    "purple": "Purple",
+    "beatra": "Asul ng Beatra",
+    "purple": "Lila",
     "pink": "Pink",
     "red": "Pula",
     "orange": "Orange",
@@ -56,7 +56,7 @@
     "teal": "Teal"
   },
   "compactLists": "Siksik na listahan",
-  "compactListsHint": "Mas mababang hanay ng kanta, kaya mas marami ang kasya sa screen.",
+  "compactListsHint": "Mas maliliit ang hanay ng kanta, kaya mas marami ang kasya sa screen.",
   "signOut": "Mag-log out",
   "getPremium": "Kumuha ng Premium",
   "premium": "Premium",
@@ -77,7 +77,7 @@
   "previous": "Nakaraan",
   "shuffle": "I-shuffle",
   "repeat": "Ulitin",
-  "queue": "Pila",
+  "queue": "Queue",
   "lyrics": "Liriko",
   "lyricsTiming": "Timing",
   "lyricsTimingHint": "Hindi tugma ang liriko? Iusog ito gamit ang [ at ].",
@@ -105,7 +105,7 @@
   "listenbrainzOffline": "Hindi maabot ang ListenBrainz. Suriin ang koneksyon mo at subukan ulit.",
   "listenbrainzRejected": "Hindi na tinatanggap ng ListenBrainz ang naka-save na token. Kumonekta ulit gamit ang kasalukuyang token mo.",
   "listenbrainzSessionOnly": "Walang keychain ang system mo, kaya makakalimutan ang token pagsara ng Beatra.",
-  "nowPlayingFile": "File ng Tumutugtog ngayon",
+  "nowPlayingFile": "File ng tumutugtog na kanta",
   "nowPlayingFileHint": "Isinusulat ang kantang tumutugtog sa mga file sa isang folder, para sa mga streaming app tulad ng OBS.",
   "nowPlayingFolderIs": "Folder: {path}",
   "nowPlayingNoFolder": "Pumili ng folder para i-on ito.",
@@ -113,7 +113,7 @@
   "nowPlayingChooseFolder": "Pumili ng folder…",
   "nowPlayingChangeFolder": "Palitan ang folder…",
   "nowPlayingOpenFolder": "Buksan ang folder",
-  "nowPlayingPickTitle": "Pumili ng folder para sa mga file ng Tumutugtog ngayon",
+  "nowPlayingPickTitle": "Pumili ng folder para sa mga file ng tumutugtog na kanta",
   "nowPlayingFormat": "Format ng text",
   "nowPlayingFormatHint": "Papalitan ang {title}, {artist} at {album} ng detalye ng kanta.",
   "nowPlayingFormatInvalid": "Isang linya lang, hanggang 200 character.",
@@ -136,7 +136,7 @@
   "timeLeftMinutes": "{minutes} min na lang",
   "radioOf": "{name} Radio",
   "searchOf": "Hanap: {name}",
-  "dragToReorder": "I-drag para ayusin ang pagkakasunod (Alt+↑ / Alt+↓)",
+  "dragToReorder": "I-drag para baguhin ang ayos (Alt+↑ / Alt+↓)",
   "savedOffline": "Naka-save para sa offline",
   "downloadingPercent": "Dina-download {percent}%",
   "backToLine": "Bumalik sa kasalukuyang linya",
@@ -294,7 +294,7 @@
     "chill": "Chill",
     "focus": "Focus",
     "workout": "Workout",
-    "rainyDay": "Tag-ulan",
+    "rainyDay": "Maulang araw",
     "party": "Party",
     "sleep": "Pampatulog",
     "roadTrip": "Road trip",
@@ -311,7 +311,7 @@
   "eqReset": "I-reset",
   "clearCacheTitle": "I-clear ang offline na cache?",
   "clearCacheConfirm": "Aalisin ang mga kantang naka-save sa computer na ito. Mada-download ulit ang mga ito sa susunod na i-play mo.",
-  "clearCacheHint": "Nagbibigay ng espasyo. Hindi magagalaw ang library mo.",
+  "clearCacheHint": "Nagpapaluwag ng espasyo. Hindi magagalaw ang library mo.",
   "cacheCleared": "Na-clear ang cache",
   "managePrivacy": "Mga setting ng privacy",
   "signOutHint": "Mag-log out sa Beatra sa computer na ito.",
@@ -353,16 +353,16 @@
   "whatsNewNotes": "Buong release notes",
   "whatsNewDone": "Magpatuloy",
   "news": {
-    "nowPlayingTitle": "Mas maayos na Tumutugtog ngayon",
-    "nowPlayingText": "Malinaw na close button, at kapag nagbukas ka ng artist mula rito, diretso ka roon. Isinasara muna ito ng Bumalik.",
+    "importTitle": "Dalhin dito ang mga playlist mo",
+    "importText": "Mag-import ng mga playlist mula sa Spotify, YouTube, YouTube Music, Apple Music o sa isang file. Tingnan ang mga kanta, saka i-save lahat nang sabay-sabay.",
+    "localTitle": "Ang sarili mong mga music file",
+    "localText": "Idagdag ang mga music folder mo at i-play dito mismo ang MP3, FLAC, AAC at iba pa, ayon sa kanta, album o artist. Hindi kailanman lumalabas ang mga ito sa computer mo.",
+    "lookTitle": "Maliwanag, madilim o sarili mong kulay",
+    "lookText": "Pumili ng maliwanag o madilim na tema, o sundan ang computer mo, na may sarili mong kulay ng accent o kulay mula sa cover ng kantang tumutugtog.",
     "queueTitle": "Ang queue at mga playlist mo, sa ayos na gusto mo",
     "queueText": "Ipinapakita ng queue ang mga idinagdag mo at ang mga pinili ng radio. I-drag ang mga kanta para ayusin ang pagkakasunod-sunod, at i-sort o i-filter ang kahit anong playlist.",
-    "shareTitle": "Mag-share at makinig sa paraan mo",
-    "shareText": "Kopyahin ang link ng kahit anong kanta o playlist para i-share ito, at piliin kung saang speaker o headphones tutugtog ang Beatra.",
-    "shortcutsTitle": "Mga keyboard shortcut",
-    "shortcutsText": "Mag-like, mag-shuffle, mag-repeat at iba pa gamit ang iisang key. Pindutin ang {keys} para makita lahat.",
-    "windowTitle": "Parang nasa bahay sa Windows at Linux",
-    "windowText": "Mga button ng window na mukha at gumagana tulad ng sa mismong system."
+    "moreTitle": "At marami pang iba",
+    "moreText": "ListenBrainz, file ng tumutugtog na kanta para sa OBS, liriko na puwedeng i-click at i-adjust ang timing, pagpili ng output device, countdown ng sleep timer at mga keyboard shortcut (pindutin ang {keys})."
   },
   "welcomeExisting": "Gumagamit ka na ba ng Beatra bot o web player? Naghihintay na ang mga playlist mo.",
   "offline": "Offline ka. Mapapatugtog pa rin ang mga kantang na-play mo na dati.",
@@ -393,14 +393,14 @@
   "general": "Pangkalahatan",
   "audio": "Audio",
   "storage": "Imbakan",
-  "about": "Tungkol",
+  "about": "Tungkol sa Beatra",
   "updates": "Mga update",
   "autoUpdate": "Awtomatikong mag-update",
   "autoUpdateHint": "Dina-download sa background ang mga bagong bersyon at gagamitin sa susunod na pagbukas ng Beatra.",
   "checkUpdates": "Tingnan ang mga update",
   "updateCurrent": "Bersyon {version}",
   "updateChecking": "Tinitingnan ang mga update…",
-  "updateUpToDate": "Napapanahon ang Beatra.",
+  "updateUpToDate": "Nasa pinakabagong bersyon na ang Beatra.",
   "updateDownloading": "Dina-download ang Beatra {version}… {percent}",
   "updateReadyTitle": "Handa na ang Beatra {version}",
   "updateReadyText": "I-restart ngayon, o gagamitin ito sa susunod na buksan mo ang Beatra.",
@@ -412,11 +412,11 @@
   "updateRetry": "Subukang muli",
   "updateDownloadPage": "Pahina ng download",
   "language": "Wika",
-  "languageAuto": "Sistema",
+  "languageAuto": "System",
   "closeToTray": "Patuloy na tumugtog kapag isinara ang window",
   "closeToTrayHint": "Mananatili ang Beatra sa menu bar / system tray.",
   "notifications": "Magpakita ng notification kapag nagpalit ang kanta",
-  "launchAtLogin": "Buksan ang Beatra pag-log in mo",
+  "launchAtLogin": "Buksan ang Beatra kapag nag-log in ka",
   "miniOnTop": "Panatilihing nasa ibabaw ang mini player",
   "normalize": "I-normalize ang volume",
   "normalizeHint": "Pinapatugtog ang bawat kanta sa halos parehong lakas.",
@@ -431,7 +431,7 @@
   "cacheHint": "Itinatabi sa computer na ito ang mga kantang pinapatugtog mo para agad itong magsimula at tumugtog kahit offline.",
   "version": "Bersyon",
   "openSource": "Open source ang Beatra.",
-  "viewSource": "Tingnan ang source",
+  "viewSource": "Tingnan ang source code",
   "manageAccount": "Pamahalaan ang account sa beatra.app",
   "unavailable": "Hindi mapapatugtog ang kantang ito sa ngayon.",
   "voteRequired": "Bumoto para sa Beatra para patuloy na magamit ang feature na ito ngayong araw.",
@@ -440,7 +440,7 @@
   "forward": "Pasulong",
   "minimize": "I-minimize",
   "trayIdle": "Walang tumutugtog",
-  "trayUnlike": "Alisin sa Na-like",
+  "trayUnlike": "Alisin sa mga Nagustuhan",
   "outputDevice": "Output device",
   "outputDeviceHint": "Kung saan tumutugtog ang Beatra. Tuloy-tuloy ang kanta kahit magpalit ka.",
   "systemDefault": "Default ng system",
@@ -481,7 +481,7 @@
     "vocal": "Boses",
     "electronic": "Electronic",
     "acoustic": "Acoustic",
-    "custom": "Sarili"
+    "custom": "Custom"
   },
   "songCount": {
     "one": "{count} kanta",
@@ -508,7 +508,7 @@
   "perMonth": "kada buwan",
   "perYear": "kada taon",
   "continueToPayPal": "Magpatuloy sa PayPal",
-  "premiumFine": "Ligtas na magbubukas ang bayad sa beatra.app sa browser mo. Puwedeng mag-cancel anumang oras.",
+  "premiumFine": "Ligtas na bubukas ang payment page sa beatra.app sa browser mo. Puwedeng mag-cancel anumang oras.",
   "waitingForPayment": "Hinihintay ang bayad…",
   "waitingForPaymentText": "Tapusin ang bayad sa browser mo. Kusang malalaman ito ng Beatra; hindi mo kailangang mag-restart.",
   "checkAgain": "Suriin ulit",
@@ -584,18 +584,18 @@
     },
     "showServers": {
       "label": "Ipakita ang mga Server",
-      "hint": "Ipakita ang mga server na iyong kinaaanibang miyembro"
+      "hint": "Ipakita ang mga server na kinabibilangan mo"
     },
     "showHabits": {
       "label": "Ibahagi ang mga Gawi sa Musika",
       "hint": "Ipakita ang iyong mga kagustuhan at gawi sa musika"
     },
     "showTopTracks": {
-      "label": "Ipakita ang Pinakatugtog na mga Track",
-      "hint": "Ipakita ang iyong mga pinakatugtog na track"
+      "label": "Ipakita ang Mga Top na Kanta",
+      "hint": "Ipakita ang mga kantang pinakamadalas mong pinapatugtog"
     },
     "showTopArtists": {
-      "label": "Ipakita ang Pinakatugtog na mga Artist",
+      "label": "Ipakita ang Mga Top Artist",
       "hint": "Ipakita ang mga artist na pinakamadalas mong pinapakinggan"
     },
     "showRecommendations": {
@@ -608,7 +608,7 @@
     },
     "notifyOnChange": {
       "label": "Abisuhan sa mga Pagbabago",
-      "hint": "Tumanggap ng notipikasyon kapag nagbago ang privacy settings"
+      "hint": "Makatanggap ng notification kapag nagbago ang privacy settings"
     },
     "showQuizStats": {
       "label": "Ipakita ang Music Quiz stats",
@@ -668,7 +668,7 @@
   "deleteReauth": "Para sa seguridad mo, mag-sign in ulit sa browser mo, saka pindutin ulit ang I-delete.",
   "deleteReauthButton": "Mag-sign in ulit",
   "accountDeleted": "Nabura na ang account mo.",
-  "tooManyTries": "Masyadong maraming subok. Maghintay sandali at subukang muli.",
+  "tooManyTries": "Masyadong maraming pagsubok. Maghintay sandali at subukang muli.",
   "profileLabel": "Profile",
   "profilePrivate": "Private ang profile na ito.",
   "profilePrivateOwn": "Private ang profile mo: ikaw lang ang nakakakita nito.",

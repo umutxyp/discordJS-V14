@@ -87,28 +87,28 @@
   "lyricsOffsetValue": "{sec} s",
   "integrations": "Integraatiot",
   "listenbrainzHint": "Pidä kirjaa kaikesta, mitä kuuntelet, ListenBrainzissa – avoimessa musiikin kuunteluhistoriassa.",
-  "listenbrainzToken": "Käyttäjätunnus (token)",
+  "listenbrainzToken": "Käyttäjätunniste (token)",
   "listenbrainzTokenHint": "Kopioi se ListenBrainzin asetussivulta. Beatra säilyttää sen järjestelmäsi avainnipussa.",
-  "listenbrainzGetToken": "Hae tunnukseni",
+  "listenbrainzGetToken": "Hae tunnisteeni",
   "listenbrainzConnect": "Yhdistä",
   "listenbrainzChecking": "Tarkistetaan…",
   "listenbrainzConnectedAs": "Yhdistetty käyttäjänä {user}",
   "listenbrainzConnected": "Yhdistetty",
   "listenbrainzDisconnect": "Katkaise yhteys",
   "listenbrainzDisconnectTitle": "Katkaistaanko yhteys ListenBrainziin?",
-  "listenbrainzDisconnectText": "Beatra unohtaa tunnuksesi eikä enää lähetä kuuntelujasi. Vielä lähettämättömät kuuntelut hylätään.",
+  "listenbrainzDisconnectText": "Beatra unohtaa tunnisteesi eikä enää lähetä kuuntelujasi. Vielä lähettämättömät kuuntelut hylätään.",
   "listenbrainzSend": "Lähetä kuunteluni",
   "listenbrainzSendHint": "Kappale lasketaan, kun olet kuunnellut siitä puolet tai neljä minuuttia.",
   "listenbrainzPending": "Odottaa lähetystä: {count}",
-  "listenbrainzNotToken": "Tämä ei näytä ListenBrainzin käyttäjätunnukselta.",
-  "listenbrainzBadToken": "ListenBrainz ei hyväksynyt tätä tunnusta. Tarkista se ja yritä uudelleen.",
+  "listenbrainzNotToken": "Tämä ei näytä ListenBrainzin käyttäjätunnisteelta.",
+  "listenbrainzBadToken": "ListenBrainz ei hyväksynyt tätä tunnistetta. Tarkista se ja yritä uudelleen.",
   "listenbrainzOffline": "ListenBrainziin ei saatu yhteyttä. Tarkista yhteys ja yritä uudelleen.",
-  "listenbrainzRejected": "ListenBrainz ei enää hyväksy tallennettua tunnusta. Yhdistä uudelleen nykyisellä tunnuksellasi.",
-  "listenbrainzSessionOnly": "Järjestelmässäsi ei ole avainnippua, joten tunnus unohtuu, kun Beatra suljetaan.",
+  "listenbrainzRejected": "ListenBrainz ei enää hyväksy tallennettua tunnistetta. Yhdistä uudelleen nykyisellä tunnisteellasi.",
+  "listenbrainzSessionOnly": "Järjestelmässäsi ei ole avainnippua, joten tunniste unohtuu, kun Beatra suljetaan.",
   "nowPlayingFile": "Nyt soi -tiedosto",
-  "nowPlayingFileHint": "Kirjoittaa soivan kappaleen kansion tiedostoihin striimaussovelluksia, kuten OBS:ää, varten.",
+  "nowPlayingFileHint": "Kirjoittaa soivan kappaleen tiedot kansion tiedostoihin esimerkiksi OBS:n kaltaisille striimaussovelluksille.",
   "nowPlayingFolderIs": "Kansio: {path}",
-  "nowPlayingNoFolder": "Valitse kansio ottaaksesi tämän käyttöön.",
+  "nowPlayingNoFolder": "Ota tämä käyttöön valitsemalla kansio.",
   "nowPlayingFolderMissing": "Kansiota ei enää löydy. Valitse se uudelleen.",
   "nowPlayingChooseFolder": "Valitse kansio…",
   "nowPlayingChangeFolder": "Vaihda kansio…",
@@ -128,7 +128,7 @@
   "autoplaySection": "Automaattinen toisto",
   "autoplaySimilar": "Toista samankaltaisia kappaleita automaattisesti",
   "autoplayOn": "Toista samankaltaisia kappaleita automaattisesti: päällä",
-  "autoplayOff": "Toista samankaltaisia kappaleita automaattisesti: pois",
+  "autoplayOff": "Toista samankaltaisia kappaleita automaattisesti: pois päältä",
   "history": "Historia",
   "historyEmpty": "Toistamasi kappaleet näkyvät täällä.",
   "removeFromQueue": "Poista jonosta",
@@ -140,8 +140,8 @@
   "savedOffline": "Tallennettu offline-käyttöön",
   "downloadingPercent": "Ladataan {percent} %",
   "backToLine": "Takaisin nykyiselle riville",
-  "repeatAll": "Toista kaikki",
-  "repeatOne": "Toista kappale",
+  "repeatAll": "Jatkuva toisto: kaikki",
+  "repeatOne": "Jatkuva toisto: yksi kappale",
   "unmute": "Poista mykistys",
   "seekBar": "Toistokohta",
   "upNext": "Seuraavaksi",
@@ -264,7 +264,7 @@
   "like": "Tykkää",
   "liked": "Tykätty",
   "notForMe": "Ei minulle",
-  "more": "Lisää",
+  "more": "Lisää vaihtoehtoja",
   "volume": "Äänenvoimakkuus",
   "mute": "Mykistä",
   "searchPlaceholder": "Kappaleet, artistit, tunnelma…",
@@ -353,16 +353,16 @@
   "whatsNewNotes": "Kaikki julkaisutiedot",
   "whatsNewDone": "Jatka",
   "news": {
-    "nowPlayingTitle": "Sujuvampi Nyt soi -näkymä",
-    "nowPlayingText": "Selkeä sulkemispainike, ja kun avaat sieltä artistin, pääset suoraan sinne. Takaisin sulkee näkymän ensin.",
+    "importTitle": "Ota soittolistasi mukaan",
+    "importText": "Tuo soittolistoja Spotifysta, YouTubesta, YouTube Musicista, Apple Musicista tai tiedostosta. Tarkista kappaleet ja tallenna kaikki kerralla.",
+    "localTitle": "Omat musiikkitiedostosi",
+    "localText": "Lisää musiikkikansiosi ja soita MP3-, FLAC-, AAC- ja muita tiedostoja suoraan täällä kappaleittain, albumeittain tai artisteittain. Tiedostot eivät koskaan lähde tietokoneeltasi.",
+    "lookTitle": "Vaalea, tumma tai oma värisi",
+    "lookText": "Valitse vaalea tai tumma teema tai seuraa tietokoneen asetusta, ja käytä omaa korostusväriä tai soivan kappaleen kansikuvasta poimittua.",
     "queueTitle": "Jonosi ja soittolistasi, sinun järjestyksessäsi",
     "queueText": "Jono näyttää, mitä lisäsit ja mitä radio valitsi. Järjestä kappaleita vetämällä, ja lajittele tai suodata mitä tahansa soittolistaa.",
-    "shareTitle": "Jaa ja kuuntele omalla tavallasi",
-    "shareText": "Kopioi linkki mihin tahansa kappaleeseen tai soittolistaan jakaaksesi sen, ja valitse, mistä kaiuttimista tai kuulokkeista Beatra soi.",
-    "shortcutsTitle": "Pikanäppäimet",
-    "shortcutsText": "Tykkää, sekoita, toista uudelleen ja paljon muuta yhdellä näppäimellä. Näet kaikki painamalla {keys}.",
-    "windowTitle": "Kuin kotonaan Windowsissa ja Linuxissa",
-    "windowText": "Ikkunan painikkeet, jotka näyttävät ja toimivat kuin järjestelmän omat."
+    "moreTitle": "Ja paljon muuta",
+    "moreText": "ListenBrainz, Nyt soi -tiedosto OBS:lle, sanoitukset, joita voi napsauttaa ja ajoittaa uudelleen, kaiuttimien valinta, uniajastimen lähtölaskenta ja pikanäppäimet (paina {keys})."
   },
   "welcomeExisting": "Käytätkö jo Beatra-bottia tai verkkosoitinta? Soittolistasi odottavat.",
   "offline": "Olet offline-tilassa. Aiemmin soittamasi kappaleet soivat silti.",
@@ -416,7 +416,7 @@
   "closeToTray": "Jatka toistoa, kun ikkuna suljetaan",
   "closeToTrayHint": "Beatra jää valikkoriville / ilmaisinalueelle.",
   "notifications": "Näytä ilmoitus, kun kappale vaihtuu",
-  "launchAtLogin": "Avaa Beatra sisäänkirjautumisen yhteydessä",
+  "launchAtLogin": "Avaa Beatra, kun kirjaudut sisään",
   "miniOnTop": "Pidä minisoitin muiden ikkunoiden päällä",
   "normalize": "Tasoita äänenvoimakkuus",
   "normalizeHint": "Soittaa kaikki kappaleet suunnilleen samalla voimakkuudella.",
@@ -456,7 +456,7 @@
   "shortcutShowHide": "Näytä / piilota Beatra",
   "shortcutTaken": "Käytössä",
   "shortcutsTakenHint": "Toinen sovellus tai järjestelmä käyttää jo joitakin näppäimiä.",
-  "deepLinkSongMissing": "Kappaletta ei voitu avata täällä. Hae sitä kuunnellaksesi.",
+  "deepLinkSongMissing": "Kappaletta ei voitu avata täällä. Kuuntele se etsimällä sitä haulla.",
   "maximize": "Suurenna",
   "restoreWindow": "Palauta",
   "close": "Sulje",
@@ -508,7 +508,7 @@
   "perMonth": "kuukaudessa",
   "perYear": "vuodessa",
   "continueToPayPal": "Jatka PayPaliin",
-  "premiumFine": "Maksu avautuu turvallisesti osoitteessa beatra.app selaimessasi. Peru milloin tahansa.",
+  "premiumFine": "Maksu avautuu turvallisesti osoitteessa beatra.app selaimessasi. Voit perua tilauksen milloin tahansa.",
   "waitingForPayment": "Odotetaan maksua…",
   "waitingForPaymentText": "Viimeistele maksu selaimessa. Beatra huomaa sen itse, eikä uudelleenkäynnistystä tarvita.",
   "checkAgain": "Tarkista uudelleen",
@@ -552,7 +552,7 @@
   "popularSongs": "Suosituimmat",
   "showMore": "Näytä lisää",
   "showLess": "Näytä vähemmän",
-  "similarArtists": "Fanit pitävät myös",
+  "similarArtists": "Fanit tykkäävät myös",
   "featuredIn": "Mukana soittolistoilla",
   "listenerCount": {
     "one": "{count} kuuntelija",
@@ -575,40 +575,40 @@
       "hint": "Anna muiden nähdä profiilisi"
     },
     "showLeaderboardPresence": {
-      "label": "Näytä rankingissa",
-      "hint": "Näy julkisissa rankingeissa ja sijoituksissa"
+      "label": "Näytä tulostauluilla",
+      "hint": "Näy julkisilla tulostauluilla ja sijoituslistoilla"
     },
     "showListeningHistory": {
       "label": "Jaa kuunteluhistoria",
-      "hint": "Näytä mitä kuuntelet nyt"
+      "hint": "Näytä, mitä kuuntelet nyt"
     },
     "showServers": {
       "label": "Näytä palvelimet",
-      "hint": "Näytä palvelimet joiden jäsen olet"
+      "hint": "Näytä palvelimet, joiden jäsen olet"
     },
     "showHabits": {
       "label": "Jaa musiikintottumukset",
       "hint": "Näytä musiikintottumuksesi ja mieltymyksesi"
     },
     "showTopTracks": {
-      "label": "Näytä suosituimmat kappaleet",
-      "hint": "Näytä suosituimmat kappaleet"
+      "label": "Näytä kuunnelluimmat kappaleet",
+      "hint": "Näytä eniten kuuntelemasi kappaleet"
     },
     "showTopArtists": {
-      "label": "Näytä suosituimmat artistit",
-      "hint": "Näytä suosituimmat artistit"
+      "label": "Näytä kuunnelluimmat artistit",
+      "hint": "Näytä artistit, joita kuuntelet eniten"
     },
     "showRecommendations": {
       "label": "Jaa suositukset",
       "hint": "Anna muiden nähdä suosituksesi"
     },
     "showSummaryPresence": {
-      "label": "Näytä Yhteenveto",
+      "label": "Näytä yhteenveto",
       "hint": "Näytä vuosittainen musiikin yhteenveto"
     },
     "notifyOnChange": {
       "label": "Ilmoita muutoksista",
-      "hint": "Saa ilmoitukset kun yksityisyysasetukset muuttuvat"
+      "hint": "Saat ilmoituksen, kun yksityisyysasetuksesi muuttuvat"
     },
     "showQuizStats": {
       "label": "Näytä Musiikkivisan tilastot",

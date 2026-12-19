@@ -55,7 +55,7 @@
     "green": "綠色",
     "teal": "藍綠色"
   },
-  "compactLists": "緊湊清單",
+  "compactLists": "精簡清單",
   "compactListsHint": "歌曲列更矮，畫面上能顯示更多。",
   "signOut": "登出",
   "getPremium": "升級 Premium",
@@ -105,7 +105,7 @@
   "listenbrainzOffline": "無法連線到 ListenBrainz。請檢查網路後再試一次。",
   "listenbrainzRejected": "ListenBrainz 已不再接受儲存的權杖。請使用目前的權杖重新連結。",
   "listenbrainzSessionOnly": "你的系統沒有鑰匙圈，關閉 Beatra 後權杖將被清除。",
-  "nowPlayingFile": "正在播放檔案",
+  "nowPlayingFile": "「正在播放」檔案",
   "nowPlayingFileHint": "將正在播放的歌曲寫入資料夾中的檔案，供 OBS 等直播軟體使用。",
   "nowPlayingFolderIs": "資料夾：{path}",
   "nowPlayingNoFolder": "選擇一個資料夾即可開啟。",
@@ -123,15 +123,15 @@
   "quitBeatra": "結束 Beatra",
   "nowPlaying": "正在播放",
   "playingFrom": "播放來源",
-  "nextInQueue": "佇列中的下一首",
-  "nextFrom": "接下來來自：{name}",
+  "nextInQueue": "待播清單中的下一首",
+  "nextFrom": "即將播放：{name}",
   "autoplaySection": "自動播放",
-  "autoplaySimilar": "自動播放相似歌曲",
-  "autoplayOn": "自動播放相似歌曲：開啟",
-  "autoplayOff": "自動播放相似歌曲：關閉",
-  "history": "播放記錄",
+  "autoplaySimilar": "自動播放類似歌曲",
+  "autoplayOn": "自動播放類似歌曲：開啟",
+  "autoplayOff": "自動播放類似歌曲：關閉",
+  "history": "播放紀錄",
   "historyEmpty": "你播放過的歌曲會顯示在這裡。",
-  "removeFromQueue": "從佇列中移除",
+  "removeFromQueue": "從待播清單中移除",
   "timeLeftHours": "還剩 {hours} 小時 {minutes} 分鐘",
   "timeLeftMinutes": "還剩 {minutes} 分鐘",
   "radioOf": "{name} 電台",
@@ -164,7 +164,7 @@
   "importChooseFile": "選擇檔案",
   "importHelpTitle": "要去哪裡找我的播放清單？",
   "importHelpSpotifyTitle": "Spotify",
-  "importHelpSpotify": "開啟 Exportify，用 Spotify 帳號登入，然後將播放清單匯出為 CSV。你也可以向 Spotify 申請下載帳戶資料；收到後，選擇 Playlist1.json（你的播放清單）或 YourLibrary.json（你喜歡的歌曲）。",
+  "importHelpSpotify": "開啟 Exportify，用 Spotify 帳號登入，然後將播放清單匯出為 CSV。你也可以向 Spotify 申請下載帳號資料；收到後，選擇 Playlist1.json（你的播放清單）或 YourLibrary.json（你喜歡的歌曲）。",
   "importOpenExportify": "開啟 Exportify",
   "importOpenSpotifyData": "申請 Spotify 資料",
   "importHelpAppleTitle": "Apple Music 和 iTunes",
@@ -353,16 +353,16 @@
   "whatsNewNotes": "完整版本資訊",
   "whatsNewDone": "繼續",
   "news": {
-    "nowPlayingTitle": "「正在播放」更順手了",
-    "nowPlayingText": "關閉按鈕一目了然；從這裡開啟藝人會直接前往。按上一頁會先關閉它。",
+    "importTitle": "把播放清單搬過來",
+    "importText": "從 Spotify、YouTube、YouTube Music、Apple Music 或檔案匯入播放清單。確認好歌曲後，一次全部儲存。",
+    "localTitle": "你自己的音樂檔案",
+    "localText": "加入你的音樂資料夾，就能在這裡直接播放 MP3、FLAC、AAC 等格式，依歌曲、專輯或藝人瀏覽。檔案始終留在你的電腦上。",
+    "lookTitle": "淺色、深色，或你的專屬色",
+    "lookText": "選擇淺色或深色主題，或跟隨系統；強調色可以自己挑，也可以取自正在播放的歌曲封面。",
     "queueTitle": "待播清單和播放清單，照你的順序",
     "queueText": "待播清單會區分你加入的歌曲和電台挑選的歌曲。拖曳歌曲即可調整順序，任何播放清單都能排序或篩選。",
-    "shareTitle": "分享與聆聽，隨你喜好",
-    "shareText": "複製任何歌曲或播放清單的連結即可分享，還能選擇 Beatra 要用哪個喇叭或耳機播放。",
-    "shortcutsTitle": "鍵盤快速鍵",
-    "shortcutsText": "喜歡、隨機播放、重複播放等操作，一鍵搞定。按 {keys} 查看全部。",
-    "windowTitle": "在 Windows 和 Linux 上一樣自然",
-    "windowText": "視窗按鈕的外觀和操作都與系統原生按鈕一致。"
+    "moreTitle": "還有更多",
+    "moreText": "ListenBrainz、供 OBS 使用的「正在播放」檔案、可點選跳轉並調整同步的歌詞、輸出裝置選擇、睡眠定時器倒數，以及鍵盤快速鍵（按 {keys} 查看）。"
   },
   "welcomeExisting": "已經在用 Beatra 機器人或網頁播放器？你的播放清單都在這裡等你。",
   "offline": "你目前離線。之前播放過的歌曲仍可播放。",
@@ -403,7 +403,7 @@
   "updateUpToDate": "Beatra 已是最新版本。",
   "updateDownloading": "正在下載 Beatra {version}… {percent}",
   "updateReadyTitle": "Beatra {version} 已就緒",
-  "updateReadyText": "立即重新啟動，或在下次開啟 Beatra 時生效。",
+  "updateReadyText": "立即重新啟動即可使用，否則會在下次開啟 Beatra 時生效。",
   "updateRestart": "重新啟動",
   "updateLater": "稍後",
   "updateFailedTitle": "無法更新 Beatra",
@@ -442,7 +442,7 @@
   "trayIdle": "目前沒有播放",
   "trayUnlike": "取消喜歡",
   "outputDevice": "輸出裝置",
-  "outputDeviceHint": "Beatra 從哪裡出聲。切換時歌曲會繼續播放。",
+  "outputDeviceHint": "Beatra 用來播放聲音的裝置。切換時歌曲不會中斷。",
   "systemDefault": "系統預設",
   "systemDefaultNamed": "系統預設（{name}）",
   "outputDeviceMissing": "所選裝置未連接。Beatra 會先用系統預設裝置播放，裝置重新連接後自動切回。",
@@ -560,7 +560,7 @@
   "madeForYouLabel": "為你打造",
   "mixDaily": "Daily Mix {n}",
   "mixDiscover": "探索",
-  "mixRepeat": "重複最愛",
+  "mixRepeat": "反覆聆聽",
   "mixThrowback": "懷舊時光",
   "mixEnergy": "活力滿滿",
   "mixChill": "放鬆",
@@ -569,40 +569,40 @@
   "mixGone": "這個 Mix 已更新。今天的 Mix 在首頁。",
   "privacyKeys": {
     "profilePublic": {
-      "label": "公開個人資料",
-      "hint": "允許其他人查看您的個人資料"
+      "label": "公開個人檔案",
+      "hint": "允許其他人查看你的個人檔案"
     },
     "showLeaderboardPresence": {
       "label": "在排行榜中顯示",
       "hint": "在公開排行榜和排名中顯示"
     },
     "showListeningHistory": {
-      "label": "分享收聽紀錄",
-      "hint": "顯示您目前正在收聽的內容"
+      "label": "分享聆聽紀錄",
+      "hint": "顯示你目前正在聽的內容"
     },
     "showServers": {
       "label": "顯示伺服器",
-      "hint": "顯示您是其中成員的伺服器"
+      "hint": "顯示你加入的伺服器"
     },
     "showHabits": {
       "label": "分享音樂習慣",
-      "hint": "顯示您的音樂偏好和習慣"
+      "hint": "顯示你的音樂偏好和習慣"
     },
     "showTopTracks": {
-      "label": "顯示人氣歌曲",
-      "hint": "顯示您最常播放的歌曲"
+      "label": "顯示熱門歌曲",
+      "hint": "顯示你最常播放的歌曲"
     },
     "showTopArtists": {
-      "label": "顯示人氣藝人",
-      "hint": "顯示您最常聽的藝人"
+      "label": "顯示熱門藝人",
+      "hint": "顯示你最常聽的藝人"
     },
     "showRecommendations": {
       "label": "分享推薦",
-      "hint": "允許他人查看您的推薦"
+      "hint": "允許其他人查看你的推薦"
     },
     "showSummaryPresence": {
       "label": "顯示總結",
-      "hint": "顯示您的年度音樂總結"
+      "hint": "顯示你的年度音樂總結"
     },
     "notifyOnChange": {
       "label": "變更時通知",
@@ -615,30 +615,30 @@
   },
   "accountDelete": {
     "title": "刪除帳號",
-    "subtitle": "永久刪除您的 Beatra 帳號，以及我們保存的所有關於您的資料。",
+    "subtitle": "永久刪除你的 Beatra 帳號，以及我們保存的所有與你有關的資料。",
     "openButton": "刪除我的帳號",
-    "modalTitle": "要刪除您的 Beatra 帳號嗎？",
+    "modalTitle": "要刪除你的 Beatra 帳號嗎？",
     "modalSubtitle": "請仔細閱讀。刪除會立即執行，且無法復原。",
     "keep": "保留我的帳號",
     "confirmButton": "永久刪除我的帳號",
     "deleting": "正在刪除…",
-    "loadError": "無法檢查您的帳號，請再試一次。",
+    "loadError": "無法檢查你的帳號，請再試一次。",
     "deleteError": "刪除帳號時發生問題，請再試一次。",
-    "blockedIntro": "您仍有可能自動續訂的訂閱。請先取消訂閱，以免帳號刪除後仍被收費，然後再回到這裡。",
-    "blockerPersonal": "您的個人 Premium 訂閱",
+    "blockedIntro": "你還有可自動續訂的訂閱。請先取消訂閱，以免帳號刪除後仍被收費，然後再回到這裡。",
+    "blockerPersonal": "你的個人 Premium 訂閱",
     "blockerGuild": "伺服器 {name} 的 Premium",
-    "blockerCustomBot": "您的 Custom Bot 訂閱",
-    "blockerPaypal": "透過 PayPal 計費。您可以在訂閱管理頁面取消。",
+    "blockerCustomBot": "你的 Custom Bot 訂閱",
+    "blockerPaypal": "透過 PayPal 計費。你可以在訂閱管理頁面取消。",
     "blockerDiscord": "透過 Discord 計費。請在 Discord 的訂閱設定中取消。",
     "deletedTitle": "將被刪除的內容",
-    "itemListening": "您在所有伺服器和網頁播放器中的收聽紀錄，以及您的統計資料、排名和徽章",
-    "itemProfile": "您的個人檔案、檔案瀏覽次數，以及已儲存的 Discord 個人檔案資訊",
-    "itemPlaylists": "您的播放清單和總結，以及您對他人播放清單的按讚和收藏",
-    "itemSettings": "您的隱私、語言及其他偏好設定",
-    "itemEmails": "您的電子郵件地址、問卷回覆和郵件紀錄",
-    "itemSessions": "您在所有裝置上的工作階段——您將立即被登出",
+    "itemListening": "你在所有伺服器和網頁播放器中的聆聽紀錄，以及你的統計資料、排名和徽章",
+    "itemProfile": "你的個人檔案、個人檔案瀏覽次數，以及已儲存的 Discord 個人檔案資訊",
+    "itemPlaylists": "你的播放清單和總結，以及你對其他人播放清單的按讚和收藏",
+    "itemSettings": "你的隱私、語言及其他偏好設定",
+    "itemEmails": "你的電子郵件地址、問卷回覆和郵件紀錄",
+    "itemSessions": "你在所有裝置上的登入工作階段（你會立即被登出）",
     "retainedTitle": "我們保留的內容：",
-    "retainedBody": "發票和付款紀錄，因為稅法要求保存。這些紀錄不會用於其他任何用途，您也不會再收到我們的行銷郵件。",
+    "retainedBody": "發票和付款紀錄，因為稅法要求保存。這些紀錄不會用於其他任何用途，你也不會收到我們的行銷郵件。",
     "confirm": {
       "permanent": "我了解我的帳號和資料將被永久刪除，且無法復原。",
       "voluntary": "我是出於個人意願刪除帳號；Beatra 並未要求或強制我這麼做。",
@@ -682,7 +682,7 @@
   "devLogsClear": "清除",
   "devLogsCopied": "已複製記錄",
   "repairTitle": "修復 Beatra",
-  "repairHint": "關閉卡住的 Beatra 副本，重設視窗位置並清除顯示快取，然後重新啟動。你的帳號、設定、資料庫和已儲存的歌曲都會保留。",
+  "repairHint": "關閉卡住的 Beatra 程序，重設視窗位置並清除顯示快取，然後重新啟動。你的帳號、設定、音樂庫和已儲存的歌曲都會保留。",
   "repairButton": "修復並重新啟動",
   "sleepTimer": "睡眠定時器",
   "sleepOff": "關閉",

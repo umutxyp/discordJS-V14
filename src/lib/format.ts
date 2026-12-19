@@ -1,5 +1,6 @@
 import { convertFileSrc } from "@tauri-apps/api/core"
 import type { Track } from "./types"
+import { localDigits } from "./i18n"
 
 const YT_ID = /^[A-Za-z0-9_-]{11}$/
 const SITE = "https://beatra.app"
@@ -135,13 +136,13 @@ export function formatTime(sec: number): string {
   const s = Math.floor(sec % 60)
   const m = Math.floor(sec / 60) % 60
   const h = Math.floor(sec / 3600)
-  return h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`
+  return localDigits(h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`)
 }
 
 export function formatBytes(bytes: number): string {
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(0)} MB`
-  return `${(bytes / 1024 / 1024 / 1024).toFixed(1)} GB`
+  if (bytes < 1024 * 1024) return localDigits(`${Math.round(bytes / 1024)} KB`)
+  if (bytes < 1024 * 1024 * 1024) return localDigits(`${(bytes / 1024 / 1024).toFixed(0)} MB`)
+  return localDigits(`${(bytes / 1024 / 1024 / 1024).toFixed(1)} GB`)
 }
 
 /** Larger artwork where the CDN allows it (YouTube thumbnails). */
