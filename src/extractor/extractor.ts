@@ -1,3 +1,5 @@
+// First: freezes Object.prototype in this page's top frame (see harden.ts).
+import "../harden"
 import { Innertube, Platform, UniversalCache } from "youtubei.js/web"
 import { listen } from "@tauri-apps/api/event"
 import { invoke } from "@tauri-apps/api/core"
@@ -91,6 +93,8 @@ function cleanRealm(): Window {
   document.body.appendChild(frame)
   const w = frame.contentWindow
   if (!w) throw new Error("no frame")
+  // YouTube's player script cannot run on frozen built-ins: say so plainly.
+  if ((w as unknown as { Object: ObjectConstructor }).Object.isFrozen((w as unknown as { Object: ObjectConstructor }).Object.prototype)) throw new Error("clean realm frozen")
   realmWindow = w
   return w
 }

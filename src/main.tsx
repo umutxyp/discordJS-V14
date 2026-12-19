@@ -1,3 +1,5 @@
+// First: freezes Object.prototype in this page's top frame (see harden.ts).
+import "./harden"
 import "@fontsource-variable/inter"
 import "./styles/app.css"
 

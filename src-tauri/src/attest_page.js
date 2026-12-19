@@ -38,7 +38,13 @@
         new Promise((resolve, reject) => {
           const frame = document.createElement("iframe")
           frame.style.cssText = "position:absolute;width:0;height:0;border:0;left:-9999px;top:-9999px"
-          frame.addEventListener("load", () => (frame.contentWindow ? resolve(frame.contentWindow) : reject(new Error("no realm"))), { once: true })
+          frame.addEventListener("load", () => {
+            const w = frame.contentWindow
+            if (!w) return reject(new Error("no realm"))
+            // BotGuard cannot run on frozen built-ins: say so plainly.
+            if (w.Object.isFrozen(w.Object.prototype)) return reject(new Error("realm frozen"))
+            resolve(w)
+          }, { once: true })
           frame.src = "/robots.txt?beatra-realm=1"
           ;(document.body || document.documentElement).appendChild(frame)
         }),

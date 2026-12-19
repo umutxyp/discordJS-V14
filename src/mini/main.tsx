@@ -1,3 +1,5 @@
+// First: freezes Object.prototype in this page's top frame (see harden.ts).
+import "../harden"
 import { useEffect, useState } from "react"
 import { createRoot } from "react-dom/client"
 import { listen } from "@tauri-apps/api/event"

@@ -34,7 +34,11 @@
         "load",
         () => {
           clearTimeout(timer)
-          frame.contentWindow ? resolve(frame.contentWindow) : reject(new Error("no realm"))
+          const w = frame.contentWindow
+          if (!w) return reject(new Error("no realm"))
+          // YouTube's player cannot run on frozen built-ins: say so plainly.
+          if (w.Object.isFrozen(w.Object.prototype)) return reject(new Error("realm frozen"))
+          resolve(w)
         },
         { once: true },
       )
