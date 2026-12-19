@@ -347,5 +347,12 @@
   "profileEmpty": "Ancora niente da mostrare qui.",
   "profileTopArtists": "Artisti più ascoltati del mese",
   "profileTopTracks": "Brani più ascoltati del mese",
-  "userNotFound": "Non siamo riusciti a trovare questa persona."
+  "userNotFound": "Non siamo riusciti a trovare questa persona.",
+  "troubleshooting": "Risoluzione dei problemi",
+  "developerMode": "Modalità sviluppatore",
+  "developerModeHint": "Mostra un registro di ciò che fa l'app, per aiutare a trovare i problemi.",
+  "devLogsHint": "Il registro resta su questo computer. Se qualcosa non funziona, copialo e invialo all'assistenza Beatra.",
+  "devLogsCopy": "Copia",
+  "devLogsClear": "Cancella",
+  "devLogsCopied": "Registro copiato"
 }

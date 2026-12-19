@@ -313,11 +313,14 @@ impl MediaManager {
         if !is_video_id(video_id) {
             return Err(AppError::InvalidInput);
         }
+        log::info!("prepare {video_id}: prefer {prefer}");
         if let Some(e) = self.cached(video_id, prefer) {
+            log::info!("prepare {video_id}: cached {} ({} bytes)", e.mime, e.size);
             return Ok(Prepared { mime: e.mime, size: e.size, loudness_db: e.loudness_db, duration_sec: e.duration_sec, cached: true });
         }
         if let Some(dl) = self.active.lock().map_err(|_| AppError::Internal)?.get(video_id).cloned() {
             if dl.state.load(Ordering::Acquire) != FAILED {
+                log::info!("prepare {video_id}: already downloading {} ({} bytes)", dl.mime, dl.total);
                 return Ok(Prepared {
                     mime: dl.mime.clone(),
                     size: dl.total,
@@ -336,6 +339,7 @@ impl MediaManager {
             duration_sec: info.duration_sec,
             cached: false,
         };
+        log::info!("prepare {video_id}: {} ({} bytes), download starts", info.mime, info.content_length);
         let ext = extension(&info.mime);
         let dl = Arc::new(Download {
             total: info.content_length,
@@ -379,11 +383,13 @@ impl MediaManager {
                 dl.state.store(DONE, Ordering::Release);
                 #[cfg(debug_assertions)]
                 eprintln!("[media] download of {id} complete ({} bytes)", dl.total);
+                log::info!("download {id}: complete ({} bytes)", dl.total);
                 manager.evict();
             } else {
                 dl.state.store(FAILED, Ordering::Release);
                 #[cfg(debug_assertions)]
                 eprintln!("[media] download of {id} stopped at {} of {} bytes", dl.downloaded.load(Ordering::Acquire), dl.total);
+                log::warn!("download {id}: failed at {} of {} bytes", dl.downloaded.load(Ordering::Acquire), dl.total);
                 let _ = std::fs::remove_file(&dl.part_path);
                 let _ = app.emit_to("main", "media:error", serde_json::json!({ "videoId": id }));
             }
@@ -398,7 +404,10 @@ impl MediaManager {
     /// Fetch the whole stream in chunks. A URL that stops working mid-way is
     /// resolved again once (stream URLs expire); the size must stay the same.
     async fn download(&self, app: &AppHandle, video_id: &str, prefer: &str, mut info: StreamInfo, dl: &Download) -> bool {
-        let Ok(mut file) = tokio::fs::File::create(&dl.part_path).await else { return false };
+        let Ok(mut file) = tokio::fs::File::create(&dl.part_path).await else {
+            log::error!("download {video_id}: could not create the file in the cache folder");
+            return false;
+        };
         let mut offset: u64 = 0;
         let mut refreshed = false;
         let mut last_emit = 0u64;
@@ -425,6 +434,7 @@ impl MediaManager {
                             // Flushed before it is counted: tokio writes in the
                             // background, and media:// reads what is counted.
                             if file.write_all(slice).await.is_err() || file.flush().await.is_err() {
+                                log::error!("download {video_id}: could not write to the cache folder");
                                 return false;
                             }
                             offset += slice.len() as u64;
@@ -440,6 +450,7 @@ impl MediaManager {
                         }
                         // A dropped connection: carry on from where it stopped.
                         if (stream_failed || !wrote_any) && attempt >= 4 {
+                            log::warn!("download {video_id}: connection kept dropping at {offset} of {}", dl.total);
                             return false;
                         }
                         if !stream_failed && wrote_any {
@@ -448,23 +459,35 @@ impl MediaManager {
                     }
                     Ok(r) if matches!(r.status().as_u16(), 403 | 410) && !refreshed => {
                         refreshed = true;
+                        log::warn!("download {video_id}: HTTP {} at {offset}-{end}, resolving again", r.status().as_u16());
                         match app.state::<AppState>().extractor.resolve_with_preference(app, video_id, prefer, true).await {
                             Ok(fresh) if fresh.content_length == dl.total && valid_stream_url(&fresh.url).is_some() => {
                                 info = fresh;
                                 continue;
                             }
-                            _ => return false,
+                            Ok(fresh) => {
+                                log::warn!("download {video_id}: new stream differs ({} bytes, was {})", fresh.content_length, dl.total);
+                                return false;
+                            }
+                            Err(e) => {
+                                log::warn!("download {video_id}: resolving again failed: {e}");
+                                return false;
+                            }
                         }
                     }
                     Ok(r) => {
                         #[cfg(debug_assertions)]
                         eprintln!("[media] chunk {offset}-{end} of {video_id}: HTTP {}", r.status());
+                        log::warn!("download {video_id}: HTTP {} at {offset}-{end} (attempt {attempt})", r.status().as_u16());
                         if attempt >= 3 || r.status().as_u16() == 403 {
                             return false;
                         }
                     }
-                    Err(_) if attempt < 4 => {}
-                    Err(_) => return false,
+                    Err(e) if attempt < 4 => log::warn!("download {video_id}: {} at {offset} (attempt {attempt})", e.without_url()),
+                    Err(e) => {
+                        log::warn!("download {video_id}: {} at {offset}, giving up", e.without_url());
+                        return false;
+                    }
                 }
                 tokio::time::sleep(Duration::from_millis(400 * attempt as u64)).await;
             }
@@ -539,7 +562,27 @@ fn plain(status: StatusCode, origin: Option<&str>) -> Response<Vec<u8>> {
     response(status, origin).body(Vec::new()).unwrap_or_default()
 }
 
+/// Serves a request and notes in the diagnostic log every answer that is not
+/// the part of a song asked for.
 pub async fn serve(app: AppHandle, request: Request<Vec<u8>>) -> Response<Vec<u8>> {
+    let origin = request.headers().get(header::ORIGIN).map(|v| v.to_str().unwrap_or("?").to_owned());
+    let range = request.headers().get(header::RANGE).and_then(|v| v.to_str().ok()).unwrap_or("none").to_owned();
+    let path = request.uri().path().to_owned();
+    let response = serve_request(app, request).await;
+    let status = response.status();
+    if status == StatusCode::FORBIDDEN {
+        log::warn!("media {path}: refused origin {:?}", origin.as_deref().unwrap_or(""));
+    } else if status != StatusCode::PARTIAL_CONTENT {
+        log::warn!(
+            "media {path}: HTTP {} (range {range}, origin {})",
+            status.as_u16(),
+            if origin.is_some() { "present" } else { "absent" }
+        );
+    }
+    response
+}
+
+async fn serve_request(app: AppHandle, request: Request<Vec<u8>>) -> Response<Vec<u8>> {
     // A page of anyone else (the hidden YouTube and beatra.app windows, say)
     // may neither read the songs nor learn which ones are kept.
     let origin = match request.headers().get(header::ORIGIN).map(|v| v.to_str().unwrap_or("")) {
@@ -647,6 +690,9 @@ pub async fn media_prepare(app: AppHandle, state: State<'_, AppState>, video_id:
     }
     let media = state.media.clone();
     let result = media.prepare(&app, &state, &video_id, prefer).await;
+    if let Err(e) = &result {
+        log::warn!("prepare {video_id}: failed: {e}");
+    }
     #[cfg(debug_assertions)]
     if let Err(e) = &result {
         eprintln!("[media] prepare {video_id}: {e:?}");

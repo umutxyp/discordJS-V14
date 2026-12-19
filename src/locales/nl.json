@@ -345,5 +345,12 @@
   "profileEmpty": "Hier is nog niets te zien.",
   "profileTopArtists": "Topartiesten deze maand",
   "profileTopTracks": "Topnummers deze maand",
-  "userNotFound": "We konden deze persoon niet vinden."
+  "userNotFound": "We konden deze persoon niet vinden.",
+  "troubleshooting": "Probleemoplossing",
+  "developerMode": "Ontwikkelaarsmodus",
+  "developerModeHint": "Toont een logboek van wat de app doet, om problemen te helpen vinden.",
+  "devLogsHint": "Het logboek blijft op deze computer. Werkt er iets niet? Kopieer het en stuur het naar Beatra-support.",
+  "devLogsCopy": "Kopiëren",
+  "devLogsClear": "Wissen",
+  "devLogsCopied": "Logboek gekopieerd"
 }

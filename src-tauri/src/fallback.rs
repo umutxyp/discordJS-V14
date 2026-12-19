@@ -111,29 +111,57 @@ pub async fn fallback_command(window: tauri::Window, app: AppHandle, _state: Sta
         return Err(AppError::InvalidInput);
     }
     // Only loading a song opens the window; the other commands go to one that is open.
-    let page = match command {
-        FallbackCommand::Load { .. } => Some(PAGE.ready(&app).await?),
+    let page = match &command {
+        FallbackCommand::Load { id, start, .. } => {
+            log::info!("fallback load {id} at {start:.1} s");
+            match PAGE.ready(&app).await {
+                Ok(page) => Some(page),
+                Err(e) => {
+                    log::warn!("fallback {id}: window not ready: {e}");
+                    return Err(e);
+                }
+            }
+        }
         _ => PAGE.existing(&app).await,
     };
     let Some(page) = page else {
         return Ok(FallbackState { state: "idle".into(), ..Default::default() });
     };
     let json = serde_json::to_string(&serde_json::to_string(&command).map_err(|_| AppError::Internal)?).map_err(|_| AppError::Internal)?;
-    let answer = YtPage::eval(&page, format!("window.__beatraFallback ? window.__beatraFallback.command({json}) : ''"))
-        .await
-        .ok_or(AppError::Unavailable)?;
-    let mut state: FallbackState = serde_json::from_str(&answer).map_err(|_| AppError::Unavailable)?;
+    let Some(answer) = YtPage::eval(&page, format!("window.__beatraFallback ? window.__beatraFallback.command({json}) : ''")).await else {
+        log::warn!("fallback: the page did not answer (unavailable)");
+        return Err(AppError::Unavailable);
+    };
+    let mut state: FallbackState = serde_json::from_str(&answer).map_err(|_| {
+        log::warn!("fallback: unreadable answer (unavailable)");
+        AppError::Unavailable
+    })?;
     // Only known values go back to the app.
     if !STATES.contains(&state.state.as_str()) {
         state.state = "loading".into();
     }
     state.id = state.id.filter(|id| is_video_id(id));
     state.error = state.error.map(|e| e.chars().take(100).collect());
+    note_error(&state);
     // A day at most: these come from YouTube's page.
     let clean = |x: f64| if x.is_finite() { x.clamp(0.0, 86_400.0) } else { 0.0 };
     state.position = clean(state.position);
     state.duration = clean(state.duration);
     Ok(state)
+}
+
+/// Notes an error the embed reports, once (the player asks for the state many
+/// times a second).
+fn note_error(state: &FallbackState) {
+    static LAST: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+    let now = (state.state == "error").then(|| format!("{} {}", state.id.as_deref().unwrap_or("-"), state.error.as_deref().unwrap_or("")));
+    let Ok(mut last) = LAST.lock() else { return };
+    if *last != now {
+        if let Some(text) = &now {
+            log::warn!("fallback error: {text}");
+        }
+        *last = now;
+    }
 }
 
 /// Development aid (BEATRA_SELFTEST=fallback:<id>): plays a song in the embed

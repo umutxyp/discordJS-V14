@@ -345,5 +345,12 @@
   "profileEmpty": "Nothing to show here yet.",
   "profileTopArtists": "Top artists this month",
   "profileTopTracks": "Top songs this month",
-  "userNotFound": "We couldn't find this person."
+  "userNotFound": "We couldn't find this person.",
+  "troubleshooting": "Troubleshooting",
+  "developerMode": "Developer mode",
+  "developerModeHint": "Shows a log of what the app is doing, to help find problems.",
+  "devLogsHint": "The log stays on this computer. If something doesn't work, copy it and send it to Beatra support.",
+  "devLogsCopy": "Copy",
+  "devLogsClear": "Clear",
+  "devLogsCopied": "Log copied"
 }

@@ -353,5 +353,12 @@
   "profileEmpty": "لا يوجد شيء لعرضه هنا بعد.",
   "profileTopArtists": "أكثر الفنانين استماعًا هذا الشهر",
   "profileTopTracks": "أكثر الأغاني استماعًا هذا الشهر",
-  "userNotFound": "تعذّر العثور على هذا الشخص."
+  "userNotFound": "تعذّر العثور على هذا الشخص.",
+  "troubleshooting": "استكشاف الأخطاء وإصلاحها",
+  "developerMode": "وضع المطوّر",
+  "developerModeHint": "يعرض سجلًا بما يفعله التطبيق للمساعدة في العثور على المشكلات.",
+  "devLogsHint": "يبقى السجل على هذا الحاسوب. إذا لم يعمل شيء ما، فانسخه وأرسله إلى دعم Beatra.",
+  "devLogsCopy": "نسخ",
+  "devLogsClear": "مسح",
+  "devLogsCopied": "تم نسخ السجل"
 }

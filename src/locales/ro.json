@@ -347,5 +347,12 @@
   "profileEmpty": "Încă nu e nimic de arătat aici.",
   "profileTopArtists": "Artiștii de top ai lunii",
   "profileTopTracks": "Piesele de top ale lunii",
-  "userNotFound": "Nu am găsit această persoană."
+  "userNotFound": "Nu am găsit această persoană.",
+  "troubleshooting": "Depanare",
+  "developerMode": "Mod dezvoltator",
+  "developerModeHint": "Afișează un jurnal cu ce face aplicația, ca să fie mai ușor de găsit problemele.",
+  "devLogsHint": "Jurnalul rămâne pe acest computer. Dacă ceva nu merge, copiază-l și trimite-l echipei de asistență Beatra.",
+  "devLogsCopy": "Copiază",
+  "devLogsClear": "Golește",
+  "devLogsCopied": "Jurnal copiat"
 }

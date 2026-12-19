@@ -33,7 +33,15 @@ pub struct Settings {
     pub mini_on_top: bool,
     /// Download and install new versions by themselves (on by default).
     pub auto_update: bool,
+    /// Shows the diagnostic log in Settings (the log itself is always kept, in memory).
+    pub developer_mode: bool,
+    /// Which one-time changes of defaults this file has had (0 = written by 0.1.0-0.1.2).
+    #[serde(default)]
+    pub settings_version: u32,
 }
+
+/// The current settings_version: 1 made 5 s of crossfade the default.
+const SETTINGS_VERSION: u32 = 1;
 
 impl Default for Settings {
     fn default() -> Self {
@@ -44,7 +52,7 @@ impl Default for Settings {
             close_to_tray: !cfg!(target_os = "linux"),
             notifications: true,
             launch_at_login: false,
-            crossfade_sec: 0,
+            crossfade_sec: 5,
             normalize: true,
             eq_enabled: false,
             eq_preset: "flat".into(),
@@ -53,6 +61,8 @@ impl Default for Settings {
             cache_limit_mb: 2048,
             mini_on_top: true,
             auto_update: true,
+            developer_mode: false,
+            settings_version: SETTINGS_VERSION,
         }
     }
 }
@@ -60,6 +70,15 @@ impl Default for Settings {
 impl Settings {
     /// Clamp everything into its valid range; a hand-edited file can never break the app.
     fn sanitized(mut self) -> Self {
+        // Files from the first releases had crossfade off by default, and almost
+        // nobody had changed it yet: they get the new default once. Setting it
+        // back to 0 afterwards is kept.
+        if self.settings_version < 1 {
+            if self.crossfade_sec == 0 {
+                self.crossfade_sec = 5;
+            }
+            self.settings_version = SETTINGS_VERSION;
+        }
         // The 30 languages of the Beatra website and bot (src/lib/i18n.ts).
         let languages = [
             "auto", "en", "tr", "de", "fr", "es", "it", "pt", "ru", "uk", "pl", "nl", "sv", "no", "da", "fi", "ro", "ja", "ko", "zh-CN",
@@ -128,7 +147,8 @@ pub fn settings_set(app: AppHandle, state: State<'_, AppState>, patch: Value) ->
     let mut merged = serde_json::to_value(&before).map_err(|_| AppError::Internal)?;
     if let Value::Object(ref mut map) = merged {
         for (key, value) in patch {
-            if map.contains_key(&key) {
+            // The migration marker is the app's own, never the page's to set.
+            if map.contains_key(&key) && key != "settingsVersion" {
                 map.insert(key, value);
             }
         }
@@ -157,4 +177,24 @@ pub fn settings_set(app: AppHandle, state: State<'_, AppState>, patch: Value) ->
         }
     }
     Ok(next)
+}
+
+#[cfg(test)]
+mod crossfade_default {
+    use super::Settings;
+
+    #[test]
+    fn new_and_old_files_get_five_seconds_once() {
+        assert_eq!(Settings::default().sanitized().crossfade_sec, 5);
+        // A file of 0.1.0-0.1.2: crossfade 0, no version.
+        let old: Settings = serde_json::from_str(r#"{"crossfadeSec":0,"volume":0.5}"#).unwrap();
+        let old = old.sanitized();
+        assert_eq!((old.crossfade_sec, old.settings_version), (5, 1));
+        // Turned off again afterwards: stays off.
+        let off: Settings = serde_json::from_str(r#"{"crossfadeSec":0,"settingsVersion":1}"#).unwrap();
+        assert_eq!(off.sanitized().crossfade_sec, 0);
+        // An old file with its own choice keeps it.
+        let own: Settings = serde_json::from_str(r#"{"crossfadeSec":8}"#).unwrap();
+        assert_eq!(own.sanitized().crossfade_sec, 8);
+    }
 }

@@ -343,5 +343,12 @@
   "profileEmpty": "这里暂时没有内容。",
   "profileTopArtists": "本月热门艺人",
   "profileTopTracks": "本月热门歌曲",
-  "userNotFound": "找不到此用户。"
+  "userNotFound": "找不到此用户。",
+  "troubleshooting": "故障排除",
+  "developerMode": "开发者模式",
+  "developerModeHint": "显示应用运行情况的日志，帮助查找问题。",
+  "devLogsHint": "日志只保存在这台电脑上。如果遇到问题，请复制日志并发送给 Beatra 支持团队。",
+  "devLogsCopy": "复制",
+  "devLogsClear": "清空",
+  "devLogsCopied": "日志已复制"
 }

@@ -345,5 +345,12 @@
   "profileEmpty": "Wala pang maipapakita rito.",
   "profileTopArtists": "Mga top artist ngayong buwan",
   "profileTopTracks": "Mga top na kanta ngayong buwan",
-  "userNotFound": "Hindi namin mahanap ang taong ito."
+  "userNotFound": "Hindi namin mahanap ang taong ito.",
+  "troubleshooting": "Pag-troubleshoot",
+  "developerMode": "Developer mode",
+  "developerModeHint": "Nagpapakita ng log ng ginagawa ng app, para makatulong sa paghahanap ng problema.",
+  "devLogsHint": "Nananatili ang log sa computer na ito. Kung may hindi gumagana, kopyahin ito at ipadala sa Beatra support.",
+  "devLogsCopy": "Kopyahin",
+  "devLogsClear": "I-clear",
+  "devLogsCopied": "Nakopya ang log"
 }

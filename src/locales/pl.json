@@ -349,5 +349,12 @@
   "profileEmpty": "Na razie nie ma tu nic do pokazania.",
   "profileTopArtists": "Najczęściej słuchani wykonawcy w tym miesiącu",
   "profileTopTracks": "Najczęściej słuchane utwory w tym miesiącu",
-  "userNotFound": "Nie udało się znaleźć tej osoby."
+  "userNotFound": "Nie udało się znaleźć tej osoby.",
+  "troubleshooting": "Rozwiązywanie problemów",
+  "developerMode": "Tryb dewelopera",
+  "developerModeHint": "Pokazuje dziennik tego, co robi aplikacja, co pomaga znaleźć problemy.",
+  "devLogsHint": "Dziennik zostaje na tym komputerze. Jeśli coś nie działa, skopiuj go i wyślij do pomocy technicznej Beatra.",
+  "devLogsCopy": "Kopiuj",
+  "devLogsClear": "Wyczyść",
+  "devLogsCopied": "Skopiowano dziennik"
 }

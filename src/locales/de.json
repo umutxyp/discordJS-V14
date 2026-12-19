@@ -345,5 +345,12 @@
   "profileEmpty": "Hier gibt es noch nichts zu sehen.",
   "profileTopArtists": "Top-Künstler diesen Monat",
   "profileTopTracks": "Top-Songs diesen Monat",
-  "userNotFound": "Wir konnten diese Person nicht finden."
+  "userNotFound": "Wir konnten diese Person nicht finden.",
+  "troubleshooting": "Fehlerbehebung",
+  "developerMode": "Entwicklermodus",
+  "developerModeHint": "Zeigt ein Protokoll dessen, was die App gerade tut – hilfreich, um Probleme zu finden.",
+  "devLogsHint": "Das Protokoll bleibt auf diesem Computer. Wenn etwas nicht funktioniert, kopiere es und schick es an den Beatra-Support.",
+  "devLogsCopy": "Kopieren",
+  "devLogsClear": "Leeren",
+  "devLogsCopied": "Protokoll kopiert"
 }

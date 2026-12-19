@@ -343,5 +343,12 @@
   "profileEmpty": "Chưa có gì để hiển thị ở đây.",
   "profileTopArtists": "Nghệ sĩ hàng đầu tháng này",
   "profileTopTracks": "Bài hát hàng đầu tháng này",
-  "userNotFound": "Không tìm thấy người này."
+  "userNotFound": "Không tìm thấy người này.",
+  "troubleshooting": "Khắc phục sự cố",
+  "developerMode": "Chế độ nhà phát triển",
+  "developerModeHint": "Hiển thị nhật ký những gì ứng dụng đang làm, giúp tìm ra sự cố.",
+  "devLogsHint": "Nhật ký chỉ lưu trên máy tính này. Nếu có gì không hoạt động, hãy sao chép và gửi cho bộ phận hỗ trợ của Beatra.",
+  "devLogsCopy": "Sao chép",
+  "devLogsClear": "Xóa",
+  "devLogsCopied": "Đã sao chép nhật ký"
 }

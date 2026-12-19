@@ -345,5 +345,12 @@
   "profileEmpty": "Der er intet at vise her endnu.",
   "profileTopArtists": "Topkunstnere denne måned",
   "profileTopTracks": "Topsange denne måned",
-  "userNotFound": "Vi kunne ikke finde denne person."
+  "userNotFound": "Vi kunne ikke finde denne person.",
+  "troubleshooting": "Fejlfinding",
+  "developerMode": "Udviklertilstand",
+  "developerModeHint": "Viser en log over, hvad appen laver, så det er nemmere at finde problemer.",
+  "devLogsHint": "Loggen bliver på denne computer. Hvis noget ikke virker, så kopiér den og send den til Beatras support.",
+  "devLogsCopy": "Kopiér",
+  "devLogsClear": "Ryd",
+  "devLogsCopied": "Loggen er kopieret"
 }

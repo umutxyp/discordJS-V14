@@ -343,5 +343,12 @@
   "profileEmpty": "まだ表示できる内容がありません。",
   "profileTopArtists": "今月のトップアーティスト",
   "profileTopTracks": "今月のトップトラック",
-  "userNotFound": "このユーザーは見つかりませんでした。"
+  "userNotFound": "このユーザーは見つかりませんでした。",
+  "troubleshooting": "トラブルシューティング",
+  "developerMode": "開発者モード",
+  "developerModeHint": "アプリの動作ログを表示して、問題の原因を見つけやすくします。",
+  "devLogsHint": "ログはこのパソコン内にのみ保存されます。うまく動かないときは、ログをコピーして Beatra サポートに送ってください。",
+  "devLogsCopy": "コピー",
+  "devLogsClear": "クリア",
+  "devLogsCopied": "ログをコピーしました"
 }

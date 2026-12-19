@@ -345,5 +345,12 @@
   "profileEmpty": "यहाँ अभी दिखाने के लिए कुछ नहीं है।",
   "profileTopArtists": "इस महीने के शीर्ष कलाकार",
   "profileTopTracks": "इस महीने के शीर्ष गाने",
-  "userNotFound": "हमें यह व्यक्ति नहीं मिला।"
+  "userNotFound": "हमें यह व्यक्ति नहीं मिला।",
+  "troubleshooting": "समस्या निवारण",
+  "developerMode": "डेवलपर मोड",
+  "developerModeHint": "ऐप क्या कर रहा है, उसका लॉग दिखाता है, ताकि समस्याएँ ढूँढने में मदद मिले।",
+  "devLogsHint": "लॉग इसी कंप्यूटर पर रहता है। अगर कुछ काम न करे, तो इसे कॉपी करके Beatra सपोर्ट को भेजें।",
+  "devLogsCopy": "कॉपी करें",
+  "devLogsClear": "साफ़ करें",
+  "devLogsCopied": "लॉग कॉपी हो गया"
 }

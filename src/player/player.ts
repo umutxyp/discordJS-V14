@@ -12,6 +12,7 @@ import { analyzeCapture, featuresOf } from "../analysis/features"
 import { adPlaying, adStore, playAdIfDue, stopAd, toggleAd } from "./ads"
 import { planStore } from "../lib/plan"
 import { EQ_PRESETS } from "./dsp"
+import { devlog } from "../lib/devlog"
 
 /**
  * The player: queue, transport, radio, and everything that reports what's
@@ -68,6 +69,14 @@ let usingRemote = false
 const out = () => (usingRemote ? remote : engine)
 const sessionId = crypto.randomUUID()
 const prefer = AudioEngine.preferredCodec()
+devlog.info(
+  "player: codec",
+  prefer,
+  "· webm/opus:",
+  document.createElement("audio").canPlayType('audio/webm; codecs="opus"') || "no",
+  "· mp4/aac:",
+  document.createElement("audio").canPlayType('audio/mp4; codecs="mp4a.40.2"') || "no",
+)
 
 let loadToken = 0
 let failures = 0
@@ -144,6 +153,8 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
   set({ index, loading: true, position: startAt, duration: track.duration, downloaded: 0 })
   timeStore.set({ position: startAt, duration: track.duration })
   announce(track)
+  devlog.info("load", track.videoId ?? "(no video id yet)", JSON.stringify(track.title))
+  let stage = "prepare"
 
   try {
     // An ad, when one is due, plays while the song is being prepared.
@@ -151,8 +162,10 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     const ad = playAdIfDue(track.videoId)
     const videoId = await ensureVideoId(track)
     if (token !== loadToken) return
+    if (!videoId) devlog.warn("load: no video id found for", JSON.stringify(track.title))
     if (!videoId) throw new Error("unavailable")
     const prepared = await prepareNative(videoId)
+    devlog.info("load", videoId, prepared ? `native, ${prepared.cached ? "cached" : "downloading"}, ${prepared.mime}, ${prepared.size} bytes` : "native failed → embed fallback")
     await ad
     loadingBehindAd = false
     if (token !== loadToken) return
@@ -172,12 +185,14 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
       broken = ""
       // YouTube's own length of this very file: macOS misreads some files' headers.
       // (Not the catalog's song length: a video can run longer than the song.)
+      stage = "engine"
       await engine.load(mediaUrl(videoId), { gainDb, fadeSec, autoplay, startAt, durationSec: prepared.durationSec })
     } else {
       // The last resort: YouTube's own player, so the song plays all the same.
       engine.stop()
       usingRemote = true
       set({ downloaded: 0 })
+      stage = "embed"
       await remote.load(videoId, { autoplay, startAt })
     }
     if (token !== loadToken) return
@@ -188,6 +203,7 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     loadingBehindAd = false
     if (token !== loadToken) return
     const code = errorCode(err)
+    devlog.error("load failed:", track.videoId ?? "-", "stage", stage, "code", code, "· engine", engine.errorDetail, usingRemote ? "· embed" : "· native")
     if (import.meta.env.DEV) console.error("[player]", track.title, code)
     // A play() rejected by the web view (no user gesture yet) is not a broken song.
     if (code.includes("NotAllowedError")) {
@@ -220,14 +236,17 @@ let rescuing = false
 async function prepareNative(videoId: string): Promise<Prepared | null> {
   const attempt = ipc.mediaPrepare(videoId, prefer)
   attempt.then(() => (nativeDownUntil = 0), () => undefined)
+  if (Date.now() < nativeDownUntil) devlog.info("prepare", videoId, "skipped: native playback failed recently, embed for now")
   if (Date.now() < nativeDownUntil) return null
   let timer = 0
   const timeout = new Promise<null>((resolve) => (timer = window.setTimeout(() => resolve(null), NATIVE_WAIT_MS)))
   const prepared = await Promise.race([attempt.catch((e) => {
+    devlog.warn("prepare", videoId, "failed:", errorCode(e))
     if (import.meta.env.DEV) console.warn("[player] normal playback failed:", errorCode(e))
     return null
   }), timeout])
   clearTimeout(timer)
+  if (!prepared) devlog.warn("prepare", videoId, `no usable answer within ${NATIVE_WAIT_MS / 1000} s; embed for the next ${NATIVE_RETRY_MS / 60_000} min`)
   if (!prepared) nativeDownUntil = Date.now() + NATIVE_RETRY_MS
   return prepared
 }
@@ -242,6 +261,7 @@ async function rescue() {
   const token = loadToken
   const at = engine.position
   const autoplay = !engine.paused || playerStore.get().playing
+  devlog.warn("rescue", id, "at", at.toFixed(1), "s: the embed carries on · engine", engine.errorDetail)
   try {
     engine.stop()
     usingRemote = true
@@ -250,6 +270,7 @@ async function rescue() {
     await remote.load(id, { startAt: at, autoplay })
     if (token === loadToken) set({ loading: false, playing: autoplay })
   } catch {
+    devlog.error("rescue", id, "failed: the embed could not play it either")
     if (token !== loadToken) return
     set({ loading: false, playing: false })
     toast(t().unavailable)
@@ -364,6 +385,7 @@ function onOutput(type: EngineEvent) {
       void advance(true)
       break
     case "error":
+      devlog.error("playback error", currentTrack()?.videoId ?? "-", usingRemote ? "(embed)" : engine.errorDetail, playerStore.get().loading ? "while loading" : "mid-song")
       if (import.meta.env.DEV) console.error("[player] playback error", usingRemote ? "(embed)" : engine.errorDetail)
       if (playerStore.get().loading) return
       // The engine failed mid-song: the embed carries on from the same spot.
@@ -447,6 +469,7 @@ window.setInterval(() => {
     if (!silence.since) silence.since = now
     else if (now - silence.since >= SILENCE_MS && silence.revived < 2) {
       silence = { since: 0, revived: silence.revived + 1, track: key }
+      devlog.warn("silence guard:", key, "silent at", at.toFixed(1), "s, reloading (revive", silence.revived, "of 2)")
       if (import.meta.env.DEV) console.warn("[player] silent at", at.toFixed(1), "- reloading")
       engine.revive()
     }
@@ -460,14 +483,17 @@ window.setInterval(() => {
   const still = now - stall.since
   if (stall.step === 0 && still >= STALL_NUDGE_MS) {
     stall.step = 1
+    devlog.warn("stall:", key, "stalled at", at.toFixed(1), "s, nudging")
     if (import.meta.env.DEV) console.warn("[player] stalled at", at.toFixed(1), "- nudging")
     engine.nudge()
   } else if (stall.step === 1 && still >= STALL_REVIVE_MS) {
     stall.step = 2
+    devlog.warn("stall:", key, "still stalled, reloading")
     if (import.meta.env.DEV) console.warn("[player] still stalled - reloading")
     engine.revive()
   } else if (stall.step === 2 && still >= STALL_RESCUE_MS) {
     stall.step = 3
+    devlog.warn("stall:", key, "still stalled, the embed carries on")
     if (import.meta.env.DEV) console.warn("[player] still stalled - the embed carries on")
     void rescue()
   }

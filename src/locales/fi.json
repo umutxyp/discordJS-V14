@@ -345,5 +345,12 @@
   "profileEmpty": "Täällä ei ole vielä mitään näytettävää.",
   "profileTopArtists": "Kuukauden kuunnelluimmat artistit",
   "profileTopTracks": "Kuukauden kuunnelluimmat kappaleet",
-  "userNotFound": "Emme löytäneet tätä henkilöä."
+  "userNotFound": "Emme löytäneet tätä henkilöä.",
+  "troubleshooting": "Vianmääritys",
+  "developerMode": "Kehittäjätila",
+  "developerModeHint": "Näyttää lokin sovelluksen toiminnasta ongelmien selvittämisen avuksi.",
+  "devLogsHint": "Loki pysyy tällä tietokoneella. Jos jokin ei toimi, kopioi loki ja lähetä se Beatran tukeen.",
+  "devLogsCopy": "Kopioi",
+  "devLogsClear": "Tyhjennä",
+  "devLogsCopied": "Loki kopioitu"
 }

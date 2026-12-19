@@ -101,7 +101,7 @@ const settings = {
   closeToTray: true,
   notifications: true,
   launchAtLogin: false,
-  crossfadeSec: 0,
+  crossfadeSec: 5,
   normalize: true,
   eqEnabled: false,
   eqPreset: "flat",
@@ -110,6 +110,7 @@ const settings = {
   cacheLimitMb: 2048,
   miniOnTop: true,
   autoUpdate: true,
+  developerMode: false,
 }
 
 const user = { id: "1", name: "Alex Morgan", avatar: null, plan: { tier: "free", isPremium: false }, links: { premium: "", account: "" } }
@@ -152,6 +153,8 @@ export function installPreview() {
           throw "unavailable"
         case "fallback_command":
           return { state: "error", position: 0, duration: 0, error: "preview" }
+        case "dev_logs":
+          return "Beatra 0.1.0 diagnostic log (preview)\n12:00:00.000 INFO  [lib] Beatra 0.1.0 on macos (aarch64)\n"
         default:
           return null
       }

@@ -146,13 +146,24 @@ async fn post_refresh(http: &reqwest::Client, refresh: &str) -> RefreshOutcome {
     match res {
         Ok(r) if r.status().is_success() => match r.json::<TokenResponse>().await {
             Ok(t) if t.access_token.starts_with("bda_") && t.refresh_token.starts_with("bdr_") => RefreshOutcome::Ok(t),
-            _ => RefreshOutcome::Network(AppError::Internal),
+            _ => {
+                log::warn!("auth: sign-in refresh answered with an unexpected body");
+                RefreshOutcome::Network(AppError::Internal)
+            }
         },
         Ok(r) if r.status() == reqwest::StatusCode::BAD_REQUEST || r.status() == reqwest::StatusCode::UNAUTHORIZED => {
+            log::warn!("auth: sign-in refresh refused (HTTP {}), signed out", r.status().as_u16());
             RefreshOutcome::Rejected
         }
-        Ok(_) => RefreshOutcome::Network(AppError::Unavailable),
-        Err(e) => RefreshOutcome::Network(e.into()),
+        Ok(r) => {
+            log::warn!("auth: sign-in refresh failed (HTTP {})", r.status().as_u16());
+            RefreshOutcome::Network(AppError::Unavailable)
+        }
+        Err(e) => {
+            let err = AppError::from(e);
+            log::warn!("auth: sign-in refresh failed: {err}");
+            RefreshOutcome::Network(err)
+        }
     }
 }
 

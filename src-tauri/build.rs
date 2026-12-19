@@ -39,6 +39,10 @@ fn main() {
             // service announcements from beatra.app
             "announcements_fetch",
             "system_locales",
+            // the diagnostic log (Settings → Developer mode)
+            "dev_log",
+            "dev_logs",
+            "dev_logs_clear",
         ]),
     ))
     .expect("failed to run tauri-build");

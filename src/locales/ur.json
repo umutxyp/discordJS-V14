@@ -345,5 +345,12 @@
   "profileEmpty": "یہاں ابھی دکھانے کے لیے کچھ نہیں ہے۔",
   "profileTopArtists": "اس مہینے کے سرفہرست فنکار",
   "profileTopTracks": "اس مہینے کے سرفہرست گانے",
-  "userNotFound": "ہمیں یہ شخص نہیں ملا۔"
+  "userNotFound": "ہمیں یہ شخص نہیں ملا۔",
+  "troubleshooting": "مسائل کا حل",
+  "developerMode": "ڈویلپر موڈ",
+  "developerModeHint": "ایپ جو کچھ کر رہی ہے اس کا لاگ دکھاتا ہے، تاکہ مسائل تلاش کرنے میں مدد ملے۔",
+  "devLogsHint": "لاگ اسی کمپیوٹر پر رہتا ہے۔ اگر کچھ کام نہ کرے تو اسے کاپی کر کے Beatra سپورٹ کو بھیجیں۔",
+  "devLogsCopy": "کاپی کریں",
+  "devLogsClear": "صاف کریں",
+  "devLogsCopied": "لاگ کاپی ہو گیا"
 }

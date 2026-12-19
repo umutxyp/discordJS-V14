@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { getVersion } from "@tauri-apps/api/app"
 import { useStore } from "../lib/store"
 import { fill, useT, LANGUAGES } from "../lib/i18n"
@@ -267,6 +267,20 @@ export function Settings() {
         </section>
 
         <section className="settings-group">
+          <h2>{t.troubleshooting}</h2>
+          <div className="settings-card">
+            <div className="setting">
+              <div className="s-text">
+                <div>{t.developerMode}</div>
+                <div className="s-hint">{t.developerModeHint}</div>
+              </div>
+              <Switch label={t.developerMode} on={s.developerMode} onChange={(v) => void updateSettings({ developerMode: v })} />
+            </div>
+            {s.developerMode && <DevLog />}
+          </div>
+        </section>
+
+        <section className="settings-group">
           <h2>{t.about}</h2>
           <div className="settings-card">
             <div className="setting">
@@ -286,6 +300,80 @@ export function Settings() {
       </div>
     </Page>
   )
+}
+
+/** The diagnostic log, newest at the bottom, refreshed while it is on screen. */
+function DevLog() {
+  const t = useT()
+  const [text, setText] = useState("")
+  const box = useRef<HTMLPreElement>(null)
+
+  const refresh = () =>
+    ipc.devLogs().then((next) => {
+      const el = box.current
+      // Follow new lines only when already at the bottom: reading older ones is not interrupted.
+      const atBottom = !el || el.scrollHeight - el.scrollTop - el.clientHeight < 24
+      setText(next)
+      if (atBottom) requestAnimationFrame(() => box.current && (box.current.scrollTop = box.current.scrollHeight))
+    }, () => {})
+
+  useEffect(() => {
+    void refresh()
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refresh()
+    }, 2000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const copy = async () => {
+    try {
+      await copyText(await ipc.devLogs())
+      toast(t.devLogsCopied)
+    } catch {
+      toast(t.somethingWrong)
+    }
+  }
+
+  return (
+    <>
+      <div className="setting">
+        <div className="s-text">
+          <div className="s-hint">{t.devLogsHint}</div>
+        </div>
+        <button className="btn" onClick={() => void copy()}>
+          {t.devLogsCopy}
+        </button>
+        <button className="btn" onClick={() => void ipc.devLogsClear().then(refresh, () => toast(t.somethingWrong))}>
+          {t.devLogsClear}
+        </button>
+      </div>
+      <div className="setting">
+        <pre className="devlog" ref={box} tabIndex={0} aria-label={t.developerMode}>
+          {text}
+        </pre>
+      </div>
+    </>
+  )
+}
+
+/** The clipboard API, or the older way where the web view does not offer it. */
+async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text)
+    return
+  } catch {
+    // Falls through to the older way.
+  }
+  const area = document.createElement("textarea")
+  area.value = text
+  area.setAttribute("readonly", "")
+  area.style.position = "fixed"
+  area.style.opacity = "0"
+  document.body.appendChild(area)
+  area.select()
+  const ok = document.execCommand("copy")
+  area.remove()
+  if (!ok) throw new Error("copy failed")
 }
 
 function updateLine(u: UpdateStatus | null, t: ReturnType<typeof useT>): string {

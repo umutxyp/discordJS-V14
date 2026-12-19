@@ -343,5 +343,12 @@
   "profileEmpty": "Belum ada yang bisa ditampilkan di sini.",
   "profileTopArtists": "Artis teratas bulan ini",
   "profileTopTracks": "Lagu teratas bulan ini",
-  "userNotFound": "Kami tidak dapat menemukan orang ini."
+  "userNotFound": "Kami tidak dapat menemukan orang ini.",
+  "troubleshooting": "Pemecahan masalah",
+  "developerMode": "Mode pengembang",
+  "developerModeHint": "Menampilkan log tentang apa yang dilakukan aplikasi, untuk membantu menemukan masalah.",
+  "devLogsHint": "Log tetap tersimpan di komputer ini. Kalau ada yang tidak berfungsi, salin log ini dan kirimkan ke dukungan Beatra.",
+  "devLogsCopy": "Salin",
+  "devLogsClear": "Hapus",
+  "devLogsCopied": "Log disalin"
 }

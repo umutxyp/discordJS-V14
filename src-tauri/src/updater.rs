@@ -85,6 +85,13 @@ fn error_code(err: &tauri_plugin_updater::Error) -> &'static str {
     }
 }
 
+/// The short code for an updater error, with the error itself in the diagnostic log.
+fn fail(err: tauri_plugin_updater::Error) -> &'static str {
+    let code = error_code(&err);
+    log::warn!("updater: {err} ({code})");
+    code
+}
+
 /// Check, and when there is a newer version download and verify it.
 async fn run(app: &AppHandle) -> AppResult<()> {
     {
@@ -119,13 +126,14 @@ async fn check_and_download(app: &AppHandle) -> Result<(), &'static str> {
     })
     .await;
 
-    let updater = app.updater().map_err(|e| error_code(&e))?;
-    let Some(update) = updater.check().await.map_err(|e| error_code(&e))? else {
+    let updater = app.updater().map_err(fail)?;
+    let Some(update) = updater.check().await.map_err(fail)? else {
         set(app, |s| s.phase = Phase::UpToDate).await;
         return Ok(());
     };
 
     let version = update.version.clone();
+    log::info!("updater: version {version} found, downloading");
     let notes = update.body.clone();
     set(app, |s| {
         s.phase = Phase::Downloading;
@@ -156,12 +164,12 @@ async fn check_and_download(app: &AppHandle) -> Result<(), &'static str> {
             || {},
         )
         .await
-        .map_err(|e| error_code(&e))?;
+        .map_err(fail)?;
 
     #[cfg(not(target_os = "windows"))]
     {
         // Written over the installed app now; it runs from the next start.
-        update.install(&bytes).map_err(|e| error_code(&e))?;
+        update.install(&bytes).map_err(fail)?;
     }
     #[cfg(target_os = "windows")]
     {
@@ -198,7 +206,9 @@ pub fn install_on_exit(app: &AppHandle) {
         let state = app.state::<AppState>();
         let pending = state.updater.inner.try_lock().ok().and_then(|mut inner| inner.pending.take());
         if let Some((update, bytes)) = pending {
-            let _ = update.restart_after_install(false).install(&bytes);
+            if let Err(e) = update.restart_after_install(false).install(&bytes) {
+                log::error!("updater: install on exit failed: {e}");
+            }
         }
     }
     #[cfg(not(target_os = "windows"))]
@@ -232,7 +242,10 @@ pub async fn update_restart(app: AppHandle, state: State<'_, AppState>) -> AppRe
         let pending = state.updater.inner.lock().await.pending.take();
         if let Some((update, bytes)) = pending {
             // Runs the installer and ends this process; it starts Beatra again.
-            update.install(&bytes).map_err(|_| AppError::Internal)?;
+            update.install(&bytes).map_err(|e| {
+                log::error!("updater: install failed: {e}");
+                AppError::Internal
+            })?;
         }
         let _ = app;
         return Ok(());

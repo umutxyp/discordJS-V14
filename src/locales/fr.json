@@ -347,5 +347,12 @@
   "profileEmpty": "Rien à afficher pour l'instant.",
   "profileTopArtists": "Artistes les plus écoutés ce mois-ci",
   "profileTopTracks": "Titres les plus écoutés ce mois-ci",
-  "userNotFound": "Impossible de trouver cette personne."
+  "userNotFound": "Impossible de trouver cette personne.",
+  "troubleshooting": "Dépannage",
+  "developerMode": "Mode développeur",
+  "developerModeHint": "Affiche un journal de ce que fait l'application, pour aider à trouver les problèmes.",
+  "devLogsHint": "Le journal reste sur cet ordinateur. Si quelque chose ne fonctionne pas, copie-le et envoie-le au support Beatra.",
+  "devLogsCopy": "Copier",
+  "devLogsClear": "Effacer",
+  "devLogsCopied": "Journal copié"
 }

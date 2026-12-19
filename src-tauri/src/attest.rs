@@ -159,11 +159,15 @@ impl Attester {
             }
         };
 
-        let value = self.run(app, kind, args, timeout).await.map_err(|e| e.to_string())?;
+        let value = self.run(app, kind, args, timeout).await.map_err(|e| {
+            log::warn!("attest {kind}: {e}");
+            e.to_string()
+        })?;
         if value.get("ok").and_then(|v| v.as_bool()) != Some(true) {
             let reason: String = value.get("error").and_then(|v| v.as_str()).unwrap_or("failed").chars().take(200).collect();
             #[cfg(debug_assertions)]
             eprintln!("[attest] {kind}: {reason}");
+            log::warn!("attest {kind}: {reason}");
             return Err(reason);
         }
         let mut answer = AttestAnswer::default();
@@ -171,6 +175,7 @@ impl Attester {
             answer.ttl = Some(value.get("ttl").and_then(|v| v.as_u64()).unwrap_or(3600).clamp(60, 86_400));
             #[cfg(debug_assertions)]
             eprintln!("[attest] attested (key valid {} s)", answer.ttl.unwrap_or(0));
+            log::info!("attest: attested (key valid {} s)", answer.ttl.unwrap_or(0));
         } else {
             let token = value.get("token").and_then(|v| v.as_str()).filter(|t| is_token(t)).ok_or("bad token")?;
             answer.token = Some(token.to_string());

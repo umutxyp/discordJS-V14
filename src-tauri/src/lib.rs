@@ -11,6 +11,7 @@ mod attest;
 mod auth;
 mod auth_page;
 mod controls;
+mod devlog;
 mod error;
 mod extractor;
 mod fallback;
@@ -48,6 +49,8 @@ const MEDIA_USER_AGENT: &str =
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
 
 pub fn run() {
+    // First, so that whatever goes wrong from here on is in the diagnostic log.
+    devlog::init();
     tauri::Builder::default()
         // First: a second launch only focuses the window that is already open.
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| controls::show_main(app)))
@@ -75,6 +78,7 @@ pub fn run() {
         })
         .setup(|app| {
             let handle = app.handle().clone();
+            devlog::log_environment();
             let settings = settings::SettingsStore::load(&handle);
             let limit = settings.get().cache_limit_mb * 1024 * 1024;
 
@@ -229,6 +233,9 @@ pub fn run() {
             windows::tray_labels,
             announcements::announcements_fetch,
             windows::system_locales,
+            devlog::dev_log,
+            devlog::dev_logs,
+            devlog::dev_logs_clear,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Beatra")

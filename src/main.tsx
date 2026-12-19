@@ -8,6 +8,10 @@ if (import.meta.env.DEV && location.hash.startsWith("#preview") && !("__TAURI_IN
   document.documentElement.dataset.preview = ""
 }
 
+// The diagnostic log (Settings → Developer mode) hears about errors from the start.
+const { installDevLog } = await import("./lib/devlog")
+installDevLog()
+
 const { createRoot } = await import("react-dom/client")
 const { App } = await import("./App")
 const { detectPlatform, loadSettings, refreshAuth } = await import("./lib/app")

@@ -61,6 +61,11 @@ export const ipc = {
   miniToggle: () => invoke<void>("mini_toggle"),
   playerBroadcast: (state: unknown) => invoke<void>("player_broadcast", { state }),
   playerCommand: (action: string, value: number | null = null) => invoke<void>("player_command", { action, value }),
+
+  /** The diagnostic log (Settings → Developer mode); see src/lib/devlog.ts. */
+  devLog: (level: "error" | "warn" | "info", message: string) => invoke<void>("dev_log", { level, message }),
+  devLogs: () => invoke<string>("dev_logs"),
+  devLogsClear: () => invoke<void>("dev_logs_clear"),
 }
 
 /** URL the <audio> element plays a cached/downloading song from (media:// scheme). */

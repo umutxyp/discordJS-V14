@@ -345,5 +345,12 @@
   "profileEmpty": "Burada henüz gösterilecek bir şey yok.",
   "profileTopArtists": "Bu ayın en çok dinlenen sanatçıları",
   "profileTopTracks": "Bu ayın en çok dinlenen şarkıları",
-  "userNotFound": "Bu kişiyi bulamadık."
+  "userNotFound": "Bu kişiyi bulamadık.",
+  "troubleshooting": "Sorun giderme",
+  "developerMode": "Geliştirici modu",
+  "developerModeHint": "Sorunları bulmaya yardımcı olmak için uygulamanın ne yaptığını gösteren bir kayıt gösterir.",
+  "devLogsHint": "Kayıt bu bilgisayarda kalır. Bir şey çalışmazsa kopyalayıp Beatra destek ekibine gönder.",
+  "devLogsCopy": "Kopyala",
+  "devLogsClear": "Temizle",
+  "devLogsCopied": "Kayıt kopyalandı"
 }

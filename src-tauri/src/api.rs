@@ -66,6 +66,16 @@ fn path_allowed(path: &str) -> bool {
         .any(|p| path == *p || (path.starts_with(p) && path.as_bytes().get(p.len()) == Some(&b'/')))
 }
 
+/// The allow-list entry a path falls under, for the diagnostic log: the rest
+/// of a path can name a person or a playlist.
+fn logged_path(path: &str) -> String {
+    match ALLOWED_PATHS.iter().filter(|p| path.starts_with(**p)).max_by_key(|p| p.len()) {
+        Some(p) if p.len() == path.len() => path.to_string(),
+        Some(p) => format!("{p}/…"),
+        None => "?".into(),
+    }
+}
+
 pub async fn request(
     app: &AppHandle,
     state: &AppState,
@@ -99,6 +109,9 @@ pub async fn request(
         let res = req.send().await?;
         let status = res.status().as_u16();
 
+        if !(200..300).contains(&status) {
+            log::warn!("api {method} {}: HTTP {status}", logged_path(path));
+        }
         // A 401 on a token we believed valid: refresh once and try again.
         if status == 401 && token.is_some() && !retried {
             retried = true;

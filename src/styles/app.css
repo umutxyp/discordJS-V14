@@ -2556,6 +2556,25 @@ html[data-platform="windows"] .welcome {
   margin-left: 6px;
 }
 
+/* Settings → Developer mode: the diagnostic log. */
+.settings .devlog {
+  flex: 1;
+  min-width: 0;
+  height: 320px;
+  margin: 2px 0 6px;
+  padding: 9px 11px;
+  overflow: auto;
+  border-radius: var(--r);
+  border: 1px solid var(--hair-strong);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text-2);
+  font: 11px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, "Cascadia Mono", "DejaVu Sans Mono", monospace;
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
 /* One click plays: show it. */
 .card[role="button"],
 .track-row .t-main,

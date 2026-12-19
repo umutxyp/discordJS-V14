@@ -33,6 +33,9 @@
     "allow-player-broadcast",
     "allow-tray-labels",
     "allow-announcements-fetch",
-    "allow-system-locales"
+    "allow-system-locales",
+    "allow-dev-log",
+    "allow-dev-logs",
+    "allow-dev-logs-clear"
   ]
 }

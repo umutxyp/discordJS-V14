@@ -73,6 +73,8 @@ export interface Settings {
   miniOnTop: boolean
   /** Download and install new versions by themselves (on by default). */
   autoUpdate: boolean
+  /** Shows the diagnostic log in Settings (the log itself is always kept, in memory). */
+  developerMode: boolean
 }
 
 export interface LyricLine {

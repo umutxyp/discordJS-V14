@@ -119,10 +119,17 @@ impl ExtractorBridge {
         Ok(window)
     }
 
+    /// The plan's bitrate cap in kbps (0: none), for the diagnostic log.
+    pub fn quality_cap(&self) -> u32 {
+        self.max_kbps.load(Ordering::Relaxed)
+    }
+
     /// Opens the resolver window ahead of time, so its proof-of-origin token
     /// is minted in the background before the first song is asked for.
     pub fn warm(&self, app: &AppHandle) {
-        let _ = self.window(app);
+        if let Err(e) = self.window(app) {
+            log::warn!("resolver window could not open: {e:?}");
+        }
     }
 
     /// Resolve a video's best audio stream. `prefer` is "opus" (WebM) or "aac"
@@ -138,20 +145,24 @@ impl ExtractorBridge {
             if let Ok(cache) = self.cache.lock() {
                 if let Some((info, expires)) = cache.get(&cache_key) {
                     if *expires > now_secs() + 600 {
+                        log::info!("resolve {video_id}: known stream {} itag {}", info.mime, info.itag);
                         return Ok(info.clone());
                     }
                 }
             }
         }
 
-        self.window(app)?;
+        log::info!("resolve {video_id}: prefer {prefer}, cap {max_kbps} kbps{}", if refresh { ", fresh URL" } else { "" });
+        if let Err(e) = self.window(app) {
+            log::error!("resolve {video_id}: resolver window could not open: {e:?}");
+            return Err(e);
+        }
         let mut ready = self.ready_tx.subscribe();
         if !*ready.borrow() {
             tokio::time::timeout(READY_TIMEOUT, ready.wait_for(|r| *r))
                 .await
                 .map_err(|_| {
-                    #[cfg(debug_assertions)]
-                    eprintln!("[extractor] window never became ready");
+                    log::error!("resolve {video_id}: resolver window never became ready (timeout)");
                     AppError::Timeout
                 })?
                 .map_err(|_| AppError::Internal)?;
@@ -160,7 +171,10 @@ impl ExtractorBridge {
         let id = self.next_id.fetch_add(1, Ordering::Relaxed);
         let (tx, rx) = oneshot::channel();
         self.pending.lock().map_err(|_| AppError::Internal)?.insert(id, tx);
-        app.emit_to("extractor", "extract:request", json!({ "id": id, "videoId": video_id, "prefer": prefer, "maxKbps": max_kbps }))?;
+        if let Err(e) = app.emit_to("extractor", "extract:request", json!({ "id": id, "videoId": video_id, "prefer": prefer, "maxKbps": max_kbps })) {
+            log::error!("resolve {video_id}: could not reach the resolver window: {e}");
+            return Err(e.into());
+        }
 
         let outcome = tokio::time::timeout(REQUEST_TIMEOUT, rx).await;
         if let Ok(mut pending) = self.pending.lock() {
@@ -168,28 +182,32 @@ impl ExtractorBridge {
         }
         let info = match outcome {
             Ok(Ok(Ok(info))) => info,
-            Ok(Ok(Err(_reason))) => {
-                #[cfg(debug_assertions)]
-                eprintln!("[extractor] {video_id}: {_reason}");
+            Ok(Ok(Err(reason))) => {
+                log::warn!("resolve {video_id}: unavailable: {reason}");
                 return Err(AppError::Unavailable);
             }
             _ => {
-                #[cfg(debug_assertions)]
-                eprintln!("[extractor] {video_id}: timed out");
+                log::warn!("resolve {video_id}: no answer within {} s (timeout)", REQUEST_TIMEOUT.as_secs());
                 return Err(AppError::Timeout);
             }
         };
 
         let expires = valid_stream_url(&info.url).ok_or_else(|| {
-            #[cfg(debug_assertions)]
-            eprintln!("[extractor] {video_id}: rejected stream url host");
+            let host = url::Url::parse(&info.url).ok().and_then(|u| u.host_str().map(str::to_owned)).unwrap_or_default();
+            log::warn!("resolve {video_id}: rejected stream URL (host {host:?}) (unavailable)");
             AppError::Unavailable
         })?;
         if !valid_mime(&info.mime) || info.content_length == 0 || info.content_length > 512 * 1024 * 1024 {
-            #[cfg(debug_assertions)]
-            eprintln!("[extractor] {video_id}: rejected {} ({} bytes)", info.mime, info.content_length);
+            log::warn!("resolve {video_id}: rejected {} ({} bytes) (unavailable)", info.mime, info.content_length);
             return Err(AppError::Unavailable);
         }
+        log::info!(
+            "resolve {video_id}: {} itag {} {} kbps, {} bytes",
+            info.mime,
+            info.itag,
+            info.bitrate / 1000,
+            info.content_length
+        );
         // Numbers from YouTube's answer, kept to sensible ranges.
         let mut info = info;
         info.duration_sec = info.duration_sec.filter(|d| d.is_finite() && *d > 0.0 && *d <= 86_400.0);
@@ -221,7 +239,9 @@ pub fn set_quality_cap(state: State<'_, AppState>, kbps: Option<u32>) -> AppResu
         Some(k) if (32..=512).contains(&k) => k,
         Some(_) => return Err(AppError::InvalidInput),
     };
-    state.extractor.max_kbps.store(value, Ordering::Relaxed);
+    if state.extractor.max_kbps.swap(value, Ordering::Relaxed) != value {
+        log::info!("quality cap: {}", if value == 0 { "none".to_string() } else { format!("{value} kbps") });
+    }
     Ok(())
 }
 
@@ -233,6 +253,7 @@ pub fn extract_reply(window: tauri::Window, state: State<'_, AppState>, reply: E
     }
     let bridge = &state.extractor;
     if reply.ready {
+        log::info!("resolver ready");
         bridge.ready_tx.send_replace(true);
         return Ok(());
     }

@@ -343,5 +343,12 @@
   "profileEmpty": "ยังไม่มีอะไรให้แสดงที่นี่",
   "profileTopArtists": "ศิลปินยอดนิยมเดือนนี้",
   "profileTopTracks": "เพลงยอดนิยมเดือนนี้",
-  "userNotFound": "ไม่พบบุคคลนี้"
+  "userNotFound": "ไม่พบบุคคลนี้",
+  "troubleshooting": "การแก้ปัญหา",
+  "developerMode": "โหมดนักพัฒนา",
+  "developerModeHint": "แสดงบันทึกการทำงานของแอป เพื่อช่วยค้นหาปัญหา",
+  "devLogsHint": "บันทึกจะอยู่ในคอมพิวเตอร์เครื่องนี้เท่านั้น หากมีบางอย่างใช้งานไม่ได้ ให้คัดลอกบันทึกแล้วส่งให้ฝ่ายสนับสนุนของ Beatra",
+  "devLogsCopy": "คัดลอก",
+  "devLogsClear": "ล้าง",
+  "devLogsCopied": "คัดลอกบันทึกแล้ว"
 }

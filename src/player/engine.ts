@@ -15,6 +15,7 @@
 import captureWorkletUrl from "../analysis/capture.worklet.ts?worker&url"
 
 import { EQ_FREQUENCIES, EQ_PRESETS, EQ_Q, LIMITER, db, eqPreampDb, fadeCurve, limiterMakeupDb } from "./dsp"
+import { devlog, originOf } from "../lib/devlog"
 
 export { EQ_FREQUENCIES, EQ_PRESETS, normalizeGainDb, NORMALIZE_MAX_DB, NORMALIZE_MIN_DB } from "./dsp"
 
@@ -86,6 +87,10 @@ export class AudioEngine {
       forward("ended")()
     })
     el.addEventListener("error", forward("error"))
+    el.addEventListener("error", () => {
+      const e = el.error
+      devlog.warn(`audio element error (deck ${i}${this.active === i ? ", playing" : ""}):`, e ? `${e.code}: ${e.message || "no message"}` : "unknown", "· src", originOf(el.currentSrc || el.src))
+    })
     el.addEventListener("playing", forward("playing"))
     el.addEventListener("pause", () => {
       if (deck.quietPause) {

@@ -345,5 +345,12 @@
   "profileEmpty": "هنوز چیزی برای نمایش وجود ندارد.",
   "profileTopArtists": "هنرمندان برتر این ماه",
   "profileTopTracks": "آهنگ‌های برتر این ماه",
-  "userNotFound": "این شخص را پیدا نکردیم."
+  "userNotFound": "این شخص را پیدا نکردیم.",
+  "troubleshooting": "عیب‌یابی",
+  "developerMode": "حالت توسعه‌دهنده",
+  "developerModeHint": "گزارشی از کارهایی که برنامه انجام می‌دهد نشان می‌دهد تا پیدا کردن مشکلات آسان‌تر شود.",
+  "devLogsHint": "گزارش فقط روی همین رایانه می‌ماند. اگر چیزی کار نکرد، آن را کپی کنید و برای پشتیبانی Beatra بفرستید.",
+  "devLogsCopy": "کپی",
+  "devLogsClear": "پاک کردن",
+  "devLogsCopied": "گزارش کپی شد"
 }
