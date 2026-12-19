@@ -211,6 +211,28 @@ jobs:
           uploadUpdaterJson: false
           args: ${{ matrix.args }} --config '{"build":{"beforeBuildCommand":null}}'
 
+      # The bundler notarizes and staples the app; the disk image around it is
+      # signed but not notarized, and Gatekeeper checks the disk image too when
+      # it is opened from a download. It is notarized and stapled here and put
+      # in the draft in place of the one the action uploaded.
+      - name: Notarize the disk image (macOS, when configured)
+        if: runner.os == 'macOS' && env.APPLE_API_KEY_PATH != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          dmg=$(ls src-tauri/target/*/release/bundle/dmg/*.dmg src-tauri/target/release/bundle/dmg/*.dmg 2>/dev/null | head -1 || true)
+          if [ -z "$dmg" ]; then echo "No disk image was built."; exit 1; fi
+          xcrun notarytool submit "$dmg" --key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER" --wait --timeout 30m
+          xcrun stapler staple "$dmg"
+          xcrun stapler validate "$dmg"
+          name=$(basename "$dmg")
+          if ! gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -qxF "$name"; then
+            echo "The draft has no file named $name to replace."; exit 1
+          fi
+          gh release upload "$GITHUB_REF_NAME" "$dmg" -R "$GITHUB_REPOSITORY" --clobber
+
   # Clear per-platform file names (Beatra-<version>-<OS>-<arch>), latest.json
   # written from the signed files, and the release text from
   # .github/release-notes/<tag>.md.
