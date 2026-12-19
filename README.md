@@ -5,7 +5,16 @@
 <h1 align="center">Beatra</h1>
 
 <p align="center">
-  Your <a href="https://beatra.app">Beatra</a> library as a native music player for macOS, Windows and Linux.
+  A free, open-source music player for Windows, macOS and Linux: a few megabytes, offline cache,<br>
+  synced lyrics, a 10-band EQ, crossfade and Discord status. Your <a href="https://beatra.app">Beatra</a> library, everywhere.
+</p>
+
+<p align="center">
+  <a href="https://github.com/umutxyp/beatra-player/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/umutxyp/beatra-player?label=release"></a>
+  <a href="https://github.com/umutxyp/beatra-player/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/umutxyp/beatra-player/total"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/umutxyp/beatra-player"></a>
+  <img alt="Windows, macOS, Linux" src="https://img.shields.io/badge/platforms-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-blue">
+  <img alt="30 languages" src="https://img.shields.io/badge/languages-30-brightgreen">
 </p>
 
 <p align="center">
@@ -65,12 +74,11 @@ or pick a file from [Releases](https://github.com/umutxyp/beatra-player/releases
 | macOS 10.14.6 or newer (Apple silicon: 11 or newer) | `Beatra-<version>-macOS-arm64.dmg` (Apple silicon) · `Beatra-<version>-macOS-x64.dmg` (Intel) |
 | Linux (x86_64 and ARM64) | `Beatra-<version>-Linux-<arch>.AppImage` · `.deb` · `.rpm` (needs WebKitGTK 4.1: Ubuntu 22.04, Debian 12, Fedora 36 or newer) |
 
-Installers are not code-signed by Apple or Microsoft yet. On macOS, if the app
-won't open the first time, go to **System Settings → Privacy & Security** and
-choose **Open Anyway** (on macOS 14 and older, right-clicking the app and
-choosing **Open** also works). On Windows, choose **More info → Run anyway** in
-SmartScreen. Every update is still signed with the
-project's own key and checked before it is installed.
+The macOS builds are signed with an Apple Developer ID and notarized by Apple,
+so macOS opens them like any other app from the internet. The Windows builds are
+not code-signed yet: if SmartScreen says "Windows protected your PC", choose
+**More info → Run anyway** (once; updates install without asking). Every update
+is also signed with the project's own key and checked before it is installed.
 
 The [user guide](docs/guide/README.md) explains sign-in,
 settings, the cache and troubleshooting in 30 languages.
@@ -111,8 +119,10 @@ What the app sends, and to whom:
 | The song you are playing (title, artist, cover) | The Discord app on your computer | Settings → Show on Discord (on by default; turn it off there) |
 | The first 4 characters of a hash of the video id | SponsorBlock (sponsor.ajay.app) | Skipping the parts of a music video that are not music |
 
-There are no ads, no third-party analytics and no crash-reporting SDKs. The full
-policy is at [beatra.app/privacy](https://beatra.app/privacy).
+There are no third-party analytics, ad networks or crash-reporting SDKs. Free
+accounts may hear a short voice announcement between songs when beatra.app turns
+them on for their country (the recording comes from beatra.app; Premium has
+none). The full policy is at [beatra.app/privacy](https://beatra.app/privacy).
 
 ## Building from source
 
