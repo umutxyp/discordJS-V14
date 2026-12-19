@@ -833,8 +833,9 @@ fn read_range(path: &Path, start: u64, len: usize) -> std::io::Result<Vec<u8>> {
 }
 
 /// The app's own pages: the only ones that may read songs (the player's
-/// equalizer reads them through Web Audio, which needs CORS).
-fn is_app_origin(origin: &str) -> bool {
+/// equalizer reads them through Web Audio, which needs CORS) and cover
+/// pixels (the accent colour taken from the artwork, images.rs).
+pub(crate) fn is_app_origin(origin: &str) -> bool {
     matches!(origin, "tauri://localhost" | "http://tauri.localhost" | "https://tauri.localhost")
         || (cfg!(debug_assertions) && origin == "http://127.0.0.1:1420")
 }

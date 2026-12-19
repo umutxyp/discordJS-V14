@@ -13,6 +13,9 @@ import { Expand, Heart, Next, Pause, Play, Prev } from "../ui/icons"
 import { setLanguage, useT } from "../lib/i18n"
 import "@fontsource-variable/inter"
 import "./mini.css"
+// Light or dark and the accent, as the main window last set them.
+import { followStoredAppearance } from "../lib/theme"
+followStoredAppearance()
 
 /**
  * The mini player window. It holds no player of its own: it shows what the main

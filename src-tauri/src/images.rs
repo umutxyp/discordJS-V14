@@ -357,16 +357,29 @@ pub async fn serve(app: AppHandle, request: Request<Vec<u8>>) -> Response<Vec<u8
     let Some(url) = source_url(request.uri().path()) else {
         return plain(StatusCode::NOT_FOUND);
     };
+    // Only the app's own pages may read the pixels (the accent colour "From
+    // artwork" draws the cover on a canvas); any other page can't.
+    let origin = request
+        .headers()
+        .get(header::ORIGIN)
+        .and_then(|v| v.to_str().ok())
+        .filter(|o| crate::media::is_app_origin(o))
+        .map(str::to_owned);
     let cache = app.state::<crate::AppState>().images.clone();
     match cache.get(&url).await {
-        Some((bytes, mime)) => Response::builder()
-            .status(StatusCode::OK)
-            .header(header::CONTENT_TYPE, mime)
-            // The same address always means the same picture.
-            .header(header::CACHE_CONTROL, "public, max-age=31536000, immutable")
-            .header("X-Content-Type-Options", "nosniff")
-            .body(bytes)
-            .unwrap_or_else(|_| plain(StatusCode::INTERNAL_SERVER_ERROR)),
+        Some((bytes, mime)) => {
+            let mut builder = Response::builder()
+                .status(StatusCode::OK)
+                .header(header::CONTENT_TYPE, mime)
+                // The same address always means the same picture.
+                .header(header::CACHE_CONTROL, "public, max-age=31536000, immutable")
+                .header("X-Content-Type-Options", "nosniff")
+                .header(header::VARY, "Origin");
+            if let Some(origin) = &origin {
+                builder = builder.header(header::ACCESS_CONTROL_ALLOW_ORIGIN, origin.as_str());
+            }
+            builder.body(bytes).unwrap_or_else(|_| plain(StatusCode::INTERNAL_SERVER_ERROR))
+        }
         None => plain(StatusCode::NOT_FOUND),
     }
 }

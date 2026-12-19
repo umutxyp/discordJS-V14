@@ -51,7 +51,19 @@ pub struct Settings {
     /// Which one-time changes of defaults this file has had (0 = written by 0.1.0-0.1.2).
     #[serde(default)]
     pub settings_version: u32,
+    // ── Appearance (src/lib/theme.ts; the window's side in windows.rs) ──
+    /// "dark" (the default), "light" or "system" (follows the computer's appearance).
+    pub theme: String,
+    /// The accent: a preset's id (src/lib/theme-core.ts ACCENTS) or "artwork",
+    /// the colour of the playing song's cover.
+    pub accent: String,
+    /// Shorter song rows.
+    pub compact_lists: bool,
 }
+
+/// The themes and accents the page knows (src/lib/theme-core.ts).
+pub const THEMES: &[&str] = &["dark", "light", "system"];
+pub const ACCENTS: &[&str] = &["beatra", "purple", "pink", "red", "orange", "yellow", "green", "teal", "artwork"];
 
 /// The longest output device id kept (Windows' are about 60 characters).
 pub const MAX_DEVICE_ID: usize = 512;
@@ -88,6 +100,9 @@ impl Default for Settings {
             output_device: None,
             global_shortcuts: false,
             settings_version: SETTINGS_VERSION,
+            theme: "dark".into(),
+            accent: "beatra".into(),
+            compact_lists: false,
         }
     }
 }
@@ -143,6 +158,13 @@ impl Settings {
             .is_some_and(|id| id.len() > MAX_DEVICE_ID || !id.contains(':') || id.trim() != id || id.chars().any(char::is_control))
         {
             self.output_device = None;
+        }
+        // Appearance: anything unknown is the default.
+        if !THEMES.contains(&self.theme.as_str()) {
+            self.theme = "dark".into();
+        }
+        if !ACCENTS.contains(&self.accent.as_str()) {
+            self.accent = "beatra".into();
         }
         self
     }
@@ -231,6 +253,9 @@ pub fn settings_set(app: AppHandle, state: State<'_, AppState>, patch: Value) ->
     if next.global_shortcuts != before.global_shortcuts {
         let _ = crate::shortcuts::apply(&app, next.global_shortcuts);
     }
+    if next.theme != before.theme {
+        crate::windows::apply_theme(&app, &next.theme);
+    }
     if next.mini_on_top != before.mini_on_top {
         if let Some(mini) = app.get_webview_window("mini") {
             let _ = mini.set_always_on_top(next.mini_on_top);
@@ -290,6 +315,21 @@ mod crossfade_default {
         }
         let long = Settings { output_device: Some(format!("alsa:{}", "x".repeat(MAX_DEVICE_ID))), ..Settings::default() };
         assert_eq!(long.sanitized().output_device, None);
+    }
+
+    #[test]
+    fn appearance() {
+        // Files from before the options: dark, the Beatra blue, roomy lists.
+        let old: Settings = serde_json::from_str(r#"{"volume":0.5,"settingsVersion":3}"#).unwrap();
+        let old = old.sanitized();
+        assert_eq!((old.theme.as_str(), old.accent.as_str(), old.compact_lists), ("dark", "beatra", false));
+        let chosen: Settings = serde_json::from_str(r#"{"theme":"system","accent":"artwork","compactLists":true}"#).unwrap();
+        let chosen = chosen.sanitized();
+        assert_eq!((chosen.theme.as_str(), chosen.accent.as_str(), chosen.compact_lists), ("system", "artwork", true));
+        for (theme, accent) in [("Light", "Blue"), ("", ""), ("dark ", "#ff0000"), ("auto", "url(x)")] {
+            let s = Settings { theme: theme.into(), accent: accent.into(), ..Settings::default() }.sanitized();
+            assert_eq!((s.theme.as_str(), s.accent.as_str()), ("dark", "beatra"), "{theme:?} {accent:?}");
+        }
     }
 
     #[test]

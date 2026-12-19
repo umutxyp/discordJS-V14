@@ -1,6 +1,52 @@
 :root {
-  color-scheme: dark;
+  /* The accent and the theme follow the main window's (src/lib/theme.ts writes
+     the accent here and data-theme on <html>); these are the defaults. */
   --accent: #1f72fe;
+  --accent-text-light: #0b5fe0;
+}
+/* The dark theme: white over the cover's darkened colours on dark glass. */
+:root {
+  color-scheme: dark;
+  --mini-text: rgba(255, 255, 255, 0.94);
+  --mini-text-2: rgba(255, 255, 255, 0.65);
+  --mini-lyric: rgba(255, 255, 255, 0.92);
+  --mini-glass: rgba(24, 24, 30, 0.45);
+  --mini-solid: rgba(22, 22, 28, 0.96);
+  --mini-border: rgba(255, 255, 255, 0.1);
+  --mini-bg-filter: blur(40px) saturate(170%) brightness(0.55);
+  --mini-bg-opacity: 0.7;
+  --mini-art-bg: rgba(255, 255, 255, 0.08);
+  --mini-art-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  --mini-btn: rgba(255, 255, 255, 0.8);
+  --mini-btn-hot: #fff;
+  --mini-btn-hover: rgba(255, 255, 255, 0.12);
+  --mini-on: var(--accent);
+  --mini-play: #fff;
+  --mini-on-play: #111;
+  --mini-rail: rgba(255, 255, 255, 0.12);
+  --mini-progress: #fff;
+}
+/* The light theme: dark words over a pale frost, the cover's colours brightened. */
+html[data-theme="light"] {
+  color-scheme: light;
+  --mini-text: rgba(0, 0, 0, 0.88);
+  --mini-text-2: rgba(0, 0, 0, 0.62);
+  --mini-lyric: rgba(0, 0, 0, 0.85);
+  --mini-glass: rgba(246, 246, 248, 0.8);
+  --mini-solid: rgba(246, 246, 248, 0.98);
+  --mini-border: rgba(0, 0, 0, 0.1);
+  --mini-bg-filter: blur(40px) saturate(160%) brightness(1.15);
+  --mini-bg-opacity: 0.4;
+  --mini-art-bg: rgba(0, 0, 0, 0.06);
+  --mini-art-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
+  --mini-btn: rgba(0, 0, 0, 0.72);
+  --mini-btn-hot: #000;
+  --mini-btn-hover: rgba(0, 0, 0, 0.08);
+  --mini-on: var(--accent-text-light);
+  --mini-play: #1d1d1f;
+  --mini-on-play: #fff;
+  --mini-rail: rgba(0, 0, 0, 0.12);
+  --mini-progress: #1d1d1f;
 }
 * {
   box-sizing: border-box;
@@ -13,7 +59,7 @@ body,
   overflow: hidden;
   background: transparent;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  color: rgba(255, 255, 255, 0.94);
+  color: var(--mini-text);
   -webkit-font-smoothing: antialiased;
   user-select: none;
   -webkit-user-select: none;
@@ -36,11 +82,11 @@ button {
   padding: 12px 14px 14px 12px;
   overflow: hidden;
   border-radius: 18px;
-  background: rgba(24, 24, 30, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--mini-glass);
+  border: 1px solid var(--mini-border);
 }
 html[data-platform="linux"] .mini {
-  background: rgba(22, 22, 28, 0.96);
+  background: var(--mini-solid);
 }
 .mini-bg {
   position: absolute;
@@ -48,8 +94,8 @@ html[data-platform="linux"] .mini {
   width: 180%;
   height: 180%;
   object-fit: cover;
-  filter: blur(40px) saturate(170%) brightness(0.55);
-  opacity: 0.7;
+  filter: var(--mini-bg-filter);
+  opacity: var(--mini-bg-opacity);
   pointer-events: none;
 }
 .mini > :not(.mini-bg) {
@@ -61,8 +107,8 @@ html[data-platform="linux"] .mini {
   flex-shrink: 0;
   border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
-  background: rgba(255, 255, 255, 0.08);
+  box-shadow: var(--mini-art-shadow);
+  background: var(--mini-art-bg);
   display: grid;
   place-items: center;
 }
@@ -95,7 +141,7 @@ html[data-platform="linux"] .mini {
 .mini-artist {
   unicode-bidi: plaintext;
   font-size: 12.5px;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--mini-text-2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -107,7 +153,7 @@ html[data-platform="linux"] .mini {
   font-size: 12px;
   line-height: 15px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.92);
+  color: var(--mini-lyric);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -150,30 +196,30 @@ html[data-platform="linux"] .mini {
   border-radius: 8px;
   display: grid;
   place-items: center;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--mini-btn);
   transition: background 0.12s, transform 0.12s;
 }
 .mini-controls button:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+  background: var(--mini-btn-hover);
+  color: var(--mini-btn-hot);
 }
 .mini-controls button:disabled {
   opacity: 0.35;
 }
 .mini-controls button.on {
-  color: var(--accent);
+  color: var(--mini-on);
 }
 .mini-controls .mini-play {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #fff;
-  color: #111;
+  background: var(--mini-play);
+  color: var(--mini-on-play);
   margin: 0 2px;
 }
 .mini-controls .mini-play:hover:not(:disabled) {
-  background: #fff;
-  color: #111;
+  background: var(--mini-play);
+  color: var(--mini-on-play);
   transform: scale(1.06);
 }
 .mini-controls button:last-child {
@@ -198,7 +244,7 @@ html[data-platform="linux"] .mini {
   right: 0;
   bottom: 0;
   height: 3px;
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--mini-rail);
   opacity: 0;
   transition: height 0.15s, opacity 0.15s;
 }
@@ -206,7 +252,7 @@ html[data-platform="linux"] .mini {
   position: relative;
   display: block;
   height: 3px;
-  background: #fff;
+  background: var(--mini-progress);
   border-radius: 0 2px 2px 0;
   transition: width 0.25s linear, height 0.15s;
 }
@@ -230,7 +276,9 @@ html[data-platform="linux"] .mini {
   transform: translateX(-50%);
   padding: 1px 6px;
   border-radius: 4px;
+  /* A dark bubble in either theme. */
   background: rgba(0, 0, 0, 0.6);
+  color: #fff;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   pointer-events: none;

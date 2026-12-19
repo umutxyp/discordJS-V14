@@ -81,6 +81,13 @@ export interface Settings {
   outputDevice: string | null
   /** System-wide player keys (src-tauri/src/shortcuts.rs), off by default. */
   globalShortcuts: boolean
+  // Appearance (src/lib/theme.ts, ui/AppearanceSetting.tsx).
+  /** "dark" (the default), "light" or "system" (follows the computer's appearance). */
+  theme: "dark" | "light" | "system"
+  /** One of ACCENTS' ids (src/lib/theme-core.ts), or "artwork": the playing song's cover. */
+  accent: string
+  /** Shorter song rows. */
+  compactLists: boolean
 }
 
 export interface LyricLine {

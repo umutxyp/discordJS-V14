@@ -15,6 +15,7 @@ import { openShortcuts, shortcutsKeys } from "../ui/Shortcuts"
 import { Page } from "../ui/Shell"
 import { OutputDevicePicker } from "../ui/OutputDevicePicker"
 import { GlobalShortcutsSetting } from "../ui/GlobalShortcutsSetting"
+import { AppearanceSetting } from "../ui/AppearanceSetting"
 import { Art, Segmented, Switch, VSlider } from "../ui/common"
 import { RELEASES_URL, checkForUpdates, restartToUpdate, updateStore, type UpdateStatus } from "../lib/update"
 
@@ -69,6 +70,7 @@ export function Settings() {
     { id: "playback", label: t.playback },
     { id: "audio", label: t.audio },
     { id: "storage", label: t.storage },
+    { id: "appearance", label: t.appearance },
     { id: "general", label: t.general },
     { id: "updates", label: t.updates },
     { id: "troubleshooting", label: t.troubleshooting },
@@ -242,6 +244,10 @@ export function Settings() {
             </div>
           </Section>
 
+          <Section id="appearance" title={t.appearance}>
+            <AppearanceSetting />
+          </Section>
+
           <Section id="general" title={t.general}>
             <div className="setting">
               <div className="s-text">{t.language}</div>
@@ -390,7 +396,7 @@ export function Settings() {
   )
 }
 
-type SectionId = "account" | "playback" | "audio" | "storage" | "general" | "updates" | "troubleshooting" | "about"
+type SectionId = "account" | "playback" | "audio" | "storage" | "appearance" | "general" | "updates" | "troubleshooting" | "about"
 
 function Section({ id, title, children }: { id: SectionId; title: string; children: ReactNode }) {
   return (

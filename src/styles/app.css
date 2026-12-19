@@ -1,32 +1,23 @@
-/* Beatra Desktop — in the manner of Apple's own music app (dark appearance):
-   neutral greys, one solid accent used sparingly, system type, hairlines
-   instead of shadows. No gradients, no glows.
+/* Beatra Desktop — in the manner of Apple's own music app: neutral greys, one
+   solid accent used sparingly, system type, hairlines instead of shadows. No
+   gradients, no glows. Dark by default; light, or the system's choice, in
+   Settings → Appearance (src/lib/theme.ts sets data-theme on <html>).
    macOS: the sidebar is real window vibrancy. Windows: Mica behind the sidebar.
    Linux: the same greys, painted solid. */
 
 :root {
-  /* The one accent. Everything else is grey. */
-  /* Taken from the logo: its blue core (#1f72fe) and cyan edge (#20c8f8). */
+  /* The one accent. Everything else is grey. Settings → Appearance can swap it
+     (theme.ts writes these on <html>); these are the Beatra blue, taken from
+     the logo: its blue core (#1f72fe) and cyan edge (#20c8f8). */
   --accent: #1f72fe;
+  --accent-rgb: 31, 114, 254;
   --accent-hover: #3a85ff;
-  --accent-text: #5aa2ff;
+  /* Text and icons on a filled accent. */
+  --on-accent: #ffffff;
+  /* Accent-coloured text, made to read on each theme's surfaces. */
+  --accent-text-dark: #5aa2ff;
+  --accent-text-light: #0b5fe0;
   --accent-2: #20c8f8;
-
-  /* Apple's dark label colours. */
-  --text: #ffffff;
-  --text-2: rgba(235, 235, 245, 0.6);
-  --text-3: rgba(235, 235, 245, 0.3);
-
-  --bg: #1e1e1e;
-  --bg-raised: #2a2a2a;
-  --sidebar-solid: #262626;
-  --bar: #2b2b2b;
-  --hair: rgba(255, 255, 255, 0.09);
-  --hair-strong: rgba(255, 255, 255, 0.14);
-  --fill: rgba(255, 255, 255, 0.05);
-  --fill-2: rgba(255, 255, 255, 0.09);
-  --fill-3: rgba(255, 255, 255, 0.14);
-  --stripe: rgba(255, 255, 255, 0.028);
 
   --r-sm: 5px;
   --r: 7px;
@@ -47,7 +38,194 @@
      scripts Inter has no letters for (Arabic, Devanagari, CJK…). */
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Segoe UI Variable Text", "Segoe UI", "Cantarell", system-ui, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Variable", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+}
+
+/* ── Colours: the dark theme ──────────────────────────────────────────────
+   Every colour of the interface is one of these. Now Playing (and the window
+   buttons over it) stays dark in the light theme too, as on Apple's and
+   Spotify's players: white words over the cover's own darkened colours. */
+:root,
+html[data-theme="light"] .now-view,
+html[data-theme="light"] .now-view.open + .winctl {
   color-scheme: dark;
+  --accent-text: var(--accent-text-dark);
+  /* Translucent fills and hairlines are the text colour, faint: white here. */
+  --ink-rgb: 255, 255, 255;
+
+  /* Apple's dark label colours. */
+  --text: #ffffff;
+  --text-2: rgba(235, 235, 245, 0.6);
+  --text-3: rgba(235, 235, 245, 0.3);
+
+  --bg: #1e1e1e;
+  --bg-raised: #2a2a2a;
+  --sidebar-solid: #262626;
+  --bar: #2b2b2b;
+  --panel: #252525;
+  --surface-2: #2c2c2e;
+  --card: #2a2a2a;
+  --card-hover: #2f2f2f;
+  --hair: rgba(255, 255, 255, 0.09);
+  --hair-strong: rgba(255, 255, 255, 0.14);
+  --fill: rgba(255, 255, 255, 0.05);
+  --fill-2: rgba(255, 255, 255, 0.09);
+  --fill-3: rgba(255, 255, 255, 0.14);
+  --stripe: rgba(255, 255, 255, 0.028);
+  /* Where the content column meets the sidebar and the side panel. */
+  --edge: rgba(0, 0, 0, 0.6);
+  --edge-strong: rgba(0, 0, 0, 0.7);
+
+  /* Frosted surfaces: over the page, and floating (menus, sheets, toasts). */
+  --glass-sidebar: rgba(32, 32, 32, 0.55);
+  --glass-top: rgba(30, 30, 30, 0.82);
+  --glass-top-edge: rgba(0, 0, 0, 0.5);
+  --glass-head: rgba(30, 30, 30, 0.94);
+  --glass-bar: rgba(43, 43, 43, 0.9);
+  --bar-edge: 0 -0.5px 0 rgba(0, 0, 0, 0.7), inset 0 0.5px 0 rgba(255, 255, 255, 0.07);
+  --popover: rgba(40, 40, 40, 0.86);
+  --popover-solid: rgba(40, 40, 40, 0.9);
+  --sheet: rgba(44, 44, 46, 0.92);
+  --toast: rgba(50, 50, 50, 0.92);
+  --pop-ring: 0 0 0 0.5px rgba(0, 0, 0, 0.8), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+  --toast-ring: 0 0 0 0.5px rgba(0, 0, 0, 0.6), inset 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+  --welcome-glass: rgba(28, 28, 30, 0.5);
+  --scrim: rgba(0, 0, 0, 0.45);
+
+  --shadow-soft: 0 0 12px rgba(0, 0, 0, 0.3);
+  --shadow-fab: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-fab-big: 0 8px 20px rgba(0, 0, 0, 0.4);
+  --shadow-float: 0 2px 10px rgba(0, 0, 0, 0.45);
+  --shadow-ghost: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.4);
+  --shadow-pop-lg: 0 12px 30px rgba(0, 0, 0, 0.45);
+  --shadow-toast: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 10px 34px rgba(0, 0, 0, 0.45);
+  --shadow-sheet: 0 24px 60px rgba(0, 0, 0, 0.5);
+  --shadow-cover: 0 12px 30px rgba(0, 0, 0, 0.35);
+  --shadow-cover-round: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --shadow-pill: 0 6px 18px rgba(0, 0, 0, 0.35);
+
+  /* A missing cover: a grey square with a symbol or a letter. */
+  --art-bg: #3a3a3c;
+  --art-fg: rgba(235, 235, 245, 0.45);
+  --art-letter: rgba(255, 255, 255, 0.85);
+  --art-round: #48484a;
+
+  /* The one light thing on a dark page (a chosen chip, "Back to the line"), and its text. */
+  --inverse: #ffffff;
+  --on-inverse: #1e1e1e;
+  /* A sunken field (text boxes in sheets, the diagnostic log). */
+  --well: rgba(0, 0, 0, 0.25);
+  --chip-bg: rgba(0, 0, 0, 0.35);
+  --seg-on: rgba(255, 255, 255, 0.24);
+  --seg-on-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --slider-fill: rgba(255, 255, 255, 0.72);
+  --slider-fill-hot: #ffffff;
+
+  --danger: #ff6961;
+  --success: #30d158;
+  --warning: #ffb340;
+  --gold: #f5c451;
+  --selection: rgba(var(--accent-rgb), 0.5);
+
+  /* Windows' caption buttons in its dark theme. */
+  --cap-fg: rgba(255, 255, 255, 0.786);
+  --cap-fg-blurred: rgba(255, 255, 255, 0.3628);
+  --cap-fg-hot: #ffffff;
+  --cap-hover: rgba(255, 255, 255, 0.0605);
+  --cap-press: rgba(255, 255, 255, 0.0419);
+}
+
+/* ── Colours: the light theme ─────────────────────────────────────────────
+   Apple's light greys; text meets WCAG AA (4.5:1) on every surface it sits
+   on (tertiary text on white; the solid sidebar's grey is a touch under). */
+html[data-theme="light"] {
+  color-scheme: light;
+  --accent-text: var(--accent-text-light);
+  --ink-rgb: 0, 0, 0;
+
+  --text: #1d1d1f;
+  --text-2: #5e5e63;
+  --text-3: #76767a;
+
+  --bg: #ffffff;
+  --bg-raised: #f0f0f3;
+  --sidebar-solid: #ececf0;
+  --bar: #f6f6f8;
+  --panel: #f7f7f9;
+  --surface-2: #efeff2;
+  --card: #f2f2f5;
+  --card-hover: #eaeaee;
+  --hair: rgba(0, 0, 0, 0.1);
+  --hair-strong: rgba(0, 0, 0, 0.14);
+  --fill: rgba(0, 0, 0, 0.04);
+  --fill-2: rgba(0, 0, 0, 0.065);
+  --fill-3: rgba(0, 0, 0, 0.1);
+  --stripe: rgba(0, 0, 0, 0.025);
+  --edge: rgba(0, 0, 0, 0.1);
+  --edge-strong: rgba(0, 0, 0, 0.12);
+
+  --glass-sidebar: rgba(243, 243, 243, 0.55);
+  --glass-top: rgba(255, 255, 255, 0.82);
+  --glass-top-edge: rgba(0, 0, 0, 0.1);
+  --glass-head: rgba(255, 255, 255, 0.94);
+  --glass-bar: rgba(246, 246, 248, 0.88);
+  --bar-edge: 0 -0.5px 0 rgba(0, 0, 0, 0.12), inset 0 0.5px 0 rgba(255, 255, 255, 0.7);
+  --popover: rgba(246, 246, 248, 0.86);
+  --popover-solid: rgba(246, 246, 248, 0.94);
+  --sheet: rgba(250, 250, 252, 0.94);
+  --toast: rgba(252, 252, 253, 0.94);
+  --pop-ring: 0 0 0 0.5px rgba(0, 0, 0, 0.14), inset 0 0 0 0.5px rgba(255, 255, 255, 0.6);
+  --toast-ring: 0 0 0 0.5px rgba(0, 0, 0, 0.12), inset 0 0 0 0.5px rgba(255, 255, 255, 0.6);
+  --welcome-glass: rgba(246, 246, 248, 0.55);
+  --scrim: rgba(0, 0, 0, 0.25);
+
+  --shadow-soft: 0 0 12px rgba(0, 0, 0, 0.1);
+  --shadow-fab: 0 4px 12px rgba(0, 0, 0, 0.18);
+  --shadow-fab-big: 0 8px 20px rgba(0, 0, 0, 0.2);
+  --shadow-float: 0 2px 10px rgba(0, 0, 0, 0.15);
+  --shadow-ghost: 0 8px 24px rgba(0, 0, 0, 0.2);
+  --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.16);
+  --shadow-pop-lg: 0 12px 30px rgba(0, 0, 0, 0.16);
+  --shadow-toast: 0 8px 24px rgba(0, 0, 0, 0.14);
+  --shadow-card: 0 10px 34px rgba(0, 0, 0, 0.16);
+  --shadow-sheet: 0 24px 60px rgba(0, 0, 0, 0.22);
+  --shadow-cover: 0 12px 30px rgba(0, 0, 0, 0.18);
+  --shadow-cover-round: 0 16px 40px rgba(0, 0, 0, 0.2);
+  --shadow-pill: 0 6px 18px rgba(0, 0, 0, 0.2);
+
+  --art-bg: #e3e3e8;
+  --art-fg: rgba(60, 60, 67, 0.45);
+  --art-letter: rgba(0, 0, 0, 0.5);
+  --art-round: #d6d6dc;
+
+  --inverse: #1d1d1f;
+  --on-inverse: #ffffff;
+  --well: #ffffff;
+  --chip-bg: rgba(0, 0, 0, 0.06);
+  --seg-on: #ffffff;
+  --seg-on-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  --slider-fill: rgba(0, 0, 0, 0.5);
+  --slider-fill-hot: #1d1d1f;
+
+  --danger: #d70015;
+  --success: #1a7f37;
+  --warning: #a64b00;
+  --gold: #8f6200;
+  --selection: rgba(var(--accent-rgb), 0.28);
+
+  /* Windows' caption buttons in its light theme. */
+  --cap-fg: rgba(0, 0, 0, 0.894);
+  --cap-fg-blurred: rgba(0, 0, 0, 0.3614);
+  --cap-fg-hot: #000000;
+  --cap-hover: rgba(0, 0, 0, 0.0373);
+  --cap-press: rgba(0, 0, 0, 0.0241);
+}
+/* Switching themes: everything changes at once, nothing half-faded on the way. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
 }
 
 * {
@@ -113,8 +291,8 @@ img {
   place-items: center;
   flex-shrink: 0;
   overflow: hidden;
-  background: #3a3a3c;
-  color: rgba(235, 235, 245, 0.45);
+  background: var(--art-bg);
+  color: var(--art-fg);
   container-type: size;
 }
 .art-fallback svg {
@@ -131,11 +309,11 @@ img {
   font-size: 46cqmin;
   font-weight: 600;
   line-height: 1;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--art-letter);
 }
 .art-fallback.round {
   border-radius: 50%;
-  background: #48484a;
+  background: var(--art-round);
 }
 .yt-frame > img {
   display: block;
@@ -146,10 +324,10 @@ img {
 }
 
 ::selection {
-  background: rgba(31, 114, 254, 0.5);
+  background: var(--selection);
 }
 :focus-visible {
-  outline: 2px solid rgba(31, 114, 254, 0.8);
+  outline: 2px solid rgba(var(--accent-rgb), 0.8);
   outline-offset: 1px;
 }
 
@@ -193,7 +371,7 @@ img {
   padding: 0 10px 10px;
 }
 html[data-platform="windows"] .sidebar {
-  background: rgba(32, 32, 32, 0.55);
+  background: var(--glass-sidebar);
 }
 
 .sidebar-top {
@@ -236,8 +414,8 @@ html[data-platform="macos"] .sidebar-top .brand {
   height: 28px;
   border-radius: 7px;
   border: 0;
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  background: rgba(var(--ink-rgb), 0.08);
+  box-shadow: inset 0 0 0 0.5px rgba(var(--ink-rgb), 0.08);
   padding: 0 8px 0 28px;
   outline: none;
 }
@@ -245,7 +423,7 @@ html[data-platform="macos"] .sidebar-top .brand {
   color: var(--text-2);
 }
 .search-field input:focus {
-  box-shadow: 0 0 0 3px rgba(31, 114, 254, 0.5);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.5);
 }
 
 .nav-section {
@@ -273,10 +451,10 @@ html[data-platform="macos"] .sidebar-top .brand {
   color: var(--accent);
 }
 .nav-item.active {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(var(--ink-rgb), 0.1);
 }
 .nav-item:hover:not(.active) {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(var(--ink-rgb), 0.05);
 }
 /* The playlist list clips sideways: draw the focus ring inside the item. */
 .nav-list .nav-item:focus-visible {
@@ -301,7 +479,7 @@ html[data-platform="macos"] .sidebar-top .brand {
 }
 /* Songs dragged over a playlist (drag.ts). */
 .nav-item.drop-target {
-  background: rgba(31, 114, 254, 0.28);
+  background: rgba(var(--accent-rgb), 0.28);
   box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 .nav-item.renaming {
@@ -314,8 +492,8 @@ html[data-platform="macos"] .sidebar-top .brand {
   border: 0;
   border-radius: 4px;
   padding: 0 6px;
-  background: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 0 0 2px rgba(31, 114, 254, 0.6);
+  background: rgba(var(--ink-rgb), 0.1);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.6);
   color: var(--text);
   outline: none;
   font: inherit;
@@ -367,7 +545,7 @@ html[data-platform="macos"] .sidebar-top .brand {
   background: var(--bg);
   display: flex;
   flex-direction: column;
-  box-shadow: -0.5px 0 0 rgba(0, 0, 0, 0.6);
+  box-shadow: -0.5px 0 0 var(--edge);
 }
 
 .topbar {
@@ -382,10 +560,10 @@ html[data-platform="macos"] .sidebar-top .brand {
   border-bottom: 0.5px solid transparent;
 }
 .topbar.solid {
-  background: rgba(30, 30, 30, 0.82);
+  background: var(--glass-top);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-bottom-color: rgba(0, 0, 0, 0.5);
+  border-bottom-color: var(--glass-top-edge);
 }
 .topbar .title {
   font-weight: 600;
@@ -451,7 +629,7 @@ html[dir="rtl"] .winctl {
   display: grid;
   place-items: center;
   border-radius: 0;
-  color: rgba(255, 255, 255, 0.786);
+  color: var(--cap-fg);
   background: transparent;
   transition: background 0.083s linear, color 0.083s linear;
 }
@@ -463,15 +641,15 @@ html[dir="rtl"] .winctl {
   -webkit-font-smoothing: antialiased;
 }
 .winctl.caption.blurred button {
-  color: rgba(255, 255, 255, 0.3628);
+  color: var(--cap-fg-blurred);
 }
 .winctl.caption button:hover {
-  background: rgba(255, 255, 255, 0.0605);
-  color: #fff;
+  background: var(--cap-hover);
+  color: var(--cap-fg-hot);
 }
 .winctl.caption button:active {
-  background: rgba(255, 255, 255, 0.0419);
-  color: rgba(255, 255, 255, 0.786);
+  background: var(--cap-press);
+  color: var(--cap-fg);
 }
 .winctl.caption button.close:hover {
   background: #c42b1c;
@@ -498,20 +676,20 @@ html[dir="rtl"] .winctl.gnome {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: rgba(255, 255, 255, 0.86);
-  background: rgba(255, 255, 255, 0.1);
+  color: rgba(var(--ink-rgb), 0.86);
+  background: rgba(var(--ink-rgb), 0.1);
   transition: background 0.15s, color 0.15s;
 }
 .winctl.gnome.blurred button {
-  color: rgba(255, 255, 255, 0.45);
-  background: rgba(255, 255, 255, 0.06);
+  color: rgba(var(--ink-rgb), 0.45);
+  background: rgba(var(--ink-rgb), 0.06);
 }
 .winctl.gnome button:hover {
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
+  background: rgba(var(--ink-rgb), 0.16);
+  color: var(--text);
 }
 .winctl.gnome button:active {
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(var(--ink-rgb), 0.28);
 }
 .winctl button:focus-visible {
   outline: 2px solid var(--accent);
@@ -601,7 +779,7 @@ html[dir="rtl"] .quick-open {
   height: 56px;
   object-fit: cover;
   overflow: hidden;
-  box-shadow: 0 0 12px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-soft);
 }
 .quick-cover.liked {
   display: grid;
@@ -636,8 +814,8 @@ html[dir="rtl"] .quick-open {
   display: grid;
   place-items: center;
   background: var(--accent);
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-fab);
   opacity: 0;
   transform: scale(0.9);
   transition: opacity 0.15s, transform 0.2s cubic-bezier(0.32, 0.72, 0, 1);
@@ -699,18 +877,18 @@ html[dir="rtl"] .quick-play.play-fab {
   padding: 0 14px;
   border-radius: 6px;
   font-weight: 500;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(var(--ink-rgb), 0.12);
   white-space: nowrap;
 }
 .btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.17);
+  background: rgba(var(--ink-rgb), 0.17);
 }
 .btn:active:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(var(--ink-rgb), 0.08);
 }
 .btn.primary {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .btn.primary:hover:not(:disabled) {
   background: var(--accent-hover);
@@ -726,7 +904,7 @@ html[dir="rtl"] .quick-play.play-fab {
   min-width: 112px;
 }
 .btn.danger {
-  color: #ff5f57;
+  color: var(--danger);
 }
 
 /* ── Cards & shelves ───────────────────────────────────────────────────── */
@@ -761,16 +939,16 @@ html[dir="rtl"] .quick-play.play-fab {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: #fff;
-  background: rgba(44, 44, 46, 0.88);
+  color: var(--text);
+  background: var(--sheet);
   backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), inset 0 0 0 0.5px rgba(255, 255, 255, 0.16);
+  box-shadow: var(--shadow-float), var(--pop-ring);
   opacity: 0;
   transition: opacity 0.15s, background 0.15s;
 }
 .shelf-nav:hover {
-  background: rgba(70, 70, 72, 0.95);
+  background: var(--surface-2);
 }
 .shelf-nav.prev {
   left: -10px;
@@ -818,7 +996,7 @@ html[dir="rtl"] .shelf-nav svg {
   border-radius: var(--r);
   overflow: hidden;
   background: var(--bg-raised);
-  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 0 0.5px rgba(var(--ink-rgb), 0.08);
 }
 .card .art img {
   width: 100%;
@@ -957,10 +1135,10 @@ html[dir="rtl"] .shelf-nav svg {
   background: var(--fill-2);
 }
 .track-row.selected {
-  background: rgba(31, 114, 254, 0.22);
+  background: rgba(var(--accent-rgb), 0.22);
 }
 .track-row.selected:hover {
-  background: rgba(31, 114, 254, 0.3);
+  background: rgba(var(--accent-rgb), 0.3);
 }
 html.dragging-songs,
 html.dragging-songs * {
@@ -1033,12 +1211,12 @@ html.dragging-songs .track-row:hover:not(.selected) {
   padding: 6px 12px;
   border-radius: 7px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow-ghost);
   pointer-events: none;
 }
 
@@ -1054,7 +1232,7 @@ html.dragging-songs .track-row:hover:not(.selected) {
   height: 32px;
   padding: 0 10px 0 6px;
   margin-bottom: 6px;
-  background: rgba(30, 30, 30, 0.94);
+  background: var(--glass-head);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   box-shadow: 0 0.5px 0 var(--hair);
@@ -1117,10 +1295,10 @@ html.dragging-songs .track-row:hover:not(.selected) {
   margin: 12px auto 0;
   padding: 8px 8px 8px 16px;
   border-radius: 12px;
-  background: rgba(44, 44, 46, 0.92);
+  background: var(--sheet);
   backdrop-filter: blur(30px) saturate(180%);
   -webkit-backdrop-filter: blur(30px) saturate(180%);
-  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.8), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 12px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--pop-ring), var(--shadow-pop-lg);
   animation: pop 0.16s cubic-bezier(0.32, 0.72, 0, 1);
 }
 .bulk-bar .count {
@@ -1202,6 +1380,29 @@ html.dragging-songs .track-row:hover:not(.selected) {
   opacity: 0;
   color: var(--accent);
 }
+/* Settings → Appearance → Compact lists: shorter rows, a smaller cover, the
+   two lines closer. TrackList measures the row, so long lists keep up. */
+html[data-density="compact"] .track-row,
+html[data-density="compact"] .suggest-row {
+  height: 36px;
+}
+html[data-density="compact"] .track-row .t-art,
+html[data-density="compact"] .suggest-row .t-art,
+html[data-density="compact"] .row-skeleton .sk-art {
+  width: 26px;
+  height: 26px;
+}
+html[data-density="compact"] .track-row .t-text,
+html[data-density="compact"] .suggest-row .t-text {
+  line-height: 1.22;
+}
+html[data-density="compact"] .row-skeleton .sk-lines {
+  gap: 4px;
+}
+html[data-density="compact"] .q-row {
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
 .track-row:hover .t-more,
 .track-row.menu-open .t-more {
   opacity: 1;
@@ -1252,13 +1453,13 @@ html.dragging-songs .track-row:hover:not(.selected) {
   border-radius: var(--r-lg);
   object-fit: cover;
   background: var(--bg-raised);
-  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 12px 30px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 0.5px rgba(var(--ink-rgb), 0.1), var(--shadow-cover);
   flex-shrink: 0;
 }
 .collection-head .cover.symbol {
   display: grid;
   place-items: center;
-  background: #2c2c2e;
+  background: var(--surface-2);
   color: var(--accent);
 }
 .collection-head .info {
@@ -1324,8 +1525,8 @@ html.dragging-songs .track-row:hover:not(.selected) {
   border: 0;
   border-radius: 7px;
   padding: 0 26px 0 30px;
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  background: rgba(var(--ink-rgb), 0.08);
+  box-shadow: inset 0 0 0 0.5px rgba(var(--ink-rgb), 0.08);
   color: var(--text);
   font: inherit;
   outline: none;
@@ -1333,7 +1534,7 @@ html.dragging-songs .track-row:hover:not(.selected) {
 }
 .filter-field input:focus {
   width: 220px;
-  box-shadow: 0 0 0 3px rgba(31, 114, 254, 0.5);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.5);
 }
 .filter-field input::placeholder {
   color: var(--text-2);
@@ -1346,7 +1547,7 @@ html.dragging-songs .track-row:hover:not(.selected) {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(var(--ink-rgb), 0.16);
   color: var(--text);
 }
 .filter-field.wide {
@@ -1445,7 +1646,7 @@ html.dragging-songs .track-row:hover:not(.selected) {
 }
 .suggest-row .s-add:hover:not(:disabled) {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   box-shadow: none;
 }
 .suggest-row .s-add.done {
@@ -1482,10 +1683,10 @@ html.dragging-songs .track-row:hover:not(.selected) {
   align-items: center;
   gap: 18px;
   padding: 0 16px;
-  background: rgba(43, 43, 43, 0.9);
+  background: var(--glass-bar);
   backdrop-filter: blur(30px) saturate(180%);
   -webkit-backdrop-filter: blur(30px) saturate(180%);
-  box-shadow: 0 -0.5px 0 rgba(0, 0, 0, 0.7), inset 0 0.5px 0 rgba(255, 255, 255, 0.07);
+  box-shadow: var(--bar-edge);
   z-index: 30;
 }
 html[data-platform="linux"] .player-bar {
@@ -1507,7 +1708,7 @@ html[data-platform="linux"] .player-bar {
   border-radius: 5px;
   object-fit: cover;
   background: var(--bg-raised);
-  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+  box-shadow: 0 0 0 0.5px rgba(var(--ink-rgb), 0.1);
   display: block;
 }
 .np-text {
@@ -1630,20 +1831,20 @@ html[data-platform="linux"] .player-bar {
   width: 100%;
   height: 3px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(var(--ink-rgb), 0.14);
   overflow: hidden;
 }
 .slider .buf {
   position: absolute;
   inset: 0 auto 0 0;
   width: var(--buf);
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(var(--ink-rgb), 0.1);
 }
 .slider .fill {
   position: absolute;
   inset: 0 auto 0 0;
   width: var(--pct);
-  background: rgba(255, 255, 255, 0.72);
+  background: var(--slider-fill);
 }
 .slider .knob {
   position: absolute;
@@ -1662,7 +1863,7 @@ html[data-platform="linux"] .player-bar {
 }
 .slider:hover .fill,
 .slider.dragging .fill {
-  background: #fff;
+  background: var(--slider-fill-hot);
 }
 /* The time a click would seek to, over the pointer. */
 .slider-tip {
@@ -1730,10 +1931,10 @@ html[data-platform="linux"] .player-bar {
   gap: 8px;
   padding: 10px 6px 6px;
   border-radius: 10px;
-  background: rgba(40, 40, 40, 0.9);
+  background: var(--popover-solid);
   backdrop-filter: blur(30px) saturate(180%);
   -webkit-backdrop-filter: blur(30px) saturate(180%);
-  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.8), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 10px 30px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--pop-ring), var(--shadow-pop);
   animation: pop 0.16s cubic-bezier(0.32, 0.72, 0, 1);
 }
 .volume-pct {
@@ -1746,7 +1947,7 @@ html[data-platform="linux"] .player-bar {
   font-weight: 600;
   letter-spacing: 0.03em;
   color: var(--text-2);
-  border: 0.5px solid rgba(235, 235, 245, 0.35);
+  border: 0.5px solid var(--text-3);
   border-radius: 3px;
   padding: 1px 4px;
   margin-right: 8px;
@@ -1761,8 +1962,8 @@ html[data-platform="linux"] .player-bar {
   width: 0;
   min-height: 0;
   overflow: hidden;
-  background: #252525;
-  box-shadow: -0.5px 0 0 rgba(0, 0, 0, 0.7);
+  background: var(--panel);
+  box-shadow: -0.5px 0 0 var(--edge-strong);
   transition: width 0.32s cubic-bezier(0.32, 0.72, 0, 1);
 }
 .side-panel.open {
@@ -1948,17 +2149,17 @@ html[data-platform="linux"] .player-bar {
   font-weight: 700;
   line-height: 1.3;
   margin: 0 0 14px;
-  color: rgba(255, 255, 255, 0.3);
+  color: rgba(var(--ink-rgb), 0.3);
   transition: color 0.25s;
   cursor: pointer;
   unicode-bidi: plaintext;
   border-radius: 6px;
 }
 .lyrics .line:hover {
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(var(--ink-rgb), 0.5);
 }
 .lyrics .line.active {
-  color: #fff;
+  color: var(--text);
 }
 .lyrics .line:focus-visible {
   outline: 2px solid var(--accent);
@@ -1976,15 +2177,16 @@ html[data-platform="linux"] .player-bar {
   margin: 16px auto 0;
   padding: 7px 14px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  color: #111;
+  background: var(--inverse);
+  color: var(--on-inverse);
   font-size: 12.5px;
   font-weight: 600;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-pill);
   animation: rise 0.2s ease;
 }
 .lyrics-back:hover {
-  background: #fff;
+  background: var(--inverse);
+  opacity: 0.92;
 }
 .lyrics.plain p {
   color: var(--text-2);
@@ -2011,6 +2213,8 @@ html[data-platform="linux"] .player-bar {
   padding: 64px 64px 40px;
   overflow: hidden;
   background: #161616;
+  /* Its own colours (the dark theme's, in either theme: see the colours at the top). */
+  color: var(--text);
   opacity: 0;
   transform: translateY(28px) scale(0.985);
   transition:
@@ -2329,10 +2533,10 @@ html[data-platform="macos"][dir="rtl"] .now-view > .close-now {
   min-width: 200px;
   padding: 5px;
   border-radius: 8px;
-  background: rgba(40, 40, 40, 0.86);
+  background: var(--popover);
   backdrop-filter: blur(30px) saturate(180%);
   -webkit-backdrop-filter: blur(30px) saturate(180%);
-  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.8), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 10px 30px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--pop-ring), var(--shadow-pop);
   transform-origin: top left;
   animation: pop 0.16s cubic-bezier(0.32, 0.72, 0, 1);
   max-height: calc(100vh - 16px);
@@ -2354,23 +2558,23 @@ html[data-platform="macos"][dir="rtl"] .now-view > .close-now {
 }
 .menu button:hover {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .menu button:hover svg {
-  color: #fff;
+  color: var(--on-accent);
 }
 /* Apart from the rule above: a web view that does not know :focus-visible
    (Safari 14) would drop the whole rule, hover included. */
 .menu button:focus-visible {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   outline: none;
 }
 .menu button:focus-visible svg {
-  color: #fff;
+  color: var(--on-accent);
 }
 .menu button.danger {
-  color: #ff6961;
+  color: var(--danger);
 }
 .menu button.danger:hover {
   background: #d93b33;
@@ -2413,13 +2617,13 @@ html[data-platform="macos"][dir="rtl"] .now-view > .close-now {
   border: 0;
   border-radius: 5px;
   padding: 0 8px 0 25px;
-  background: rgba(255, 255, 255, 0.09);
+  background: rgba(var(--ink-rgb), 0.09);
   color: var(--text);
   font: inherit;
   outline: none;
 }
 .menu .menu-search input:focus {
-  box-shadow: 0 0 0 2px rgba(31, 114, 254, 0.6);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.6);
 }
 .menu .menu-scroll {
   max-height: 290px;
@@ -2429,7 +2633,7 @@ html[data-platform="macos"][dir="rtl"] .now-view > .close-now {
 .menu hr {
   border: 0;
   height: 0.5px;
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--hair-strong);
   margin: 5px 9px;
 }
 .menu .sub-title {
@@ -2480,10 +2684,10 @@ html[data-platform="macos"][dir="rtl"] .now-view > .close-now {
   min-height: 34px;
   padding: 7px 14px;
   border-radius: 8px;
-  background: rgba(50, 50, 50, 0.92);
+  background: var(--toast);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.6), inset 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 8px 24px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--toast-ring), var(--shadow-toast);
   animation: fade 0.15s ease-out;
   /* The column lets clicks through to the page; a toast itself takes them (its button). */
   pointer-events: auto;
@@ -2497,10 +2701,10 @@ html[data-platform="macos"][dir="rtl"] .now-view > .close-now {
   flex: none;
 }
 .toast.success .toast-icon {
-  color: #30d158;
+  color: var(--success);
 }
 .toast.error .toast-icon {
-  color: #ff6961;
+  color: var(--danger);
 }
 /* With a button: a little more room on its side, the button plain and accent-coloured. */
 .toast.with-action {
@@ -2580,9 +2784,9 @@ html[dir="rtl"] .toast-action {
   width: min(340px, calc(100vw - 32px));
   padding: 14px 16px;
   border-radius: 12px;
-  background: rgba(44, 44, 46, 0.92);
+  background: var(--sheet);
   border: 1px solid var(--hair);
-  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow-card);
   backdrop-filter: blur(30px) saturate(160%);
   -webkit-backdrop-filter: blur(30px) saturate(160%);
   display: grid;
@@ -2760,8 +2964,8 @@ html[dir="rtl"] .update-card .u-close {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.2);
-  border-top-color: #fff;
+  border: 2px solid rgba(var(--ink-rgb), 0.2);
+  border-top-color: var(--text);
   animation: spin 0.8s linear infinite;
 }
 @keyframes spin {
@@ -2789,8 +2993,8 @@ html[dir="rtl"] .update-card .u-close {
   height: 36px;
   border-radius: 8px;
   border: 0;
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+  background: rgba(var(--ink-rgb), 0.08);
+  box-shadow: inset 0 0 0 0.5px rgba(var(--ink-rgb), 0.1);
   padding: 0 12px 0 36px;
   font-size: 15px;
   outline: none;
@@ -2799,7 +3003,7 @@ html[dir="rtl"] .update-card .u-close {
   color: var(--text-2);
 }
 .search-hero input:focus {
-  box-shadow: 0 0 0 3px rgba(31, 114, 254, 0.5);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.5);
 }
 /* Recent searches: under the empty, focused field. */
 .recent-searches {
@@ -2886,8 +3090,8 @@ html[dir="rtl"] .update-card .u-close {
   background: var(--fill-3);
 }
 .chip.on {
-  background: #fff;
-  color: #1e1e1e;
+  background: var(--inverse);
+  color: var(--on-inverse);
 }
 /* Browse: moods and genres to start from (the empty search page). */
 .mood-grid {
@@ -2951,7 +3155,7 @@ html[dir="rtl"] .mood-tile::after {
 }
 .top-card {
   border-radius: var(--r-lg);
-  background: #2a2a2a;
+  background: var(--card);
   padding: 18px;
   display: flex;
   flex-direction: column;
@@ -2959,7 +3163,7 @@ html[dir="rtl"] .mood-tile::after {
   position: relative;
 }
 .top-card:hover {
-  background: #2f2f2f;
+  background: var(--card-hover);
 }
 .top-card > img,
 .top-card > .yt-frame,
@@ -3040,8 +3244,8 @@ html[dir="rtl"] .mood-tile::after {
   margin: 0 0 7px 2px;
 }
 .settings-card {
-  background: rgba(255, 255, 255, 0.04);
-  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  background: rgba(var(--ink-rgb), 0.04);
+  box-shadow: inset 0 0 0 0.5px rgba(var(--ink-rgb), 0.08);
   border-radius: var(--r-lg);
   overflow: hidden;
 }
@@ -3066,7 +3270,7 @@ html[dir="rtl"] .mood-tile::after {
   margin-top: 1px;
 }
 .setting .s-hint.s-warn {
-  color: #ffb340;
+  color: var(--warning);
 }
 
 /* Settings → Audio → Output: long device names end in "…", not past the card. */
@@ -3107,15 +3311,15 @@ html[dir="rtl"] .mood-tile::after {
   color: var(--text);
   padding: 1px 6px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  background: rgba(var(--ink-rgb), 0.08);
+  box-shadow: inset 0 0 0 0.5px rgba(var(--ink-rgb), 0.12);
   white-space: nowrap;
 }
 .shortcut-list li.taken kbd {
   color: var(--text-2);
 }
 .shortcut-list .shortcut-taken {
-  color: #ffb340;
+  color: var(--warning);
   font-size: 11px;
 }
 
@@ -3124,7 +3328,7 @@ html[dir="rtl"] .mood-tile::after {
   width: 32px;
   height: 18px;
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(var(--ink-rgb), 0.16);
   transition: background 0.15s;
   flex-shrink: 0;
 }
@@ -3151,7 +3355,7 @@ html[dir="rtl"] .mood-tile::after {
   display: inline-flex;
   padding: 2px;
   border-radius: 7px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(var(--ink-rgb), 0.08);
 }
 .segmented button {
   height: 20px;
@@ -3160,8 +3364,149 @@ html[dir="rtl"] .mood-tile::after {
   font-size: 12px;
 }
 .segmented button.on {
-  background: rgba(255, 255, 255, 0.24);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  background: var(--seg-on);
+  box-shadow: var(--seg-on-shadow);
+}
+
+/* Settings → Appearance (ui/AppearanceSetting.tsx). The pickers wrap under
+   their label when the card is narrow. */
+.appearance-row {
+  flex-wrap: wrap;
+}
+.appearance-row .s-text {
+  min-width: 180px;
+}
+/* The theme: three thumbnails of the window, the chosen one ringed. */
+.theme-picker {
+  display: flex;
+  gap: 10px;
+  padding: 4px 0;
+}
+.theme-picker button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border-radius: 8px;
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+.theme-picker button.on {
+  color: var(--text);
+  font-weight: 600;
+}
+.theme-picker button:focus-visible {
+  outline-offset: 3px;
+}
+.theme-preview {
+  position: relative;
+  display: block;
+  width: 52px;
+  height: 34px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #1e1e1e;
+  box-shadow: 0 0 0 0.5px rgba(var(--ink-rgb), 0.2);
+  transition: box-shadow 0.15s;
+}
+.theme-preview.light {
+  background: #ffffff;
+}
+/* "System": half dark, half light. */
+.theme-preview.system {
+  background: linear-gradient(135deg, #1e1e1e 50%, #ffffff 50%);
+}
+.theme-picker button:hover .theme-preview {
+  box-shadow: 0 0 0 0.5px rgba(var(--ink-rgb), 0.2), 0 0 0 3px var(--fill-3);
+}
+.theme-picker button.on .theme-preview {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
+/* A grey that reads on both: the sidebar, two lines of a page and the player bar with the accent in it. */
+.theme-preview .tp-side {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 30%;
+  background: rgba(128, 128, 128, 0.28);
+}
+.theme-preview .tp-page {
+  position: absolute;
+  left: 38%;
+  right: 10%;
+  top: 7px;
+  display: grid;
+  gap: 4px;
+}
+.theme-preview .tp-page i {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(128, 128, 128, 0.6);
+}
+.theme-preview .tp-page i + i {
+  width: 60%;
+}
+.theme-preview .tp-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8px;
+  background: rgba(128, 128, 128, 0.22);
+}
+.theme-preview .tp-bar::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+/* The accent: round swatches, the chosen one ringed. */
+.accent-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 0;
+}
+.accent-picker button {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.accent-picker .swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.2);
+  transition: transform 0.12s, box-shadow 0.15s;
+}
+/* "From artwork": every colour, as a cover might bring. */
+.accent-picker .swatch.artwork {
+  background: #e5484d;
+  background: conic-gradient(#e5484d, #f5a524, #f5c400, #46c28e, #20c8f8, #1f72fe, #a970ff, #e5484d);
+}
+.accent-picker button:hover .swatch {
+  transform: scale(1.1);
+}
+.accent-picker button.on .swatch {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px rgba(var(--ink-rgb), 0.55);
+}
+.accent-picker button:focus-visible {
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .accent-picker button:hover .swatch {
+    transform: none;
+  }
 }
 
 .select {
@@ -3170,7 +3515,7 @@ html[dir="rtl"] .mood-tile::after {
   font: inherit;
   font-size: var(--fs-sm);
   color: var(--text);
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(var(--ink-rgb), 0.1);
   /* The same chevron on every system, drawn without an image. */
   background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
   background-position: calc(100% - 13px) 50%, calc(100% - 9px) 50%;
@@ -3188,8 +3533,8 @@ html[dir="rtl"] .select {
   padding: 0 10px 0 26px;
 }
 .select option {
-  background: #2c2c2e;
-  color: #fff;
+  background: var(--surface-2);
+  color: var(--text);
 }
 
 .about-mark {
@@ -3205,11 +3550,11 @@ html[dir="rtl"] .select {
   height: 4px;
   margin: 0;
   border-radius: 2px;
-  background: linear-gradient(to right, var(--accent) var(--pct, 0%), rgba(255, 255, 255, 0.2) var(--pct, 0%));
+  background: linear-gradient(to right, var(--accent) var(--pct, 0%), rgba(var(--ink-rgb), 0.2) var(--pct, 0%));
   outline-offset: 6px;
 }
 html[dir="rtl"] .range {
-  background: linear-gradient(to left, var(--accent) var(--pct, 0%), rgba(255, 255, 255, 0.2) var(--pct, 0%));
+  background: linear-gradient(to left, var(--accent) var(--pct, 0%), rgba(var(--ink-rgb), 0.2) var(--pct, 0%));
 }
 .range::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -3262,7 +3607,7 @@ html[dir="rtl"] .range {
   width: 3px;
   margin-left: -1.5px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(var(--ink-rgb), 0.14);
 }
 .v-slider .mid {
   position: absolute;
@@ -3270,7 +3615,7 @@ html[dir="rtl"] .range {
   right: 4px;
   top: 50%;
   height: 0.5px;
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(var(--ink-rgb), 0.25);
 }
 .v-slider .bar {
   position: absolute;
@@ -3307,7 +3652,7 @@ html[dir="rtl"] .range {
 /* macOS / Windows: the whole first-run window is frosted glass over the desktop. */
 html[data-platform="macos"] .welcome,
 html[data-platform="windows"] .welcome {
-  background: rgba(28, 28, 30, 0.5);
+  background: var(--welcome-glass);
 }
 .welcome .top-drag {
   position: absolute;
@@ -3386,7 +3731,7 @@ html[data-platform="windows"] .welcome {
   margin-bottom: 12px;
 }
 .welcome .error {
-  color: #ff6961;
+  color: var(--danger);
   margin-bottom: 12px;
   max-width: 320px;
   line-height: 1.4;
@@ -3427,7 +3772,7 @@ html[data-platform="windows"] .welcome {
   padding: 7px 10px;
   border-radius: 6px;
   border: 1px solid var(--hair-strong);
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--well);
   color: var(--text);
   font: inherit;
   font-size: 12px;
@@ -3572,7 +3917,7 @@ html[data-platform="windows"] .welcome {
   width: 18px;
   text-align: center;
   font-size: 15px;
-  color: #f5c451;
+  color: var(--gold);
 }
 .premium {
   max-width: 760px;
@@ -3604,9 +3949,9 @@ html[data-platform="windows"] .welcome {
   display: grid;
   place-items: center;
   font-size: 28px;
-  color: #fff;
+  color: var(--on-accent);
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  box-shadow: 0 10px 30px rgba(31, 114, 254, 0.35);
+  box-shadow: 0 10px 30px rgba(var(--accent-rgb), 0.35);
 }
 .premium-perks {
   list-style: none;
@@ -3643,7 +3988,7 @@ html[data-platform="windows"] .welcome {
   place-items: center;
   font-size: 12px;
   font-weight: 700;
-  color: #fff;
+  color: var(--on-accent);
   background: var(--accent);
 }
 .premium-buy {
@@ -3695,7 +4040,7 @@ html[data-platform="windows"] .welcome {
   flex: none;
   border: 1px solid rgba(245, 196, 81, 0.45);
   background: rgba(245, 196, 81, 0.12);
-  color: #f5c451;
+  color: var(--gold);
   border-radius: 999px;
   padding: 3px 10px;
   font-size: var(--fs-sm);
@@ -3752,7 +4097,7 @@ html[data-platform="windows"] .welcome {
   transition: background 0.22s ease;
 }
 .dialog-backdrop.open {
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--scrim);
 }
 .dialog {
   width: min(440px, 100%);
@@ -3760,10 +4105,10 @@ html[data-platform="windows"] .welcome {
   overflow-y: auto;
   padding: 22px 22px 18px;
   border-radius: 14px;
-  background: rgba(44, 44, 46, 0.92);
+  background: var(--sheet);
   backdrop-filter: blur(30px) saturate(180%);
   -webkit-backdrop-filter: blur(30px) saturate(180%);
-  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.8), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 24px 60px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--pop-ring), var(--shadow-sheet);
   opacity: 0;
   transform: scale(0.96) translateY(6px);
   transition:
@@ -3803,7 +4148,7 @@ html[data-platform="windows"] .welcome {
   padding: 9px 11px;
   border-radius: var(--r);
   border: 1px solid var(--hair-strong);
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--well);
   color: var(--text);
   font: inherit;
   resize: vertical;
@@ -3812,7 +4157,7 @@ html[data-platform="windows"] .welcome {
 .field textarea:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(31, 114, 254, 0.25);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.25);
 }
 .field.row {
   display: flex;
@@ -3881,7 +4226,7 @@ kbd {
   place-items: center;
   border-radius: 5px;
   background: var(--fill-2);
-  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35), inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35), inset 0 0 0 0.5px rgba(var(--ink-rgb), 0.12);
   font: 600 11.5px var(--font);
   color: var(--text);
 }
@@ -3915,7 +4260,7 @@ kbd {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: rgba(31, 114, 254, 0.16);
+  background: rgba(var(--accent-rgb), 0.16);
   color: var(--accent-text);
 }
 .wn-list b {
@@ -4017,7 +4362,7 @@ kbd {
   margin-top: 8px;
   padding: 3px 9px;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--chip-bg);
   font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text);
@@ -4037,9 +4382,9 @@ kbd {
   display: grid;
   place-items: center;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-fab-big);
   opacity: 0;
   transform: translateY(6px);
   transition:
@@ -4061,7 +4406,7 @@ kbd {
 }
 .artist-head .cover.round {
   border-radius: 50%;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow-cover-round);
 }
 .artist-head .kind-chip {
   margin: 0 0 6px;
@@ -4207,7 +4552,7 @@ kbd {
 .delete-blockers {
   padding: 12px 14px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--fill);
   font-size: 13px;
   line-height: 1.5;
   color: var(--text-2);
@@ -4266,7 +4611,7 @@ kbd {
   overflow: auto;
   border-radius: var(--r);
   border: 1px solid var(--hair-strong);
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--well);
   color: var(--text-2);
   font: 11px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, "Cascadia Mono", "DejaVu Sans Mono", monospace;
   white-space: pre-wrap;
@@ -4325,8 +4670,8 @@ input[type="checkbox"] {
   margin: 0;
   flex-shrink: 0;
   border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(var(--ink-rgb), 0.35);
+  background: rgba(var(--ink-rgb), 0.06);
   display: inline-grid;
   place-content: center;
 }
@@ -4338,7 +4683,7 @@ input[type="checkbox"]:checked::after {
   content: "";
   width: 8px;
   height: 4px;
-  border: 2px solid #fff;
+  border: 2px solid var(--on-accent);
   border-top: 0;
   border-right: 0;
   transform: translateY(-1px) rotate(-45deg);

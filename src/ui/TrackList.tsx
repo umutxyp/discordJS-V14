@@ -1,6 +1,7 @@
 import { ArtistLink } from "./Cards"
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { useStore } from "../lib/store"
+import { appearanceStore } from "../lib/theme"
 import { formatTime, trackKey } from "../lib/format"
 import { fill, plural, useT } from "../lib/i18n"
 import type { Sort, SortBy } from "../lib/collection-core"
@@ -68,6 +69,8 @@ export function TrackList({
   selectable?: boolean
 }) {
   const t = useT()
+  // Compact lists changes the rows' height: drawn (and measured) again.
+  useStore(appearanceStore, (a) => a.compact)
   const current = useStore(playerStore, (s) => (s.index >= 0 ? s.queue[s.index] : null))
   const playing = useStore(playerStore, (s) => s.playing)
   const liked = useStore(playerStore, (s) => s.liked)

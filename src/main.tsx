@@ -4,6 +4,10 @@ import "./harden"
 import "./compat"
 import "@fontsource-variable/inter"
 import "./styles/app.css"
+import { applyStoredAppearance, installAppearance } from "./lib/theme"
+
+// The theme and accent last drawn, before anything is painted (src/lib/theme.ts).
+applyStoredAppearance()
 
 // The start-up runs in a function, not at the top level of the module: a
 // top-level await is a syntax error in the web views of older systems
@@ -57,7 +61,23 @@ async function start() {
       if (!(e.target instanceof Element && e.target.closest("input, textarea, [contenteditable]"))) e.preventDefault()
     })
 
-  void Promise.allSettled([loadSettings().then(applyAudioSettings), refreshAuth()]).then(() => {
+  void Promise.allSettled([loadSettings().then(applyAudioSettings), refreshAuth()]).then(async () => {
+    // Settings decide the appearance from here on (with "From artwork", the playing song's cover).
+    const [{ playerStore }, { settingsStore }] = await Promise.all([import("./player/player"), import("./lib/app")])
+    const cover = () => {
+      const s = playerStore.get()
+      return s.index >= 0 ? (s.queue[s.index]?.artwork ?? null) : null
+    }
+    // Design preview: ?theme=light|system, ?accent=<preset>|artwork, ?compact=1 show that appearance.
+    if (import.meta.env.DEV && "preview" in document.documentElement.dataset) {
+      const q = new URLSearchParams(location.hash.split("?")[1] ?? "")
+      const s = settingsStore.get()
+      const theme = q.get("theme")
+      if (s && (theme === "light" || theme === "dark" || theme === "system")) s.theme = theme
+      if (s && q.get("accent")) s.accent = q.get("accent")!
+      if (s && q.get("compact")) s.compactLists = true
+    }
+    installAppearance(settingsStore, { get: cover, subscribe: playerStore.subscribe })
     createRoot(document.getElementById("root")!).render(<App />)
     void import("./lib/deeplink").then((d) => d.installDeepLinks())
   })

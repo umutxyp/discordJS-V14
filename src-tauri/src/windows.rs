@@ -32,9 +32,68 @@ fn windows_11() -> bool {
     windows_version::OsVersion::current().build >= 22000
 }
 
-/// What a window shows behind the page where there is no glass.
+// ── the theme (Settings → Appearance; the page's side is src/lib/theme.ts) ──
+
+/// The window's theme for the setting: forced dark or light, or none to follow
+/// the system. The glass (vibrancy, Mica), the title bar and the web view's
+/// prefers-color-scheme all follow it.
+fn window_theme(pref: &str) -> Option<tauri::Theme> {
+    match pref {
+        "light" => Some(tauri::Theme::Light),
+        "system" => None,
+        _ => Some(tauri::Theme::Dark),
+    }
+}
+
+/// What a window shows behind the page where there is no glass (Windows 10,
+/// Linux), in the theme it is drawn in: the page's own background colours.
 #[cfg(not(target_os = "macos"))]
-const SOLID: tauri::window::Color = tauri::window::Color(28, 28, 30, 255);
+fn solid(theme: tauri::Theme) -> tauri::window::Color {
+    match theme {
+        tauri::Theme::Light => tauri::window::Color(246, 246, 248, 255),
+        _ => tauri::window::Color(28, 28, 30, 255),
+    }
+}
+
+/// Windows without glass paint their background themselves: in the theme the
+/// window is drawn in now (with "system", the system's).
+fn paint_solid(window: &WebviewWindow) {
+    #[cfg(any(target_os = "linux", target_os = "windows"))]
+    {
+        #[cfg(target_os = "windows")]
+        if windows_11() {
+            return;
+        }
+        if let Ok(theme) = window.theme() {
+            let _ = window.set_background_color(Some(solid(theme)));
+        }
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "windows")))]
+    let _ = window;
+}
+
+/// The appearance changed in Settings: the main window and the mini player follow.
+pub fn apply_theme(app: &AppHandle, pref: &str) {
+    for label in ["main", "mini"] {
+        if let Some(window) = app.get_webview_window(label) {
+            if let Err(e) = window.set_theme(window_theme(pref)) {
+                log::warn!("window theme: {e}");
+            }
+            paint_solid(&window);
+        }
+    }
+}
+
+/// With "system", the system's own switch between light and dark repaints the
+/// background of windows without glass (the glass and the page follow by themselves).
+fn follow_system_theme(window: &WebviewWindow) {
+    let w = window.clone();
+    window.on_window_event(move |event| {
+        if let tauri::WindowEvent::ThemeChanged(_) = event {
+            paint_solid(&w);
+        }
+    });
+}
 
 /// 1280×820, or less on a small screen, so the title bar never starts off-screen.
 fn main_size(app: &AppHandle) -> (f64, f64) {
@@ -50,13 +109,15 @@ fn main_size(app: &AppHandle) -> (f64, f64) {
 
 pub fn create_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     let (width, height) = main_size(app);
+    let theme = window_theme(&app.state::<AppState>().settings.get().theme);
     let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
         .title("Beatra")
         .inner_size(width, height)
         .min_inner_size(720.0, 520.0)
         .center()
-        // The design is dark; light system themes must not turn the glass light.
-        .theme(Some(tauri::Theme::Dark))
+        // As chosen in Settings → Appearance (dark unless changed): a light system
+        // theme must not turn the glass light under the dark design, nor the reverse.
+        .theme(theme)
         .on_navigation(is_app_url);
 
     #[cfg(target_os = "macos")]
@@ -88,14 +149,18 @@ pub fn create_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         } else {
             // Windows 10 has no Mica: a solid window, without the white edge
             // it draws around frameless windows that have a shadow.
-            builder.background_color(SOLID).shadow(false)
+            builder.background_color(solid(theme.unwrap_or(tauri::Theme::Dark))).shadow(false)
         }
     };
 
     #[cfg(target_os = "linux")]
-    let builder = builder.decorations(false).background_color(SOLID);
+    let builder = builder.decorations(false).background_color(solid(theme.unwrap_or(tauri::Theme::Dark)));
 
-    builder.build()
+    let window = builder.build()?;
+    // "system": the colour the system is in now, and whenever it changes.
+    paint_solid(&window);
+    follow_system_theme(&window);
+    Ok(window)
 }
 
 fn mini_position_file(app: &AppHandle) -> Option<std::path::PathBuf> {
@@ -163,7 +228,8 @@ pub fn toggle_mini(app: &AppHandle) -> AppResult<()> {
         return Ok(());
     }
 
-    let on_top = app.state::<AppState>().settings.get().mini_on_top;
+    let settings = app.state::<AppState>().settings.get();
+    let (on_top, theme) = (settings.mini_on_top, window_theme(&settings.theme));
     let builder = WebviewWindowBuilder::new(app, "mini", WebviewUrl::App("mini.html".into()))
         .title(mini_title(&load_tray_labels(app)))
         .inner_size(380.0, 112.0)
@@ -174,7 +240,7 @@ pub fn toggle_mini(app: &AppHandle) -> AppResult<()> {
         .always_on_top(on_top)
         .skip_taskbar(true)
         .visible(false)
-        .theme(Some(tauri::Theme::Dark))
+        .theme(theme)
         .on_navigation(is_app_url);
 
     #[cfg(target_os = "macos")]
@@ -198,13 +264,15 @@ pub fn toggle_mini(app: &AppHandle) -> AppResult<()> {
                 ..Default::default()
             })
         } else {
-            builder.background_color(SOLID).shadow(false)
+            builder.background_color(solid(theme.unwrap_or(tauri::Theme::Dark))).shadow(false)
         }
     };
     #[cfg(target_os = "linux")]
-    let builder = builder.background_color(SOLID);
+    let builder = builder.background_color(solid(theme.unwrap_or(tauri::Theme::Dark)));
 
     let mini = builder.build()?;
+    paint_solid(&mini);
+    follow_system_theme(&mini);
     place_mini(app, &mini);
     mini.show()?;
     if let Some(main) = app.get_webview_window("main") {
