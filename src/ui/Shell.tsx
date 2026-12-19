@@ -11,7 +11,8 @@ import { ChevronLeft, ChevronRight, Clock, Close, Gear, Heart, Home, ListMusic, 
 
 const platform = detectPlatform()
 
-export function Sidebar() {
+/** `inert`: covered (by Now Playing), so out of reach of Tab. */
+export function Sidebar({ inert }: { inert?: boolean }) {
   const t = useT()
   const nav = useStore(navStore)
   const route = nav.stack[nav.index]
@@ -39,7 +40,7 @@ export function Sidebar() {
   )
 
   return (
-    <nav className="sidebar">
+    <nav className="sidebar" inert={inert}>
       <div className="sidebar-top drag" data-tauri-drag-region>
         <div className="brand" data-tauri-drag-region>
           <img src="/brand-wave.png" alt="" />

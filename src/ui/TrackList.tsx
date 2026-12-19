@@ -123,7 +123,11 @@ const Row = memo(function Row({
       <button
         className="icon-btn t-more"
         aria-label={t.more}
+        aria-haspopup="menu"
+        aria-expanded={menuOpen}
         onClick={(e) => {
+          // A second click closes the menu it opened (TrackMenu leaves this click to it).
+          if (menuOpen) return menuStore.set(null)
           const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
           openTrackMenu({ clientX: r.left - 180, clientY: r.bottom + 4, preventDefault() {} }, track, rowKey)
         }}

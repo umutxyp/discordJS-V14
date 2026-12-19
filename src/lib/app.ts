@@ -164,7 +164,36 @@ function sameRoute(a: Route, b: Route) {
   return JSON.stringify(a) === JSON.stringify(b)
 }
 
+/**
+ * Something drawn over the pages (Now Playing, a song's menu). Going to any
+ * page closes it, so the page asked for is what shows, even when it is the
+ * one already underneath; Back closes it first, before leaving the page.
+ */
+export interface Layer {
+  isOpen(): boolean
+  close(): void
+}
+
+const layers = new Set<Layer>()
+
+export function addLayer(layer: Layer) {
+  layers.add(layer)
+  return () => void layers.delete(layer)
+}
+
+/** Closes what is open over the pages; says whether anything was. */
+function closeLayers() {
+  let closed = false
+  for (const layer of layers) {
+    if (!layer.isOpen()) continue
+    layer.close()
+    closed = true
+  }
+  return closed
+}
+
 export function navigate(route: Route, replace = false) {
+  closeLayers()
   navStore.set(({ stack, index }) => {
     if (sameRoute(stack[index], route)) return { stack, index }
     const kept = stack.slice(0, replace ? index : index + 1)
@@ -174,10 +203,14 @@ export function navigate(route: Route, replace = false) {
 }
 
 export function goBack() {
+  if (closeLayers()) return
   navStore.set((s) => (s.index > 0 ? { ...s, index: s.index - 1 } : s))
 }
 
 export function goForward() {
+  const { stack, index } = navStore.get()
+  if (index >= stack.length - 1) return
+  closeLayers()
   navStore.set((s) => (s.index < s.stack.length - 1 ? { ...s, index: s.index + 1 } : s))
 }
 

@@ -431,13 +431,6 @@ html:not([data-platform="macos"])[dir="rtl"] .side-head {
   padding-right: 16px;
   padding-left: 148px;
 }
-html:not([data-platform="macos"]) .now-view .close-now {
-  right: 150px;
-}
-html:not([data-platform="macos"])[dir="rtl"] .now-view .close-now {
-  right: auto;
-  left: 150px;
-}
 .winctl button {
   width: 46px;
   display: grid;
@@ -1358,11 +1351,38 @@ html[data-platform="linux"] .player-bar {
 .now-view .right .lyrics p {
   font-size: 30px;
 }
-.now-view .close-now {
+/*
+ * Closing Now Playing: a round button that stands out on any cover's colours,
+ * at the top corner on the side away from the window's own close button
+ * (Windows, Linux) and just after the traffic lights (macOS).
+ */
+.now-view > .close-now {
   position: absolute;
-  top: 14px;
-  right: 16px;
+  top: 8px;
+  left: 16px;
   z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.18);
+  transition: background 0.15s;
+}
+.now-view > .close-now:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+.now-view > .close-now:active {
+  background: rgba(255, 255, 255, 0.1);
+}
+html[data-platform="macos"] .now-view > .close-now {
+  left: 88px;
+}
+html[dir="rtl"] .now-view > .close-now {
+  left: auto;
+  right: 16px;
 }
 .now-view > .now-drag.now-drag {
   position: absolute;

@@ -21,6 +21,8 @@ export function TrackMenu() {
   useEffect(() => {
     if (!menu) return
     setSub(false)
+    // What opened it from the keyboard (the ⋯ button) gets the focus back on Escape.
+    const opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null
     const close = (e: Event) => {
       if (e.type === "keydown") {
         const key = (e as KeyboardEvent).key
@@ -38,7 +40,10 @@ export function TrackMenu() {
       // The person scrolling or clicking outside; not the menu's own list, and
       // not something scrolling by itself (synced lyrics).
       if ((e.type === "pointerdown" || e.type === "wheel") && ref.current?.contains(e.target as Node)) return
+      // The ⋯ button that opened it: its click closes it (closed here, the click would open it again).
+      if (e.type === "pointerdown" && e.target instanceof Element && e.target.closest(".t-more[aria-expanded=true]")) return
       menuStore.set(null)
+      if (e.type === "keydown" && opener?.isConnected && !ref.current?.contains(opener)) opener.focus({ preventScroll: true })
     }
     window.addEventListener("pointerdown", close, true)
     window.addEventListener("keydown", close)

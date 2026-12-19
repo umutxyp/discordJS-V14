@@ -34,6 +34,8 @@ export function PlayerBar() {
   const ad = useStore(adStore)
   const plan = useStore(planStore)
   const playing = ad ? !ad.paused : s.playing
+  // Lit only while the panel can be seen: Now Playing covers it.
+  const panel = ui.nowPlaying ? null : ui.panel
 
   return (
     <footer className="player-bar">
@@ -56,7 +58,7 @@ export function PlayerBar() {
         )}
         {track && !ad && (
           <>
-            <button className="np-art-btn" aria-label={t.nowPlaying} onClick={() => setNowPlaying(!ui.nowPlaying)}>
+            <button className="np-art-btn" aria-label={t.nowPlaying} title={t.nowPlaying} aria-expanded={ui.nowPlaying} onClick={() => setNowPlaying(!ui.nowPlaying)}>
               <Art className="np-art" src={track.artwork} />
             </button>
             <div className="np-text">
@@ -104,10 +106,10 @@ export function PlayerBar() {
         <button className={`icon-btn ${s.radio ? "on" : ""}`} aria-label={t.radio} aria-pressed={s.radio} title={t.radio} onClick={toggleRadio}>
           <Radio size={17} />
         </button>
-        <button className={`icon-btn ${ui.panel === "lyrics" ? "on" : ""}`} aria-label={t.lyrics} title={t.lyrics} onClick={() => togglePanel("lyrics")}>
+        <button className={`icon-btn ${panel === "lyrics" ? "on" : ""}`} aria-label={t.lyrics} title={t.lyrics} aria-pressed={panel === "lyrics"} onClick={() => togglePanel("lyrics")}>
           <Quote size={17} />
         </button>
-        <button className={`icon-btn ${ui.panel === "queue" ? "on" : ""}`} aria-label={t.queue} title={t.queue} onClick={() => togglePanel("queue")}>
+        <button className={`icon-btn ${panel === "queue" ? "on" : ""}`} aria-label={t.queue} title={t.queue} aria-pressed={panel === "queue"} onClick={() => togglePanel("queue")}>
           <QueueIcon size={17} />
         </button>
         <SleepTimer />

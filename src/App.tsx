@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react"
 import { useStore } from "./lib/store"
 import { useT } from "./lib/i18n"
-import { authStore, navStore, toastStore, goBack, goForward, navigate } from "./lib/app"
+import { authStore, navStore, toastStore, goBack, goForward, navigate, currentRoute } from "./lib/app"
 import { toggle, next, previous, seek, timeStore, setVolume, playerStore } from "./player/player"
 import { Sidebar, WindowControls } from "./ui/Shell"
 import { PlayerBar } from "./ui/PlayerBar"
 import { SidePanel } from "./ui/Panels"
+import { uiStore } from "./ui/ui"
 import { NowPlaying } from "./ui/NowPlaying"
 import { TrackMenu } from "./ui/TrackMenu"
 import { Welcome } from "./pages/Welcome"
@@ -74,6 +75,10 @@ function Main() {
   }, [])
   const offline = useStore(authStore, (s) => s.offline)
   const route = nav.stack[nav.index]
+  // Now Playing covers the sidebar and the page: Tab does not wander into them unseen.
+  const nowOpen = useStore(uiStore, (s) => s.nowPlaying)
+  const hasTrack = useStore(playerStore, (s) => s.index >= 0)
+  const covered = nowOpen && hasTrack
   useShortcuts()
   const mainRef = useRef<HTMLElement>(null)
   useContainerWidthFallback(mainRef)
@@ -111,7 +116,8 @@ function Main() {
       page = <UserPage id={route.id} />
       break
     case "artist":
-      page = <ArtistPage id={route.id} title={route.title} image={route.image} />
+      // Keyed: another artist starts afresh ("Show more" was carried over).
+      page = <ArtistPage key={`${route.id}:${route.title ?? ""}`} id={route.id} title={route.title} image={route.image} />
       break
     case "mix":
       page = <MixPage id={route.id} />
@@ -120,8 +126,8 @@ function Main() {
 
   return (
     <div className="shell">
-      <Sidebar />
-      <main className="main" ref={mainRef}>
+      <Sidebar inert={covered} />
+      <main className="main" ref={mainRef} inert={covered}>
         <AnnouncementBar />
         {offline && <div className="offline-banner">{t.offline}</div>}
         {/* A page that fails leaves the rest of the window (and the music) alone; another page starts afresh. */}
@@ -199,6 +205,10 @@ function useShortcuts() {
       const onControl = !!target.closest("button, a, [role=button], [role=switch], [role=slider], [role=menuitem], [role=radio], [role=option], [role=tab], [role=menu]")
       const onSlider = !!target.closest("[role=slider], [role=radiogroup], [role=menu]")
       const mod = e.metaKey || e.ctrlKey
+      // A dialog keeps the page under it: no going elsewhere until it is closed.
+      const modal = !!document.querySelector("[role=dialog][aria-modal=true]")
+      const goes = (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) || (mod && ["[", "]", "f", "l", "k", ","].includes(e.key))
+      if (modal && goes) return
       if (e.altKey && !mod && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
         // Alt+← / Alt+→: back and forward, as in a browser.
         e.preventDefault()
@@ -230,13 +240,22 @@ function useShortcuts() {
         goForward()
       } else if (mod && (e.key === "f" || e.key === "l" || e.key === "k")) {
         e.preventDefault()
-        navigate({ name: "search" })
+        // On the search page already: it stays, with what was searched for,
+        // and its field takes the typing (from over Now Playing too).
+        const here = currentRoute()
+        navigate(here.name === "search" ? here : { name: "search" })
+        requestAnimationFrame(() => {
+          const field = document.querySelector<HTMLInputElement>(".search-hero input")
+          field?.focus()
+          field?.select()
+        })
       } else if (mod && e.key === ",") {
         e.preventDefault()
         navigate({ name: "settings" })
       }
     }
     const onMouse = (e: MouseEvent) => {
+      if (document.querySelector("[role=dialog][aria-modal=true]")) return
       if (e.button === 3) goBack()
       if (e.button === 4) goForward()
     }
