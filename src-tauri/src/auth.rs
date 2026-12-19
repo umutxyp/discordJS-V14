@@ -97,7 +97,18 @@ async fn keyring_get() -> Option<String> {
 
 async fn keyring_set(token: String) {
     let saved = tokio::task::spawn_blocking(move || {
-        keyring::Entry::new(KEYRING_SERVICE, KEYRING_ACCOUNT).and_then(|e| e.set_password(&token))
+        let entry = keyring::Entry::new(KEYRING_SERVICE, KEYRING_ACCOUNT)?;
+        // macOS: the item is made anew rather than changed in place. Changed in
+        // place it kept the access list of the build that first made it: the
+        // builds before 0.3.3 were not signed by Apple, so macOS knew each of them
+        // only by its exact code and asked for the Mac's password after every
+        // update. Made by this build, the item belongs to Beatra's Apple team
+        // signature, which every later version shares: no more asking. The token
+        // rotates on each refresh, so this happens on the first start of a new
+        // version (after the one question the old item still costs).
+        #[cfg(target_os = "macos")]
+        let _ = entry.delete_credential();
+        entry.set_password(&token)
     })
     .await;
     if !matches!(saved, Ok(Ok(()))) {
