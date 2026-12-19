@@ -32,6 +32,8 @@ const WAIT_FOR_BYTES: Duration = Duration::from_secs(30);
 /// The player is told how far a download is at least this often (in bytes):
 /// a song waiting on its download is then not taken for a stuck one.
 const PROGRESS_EVERY: u64 = 256 * 1024;
+/// A download this young is not stopped as unwanted (see `keep_only`).
+const KEEP_GRACE: Duration = Duration::from_secs(5);
 
 const RUNNING: u8 = 0;
 const DONE: u8 = 1;
@@ -98,6 +100,9 @@ struct Download {
     notify: Notify,
     /// Played while it was still downloading.
     played: std::sync::atomic::AtomicBool,
+    /// No longer wanted (the listener moved on): stop, and say nothing.
+    cancel: std::sync::atomic::AtomicBool,
+    started: std::time::Instant,
 }
 
 pub struct MediaManager {
@@ -109,6 +114,8 @@ pub struct MediaManager {
     preparing: Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>,
     /// Gives every download a file of its own.
     part_seq: AtomicU64,
+    /// The songs the player still wants (the last `keep_only` call), and which call that was.
+    keep: Mutex<(u64, Vec<String>)>,
     limit: AtomicU64,
     http: reqwest::Client,
 }
@@ -183,6 +190,7 @@ impl MediaManager {
             active: Mutex::new(HashMap::new()),
             preparing: Mutex::new(HashMap::new()),
             part_seq: AtomicU64::new(0),
+            keep: Mutex::new((0, Vec::new())),
             limit: AtomicU64::new(limit_bytes),
             http,
         };
@@ -356,7 +364,8 @@ impl MediaManager {
             return Ok(Prepared { mime: e.mime, size: e.size, loudness_db: e.loudness_db, duration_sec: e.duration_sec, cached: true });
         }
         if let Some(dl) = self.active.lock().map_err(|_| AppError::Internal)?.get(video_id).cloned() {
-            if dl.state.load(Ordering::Acquire) != FAILED {
+            // A download being stopped as unwanted is not one to join: a new one starts.
+            if dl.state.load(Ordering::Acquire) != FAILED && !dl.cancel.load(Ordering::Acquire) {
                 log::info!("prepare {video_id}: already downloading {} ({} bytes)", dl.mime, dl.total);
                 return Ok(Prepared {
                     mime: dl.mime.clone(),
@@ -388,6 +397,8 @@ impl MediaManager {
             state: AtomicU8::new(RUNNING),
             notify: Notify::new(),
             played: std::sync::atomic::AtomicBool::new(false),
+            cancel: std::sync::atomic::AtomicBool::new(false),
+            started: std::time::Instant::now(),
         });
         self.active.lock().map_err(|_| AppError::Internal)?.insert(video_id.to_string(), dl.clone());
 
@@ -422,6 +433,10 @@ impl MediaManager {
                 eprintln!("[media] download of {id} complete ({} bytes)", dl.total);
                 log::info!("download {id}: complete ({} bytes)", dl.total);
                 manager.evict();
+            } else if dl.cancel.load(Ordering::Acquire) {
+                dl.state.store(FAILED, Ordering::Release);
+                log::info!("download {id}: stopped at {} of {} bytes, no longer needed", dl.downloaded.load(Ordering::Acquire), dl.total);
+                let _ = std::fs::remove_file(&dl.part_path);
             } else {
                 dl.state.store(FAILED, Ordering::Release);
                 #[cfg(debug_assertions)]
@@ -445,6 +460,48 @@ impl MediaManager {
         Ok(prepared)
     }
 
+    /// Stops the downloads of songs the player no longer wants: the ones the
+    /// listener skipped past. A download younger than KEEP_GRACE is left alone
+    /// (a request for it may have overtaken this call); it is looked at again
+    /// a little later, unless a newer call came in meanwhile.
+    pub fn keep_only(self: &Arc<Self>, ids: Vec<String>) {
+        let seq = match self.keep.lock() {
+            Ok(mut k) => {
+                k.0 += 1;
+                k.1 = ids;
+                k.0
+            }
+            Err(_) => return,
+        };
+        if self.cancel_unwanted() {
+            let me = self.clone();
+            tauri::async_runtime::spawn(async move {
+                tokio::time::sleep(KEEP_GRACE + Duration::from_secs(1)).await;
+                if me.keep.lock().map(|k| k.0 == seq).unwrap_or(false) {
+                    me.cancel_unwanted();
+                }
+            });
+        }
+    }
+
+    /// Cancels what is not kept; true when a young download had to be spared.
+    fn cancel_unwanted(&self) -> bool {
+        let Ok(keep) = self.keep.lock().map(|k| k.1.clone()) else { return false };
+        let Ok(active) = self.active.lock() else { return false };
+        let mut spared = false;
+        for (id, dl) in active.iter() {
+            if keep.contains(id) || dl.state.load(Ordering::Acquire) != RUNNING || dl.cancel.load(Ordering::Acquire) {
+                continue;
+            }
+            if dl.started.elapsed() < KEEP_GRACE {
+                spared = true;
+                continue;
+            }
+            dl.cancel.store(true, Ordering::Release);
+        }
+        spared
+    }
+
     /// Fetch the whole stream in chunks. A URL that stops working mid-way is
     /// resolved again once (stream URLs expire); the size must stay the same.
     async fn download(&self, app: &AppHandle, video_id: &str, prefer: &str, mut info: StreamInfo, dl: &Download) -> bool {
@@ -457,6 +514,9 @@ impl MediaManager {
         let mut last_emit = 0u64;
 
         while offset < dl.total {
+            if dl.cancel.load(Ordering::Acquire) {
+                return false;
+            }
             let end = (offset + CHUNK - 1).min(dl.total - 1);
             let mut attempt = 0;
             loop {
@@ -783,6 +843,17 @@ pub async fn media_prepare(app: AppHandle, state: State<'_, AppState>, video_id:
         eprintln!("[media] prepare {video_id}: {e:?}");
     }
     result
+}
+
+/// The songs the player still wants downloaded (the one before, the current
+/// one and the next): every other download stops.
+#[tauri::command]
+pub fn media_keep(state: State<'_, AppState>, video_ids: Vec<String>) -> AppResult<()> {
+    if video_ids.len() > 8 || !video_ids.iter().all(|id| is_video_id(id)) {
+        return Err(AppError::InvalidInput);
+    }
+    state.media.keep_only(video_ids);
+    Ok(())
 }
 
 #[derive(Serialize)]

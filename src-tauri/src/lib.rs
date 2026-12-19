@@ -216,6 +216,7 @@ pub fn run() {
             fallback::fallback_command,
             media::media_prepare,
             media::media_status,
+            media::media_keep,
             media::cache_info,
             media::cache_clear,
             settings::settings_get,

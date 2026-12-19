@@ -37,6 +37,8 @@ export const ipc = {
   /** Find a song's stream without downloading it (cached in Rust until the URL expires). */
   resolveStream: (videoId: string, prefer: "opus" | "aac") => invoke<unknown>("resolve_stream", { videoId, prefer }),
   mediaPrepare: (videoId: string, prefer: "opus" | "aac") => invoke<Prepared>("media_prepare", { videoId, prefer }),
+  /** The songs still wanted downloaded: every other download stops. */
+  mediaKeep: (videoIds: string[]) => invoke<void>("media_keep", { videoIds }),
   /** The last-resort player (YouTube's embed in a hidden window); see src/player/remote.ts. */
   fallback: (command: FallbackCommand) => invoke<FallbackState>("fallback_command", { command }),
   cacheInfo: () => invoke<CacheInfo>("cache_info"),

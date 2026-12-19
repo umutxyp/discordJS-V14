@@ -15,6 +15,7 @@ fn main() {
             "set_quality_cap",
             "media_prepare",
             "media_status",
+            "media_keep",
             "cache_info",
             "cache_clear",
             "extract_reply",

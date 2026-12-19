@@ -189,6 +189,11 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     if (token !== loadToken) return
     if (!videoId) devlog.warn("load: no video id found for", JSON.stringify(track.title))
     if (!videoId) throw new Error("unavailable")
+    if (keptCurrent !== videoId) {
+      keptFading = opts.fade ? keptCurrent : null
+      keptCurrent = videoId
+    }
+    keepDownloads()
     const prepared = await prepareNative(videoId)
     devlog.info("load", videoId, prepared ? `native, ${prepared.cached ? "cached" : "downloading"}, ${prepared.mime}, ${prepared.size} bytes` : "native failed → embed fallback")
     await ad
@@ -268,6 +273,18 @@ let nativeDownUntil = 0
 /** A song whose download broke off: when its buffer runs out, the embed carries on. */
 let broken = ""
 let rescuing = false
+
+/**
+ * The downloads still wanted: this song, the next one once it is fetched
+ * ahead, and during a crossfade the song fading out. The app stops the rest
+ * (songs skipped past), so they do not use the line for nothing.
+ */
+let keptFading: string | null = null
+let keptCurrent: string | null = null
+function keepDownloads(next?: string | null) {
+  const ids = [...new Set([keptFading, keptCurrent, next].filter((id): id is string => !!id))]
+  void ipc.mediaKeep(ids).catch(() => undefined)
+}
 
 /** Prepares under way, so the look-ahead and the crossfade of the same song share one. */
 const preparing = new Map<string, Promise<Prepared>>()
@@ -481,7 +498,9 @@ function watchEnding(position: number, duration: number) {
     if (prefetchedFor !== key) {
       prefetchedFor = key
       void ensureVideoId(nextTrack).then((id) => {
-        if (id) void prepareOnce(id).then(() => (nativeDownUntil = 0), () => {})
+        if (!id) return
+        keepDownloads(id)
+        void prepareOnce(id).then(() => (nativeDownUntil = 0), () => {})
       })
     }
   }
@@ -631,6 +650,8 @@ authStore.subscribe(() => {
 function stopEverything(forget = true) {
   ++loadToken
   switching = 0
+  keptFading = keptCurrent = null
+  keepDownloads()
   cancelWarm()
   engine.stop()
   remote.stop()

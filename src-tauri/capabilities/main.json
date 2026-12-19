@@ -17,6 +17,7 @@
     "allow-resolve-stream",
     "allow-set-quality-cap",
     "allow-media-prepare",
+    "allow-media-keep",
     "allow-fallback-command",
     "allow-cache-info",
     "allow-cache-clear",
