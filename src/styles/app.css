@@ -76,7 +76,6 @@ html[data-theme="light"] .now-view.open + .winctl {
   --edge-strong: rgba(0, 0, 0, 0.7);
 
   /* Frosted surfaces: over the page, and floating (menus, sheets, toasts). */
-  --glass-sidebar: rgba(32, 32, 32, 0.55);
   --glass-top: rgba(30, 30, 30, 0.82);
   --glass-top-edge: rgba(0, 0, 0, 0.5);
   --glass-head: rgba(30, 30, 30, 0.94);
@@ -165,7 +164,6 @@ html[data-theme="light"] {
   --edge: rgba(0, 0, 0, 0.1);
   --edge-strong: rgba(0, 0, 0, 0.12);
 
-  --glass-sidebar: rgba(243, 243, 243, 0.55);
   --glass-top: rgba(255, 255, 255, 0.82);
   --glass-top-edge: rgba(0, 0, 0, 0.1);
   --glass-head: rgba(255, 255, 255, 0.94);
@@ -258,6 +256,7 @@ body {
   cursor: default;
 }
 html[data-platform="linux"] body,
+html[data-platform="windows"] body,
 html[data-preview] body {
   background: var(--sidebar-solid);
 }
@@ -374,9 +373,6 @@ img {
   flex-direction: column;
   min-height: 0;
   padding: 0 10px 10px;
-}
-html[data-platform="windows"] .sidebar {
-  background: var(--glass-sidebar);
 }
 
 .sidebar-top {
@@ -1750,7 +1746,8 @@ html[data-density="compact"] .q-row {
   box-shadow: var(--bar-edge);
   z-index: 30;
 }
-html[data-platform="linux"] .player-bar {
+html[data-platform="linux"] .player-bar,
+html[data-platform="windows"] .player-bar {
   background: var(--bar);
 }
 
@@ -3881,9 +3878,8 @@ html[dir="rtl"] .range {
   overflow: auto;
   background: var(--bg);
 }
-/* macOS / Windows: the whole first-run window is frosted glass over the desktop. */
-html[data-platform="macos"] .welcome,
-html[data-platform="windows"] .welcome {
+/* macOS: the whole first-run window is frosted glass over the desktop. */
+html[data-platform="macos"] .welcome {
   background: var(--welcome-glass);
 }
 .welcome .top-drag {

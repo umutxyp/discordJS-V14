@@ -85,7 +85,8 @@ button {
   background: var(--mini-glass);
   border: 1px solid var(--mini-border);
 }
-html[data-platform="linux"] .mini {
+html[data-platform="linux"] .mini,
+html[data-platform="windows"] .mini {
   background: var(--mini-solid);
 }
 .mini-bg {
@@ -285,7 +286,7 @@ html[data-platform="linux"] .mini {
 }
 
 /* Without glass the window is a plain rectangle: square on Linux, and the 8px
-   corners Windows 11 gives frameless windows. */
+   corners Windows 11 gives frameless windows (a solid window there too). */
 html[data-platform="linux"] .mini {
   border-radius: 0;
   border: 0;

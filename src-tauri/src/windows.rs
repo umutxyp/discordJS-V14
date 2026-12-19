@@ -26,7 +26,9 @@ pub fn is_app_url(url: &url::Url) -> bool {
     }
 }
 
-/// Mica (and Acrylic that keeps up while dragging) exist from Windows 11 on.
+/// Windows 11 rounds frameless windows and draws their shadow without the white
+/// edge Windows 10 adds. (Mica is not used: it tints with the wallpaper, turns flat
+/// grey when the window loses focus or transparency is off, and so looked patchy.)
 #[cfg(target_os = "windows")]
 fn windows_11() -> bool {
     windows_version::OsVersion::current().build >= 22000
@@ -45,7 +47,7 @@ fn window_theme(pref: &str) -> Option<tauri::Theme> {
     }
 }
 
-/// What a window shows behind the page where there is no glass (Windows 10,
+/// What a window shows behind the page where there is no glass (Windows,
 /// Linux), in the theme it is drawn in: the page's own background colours.
 #[cfg(not(target_os = "macos"))]
 fn solid(theme: tauri::Theme) -> tauri::window::Color {
@@ -60,10 +62,6 @@ fn solid(theme: tauri::Theme) -> tauri::window::Color {
 fn paint_solid(window: &WebviewWindow) {
     #[cfg(any(target_os = "linux", target_os = "windows"))]
     {
-        #[cfg(target_os = "windows")]
-        if windows_11() {
-            return;
-        }
         if let Ok(theme) = window.theme() {
             let _ = window.set_background_color(Some(solid(theme)));
         }
@@ -139,22 +137,13 @@ pub fn create_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
             })
     };
 
+    // A solid window, the same on every PC; Windows 10 without the white edge
+    // it draws around frameless windows that have a shadow.
     #[cfg(target_os = "windows")]
-    let builder = {
-        use tauri::utils::config::WindowEffectsConfig;
-        use tauri::window::Effect;
-        let builder = builder.decorations(false);
-        if windows_11() {
-            builder.transparent(true).effects(WindowEffectsConfig {
-                effects: vec![Effect::Mica],
-                ..Default::default()
-            })
-        } else {
-            // Windows 10 has no Mica: a solid window, without the white edge
-            // it draws around frameless windows that have a shadow.
-            builder.background_color(solid(theme.unwrap_or(tauri::Theme::Dark))).shadow(false)
-        }
-    };
+    let builder = builder
+        .decorations(false)
+        .background_color(solid(theme.unwrap_or(tauri::Theme::Dark)))
+        .shadow(windows_11());
 
     #[cfg(target_os = "linux")]
     let builder = builder.decorations(false).background_color(solid(theme.unwrap_or(tauri::Theme::Dark)));
@@ -258,18 +247,7 @@ pub fn toggle_mini(app: &AppHandle) -> AppResult<()> {
         })
     };
     #[cfg(target_os = "windows")]
-    let builder = {
-        use tauri::utils::config::WindowEffectsConfig;
-        use tauri::window::Effect;
-        if windows_11() {
-            builder.transparent(true).effects(WindowEffectsConfig {
-                effects: vec![Effect::Mica],
-                ..Default::default()
-            })
-        } else {
-            builder.background_color(solid(theme.unwrap_or(tauri::Theme::Dark))).shadow(false)
-        }
-    };
+    let builder = builder.background_color(solid(theme.unwrap_or(tauri::Theme::Dark))).shadow(windows_11());
     #[cfg(target_os = "linux")]
     let builder = builder.background_color(solid(theme.unwrap_or(tauri::Theme::Dark)));
 
