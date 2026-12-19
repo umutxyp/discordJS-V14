@@ -59,6 +59,7 @@ async function start() {
 
   void Promise.allSettled([loadSettings().then(applyAudioSettings), refreshAuth()]).then(() => {
     createRoot(document.getElementById("root")!).render(<App />)
+    void import("./lib/deeplink").then((d) => d.installDeepLinks())
   })
 }
 

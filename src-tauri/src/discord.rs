@@ -71,11 +71,15 @@ pub struct Song {
     pub get_label: Option<String>,
 }
 
+/// Marks the links on a Discord profile, so the website can tell how many
+/// visits come from there (a fixed tag: nothing about the listener).
+const REF: &str = "?ref=discord-rpc";
+
 /// Where the song's title, cover and "Listen" button go: beatra.app/go/song/<id>
 /// opens the song's page when it has one and the download page otherwise
 /// (the website decides, so the link never ends on a missing page).
 fn song_link(track_id: Option<&str>) -> Option<String> {
-    catalogue_id(track_id).map(|id| format!("{SITE}/go/song/{id}"))
+    catalogue_id(track_id).map(|id| format!("{SITE}/go/song/{id}{REF}"))
 }
 
 /// Where the artist's name goes: beatra.app/go/artist/<song id> opens the
@@ -83,7 +87,7 @@ fn song_link(track_id: Option<&str>) -> Option<String> {
 /// otherwise. Keyed by the song: the app knows the song's catalogue id, not
 /// the artist's.
 fn artist_link(track_id: Option<&str>) -> Option<String> {
-    catalogue_id(track_id).map(|id| format!("{SITE}/go/artist/{id}"))
+    catalogue_id(track_id).map(|id| format!("{SITE}/go/artist/{id}{REF}"))
 }
 
 /// A Beatra catalogue id (20 to 24 hex digits), safe to put in a link.
@@ -500,8 +504,8 @@ mod tests {
     #[test]
     fn song_and_artist_links() {
         let s = Shown::from_song(&song(true, 0.0), 0);
-        assert_eq!(s.link, "https://beatra.app/go/song/d558f590f0fb6b4ac349acd7");
-        assert_eq!(s.artist_link.as_deref(), Some("https://beatra.app/go/artist/d558f590f0fb6b4ac349acd7"));
+        assert_eq!(s.link, "https://beatra.app/go/song/d558f590f0fb6b4ac349acd7?ref=discord-rpc");
+        assert_eq!(s.artist_link.as_deref(), Some("https://beatra.app/go/artist/d558f590f0fb6b4ac349acd7?ref=discord-rpc"));
         // Not in the catalogue: the download page for the song, nothing on the artist.
         let mut other = song(true, 0.0);
         other.track_id = None;
@@ -596,11 +600,11 @@ mod tests {
         assert_eq!(activity["timestamps"]["end"], 290_000);
         assert_eq!(activity["assets"]["large_image"], "https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg");
         assert_eq!(activity["assets"]["small_image"], LOGO);
-        assert_eq!(activity["details_url"], "https://beatra.app/go/song/d558f590f0fb6b4ac349acd7");
-        assert_eq!(activity["state_url"], "https://beatra.app/go/artist/d558f590f0fb6b4ac349acd7");
-        assert_eq!(activity["assets"]["large_url"], "https://beatra.app/go/song/d558f590f0fb6b4ac349acd7");
+        assert_eq!(activity["details_url"], "https://beatra.app/go/song/d558f590f0fb6b4ac349acd7?ref=discord-rpc");
+        assert_eq!(activity["state_url"], "https://beatra.app/go/artist/d558f590f0fb6b4ac349acd7?ref=discord-rpc");
+        assert_eq!(activity["assets"]["large_url"], "https://beatra.app/go/song/d558f590f0fb6b4ac349acd7?ref=discord-rpc");
         assert_eq!(activity["buttons"][0]["label"], "Dinle");
-        assert_eq!(activity["buttons"][0]["url"], "https://beatra.app/go/song/d558f590f0fb6b4ac349acd7");
+        assert_eq!(activity["buttons"][0]["url"], "https://beatra.app/go/song/d558f590f0fb6b4ac349acd7?ref=discord-rpc");
         assert_eq!(activity["buttons"][1]["label"], "Listen with Beatra too");
         assert_eq!(activity["buttons"][1]["url"], "https://beatra.app/desktop");
         assert!(frames[2].1["args"]["activity"].is_null(), "cleared");

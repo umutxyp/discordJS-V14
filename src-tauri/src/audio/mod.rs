@@ -63,6 +63,9 @@ pub struct AudioEngine {
     opening: Mutex<Option<(u64, Arc<AtomicBool>)>>,
     capture: Arc<Mutex<Option<CaptureResult>>>,
     failed: Arc<AtomicBool>,
+    /// The output device chosen in Settings → Audio (none: the system's
+    /// default). Read when the device thread starts; changes go to it.
+    preferred: Mutex<Option<String>>,
     /// BEATRA_AUDIO=web: the native engine stays off.
     disabled: bool,
 }
@@ -81,7 +84,13 @@ impl EventSink for TauriEvents {
 
 impl AudioEngine {
     pub fn new(app: &AppHandle) -> Self {
-        Self::with_events(Arc::new(TauriEvents(app.clone())))
+        let engine = Self::with_events(Arc::new(TauriEvents(app.clone())));
+        if let Some(state) = app.try_state::<AppState>() {
+            if let Ok(mut p) = engine.preferred.lock() {
+                *p = state.settings.get().output_device;
+            }
+        }
+        engine
     }
 
     pub fn with_events(events: Arc<dyn EventSink>) -> Self {
@@ -97,7 +106,22 @@ impl AudioEngine {
             opening: Mutex::new(None),
             capture: Arc::new(Mutex::new(None)),
             failed: Arc::new(AtomicBool::new(false)),
+            preferred: Mutex::new(None),
             disabled,
+        }
+    }
+
+    /// Settings → Audio → Output: a device's id, or none for the system's
+    /// default. Playing music moves at once, from where it is.
+    pub fn set_output_device(&self, id: Option<String>) {
+        if let Ok(mut p) = self.preferred.lock() {
+            *p = id.clone();
+        }
+        let device_tx = self.run.lock().ok().and_then(|r| r.as_ref().map(|r| r.device_tx.clone()));
+        if let Some(tx) = device_tx {
+            if tx.try_send(DeviceMsg::Prefer(id)).is_err() {
+                log::warn!("audio: the device thread did not take the new output device");
+            }
         }
     }
 
@@ -128,10 +152,11 @@ impl AudioEngine {
             let sink = Box::new(ToMixer { tx: tx.clone(), wrap_link: Cmd::Output, wrap_lost: Cmd::OutputLost });
             let status = self.status.clone();
             let dtx = device_tx.clone();
+            let preferred = self.preferred.lock().ok().and_then(|p| p.clone());
             let t = std::thread::Builder::new()
                 .name("audio-device".into())
                 .spawn(move || {
-                    let run = std::panic::catch_unwind(AssertUnwindSafe(|| output::device_thread(device_rx, dtx, sink, status.clone())));
+                    let run = std::panic::catch_unwind(AssertUnwindSafe(|| output::device_thread(device_rx, dtx, sink, status.clone(), preferred)));
                     if run.is_err() {
                         log::error!("audio: the device thread failed (see the panic above)");
                         if let Ok(mut s) = status.0.lock() {
@@ -328,6 +353,63 @@ pub async fn audio_status(engine: State<'_, AudioEngine>) -> AppResult<AudioStat
         format: s.format,
         error: if s.tried { s.error } else { Some("no answer from the audio device".into()) },
     })
+}
+
+/// An output device as Settings → Audio lists it.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AudioDevice {
+    /// cpal's id ("<host>:<device>"), stable across restarts: what the setting keeps.
+    id: String,
+    name: String,
+    /// The system's default output now.
+    default: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AudioDevices {
+    devices: Vec<AudioDevice>,
+    /// The device chosen in Settings (none: the system's default).
+    selected: Option<String>,
+    /// The device the music comes out of now, when the engine has one open.
+    current: Option<String>,
+    /// The chosen device is not plugged in: the default plays until it is back.
+    missing: bool,
+}
+
+/// The most devices listed (Linux's ALSA can name many virtual ones).
+const MAX_DEVICES: usize = 64;
+
+fn list_output_devices() -> Vec<AudioDevice> {
+    use cpal::traits::{DeviceTrait, HostTrait};
+    let host = cpal::default_host();
+    let default = host.default_output_device().and_then(|d| d.id().ok());
+    let Ok(devices) = host.output_devices() else { return Vec::new() };
+    let mut out: Vec<AudioDevice> = Vec::new();
+    for device in devices {
+        let Ok(id) = device.id() else { continue };
+        let name = device.description().map(|d| d.name().trim().to_string()).unwrap_or_default();
+        let id_text = id.to_string();
+        if name.is_empty() || id_text.len() > crate::settings::MAX_DEVICE_ID || out.iter().any(|d| d.id == id_text) {
+            continue;
+        }
+        out.push(AudioDevice { id: id_text, name: name.chars().take(120).collect(), default: default.as_ref() == Some(&id) });
+        if out.len() >= MAX_DEVICES {
+            break;
+        }
+    }
+    out
+}
+
+/// Settings → Audio → Output: the devices the music can come out of.
+#[tauri::command(async)]
+pub async fn audio_devices(engine: State<'_, AudioEngine>, app_state: State<'_, AppState>) -> AppResult<AudioDevices> {
+    let devices = tauri::async_runtime::spawn_blocking(list_output_devices).await.map_err(|_| AppError::Internal)?;
+    let selected = app_state.settings.get().output_device;
+    let status = engine.device_status(Duration::ZERO);
+    let missing = selected.as_ref().is_some_and(|id| !devices.iter().any(|d| &d.id == id));
+    Ok(AudioDevices { devices, selected, current: status.available.then_some(status.device).flatten(), missing })
 }
 
 #[derive(Serialize)]

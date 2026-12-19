@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { createStore, useStore } from "../lib/store"
-import { useT } from "../lib/i18n"
+import { fill, plural, useT } from "../lib/i18n"
 import { api, isPlaylistLimit } from "../lib/api"
 import { navigate, toast } from "../lib/app"
 import { showPremium } from "../lib/plan"
@@ -70,14 +70,15 @@ interface PlaylistDialogState {
   name: string
   description: string
   isPublic: boolean
-  /** Added right after creating (from a song's "Add to playlist" menu). */
-  addTrack?: Track
+  /** Added right after creating (from "Add to playlist" for one song or several). */
+  addTracks?: Track[]
 }
 
 export const playlistDialogStore = createStore<PlaylistDialogState | null>(null)
 
-export function openCreatePlaylist(addTrack?: Track) {
-  playlistDialogStore.set({ mode: "create", name: "", description: "", isPublic: false, addTrack })
+export function openCreatePlaylist(add?: Track | Track[]) {
+  const addTracks = add ? (Array.isArray(add) ? add : [add]) : undefined
+  playlistDialogStore.set({ mode: "create", name: "", description: "", isPublic: false, addTracks: addTracks?.length ? addTracks : undefined })
 }
 
 export function openEditPlaylist(p: { id: string; name: string; description: string; isPublic: boolean }) {
@@ -113,11 +114,21 @@ export function PlaylistDialog() {
     try {
       if (state.mode === "create") {
         const created: PlaylistSummary = await api.createPlaylist(name, isPublic, description)
-        const added = state.addTrack ? await api.addToPlaylist(created.id, state.addTrack).then(() => true, () => false) : false
-        toast(added ? t.addedToPlaylist.replace("{name}", created.name) : t.playlistCreated)
+        // One at a time, in order: the server takes one song per request.
+        let added = 0
+        for (const track of state.addTracks ?? []) {
+          if (await api.addToPlaylist(created.id, track).then(() => true, () => false)) added++
+        }
+        toast(
+          !added
+            ? t.playlistCreated
+            : added === 1
+              ? fill(t.addedToPlaylist, { name: created.name })
+              : fill(t.addedSongsToPlaylist, { songs: plural(t.songCount, added), name: created.name }),
+        )
         close()
         void loadMyPlaylists()
-        if (!state.addTrack) navigate({ name: "playlist", id: created.id })
+        if (!state.addTracks) navigate({ name: "playlist", id: created.id })
       } else if (state.id) {
         await api.updatePlaylist(state.id, { name, description, isPublic })
         toast(t.playlistSaved)

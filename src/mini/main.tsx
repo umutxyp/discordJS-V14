@@ -2,12 +2,12 @@
 import "../harden"
 // Then: the built-ins older web views lack (see compat.ts).
 import "../compat"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { createRoot } from "react-dom/client"
 import { listen } from "@tauri-apps/api/event"
 import { invoke } from "@tauri-apps/api/core"
 import { detectPlatform } from "../lib/platform"
-import { artworkAt, cachedImage } from "../lib/format"
+import { artworkAt, cachedImage, formatTime } from "../lib/format"
 import type { Track } from "../lib/types"
 import { Expand, Heart, Next, Pause, Play, Prev } from "../ui/icons"
 import { setLanguage, useT } from "../lib/i18n"
@@ -26,6 +26,9 @@ interface MiniState {
   position: number
   duration: number
   liked: boolean
+  /** The song has synced lyrics, and the line being sung (null before the first). */
+  hasLyrics?: boolean
+  lyric?: string | null
 }
 
 const send = (action: string, value: number | null = null) => void invoke("player_command", { action, value }).catch(() => {})
@@ -57,11 +60,11 @@ function Mini() {
   }, [s.playing])
 
   const position = s.playing ? at.pos + (performance.now() - at.stamp) / 1000 : at.pos
-  const pct = s.duration ? Math.min(100, (position / s.duration) * 100) : 0
   const art = artworkAt(s.track?.artwork ?? null, "lg")
+  const lyrics = !!(s.track && s.hasLyrics)
 
   return (
-    <div className="mini" data-tauri-drag-region>
+    <div className={`mini ${lyrics ? "has-lyrics" : ""}`} data-tauri-drag-region>
       {art && <img className="mini-bg" src={cachedImage(art) ?? art} alt="" referrerPolicy="no-referrer" />}
       <div className="mini-art" data-tauri-drag-region>
         {art ? <img src={cachedImage(art) ?? art} alt="" referrerPolicy="no-referrer" draggable={false} /> : <img src="/brand-wave.png" alt="" className="logo" />}
@@ -74,6 +77,12 @@ function Mini() {
           <div className="mini-artist" data-tauri-drag-region>
             {s.track?.artist ?? ""}
           </div>
+          {lyrics && (
+            // Keyed by the line: each new one fades in.
+            <div key={s.lyric ?? ""} className="mini-lyric" data-tauri-drag-region aria-live="off">
+              {s.lyric || "♪"}
+            </div>
+          )}
         </div>
         <div className="mini-controls">
           <button aria-label={s.liked ? t.liked : t.like} className={s.liked ? "on" : ""} disabled={!s.track} onClick={() => send("like")}>
@@ -93,16 +102,60 @@ function Mini() {
           </button>
         </div>
       </div>
-      <div
-        className="mini-progress"
-        onPointerDown={(e) => {
-          if (!s.duration) return
-          const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
-          send("seek", ((e.clientX - r.left) / r.width) * s.duration)
-        }}
-      >
-        <i style={{ width: `${pct}%` }} />
-      </div>
+      <Seek position={position} duration={s.duration} label={t.seekBar} />
+    </div>
+  )
+}
+
+/**
+ * The song's progress along the bottom edge. Under the pointer it grows into a
+ * bar that can be dragged; the song moves there on release.
+ */
+function Seek({ position, duration, label }: { position: number; duration: number; label: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [drag, setDrag] = useState<number | null>(null)
+  const at = (clientX: number) => {
+    const r = ref.current!.getBoundingClientRect()
+    return Math.max(0, Math.min(1, (clientX - r.left) / r.width)) * duration
+  }
+  const shown = drag ?? Math.min(position, duration)
+  const pct = duration ? Math.min(100, (shown / duration) * 100) : 0
+  return (
+    <div
+      ref={ref}
+      className={`mini-progress ${drag != null ? "dragging" : ""}`}
+      role="slider"
+      tabIndex={duration ? 0 : -1}
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={Math.round(duration)}
+      aria-valuenow={Math.round(shown)}
+      aria-valuetext={`${formatTime(shown)} / ${formatTime(duration)}`}
+      aria-disabled={!duration || undefined}
+      onPointerDown={(e) => {
+        if (!duration || e.button > 0) return
+        e.currentTarget.setPointerCapture(e.pointerId)
+        setDrag(at(e.clientX))
+      }}
+      onPointerMove={(e) => drag != null && setDrag(at(e.clientX))}
+      onPointerUp={(e) => {
+        if (drag == null) return
+        setDrag(null)
+        send("seek", at(e.clientX))
+      }}
+      onPointerCancel={() => setDrag(null)}
+      onKeyDown={(e) => {
+        if (!duration || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return
+        e.preventDefault()
+        send("seek", Math.max(0, Math.min(duration, position + (e.key === "ArrowRight" ? 5 : -5))))
+      }}
+    >
+      <i style={{ width: `${pct}%` }} />
+      {drag != null && (
+        <span className="mini-time" style={{ left: `clamp(24px, ${pct}%, calc(100% - 24px))` }}>
+          {formatTime(drag)}
+        </span>
+      )}
     </div>
   )
 }

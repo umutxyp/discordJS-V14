@@ -2,7 +2,10 @@
 //! the tray, and the small OS hooks the UI needs.
 
 use serde_json::{json, Value};
-use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+use std::collections::HashMap;
+use std::sync::Mutex;
+
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_notification::NotificationExt;
@@ -235,26 +238,31 @@ pub fn build_tray(app: &AppHandle) {
 }
 
 fn tray(app: &AppHandle) -> tauri::Result<()> {
-    let toggle = MenuItem::with_id(app, "toggle", "Play / Pause", true, None::<&str>)?;
-    let next = MenuItem::with_id(app, "next", "Next", true, None::<&str>)?;
-    let previous = MenuItem::with_id(app, "previous", "Previous", true, None::<&str>)?;
-    let show = MenuItem::with_id(app, "show", "Show Beatra", true, None::<&str>)?;
-    let mini = MenuItem::with_id(app, "mini", "Mini Player", true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "quit", "Quit Beatra", true, None::<&str>)?;
-    app.manage(TrayItems(std::sync::Mutex::new(vec![
-        toggle.clone(),
-        next.clone(),
-        previous.clone(),
-        show.clone(),
-        mini.clone(),
-        quit.clone(),
-    ])));
+    // In the app's language from the first moment: the labels the page sent
+    // last time (English the very first time, until the page sends them).
+    let labels = load_tray_labels(app);
+    let text = |id: &str| menu_text(&tray_text(&labels, id));
+    let now = MenuItem::with_id(app, "now", text("idle"), false, None::<&str>)?;
+    let toggle = MenuItem::with_id(app, "toggle", text("toggle"), true, None::<&str>)?;
+    let next = MenuItem::with_id(app, "next", text("next"), true, None::<&str>)?;
+    let previous = MenuItem::with_id(app, "previous", text("previous"), true, None::<&str>)?;
+    let like = MenuItem::with_id(app, "like", text("like"), false, None::<&str>)?;
+    let shuffle = CheckMenuItem::with_id(app, "shuffle", text("shuffle"), true, false, None::<&str>)?;
+    let repeat = CheckMenuItem::with_id(app, "repeat", text("repeat"), true, false, None::<&str>)?;
+    let show = MenuItem::with_id(app, "show", text("show"), true, None::<&str>)?;
+    let mini = MenuItem::with_id(app, "mini", text("mini"), true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", text("quit"), true, None::<&str>)?;
     let menu = Menu::with_items(
         app,
         &[
+            &now,
+            &PredefinedMenuItem::separator(app)?,
             &toggle,
             &next,
             &previous,
+            &like,
+            &shuffle,
+            &repeat,
             &PredefinedMenuItem::separator(app)?,
             &show,
             &mini,
@@ -262,6 +270,15 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
             &quit,
         ],
     )?;
+    app.manage(Tray {
+        labels: Mutex::new(labels),
+        song: Mutex::new(TraySong::default()),
+        plain: vec![toggle, next, previous, show, mini, quit],
+        now,
+        like,
+        shuffle,
+        repeat,
+    });
     let icon = tauri::image::Image::from_bytes(include_bytes!("../icons/tray.png"))?;
     let builder = TrayIconBuilder::with_id("beatra");
     // macOS draws the menu-bar icon as a template (it follows light/dark mode).
@@ -274,7 +291,15 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
-            id @ ("toggle" | "next" | "previous") => {
+            // The player in the main window does these (player.ts, "controls:action").
+            id @ ("toggle" | "next" | "previous" | "like" | "shuffle" | "repeat") => {
+                // A check item ticks itself when clicked; the tick follows the
+                // player's answer instead (see `tray_now_playing`).
+                if matches!(id, "shuffle" | "repeat") {
+                    if let Some(tray) = app.try_state::<Tray>() {
+                        tray.refresh();
+                    }
+                }
                 let _ = app.emit_to("main", "controls:action", json!({ "action": id, "value": null }));
             }
             "show" => show_main(app),
@@ -300,6 +325,146 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
         })
         .build(app)?;
     Ok(())
+}
+
+// ── the tray menu's text ─────────────────────────────────────────────────────
+
+/// The tray menu's labels and their English text (until the page sends its own).
+const TRAY_LABELS: &[(&str, &str)] = &[
+    ("idle", "Nothing playing"),
+    ("toggle", "Play / Pause"),
+    ("next", "Next"),
+    ("previous", "Previous"),
+    ("like", "Like"),
+    ("unlike", "Remove from Liked"),
+    ("shuffle", "Shuffle"),
+    ("repeat", "Repeat"),
+    ("repeatOne", "Repeat one"),
+    ("show", "Show Beatra"),
+    ("mini", "Mini Player"),
+    ("quit", "Quit Beatra"),
+];
+
+fn tray_text(labels: &HashMap<String, String>, id: &str) -> String {
+    labels
+        .get(id)
+        .cloned()
+        .or_else(|| TRAY_LABELS.iter().find(|(k, _)| *k == id).map(|(_, v)| v.to_string()))
+        .unwrap_or_default()
+}
+
+/// Only the known labels, each a short line of text.
+fn clean_labels(labels: HashMap<String, String>) -> HashMap<String, String> {
+    labels
+        .into_iter()
+        .filter(|(k, _)| TRAY_LABELS.iter().any(|(id, _)| id == k))
+        .filter_map(|(k, v)| {
+            let clean: String = v.chars().filter(|c| !c.is_control()).take(60).collect();
+            let clean = clean.trim().to_string();
+            (!clean.is_empty()).then_some((k, clean))
+        })
+        .collect()
+}
+
+/// Text from outside the app (a song's title) as menu text: `&` marks a
+/// keyboard shortcut in menus, so it is doubled to show as itself.
+fn menu_text(text: &str) -> String {
+    text.replace('&', "&&")
+}
+
+/// "Title — Artist", kept to a line.
+fn song_line(title: &str, artist: Option<&str>) -> String {
+    const MAX: usize = 64;
+    let title = title.trim();
+    let line = match artist.map(str::trim).filter(|a| !a.is_empty()) {
+        Some(artist) => format!("{title} — {artist}"),
+        None => title.to_string(),
+    };
+    let line: String = line.chars().filter(|c| !c.is_control()).collect();
+    if line.chars().count() > MAX {
+        format!("{}…", line.chars().take(MAX - 1).collect::<String>().trim_end())
+    } else {
+        line
+    }
+}
+
+fn tray_labels_file(app: &AppHandle) -> Option<std::path::PathBuf> {
+    app.path().app_config_dir().ok().map(|d| d.join("tray-labels.json"))
+}
+
+fn load_tray_labels(app: &AppHandle) -> HashMap<String, String> {
+    tray_labels_file(app)
+        .and_then(|p| std::fs::read(p).ok())
+        .and_then(|b| serde_json::from_slice::<HashMap<String, String>>(&b).ok())
+        .map(clean_labels)
+        .unwrap_or_default()
+}
+
+/// What the tray shows about the song (from the player's report, controls.rs).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct TraySong {
+    /// "Title — Artist"; none when nothing is playing.
+    pub line: Option<String>,
+    pub liked: Option<bool>,
+    pub shuffle: bool,
+    /// "off", "all" or "one".
+    pub repeat: String,
+}
+
+/// The tray menu, so its text can follow the app's language and the song.
+pub struct Tray {
+    labels: Mutex<HashMap<String, String>>,
+    song: Mutex<TraySong>,
+    /// Items whose text is just their label (their id is the label's).
+    plain: Vec<MenuItem<tauri::Wry>>,
+    now: MenuItem<tauri::Wry>,
+    like: MenuItem<tauri::Wry>,
+    shuffle: CheckMenuItem<tauri::Wry>,
+    repeat: CheckMenuItem<tauri::Wry>,
+}
+
+impl Tray {
+    fn refresh(&self) {
+        let (Ok(labels), Ok(song)) = (self.labels.lock(), self.song.lock()) else { return };
+        let text = |id: &str| menu_text(&tray_text(&labels, id));
+        for item in &self.plain {
+            let _ = item.set_text(text(item.id().as_ref()));
+        }
+        let _ = self.now.set_text(song.line.as_deref().map(menu_text).unwrap_or_else(|| text("idle")));
+        // Nothing to like when nothing plays.
+        let _ = self.like.set_text(text(if song.liked == Some(true) { "unlike" } else { "like" }));
+        let _ = self.like.set_enabled(song.line.is_some());
+        let _ = self.shuffle.set_checked(song.shuffle);
+        let _ = self.repeat.set_text(text(if song.repeat == "one" { "repeatOne" } else { "repeat" }));
+        let _ = self.repeat.set_checked(song.repeat == "all" || song.repeat == "one");
+    }
+}
+
+/// The song and the player's modes, from the player's report (controls_update).
+pub fn tray_now_playing(app: &AppHandle, title: &str, artist: Option<&str>, stopped: bool, liked: Option<bool>, shuffle: Option<bool>, repeat: Option<&str>) {
+    let Some(tray) = app.try_state::<Tray>() else { return };
+    let next = {
+        let Ok(song) = tray.song.lock() else { return };
+        TraySong {
+            line: (!stopped && !title.trim().is_empty()).then(|| song_line(title, artist)),
+            liked,
+            // Pages that don't send the modes leave them as they were.
+            shuffle: shuffle.unwrap_or(song.shuffle),
+            repeat: match repeat {
+                Some(r @ ("off" | "all" | "one")) => r.to_string(),
+                _ if song.repeat.is_empty() => "off".into(),
+                _ => song.repeat.clone(),
+            },
+        }
+    };
+    {
+        let Ok(mut song) = tray.song.lock() else { return };
+        if *song == next {
+            return;
+        }
+        *song = next;
+    }
+    tray.refresh();
 }
 
 // ── commands ─────────────────────────────────────────────────────────────────
@@ -395,24 +560,60 @@ pub async fn open_external(app: AppHandle, url: String) -> AppResult<()> {
     }
 }
 
-/// The tray menu's items, so their text can follow the app's language.
-pub struct TrayItems(std::sync::Mutex<Vec<MenuItem<tauri::Wry>>>);
-
 /// The tray menu in the app's language (the web view sends its own strings).
+/// Kept on disk too, so the next start's menu is in that language at once.
 #[tauri::command(async)]
-pub fn tray_labels(app: AppHandle, labels: std::collections::HashMap<String, String>) -> AppResult<()> {
-    let Some(items) = app.try_state::<TrayItems>() else { return Ok(()) };
-    let items = items.0.lock().map_err(|_| AppError::Internal)?;
-    for item in items.iter() {
-        let id = item.id().as_ref().to_string();
-        if let Some(text) = labels.get(&id) {
-            let clean: String = text.chars().filter(|c| !c.is_control()).take(60).collect();
-            if !clean.trim().is_empty() {
-                let _ = item.set_text(clean.trim());
-            }
+pub fn tray_labels(app: AppHandle, labels: HashMap<String, String>) -> AppResult<()> {
+    if labels.len() > 64 {
+        return Err(AppError::InvalidInput);
+    }
+    let labels = clean_labels(labels);
+    let Some(tray) = app.try_state::<Tray>() else { return Ok(()) };
+    let changed = {
+        let mut current = tray.labels.lock().map_err(|_| AppError::Internal)?;
+        // Labels a page leaves out keep what they were.
+        let mut merged = current.clone();
+        merged.extend(labels);
+        let changed = merged != *current;
+        *current = merged;
+        changed.then(|| current.clone())
+    };
+    let Some(saved) = changed else { return Ok(()) };
+    tray.refresh();
+    if let Some(path) = tray_labels_file(&app) {
+        let bytes = serde_json::to_vec_pretty(&saved).map_err(|_| AppError::Internal)?;
+        let tmp = path.with_extension("json.tmp");
+        if let Err(e) = std::fs::write(&tmp, bytes).and_then(|()| std::fs::rename(&tmp, &path)) {
+            log::warn!("tray labels not kept: {e}");
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tray_tests {
+    use super::*;
+
+    #[test]
+    fn labels_and_song_lines() {
+        let labels = clean_labels(HashMap::from([
+            ("next".to_string(), "  Sonraki\n ".to_string()),
+            ("evil".to_string(), "x".to_string()),
+            ("quit".to_string(), " ".to_string()),
+            ("like".to_string(), "B".repeat(100)),
+        ]));
+        assert_eq!(labels.get("next").map(String::as_str), Some("Sonraki"));
+        assert!(!labels.contains_key("evil") && !labels.contains_key("quit"));
+        assert_eq!(labels["like"].chars().count(), 60);
+        // Missing ones are English.
+        assert_eq!(tray_text(&labels, "quit"), "Quit Beatra");
+        assert_eq!(song_line("Song", Some("Artist")), "Song — Artist");
+        assert_eq!(song_line(" Song ", Some(" ")), "Song");
+        assert_eq!(song_line("Song\u{7}", None), "Song");
+        let long = song_line(&"a".repeat(100), Some("b"));
+        assert!(long.ends_with('…') && long.chars().count() == 64);
+        assert_eq!(menu_text("Simon & Garfunkel"), "Simon && Garfunkel");
+    }
 }
 
 /// The languages the operating system is set to, most preferred first. The web

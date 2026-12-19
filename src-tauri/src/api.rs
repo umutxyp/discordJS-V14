@@ -27,6 +27,8 @@ const ALLOWED_PATHS: &[&str] = &[
     "/api/desktop/v1/search",
     "/api/desktop/v1/search/click",
     "/api/desktop/v1/artist",
+    // one song by its catalogue id, for a beatra://song link (deeplink.rs)
+    "/api/desktop/v1/song",
     "/api/desktop/v1/mixes",
     "/api/desktop/v1/account/privacy",
     "/api/desktop/v1/account/export",

@@ -100,6 +100,43 @@ html[data-platform="linux"] .mini {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* The line being sung, under the artist (songs with synced lyrics). */
+.mini-lyric {
+  unicode-bidi: plaintext;
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: mini-line 0.3s ease;
+}
+@keyframes mini-line {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+/* Three lines of text: the rest tightens a little to fit the window's height. */
+.mini.has-lyrics {
+  padding-top: 10px;
+  padding-bottom: 12px;
+}
+.mini.has-lyrics .mini-body {
+  gap: 5px;
+}
+.mini.has-lyrics .mini-title {
+  line-height: 17px;
+}
+.mini.has-lyrics .mini-artist {
+  line-height: 15px;
+}
+.mini.has-lyrics .mini-controls .mini-play {
+  width: 34px;
+  height: 34px;
+}
 .mini-controls {
   display: flex;
   align-items: center;
@@ -142,22 +179,61 @@ html[data-platform="linux"] .mini {
 .mini-controls button:last-child {
   margin-left: auto;
 }
+/* The progress line along the bottom; under the pointer it grows into a bar that can be dragged. */
 .mini-progress {
   direction: ltr;
   position: absolute !important;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 6px;
+  height: 12px;
   display: flex;
   align-items: flex-end;
+  outline: none;
+}
+.mini-progress::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  opacity: 0;
+  transition: height 0.15s, opacity 0.15s;
 }
 .mini-progress i {
+  position: relative;
   display: block;
   height: 3px;
   background: #fff;
   border-radius: 0 2px 2px 0;
-  transition: width 0.25s linear;
+  transition: width 0.25s linear, height 0.15s;
+}
+.mini-progress:hover::before,
+.mini-progress.dragging::before,
+.mini-progress:focus-visible::before {
+  height: 6px;
+  opacity: 1;
+}
+.mini-progress:hover i,
+.mini-progress.dragging i,
+.mini-progress:focus-visible i {
+  height: 6px;
+}
+.mini-progress.dragging i {
+  transition: none;
+}
+.mini-time {
+  position: absolute;
+  bottom: 10px;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.6);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
 /* Without glass the window is a plain rectangle: square on Linux, and the 8px

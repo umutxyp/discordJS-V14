@@ -40,10 +40,21 @@ pub struct Settings {
     pub developer_mode: bool,
     /// Shows the song on the listener's Discord profile (discord.rs); on by default.
     pub discord_presence: bool,
+    /// Settings → Audio → Output: the device's id as cpal writes it
+    /// ("<host>:<device>"). None plays on the system's default and follows it
+    /// as it changes. A chosen device that is unplugged is kept: the default
+    /// plays meanwhile, and the music moves back when it returns (audio/output.rs).
+    pub output_device: Option<String>,
+    /// System-wide keys for play/pause, next, previous, like and show/hide
+    /// (shortcuts.rs). Off by default: they work even while another app is in front.
+    pub global_shortcuts: bool,
     /// Which one-time changes of defaults this file has had (0 = written by 0.1.0-0.1.2).
     #[serde(default)]
     pub settings_version: u32,
 }
+
+/// The longest output device id kept (Windows' are about 60 characters).
+pub const MAX_DEVICE_ID: usize = 512;
 
 /// The current settings_version: 1 made 5 s of crossfade the default, 2
 /// turned Show on Discord on, 3 made full volume the default.
@@ -74,6 +85,8 @@ impl Default for Settings {
             auto_update: true,
             developer_mode: false,
             discord_presence: true,
+            output_device: None,
+            global_shortcuts: false,
             settings_version: SETTINGS_VERSION,
         }
     }
@@ -123,6 +136,14 @@ impl Settings {
         }
         self.volume = if self.volume.is_finite() { self.volume.clamp(0.0, 1.0) } else { DEFAULT_VOLUME };
         self.cache_limit_mb = self.cache_limit_mb.clamp(256, 51_200);
+        // An id as cpal writes it ("<host>:<device>"); anything else is the default.
+        if self
+            .output_device
+            .as_ref()
+            .is_some_and(|id| id.len() > MAX_DEVICE_ID || !id.contains(':') || id.trim() != id || id.chars().any(char::is_control))
+        {
+            self.output_device = None;
+        }
         self
     }
 }
@@ -202,6 +223,14 @@ pub fn settings_set(app: AppHandle, state: State<'_, AppState>, patch: Value) ->
     if next.discord_presence != before.discord_presence {
         crate::discord::set_enabled(next.discord_presence);
     }
+    if next.output_device != before.output_device {
+        if let Some(engine) = app.try_state::<crate::audio::AudioEngine>() {
+            engine.set_output_device(next.output_device.clone());
+        }
+    }
+    if next.global_shortcuts != before.global_shortcuts {
+        let _ = crate::shortcuts::apply(&app, next.global_shortcuts);
+    }
     if next.mini_on_top != before.mini_on_top {
         if let Some(mini) = app.get_webview_window("mini") {
             let _ = mini.set_always_on_top(next.mini_on_top);
@@ -212,7 +241,7 @@ pub fn settings_set(app: AppHandle, state: State<'_, AppState>, patch: Value) ->
 
 #[cfg(test)]
 mod crossfade_default {
-    use super::{Settings, SETTINGS_VERSION};
+    use super::{Settings, MAX_DEVICE_ID, SETTINGS_VERSION};
 
     #[test]
     fn new_and_old_files_get_five_seconds_once() {
@@ -242,6 +271,25 @@ mod crossfade_default {
         // Turned off since: stays off.
         let off: Settings = serde_json::from_str(r#"{"discordPresence":false,"settingsVersion":2}"#).unwrap();
         assert!(!off.sanitized().discord_presence);
+    }
+
+    #[test]
+    fn output_device_and_shortcuts() {
+        // Files from before the options: the default device, no system-wide keys.
+        let old: Settings = serde_json::from_str(r#"{"volume":0.5,"settingsVersion":3}"#).unwrap();
+        let old = old.sanitized();
+        assert_eq!((old.output_device, old.global_shortcuts), (None, false));
+        let chosen: Settings = serde_json::from_str(r#"{"outputDevice":"wasapi:{0.0.0.00000000}.{abc}","globalShortcuts":true}"#).unwrap();
+        let chosen = chosen.sanitized();
+        assert_eq!(chosen.output_device.as_deref(), Some("wasapi:{0.0.0.00000000}.{abc}"));
+        assert!(chosen.global_shortcuts);
+        // Not an id: the default.
+        for bad in ["", "no-host", " coreaudio:x", "alsa:a\nb"] {
+            let s = Settings { output_device: Some(bad.into()), ..Settings::default() };
+            assert_eq!(s.sanitized().output_device, None, "{bad:?}");
+        }
+        let long = Settings { output_device: Some(format!("alsa:{}", "x".repeat(MAX_DEVICE_ID))), ..Settings::default() };
+        assert_eq!(long.sanitized().output_device, None);
     }
 
     #[test]

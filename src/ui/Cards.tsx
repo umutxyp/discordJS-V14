@@ -3,15 +3,16 @@ import { fill, plural, useT } from "../lib/i18n"
 import { navigate, toast } from "../lib/app"
 import { t as dict } from "../lib/i18n"
 import { api } from "../lib/api"
-import { cancelWarm, playTracks, warm } from "../player/player"
+import { cancelWarm, playTracks, warm, type PlayContext } from "../player/player"
 import { openTrackMenu } from "./ui"
+import { openPlaylistMenu, playPlaylist } from "./PlaylistMenu"
 import { Art } from "./common"
 import { Play } from "./icons"
 
-export function TrackCard({ track, list, index, context }: { track: Track; list: Track[]; index: number; context: string }) {
+export function TrackCard({ track, list, index, context, playContext }: { track: Track; list: Track[]; index: number; context: string; playContext?: PlayContext }) {
   const t = useT()
   // One click anywhere on the card plays it (the artist name still opens the artist).
-  const play = () => playTracks(list, index)
+  const play = () => playTracks(list, index, { context: playContext })
   return (
     <div
       className="card"
@@ -54,22 +55,48 @@ export function TrackCard({ track, list, index, context }: { track: Track; list:
   )
 }
 
+/**
+ * A playlist: a click opens it, the button on the cover plays it, a
+ * right-click offers Play, Shuffle and its link.
+ */
 export function PlaylistCard({ playlist, onOpen }: { playlist: PlaylistSummary; onOpen?: () => void }) {
   const t = useT()
+  const open = () => {
+    onOpen?.()
+    navigate({ name: "playlist", id: playlist.id })
+  }
   return (
-    <button
+    <div
       className="card"
-      onClick={() => {
-        onOpen?.()
-        navigate({ name: "playlist", id: playlist.id })
+      role="button"
+      tabIndex={0}
+      aria-label={playlist.name}
+      onClick={open}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault()
+          open()
+        }
       }}
+      onContextMenu={(e) => openPlaylistMenu(e, playlist)}
     >
       <div className="art">
         <Art src={playlist.image} />
+        <button
+          className="play-fab"
+          aria-label={`${t.play}: ${playlist.name}`}
+          onClick={(e) => {
+            e.stopPropagation()
+            void playPlaylist(playlist.id)
+          }}
+        >
+          <Play size={18} />
+        </button>
       </div>
       <div className="label">{playlist.name}</div>
       <div className="sub">{[playlist.owner, playlist.trackCount ? plural(t.songCount, playlist.trackCount) : null].filter(Boolean).join(" · ")}</div>
-    </button>
+    </div>
   )
 }
 
@@ -116,7 +143,7 @@ export async function playArtist(artist: ArtistSummary) {
   try {
     const page = await api.artistPage(artist.id, artist.name, artist.image)
     const songs = page.topSongs.length ? page.topSongs : page.songs
-    if (songs.length) return playTracks(songs.slice(0, 20), 0, { radio: true })
+    if (songs.length) return playTracks(songs.slice(0, 20), 0, { radio: true, context: { type: "artist", id: artist.id, name: artist.name } })
   } catch {
     // Offline or no such artist: said below.
   }
@@ -200,7 +227,7 @@ export function MixCard({ mix }: { mix: Mix }) {
           aria-label={t.play}
           onClick={(e) => {
             e.stopPropagation()
-            playTracks(mix.tracks, 0)
+            playTracks(mix.tracks, 0, { context: { type: "mix", id: mix.id, name: title } })
           }}
         >
           <Play size={18} />

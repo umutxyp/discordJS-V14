@@ -1,6 +1,8 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 import { useStore } from "../lib/store"
 import { formatTime } from "../lib/format"
-import { useT } from "../lib/i18n"
+import { fill, useT } from "../lib/i18n"
 import { ipc } from "../lib/ipc"
 import {
   playerStore,
@@ -16,14 +18,28 @@ import {
   like,
   toggleRadio,
 } from "../player/player"
-import { uiStore, togglePanel, setNowPlaying } from "./ui"
+import { uiStore, togglePanel, setNowPlaying, openTrackMenu } from "./ui"
 import { adStore } from "../player/ads"
 import { planStore, showPremium } from "../lib/plan"
 import { navigate } from "../lib/app"
 import { Art, Slider } from "./common"
 import { ArtistLink } from "./Cards"
 import { SleepTimer } from "./SleepTimer"
+import { contextName, contextRoute } from "./Panels"
+import { MoreButton } from "./NowPlaying"
 import { Heart, Mini, Next, Pause, Play, Prev, Quote, QueueIcon, Radio, Repeat, Shuffle, Volume } from "./icons"
+
+/** The keyboard shortcuts, as the tooltips name them (the keys themselves are App's). */
+const mac = typeof document !== "undefined" && document.documentElement.dataset.platform === "macos"
+const KEYS = {
+  previous: { label: mac ? "⌘←" : "Ctrl+←", aria: mac ? "Meta+ArrowLeft" : "Control+ArrowLeft" },
+  next: { label: mac ? "⌘→" : "Ctrl+→", aria: mac ? "Meta+ArrowRight" : "Control+ArrowRight" },
+  shuffle: { label: "S", aria: "S" },
+  repeat: { label: "R", aria: "R" },
+  like: { label: "L", aria: "L" },
+  mute: { label: "M", aria: "M" },
+}
+const withKey = (label: string, key: keyof typeof KEYS) => `${label} (${KEYS[key].label})`
 
 export function PlayerBar() {
   const t = useT()
@@ -36,6 +52,12 @@ export function PlayerBar() {
   const playing = ad ? !ad.paused : s.playing
   // Lit only while the panel can be seen: Now Playing covers it.
   const panel = ui.nowPlaying ? null : ui.panel
+  const menuKey = `now:${s.index}`
+  const menu = (e: React.MouseEvent) => track && openTrackMenu(e, track, menuKey)
+  // The title opens where the music plays from (the artist line, the artist).
+  const from = contextRoute(s.context)
+  const repeatLabel = s.repeat === "one" ? t.repeatOne : s.repeat === "all" ? t.repeatAll : t.repeat
+  const percent = Math.round(s.downloaded * 100)
 
   return (
     <footer className="player-bar">
@@ -58,39 +80,69 @@ export function PlayerBar() {
         )}
         {track && !ad && (
           <>
-            <button className="np-art-btn" aria-label={t.nowPlaying} title={t.nowPlaying} aria-expanded={ui.nowPlaying} onClick={() => setNowPlaying(!ui.nowPlaying)}>
+            <button className="np-art-btn" aria-label={t.nowPlaying} title={t.nowPlaying} aria-expanded={ui.nowPlaying} onClick={() => setNowPlaying(!ui.nowPlaying)} onContextMenu={menu}>
               <Art className="np-art" src={track.artwork} />
             </button>
-            <div className="np-text">
-              <div className="np-title" title={track.title}>
-                {track.title}
+            <div className="np-text" onContextMenu={menu}>
+              <div className="np-title">
+                {from && s.context ? (
+                  <button type="button" className="np-title-link" title={`${track.title}\n${t.playingFrom}: ${contextName(s.context, t)}`} onClick={() => navigate(from)}>
+                    {track.title}
+                  </button>
+                ) : (
+                  <span title={track.title}>{track.title}</span>
+                )}
               </div>
               <div className="np-artist">
                 <ArtistLink line={track.artist} />
               </div>
             </div>
-            <button className={`icon-btn ${liked ? "on" : ""}`} style={{ marginLeft: 4 }} aria-label={liked ? t.liked : t.like} onClick={() => void like()}>
-              <Heart size={18} filled={liked} />
-            </button>
+            <div className="np-actions">
+              <button
+                className={`icon-btn ${liked ? "on" : ""}`}
+                aria-label={liked ? t.liked : t.like}
+                aria-pressed={liked}
+                title={withKey(liked ? t.liked : t.like, "like")}
+                aria-keyshortcuts={KEYS.like.aria}
+                onClick={() => void like()}
+              >
+                <Heart size={18} filled={liked} />
+              </button>
+              <MoreButton track={track} menuKey={menuKey} size={17} className="np-more" />
+            </div>
           </>
         )}
       </div>
 
       <div className="transport">
         <div className="buttons">
-          <button className={`icon-btn dim ${s.shuffle ? "on" : ""}`} aria-label={t.shuffle} aria-pressed={s.shuffle} onClick={toggleShuffle}>
+          <button
+            className={`icon-btn dim ${s.shuffle ? "on" : ""}`}
+            aria-label={t.shuffle}
+            aria-pressed={s.shuffle}
+            title={withKey(t.shuffle, "shuffle")}
+            aria-keyshortcuts={KEYS.shuffle.aria}
+            onClick={toggleShuffle}
+          >
             <Shuffle size={17} />
           </button>
-          <button className="icon-btn" aria-label={t.previous} disabled={!track || !!ad} onClick={() => void previous()}>
+          <button className="icon-btn" aria-label={t.previous} title={withKey(t.previous, "previous")} aria-keyshortcuts={KEYS.previous.aria} disabled={!track || !!ad} onClick={() => void previous()}>
             <Prev size={19} />
           </button>
-          <button className={`play-btn ${s.waiting && !ad ? "loading" : ""}`} aria-label={playing ? t.pause : t.play} aria-busy={s.waiting && !ad} disabled={!track && !ad} onClick={toggle}>
+          <button className={`play-btn ${s.waiting && !ad ? "loading" : ""}`} aria-label={playing ? t.pause : t.play} aria-busy={s.waiting && !ad} aria-keyshortcuts="Space" disabled={!track && !ad} onClick={toggle}>
             {s.waiting && !ad ? <span className="spinner" /> : playing ? <Pause size={24} /> : <Play size={24} />}
           </button>
-          <button className="icon-btn" aria-label={t.next} disabled={!track || !!ad} onClick={() => void next()}>
+          <button className="icon-btn" aria-label={t.next} title={withKey(t.next, "next")} aria-keyshortcuts={KEYS.next.aria} disabled={!track || !!ad} onClick={() => void next()}>
             <Next size={19} />
           </button>
-          <button className={`icon-btn dim ${s.repeat !== "off" ? "on" : ""}`} aria-label={t.repeat} onClick={cycleRepeat}>
+          <button
+            className={`icon-btn dim ${s.repeat !== "off" ? "on" : ""}`}
+            aria-label={repeatLabel}
+            aria-pressed={s.repeat !== "off"}
+            title={withKey(repeatLabel, "repeat")}
+            aria-keyshortcuts={KEYS.repeat.aria}
+            onClick={cycleRepeat}
+          >
             <Repeat size={17} one={s.repeat === "one"} />
           </button>
         </div>
@@ -99,11 +151,16 @@ export function PlayerBar() {
 
       <div className="extras">
         {track && (s.loading || s.downloaded > 0) && (
-          <span className={`quality ${s.downloaded >= 1 ? "done" : ""}`} title={s.downloaded >= 1 ? t.cached : `${t.downloading} ${Math.round(s.downloaded * 100)}%`}>
-            {s.downloaded >= 1 ? "HQ" : `${Math.round(s.downloaded * 100)}%`}
+          <span
+            className={`quality ${s.downloaded >= 1 ? "done" : ""}`}
+            title={s.downloaded >= 1 ? t.savedOffline : fill(t.downloadingPercent, { percent })}
+            role="img"
+            aria-label={s.downloaded >= 1 ? t.savedOffline : fill(t.downloadingPercent, { percent })}
+          >
+            {s.downloaded >= 1 ? "HQ" : `${percent}%`}
           </span>
         )}
-        <button className={`icon-btn ${s.radio ? "on" : ""}`} aria-label={t.radio} aria-pressed={s.radio} title={t.radio} onClick={toggleRadio}>
+        <button className={`icon-btn ${s.radio ? "on" : ""}`} aria-label={t.autoplaySimilar} aria-pressed={s.radio} title={s.radio ? t.autoplayOn : t.autoplayOff} onClick={toggleRadio}>
           <Radio size={17} />
         </button>
         <button className={`icon-btn ${panel === "lyrics" ? "on" : ""}`} aria-label={t.lyrics} title={t.lyrics} aria-pressed={panel === "lyrics"} onClick={() => togglePanel("lyrics")}>
@@ -113,15 +170,142 @@ export function PlayerBar() {
           <QueueIcon size={17} />
         </button>
         <SleepTimer />
-        <button className="icon-btn" aria-label={t.mute} aria-pressed={s.muted} onClick={toggleMute}>
-          <Volume size={17} level={s.muted ? 0 : s.volume} />
-        </button>
-        <Slider className="volume" label={t.volume} value={s.muted ? 0 : s.volume} max={1} onChange={setVolume} />
+        <VolumeControl />
         <button className="icon-btn" aria-label={t.miniPlayer} title={t.miniPlayer} onClick={() => void ipc.miniToggle()}>
           <Mini size={17} />
         </button>
       </div>
     </footer>
+  )
+}
+
+/** Narrower than this, the volume slider folds into a pop-up on the speaker button (app.css agrees). */
+const NARROW = "(max-width: 1060px)"
+
+function useMedia(query: string): boolean {
+  const [matches, setMatches] = useState(() => matchMedia(query).matches)
+  useEffect(() => {
+    const list = matchMedia(query)
+    const on = () => setMatches(list.matches)
+    on()
+    // Safari before 14 only knows addListener.
+    if (list.addEventListener) list.addEventListener("change", on)
+    else list.addListener(on)
+    return () => {
+      if (list.removeEventListener) list.removeEventListener("change", on)
+      else list.removeListener(on)
+    }
+  }, [query])
+  return matches
+}
+
+/**
+ * The speaker button and the volume: a slider beside it, or in a narrow window
+ * a pop-up above it. The mouse wheel over either turns it up or down.
+ */
+function VolumeControl() {
+  const t = useT()
+  const volume = useStore(playerStore, (s) => s.volume)
+  const muted = useStore(playerStore, (s) => s.muted)
+  const narrow = useMedia(NARROW)
+  const [open, setOpen] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
+  const pop = useRef<HTMLDivElement>(null)
+  const [pos, setPos] = useState({ x: 0, y: 0 })
+  const shown = muted ? 0 : volume
+  const percent = (v: number) => `${Math.round(v * 100)}%`
+
+  // Wheel: one step of 5% a notch, a trackpad's glide in steps of the same size.
+  const wheel = useRef({ sum: 0, at: 0 })
+  const onWheel = (e: React.WheelEvent) => {
+    const delta = (e.deltaMode === 1 ? 16 : 1) * (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? -e.deltaY : e.deltaX)
+    const w = wheel.current
+    if (e.timeStamp - w.at > 300) w.sum = 0
+    w.at = e.timeStamp
+    w.sum += delta
+    if (Math.abs(w.sum) < 24 && Math.abs(delta) < 24) return
+    const step = Math.sign(w.sum || delta) * 0.05
+    w.sum = 0
+    // From the store, not this render: wheel events can come faster than renders.
+    const now = playerStore.get()
+    setVolume(Math.max(0, Math.min(1, Math.round(((now.muted ? 0 : now.volume) + step) * 20) / 20)))
+  }
+
+  useEffect(() => {
+    if (!narrow) setOpen(false)
+  }, [narrow])
+
+  useEffect(() => {
+    if (!open) return
+    pop.current?.querySelector<HTMLElement>("[role=slider]")?.focus({ preventScroll: true })
+    const close = (e: Event) => {
+      if (e.type === "pointerdown" && (pop.current?.contains(e.target as Node) || button.current?.contains(e.target as Node))) return
+      setOpen(false)
+    }
+    // Before Now Playing's own Escape (which would close it underneath).
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return
+      e.preventDefault()
+      e.stopPropagation()
+      setOpen(false)
+      button.current?.focus()
+    }
+    window.addEventListener("pointerdown", close, true)
+    window.addEventListener("keydown", onKey, true)
+    window.addEventListener("blur", close)
+    window.addEventListener("resize", close)
+    return () => {
+      window.removeEventListener("pointerdown", close, true)
+      window.removeEventListener("keydown", onKey, true)
+      window.removeEventListener("blur", close)
+      window.removeEventListener("resize", close)
+    }
+  }, [open])
+
+  // Above the button, kept inside the window.
+  useLayoutEffect(() => {
+    if (!open || !pop.current || !button.current) return
+    const b = button.current.getBoundingClientRect()
+    const m = pop.current.getBoundingClientRect()
+    setPos({
+      x: Math.max(8, Math.min(b.left + b.width / 2 - m.width / 2, window.innerWidth - m.width - 8)),
+      y: Math.max(8, b.top - m.height - 8),
+    })
+  }, [open])
+
+  const speaker = narrow ? withKey(t.volume, "mute") : withKey(muted ? t.unmute : t.mute, "mute")
+  return (
+    <div className="volume-group" onWheel={onWheel}>
+      <button
+        ref={button}
+        className={`icon-btn ${open ? "on" : ""}`}
+        aria-label={narrow ? t.volume : t.mute}
+        aria-pressed={narrow ? undefined : muted}
+        aria-haspopup={narrow ? "dialog" : undefined}
+        aria-expanded={narrow ? open : undefined}
+        aria-keyshortcuts={narrow ? undefined : KEYS.mute.aria}
+        title={speaker}
+        onClick={() => (narrow ? setOpen((o) => !o) : toggleMute())}
+      >
+        <Volume size={17} level={shown} />
+      </button>
+      {!narrow && <Slider className="volume" label={t.volume} value={shown} max={1} onChange={setVolume} valueText={percent} />}
+      {/* On the page itself: the player bar's blur would hold (and clip) a fixed pop-up.
+          (React still bubbles its events, the wheel's too, to the group above.) */}
+      {open &&
+        createPortal(
+          <div ref={pop} className="volume-pop" role="dialog" aria-label={t.volume} style={{ left: pos.x, top: pos.y }}>
+            <span className="volume-pct" aria-hidden="true">
+              {percent(shown)}
+            </span>
+            <Slider vertical label={t.volume} value={shown} max={1} onChange={setVolume} valueText={percent} />
+            <button className={`icon-btn ${muted ? "on" : ""}`} aria-label={muted ? t.unmute : t.mute} aria-pressed={muted} title={withKey(muted ? t.unmute : t.mute, "mute")} aria-keyshortcuts={KEYS.mute.aria} onClick={toggleMute}>
+              <Volume size={16} level={shown} />
+            </button>
+          </div>,
+          document.body,
+        )}
+    </div>
   )
 }
 
@@ -148,7 +332,7 @@ function Timeline() {
   return (
     <div className="timeline">
       <span>{formatTime(position)}</span>
-      <Slider label={t.duration} value={position} max={duration} buffered={downloaded} onCommit={seek} />
+      <Slider label={t.seekBar} value={position} max={duration} buffered={downloaded} onCommit={seek} tip={formatTime} valueText={(v) => `${formatTime(v)} / ${formatTime(duration)}`} />
       <span>{formatTime(duration)}</span>
     </div>
   )

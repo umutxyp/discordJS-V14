@@ -179,6 +179,11 @@ API paths. Each window is granted only the commands it uses
   encrypted Actions secrets.
 - Announcements from the server are shown as plain text, and their links may
   only point to beatra.app or this repository.
+- `beatra://` links can only open a song, a playlist or an artist, by an id
+  that is checked in Rust ([src-tauri/src/deeplink.rs](src-tauri/src/deeplink.rs));
+  anything else is ignored. A link never changes a setting.
+- System-wide keyboard shortcuts are off until you turn them on in Settings,
+  and the page can't register keys of its own.
 
 Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 

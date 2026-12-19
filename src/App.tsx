@@ -1,12 +1,12 @@
 import { useEffect, useRef } from "react"
 import { useStore } from "./lib/store"
 import { useT } from "./lib/i18n"
-import { authStore, navStore, toastStore, goBack, goForward, navigate, currentRoute } from "./lib/app"
-import { toggle, next, previous, seek, timeStore, setVolume, playerStore } from "./player/player"
+import { authStore, navStore, toastStore, goBack, goForward, navigate, currentRoute, dismissToast, holdToasts, type Toast } from "./lib/app"
+import { toggle, next, previous, seek, timeStore, setVolume, playerStore, like, currentTrack, toggleShuffle, cycleRepeat, toggleMute } from "./player/player"
 import { Sidebar, WindowControls } from "./ui/Shell"
 import { PlayerBar } from "./ui/PlayerBar"
 import { SidePanel } from "./ui/Panels"
-import { uiStore } from "./ui/ui"
+import { togglePanel, uiStore } from "./ui/ui"
 import { NowPlaying } from "./ui/NowPlaying"
 import { TrackMenu } from "./ui/TrackMenu"
 import { Welcome } from "./pages/Welcome"
@@ -25,6 +25,9 @@ import { MixPage } from "./pages/MixPage"
 import { ConfirmDialog, PlaylistDialog } from "./ui/Dialog"
 import { refreshPlan } from "./lib/plan"
 import { ErrorBoundary, SomethingWrong } from "./ui/common"
+import { ShortcutsSheet, shortcutsStore, toggleShortcuts } from "./ui/Shortcuts"
+import { WhatsNew } from "./ui/WhatsNew"
+import { AlertCircle, CheckCircle } from "./ui/states"
 
 export function App() {
   // The last line of defence: without it a failure anywhere blanked the
@@ -143,6 +146,8 @@ function Main() {
       <PlayerBar />
       <TrackMenu />
       <UpdateCard />
+      <ShortcutsSheet />
+      <WhatsNew />
       <Toasts />
     </div>
   )
@@ -155,6 +160,7 @@ function Main() {
  * written on it as data-cq, which app.css reads instead.
  */
 const CONTAINER_STEPS: [token: string, matches: (width: number) => boolean][] = [
+  ["min1000", (w) => w >= 1000],
   ["min1250", (w) => w >= 1250],
   ["min1600", (w) => w >= 1600],
   ["min1950", (w) => w >= 1950],
@@ -181,20 +187,77 @@ function useContainerWidthFallback(ref: { current: HTMLElement | null }) {
   }, [ref])
 }
 
+/**
+ * Toasts above the player bar. They wait while the pointer or the focus is on
+ * them, so a button (an Undo) can be reached in time. One live region reads
+ * them out.
+ */
 function Toasts() {
+  const t = useT()
   const toasts = useStore(toastStore)
+  // The last one went while hovered (closed with its button): nothing is left to leave.
+  useEffect(() => {
+    if (!toasts.length) holdToasts(false)
+  }, [toasts.length])
   return (
-    <div className="toasts" aria-live="polite">
+    <div
+      className="toasts"
+      role="status"
+      aria-live="polite"
+      aria-label={t.notificationsRegion}
+      onPointerEnter={() => holdToasts(true)}
+      onPointerLeave={() => holdToasts(false)}
+      onFocus={() => holdToasts(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) holdToasts(false)
+      }}
+    >
       {toasts.map((x) => (
-        <div key={x.id} className="toast">
-          {x.text}
-        </div>
+        <ToastItem key={x.id} toast={x} />
       ))}
     </div>
   )
 }
 
-/** Space, arrows and the usual navigation keys — never while typing. */
+function ToastItem({ toast }: { toast: Toast }) {
+  return (
+    <div className={`toast ${toast.kind} ${toast.action ? "with-action" : ""}`}>
+      {toast.kind === "success" && <CheckCircle size={16} className="toast-icon" />}
+      {toast.kind === "error" && <AlertCircle size={16} className="toast-icon" />}
+      <span className="toast-text">{toast.text}</span>
+      {toast.action && (
+        <button
+          type="button"
+          className="toast-action"
+          onClick={() => {
+            dismissToast(toast.id)
+            toast.action?.run()
+          }}
+        >
+          {toast.action.label}
+        </button>
+      )}
+    </div>
+  )
+}
+
+/**
+ * The one-letter keys (listed in the shortcuts sheet, ui/Shortcuts.tsx): the
+ * letter printed on the key, whatever the (Latin) keyboard layout.
+ */
+const LETTER_KEYS: Record<string, () => void> = {
+  // The heart of the song that plays.
+  l: () => {
+    if (currentTrack()) void like()
+  },
+  s: toggleShuffle,
+  r: cycleRepeat,
+  m: toggleMute,
+  q: () => togglePanel("queue"),
+  j: () => togglePanel("lyrics"),
+}
+
+/** Space, arrows, letters and the usual navigation keys — never while typing. */
 function useShortcuts() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -209,6 +272,29 @@ function useShortcuts() {
       const modal = !!document.querySelector("[role=dialog][aria-modal=true]")
       const goes = (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) || (mod && ["[", "]", "f", "l", "k", ","].includes(e.key))
       if (modal && goes) return
+      // ⌘/ (Ctrl+/) and ? open the shortcuts sheet; ⌘/ closes it again. Not
+      // over another dialog. "/" and "?" take Shift on some layouts.
+      const sheetOpen = shortcutsStore.get()
+      if ((mod && !e.altKey && e.key === "/") || (!mod && !e.altKey && e.key === "?")) {
+        if (modal && !sheetOpen) return
+        if (sheetOpen && e.key === "?") return
+        e.preventDefault()
+        toggleShortcuts()
+        return
+      }
+      // Single letters: with no modifier at all, never while a dialog is open,
+      // and not on a menu (whose items may answer to letters).
+      // A layout without Latin letters (Cyrillic, Greek…) goes by the key's place.
+      const letter = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.key.length === 1 && /^Key[A-Z]$/.test(e.code) ? e.code.slice(3).toLowerCase() : null
+      if (!mod && !e.altKey && !e.shiftKey && letter) {
+        if (modal || e.repeat || target.closest("[role=menu], [role=listbox]")) return
+        const action = LETTER_KEYS[letter]
+        if (action) {
+          e.preventDefault()
+          action()
+        }
+        return
+      }
       if (e.altKey && !mod && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
         // Alt+← / Alt+→: back and forward, as in a browser.
         e.preventDefault()

@@ -1,90 +1,83 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useStore } from "../lib/store"
-import { fill, useT } from "../lib/i18n"
-import { api, isPlaylistLimit } from "../lib/api"
+import { useT } from "../lib/i18n"
+import { api } from "../lib/api"
 import { toast } from "../lib/app"
-import { addToQueue, playNext, startRadio, like, notForMe, playerStore } from "../player/player"
-import { menuStore, myPlaylistsStore, loadMyPlaylists } from "./ui"
-import { openCreatePlaylist } from "./Dialog"
-import { Close, Heart, ListMusic, Plus, QueueIcon, Radio, ThumbDown, ChevronRight } from "./icons"
+import { songLink } from "../lib/collection-core"
+import { addToQueue, playNext, startRadio, like, notForMe, playerStore, removeFromQueue } from "../player/player"
+import { menuStore, loadMyPlaylists } from "./ui"
+import { mainArtist, openArtistByName } from "./Cards"
+import { PlaylistChoices, PlaylistMenus, copyLink } from "./PlaylistMenu"
+import { useMenuBehaviour, useMenuPosition } from "./menu"
+import { Close, Heart, LinkIcon, ListMusic, Plus, QueueIcon, Radio, ThumbDown, ChevronRight, Note } from "./icons"
 
-/** The right-click menu for a song. */
+/** The right-click menu for a song, and the playlists' own menus next to it. */
 export function TrackMenu() {
+  return (
+    <>
+      <SongMenu />
+      <PlaylistMenus />
+    </>
+  )
+}
+
+function SongMenu() {
   const t = useT()
   const menu = useStore(menuStore)
   const liked = useStore(playerStore, (s) => s.liked)
-  const playlists = useStore(myPlaylistsStore)
+  const queueIndex = useStore(playerStore, (s) => s.index)
   const ref = useRef<HTMLDivElement>(null)
-  const [pos, setPos] = useState({ x: 0, y: 0 })
   const [sub, setSub] = useState(false)
 
+  const openSub = () => {
+    void loadMyPlaylists()
+    setSub(true)
+  }
+  const back = () => {
+    setSub(false)
+    // Back on the item that opened the list.
+    requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>(".to-playlists")?.focus({ preventScroll: true }))
+  }
+  useMenuBehaviour(menu, ref, () => menuStore.set(null), (e) => {
+    const typing = e.target instanceof HTMLInputElement
+    // → opens the playlists from their item, ← goes back from them.
+    if (e.key === "ArrowRight" && !sub && document.activeElement?.classList.contains("to-playlists")) {
+      openSub()
+      return true
+    }
+    if (e.key === "ArrowLeft" && sub && !typing) {
+      back()
+      return true
+    }
+    return false
+  })
+  const pos = useMenuPosition(ref, menu?.x ?? 0, menu?.y ?? 0, [menu, sub])
+
+  useEffect(() => setSub(false), [menu])
+  // Keyboard users land on the first item (or the field that finds a playlist).
   useEffect(() => {
     if (!menu) return
-    setSub(false)
-    // What opened it from the keyboard (the ⋯ button) gets the focus back on Escape.
-    const opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null
-    const close = (e: Event) => {
-      if (e.type === "keydown") {
-        const key = (e as KeyboardEvent).key
-        if (key === "ArrowDown" || key === "ArrowUp") {
-          // Up and down move through the items.
-          e.preventDefault()
-          const items = [...(ref.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? [])]
-          const at = items.indexOf(document.activeElement as HTMLElement)
-          const next = key === "ArrowDown" ? (at + 1) % items.length : (at - 1 + items.length) % items.length
-          items[next]?.focus()
-          return
-        }
-        if (key !== "Escape") return
-      }
-      // The person scrolling or clicking outside; not the menu's own list, and
-      // not something scrolling by itself (synced lyrics).
-      if ((e.type === "pointerdown" || e.type === "wheel") && ref.current?.contains(e.target as Node)) return
-      // The ⋯ button that opened it: its click closes it (closed here, the click would open it again).
-      if (e.type === "pointerdown" && e.target instanceof Element && e.target.closest(".t-more[aria-expanded=true]")) return
-      menuStore.set(null)
-      if (e.type === "keydown" && opener?.isConnected && !ref.current?.contains(opener)) opener.focus({ preventScroll: true })
-    }
-    window.addEventListener("pointerdown", close, true)
-    window.addEventListener("keydown", close)
-    window.addEventListener("blur", close)
-    window.addEventListener("resize", close)
-    window.addEventListener("wheel", close, { capture: true, passive: true })
-    return () => {
-      window.removeEventListener("pointerdown", close, true)
-      window.removeEventListener("keydown", close)
-      window.removeEventListener("blur", close)
-      window.removeEventListener("resize", close)
-      window.removeEventListener("wheel", close, { capture: true })
-    }
-  }, [menu])
-
-  // Keyboard users land on the first item.
-  useEffect(() => {
-    if (menu) ref.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus({ preventScroll: true })
-  }, [menu, sub])
-
-  useLayoutEffect(() => {
-    if (!menu || !ref.current) return
-    const r = ref.current.getBoundingClientRect()
-    setPos({
-      x: Math.max(8, Math.min(menu.x, window.innerWidth - r.width - 8)),
-      y: Math.max(8, Math.min(menu.y, window.innerHeight - r.height - 8)),
-    })
+    const first = ref.current?.querySelector<HTMLElement>(sub ? "input, [role=menuitem]:not(.menu-back)" : "[role=menuitem]")
+    first?.focus({ preventScroll: true })
   }, [menu, sub])
 
   if (!menu) return null
   const { track } = menu
   // A row of one of the listener's own playlists: it can be taken out of it.
   const own = menu.key.match(/^own:(.+):(\d+)$/)
+  // A song waiting in the queue (not the one playing): it can be taken out.
+  const queued = menu.key.match(/^queue:(\d+)$/)
+  const queuedAt = queued ? Number(queued[1]) : -1
   const isLiked = !!(track.videoId && liked[track.videoId])
+  const link = songLink(track.trackId)
+  const artist = mainArtist(track.artist)
   const run = (fn: () => void) => () => {
     menuStore.set(null)
     fn()
   }
 
   return (
-    <div ref={ref} className="menu" style={{ left: pos.x, top: pos.y }} role="menu">
+    <div ref={ref} className="menu" style={{ left: pos.x, top: pos.y }} role="menu" aria-label={track.title}>
       {!sub ? (
         <>
           <button role="menuitem" onClick={run(() => playNext(track))}>
@@ -93,18 +86,17 @@ export function TrackMenu() {
           <button role="menuitem" onClick={run(() => addToQueue(track))}>
             <Plus size={16} /> {t.addToQueue}
           </button>
+          {queuedAt > queueIndex && (
+            <button role="menuitem" onClick={run(() => removeFromQueue(queuedAt))}>
+              <Close size={16} /> {t.removeFromQueue}
+            </button>
+          )}
           <button role="menuitem" onClick={run(() => startRadio(track))}>
             <Radio size={16} /> {t.startRadio}
           </button>
           <hr />
-          <button
-            role="menuitem"
-            onClick={() => {
-              if (!playlists) void loadMyPlaylists()
-              setSub(true)
-            }}
-          >
-            <ListMusic size={16} /> <span style={{ flex: 1 }}>{t.addToPlaylist}</span> <ChevronRight size={14} />
+          <button role="menuitem" className="to-playlists" aria-haspopup="menu" onClick={openSub}>
+            <ListMusic size={16} /> <span className="grow">{t.addToPlaylist}</span> <ChevronRight size={14} />
           </button>
           <button role="menuitem" onClick={run(() => void like(track))}>
             <Heart size={16} filled={isLiked} /> {isLiked ? t.liked : t.like}
@@ -112,49 +104,39 @@ export function TrackMenu() {
           <button role="menuitem" onClick={run(() => void notForMe(track))}>
             <ThumbDown size={16} /> {t.notForMe}
           </button>
-          {own && (
-            <button
-              role="menuitem"
-              onClick={run(() =>
-                api.removeFromPlaylist(own[1], Number(own[2])).then(
-                  () => {
-                    toast(t.removedFromPlaylist)
-                    void loadMyPlaylists()
-                  },
-                  () => toast(t.somethingWrong),
-                ),
-              )}
-            >
-              <Close size={16} /> {t.removeFromPlaylist}
+          {(artist || link) && <hr />}
+          {artist && (
+            <button role="menuitem" onClick={run(() => openArtistByName(track.artist))}>
+              <Note size={16} /> {t.goToArtist}
             </button>
+          )}
+          {link && (
+            <button role="menuitem" onClick={run(() => copyLink(link))}>
+              <LinkIcon size={16} /> {t.copySongLink}
+            </button>
+          )}
+          {own && (
+            <>
+              <hr />
+              <button
+                role="menuitem"
+                onClick={run(() =>
+                  api.removeFromPlaylist(own[1], Number(own[2])).then(
+                    () => {
+                      toast(t.removedFromPlaylist)
+                      void loadMyPlaylists()
+                    },
+                    () => toast(t.somethingWrong),
+                  ),
+                )}
+              >
+                <Close size={16} /> {t.removeFromPlaylist}
+              </button>
+            </>
           )}
         </>
       ) : (
-        <>
-          <div className="sub-title">{t.addToPlaylist}</div>
-          {playlists == null && <div className="sub-title">{t.loading}</div>}
-          <button role="menuitem" onClick={run(() => openCreatePlaylist(track))}>
-            <Plus size={16} /> {t.newPlaylist}
-          </button>
-          {!!playlists?.length && <hr />}
-          {playlists?.map((p) => (
-            <button
-              key={p.id}
-              role="menuitem"
-              onClick={run(() =>
-                api.addToPlaylist(p.id, track).then(
-                  () => {
-                    toast(fill(t.addedToPlaylist, { name: p.name }))
-                    void loadMyPlaylists()
-                  },
-                  (e) => toast(isPlaylistLimit(e) ? t.playlistLimitReached : e?.status === 409 ? t.alreadyInPlaylist : t.somethingWrong),
-                ),
-              )}
-            >
-              <ListMusic size={16} /> <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{p.name}</span>
-            </button>
-          ))}
-        </>
+        <PlaylistChoices tracks={[track]} onDone={() => menuStore.set(null)} onBack={back} />
       )}
     </div>
   )

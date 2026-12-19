@@ -34,8 +34,10 @@ export function Art({ src, className, alt = "", round, name }: { src: string | n
 }
 
 /**
- * Horizontal slider for seeking and volume. Shows the drag position while
- * dragging and only commits on release (onCommit), or live (onChange).
+ * Slider for seeking and volume, horizontal or (`vertical`, the volume's
+ * pop-up) upright. Shows the drag position while dragging and only commits on
+ * release (onCommit), or live (onChange). `tip` turns a value into the text of
+ * a bubble that follows the pointer (the time a click would seek to).
  */
 export function Slider({
   value,
@@ -45,6 +47,9 @@ export function Slider({
   onCommit,
   className,
   label,
+  vertical,
+  tip,
+  valueText,
 }: {
   value: number
   max: number
@@ -53,43 +58,51 @@ export function Slider({
   onCommit?: (v: number) => void
   className?: string
   label: string
+  vertical?: boolean
+  tip?: (v: number) => string
+  /** What a screen reader says for the value (a time, a percentage). */
+  valueText?: (v: number) => string
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [drag, setDrag] = useState<number | null>(null)
+  const [hover, setHover] = useState<number | null>(null)
 
   const at = useCallback(
-    (clientX: number) => {
+    (clientX: number, clientY: number) => {
       const rect = ref.current!.getBoundingClientRect()
-      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width))
-      return ratio * max
+      const ratio = vertical ? (rect.bottom - clientY) / rect.height : (clientX - rect.left) / rect.width
+      return Math.max(0, Math.min(1, ratio)) * max
     },
-    [max],
+    [max, vertical],
   )
 
   const onPointerDown = (e: React.PointerEvent) => {
-    if (!max) return
-    ;(e.target as Element).setPointerCapture(e.pointerId)
-    const v = at(e.clientX)
+    if (!max || e.button > 0) return
+    ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
+    const v = at(e.clientX, e.clientY)
     setDrag(v)
     onChange?.(v)
   }
   const onPointerMove = (e: React.PointerEvent) => {
+    if (tip && max && e.pointerType !== "touch") setHover(at(e.clientX, e.clientY))
     if (drag == null) return
-    const v = at(e.clientX)
+    const v = at(e.clientX, e.clientY)
     setDrag(v)
     onChange?.(v)
   }
   const onPointerUp = (e: React.PointerEvent) => {
     if (drag == null) return
-    const v = at(e.clientX)
+    const v = at(e.clientX, e.clientY)
     setDrag(null)
     onCommit?.(v)
   }
   const onKeyDown = (e: React.KeyboardEvent) => {
     const step = max / 20
     let v: number | null = null
-    if (e.key === "ArrowRight" || e.key === "ArrowUp") v = Math.min(max, value + step)
-    if (e.key === "ArrowLeft" || e.key === "ArrowDown") v = Math.max(0, value - step)
+    if (e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "PageUp") v = Math.min(max, value + step)
+    if (e.key === "ArrowLeft" || e.key === "ArrowDown" || e.key === "PageDown") v = Math.max(0, value - step)
+    if (e.key === "Home") v = 0
+    if (e.key === "End") v = max
     if (v != null) {
       e.preventDefault()
       e.stopPropagation()
@@ -100,20 +113,25 @@ export function Slider({
 
   const shown = drag ?? value
   const pct = max ? (shown / max) * 100 : 0
+  // The bubble shows where the pointer is, or where the knob is being dragged.
+  const bubble = tip && max ? (drag ?? hover) : null
   return (
     <div
       ref={ref}
-      className={`slider ${drag != null ? "dragging" : ""} ${className ?? ""}`}
+      className={`slider ${vertical ? "vertical" : ""} ${drag != null ? "dragging" : ""} ${className ?? ""}`}
       style={{ "--pct": `${pct}%`, "--buf": `${(buffered ?? 0) * 100}%` } as React.CSSProperties}
       role="slider"
       aria-label={label}
+      aria-orientation={vertical ? "vertical" : undefined}
       aria-valuemin={0}
       aria-valuemax={max}
-      aria-valuenow={Math.round(shown)}
+      aria-valuenow={max > 1 ? Math.round(shown) : Math.round(shown * 100) / 100}
+      aria-valuetext={valueText?.(shown)}
       tabIndex={0}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
+      onPointerLeave={() => setHover(null)}
       onPointerCancel={() => setDrag(null)}
       onKeyDown={onKeyDown}
     >
@@ -122,6 +140,11 @@ export function Slider({
         <div className="fill" />
       </div>
       <div className="knob" />
+      {bubble != null && (
+        <div className="slider-tip" style={{ left: `${(bubble / max) * 100}%` }} aria-hidden="true">
+          {tip!(bubble)}
+        </div>
+      )}
     </div>
   )
 }

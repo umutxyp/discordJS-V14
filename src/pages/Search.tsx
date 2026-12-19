@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
-import { fill, useT } from "../lib/i18n"
-import { api, ApiError } from "../lib/api"
+import { fill, useT, type Dict } from "../lib/i18n"
+import { api, ApiError, cacheKeys } from "../lib/api"
+import { peek } from "../lib/cache"
 import { navigate } from "../lib/app"
 import { ipc } from "../lib/ipc"
 import { useStore } from "../lib/store"
@@ -14,6 +15,10 @@ import { Page } from "../ui/Shell"
 import { Art, Shelf } from "../ui/common"
 import { TrackList } from "../ui/TrackList"
 import { Clock, Close, Play, Search as SearchIcon } from "../ui/icons"
+import { EmptyState, RowSkeleton } from "../ui/states"
+import { myPlaylistsStore } from "../ui/ui"
+
+type Filter = "all" | "songs" | "artists" | "playlists" | "library"
 
 export function Search({ q = "" }: { q?: string }) {
   const t = useT()
@@ -22,7 +27,7 @@ export function Search({ q = "" }: { q?: string }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
-  const [focused, setFocused] = useState(false)
+  const [filter, setFilter] = useState<Filter>("all")
   const recent = useStore(recentSearchesStore)
   const inputRef = useRef<HTMLInputElement>(null)
   /** Plays the pasted link (Enter in the field). */
@@ -33,8 +38,6 @@ export function Search({ q = "" }: { q?: string }) {
   useEffect(() => setInput(q), [q])
   useEffect(() => {
     inputRef.current?.focus()
-    // The focus event does not come while the window itself is not focused.
-    setFocused(document.activeElement === inputRef.current)
   }, [])
 
   // Debounced: search while typing, but only once the typing pauses. The
@@ -92,24 +95,31 @@ export function Search({ q = "" }: { q?: string }) {
     setInput(query)
     navigate({ name: "search", q: query.trim() }, true)
     rememberSearch(query)
+    inputRef.current?.focus()
   }
-  const showRecent = focused && !input.trim() && recent.length > 0
+  const query = input.trim()
+  // Nothing typed: recent searches and moods to start from.
+  const idle = !query
+  const searching = !link && query.length >= 2
   const songPicked = (track: Track, position: number) => (track.songId ? picked("song", track.songId, position) : picked("video", track.videoId, position))
 
   const empty = results && !results.top && !results.songs.length && !results.artists.length && !results.playlists.length
   const top = results?.top ?? null
   // Next to the best match: its songs (an artist's own first), as in Spotify.
   const side = results ? results.songs.slice(0, 4) : []
+  const filters: { value: Filter; label: string }[] = [
+    { value: "all", label: t.filterAll },
+    { value: "songs", label: t.songs },
+    { value: "artists", label: t.artists },
+    { value: "playlists", label: t.playlists },
+    { value: "library", label: t.filterLibrary },
+  ]
+  // The library is searched here, from what is saved: it answers even when the search fails.
+  const remote = filter !== "library"
 
   return (
     <Page title={t.search}>
-      <div
-        className="search-box"
-        onFocus={() => setFocused(true)}
-        onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false)
-        }}
-      >
+      <div className="search-box">
         <div className="search-hero">
           <SearchIcon size={20} />
           <input
@@ -129,10 +139,20 @@ export function Search({ q = "" }: { q?: string }) {
               else if (!link) rememberSearch(input)
             }}
           />
-          {loading && results && <span className="spinner small" />}
+          {loading && results && remote && <span className="spinner small" />}
         </div>
 
-        {showRecent && (
+        {searching && (
+          <div className="filter-chips" role="group" aria-label={t.searchFilters}>
+            {filters.map((f) => (
+              <button key={f.value} type="button" className={`chip ${filter === f.value ? "on" : ""}`} aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}>
+                {f.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {idle && recent.length > 0 && (
           // Clicks here keep the focus in the field (WebKit does not focus a clicked button).
           <section className="recent-searches" aria-label={t.recentSearches} onMouseDown={(e) => e.preventDefault()}>
             <div className="section-head">
@@ -167,43 +187,56 @@ export function Search({ q = "" }: { q?: string }) {
         )}
       </div>
 
-      {link?.kind === "video" && <LinkResult videoId={link.videoId} playRef={linkPlayer} />}
-      {link?.kind === "playlist" && <div className="empty">{t.playlistLinkUnsupported}</div>}
-      {!link && !showRecent && !results && !loading && !error && <div className="empty">{t.searchHint}</div>}
-      {!link && error && (
-        <div className="empty">
-          <p>{error}</p>
-          <button className="btn" onClick={() => setAttempt((n) => n + 1)}>
-            {t.retry}
-          </button>
-        </div>
-      )}
-      {!link && loading && !results && <div className="empty">{t.loading}</div>}
-      {!link && empty && <div className="empty">{t.noResults}</div>}
+      {idle && <BrowseMoods onPick={runSearch} />}
 
-      {!link && results && !empty && (
+      {link?.kind === "video" && <LinkResult videoId={link.videoId} playRef={linkPlayer} />}
+      {link?.kind === "playlist" && <EmptyState title={t.playlistLinkUnsupported} />}
+      {!link && !idle && !searching && <div className="empty">{t.searchHint}</div>}
+
+      {searching && filter === "library" && <LibraryResults query={query} />}
+
+      {searching && remote && error && <EmptyState icon={<SearchIcon size={28} />} title={error} action={{ label: t.retry, run: () => setAttempt((n) => n + 1) }} />}
+      {searching && remote && !error && loading && !results && <RowSkeleton n={6} />}
+      {searching && remote && !error && empty && <EmptyState icon={<SearchIcon size={28} />} title={t.noResults} />}
+
+      {searching && remote && results && !empty && filter === "all" && (
         <>
-          <div className="top-result">
-            <section>
-              <div className="section-head">
-                <h2>{t.topResult}</h2>
-              </div>
-              {top && <TopCard top={top} songs={results.songs} onPicked={picked} />}
-            </section>
-            {side.length > 0 && (
+          {/* No best match: the songs take the whole width, under no "Top result" heading. */}
+          {top ? (
+            <div className="top-result">
               <section>
+                <div className="section-head">
+                  <h2>{t.topResult}</h2>
+                </div>
+                <TopCard top={top} songs={results.songs} onPicked={picked} />
+              </section>
+              {side.length > 0 && (
+                <section>
+                  <div className="section-head">
+                    <h2>{t.songs}</h2>
+                  </div>
+                  <TrackList tracks={side} context={`s-top:${results.q}`} playContext={{ type: "search", name: results.q }} onPlayTrack={songPicked} />
+                </section>
+              )}
+            </div>
+          ) : (
+            side.length > 0 && (
+              <section className="section">
                 <div className="section-head">
                   <h2>{t.songs}</h2>
                 </div>
-                <TrackList tracks={side} context={`s-top:${results.q}`} onPlayTrack={songPicked} />
+                <TrackList tracks={side} context={`s-top:${results.q}`} playContext={{ type: "search", name: results.q }} onPlayTrack={songPicked} />
               </section>
-            )}
-          </div>
+            )
+          )}
 
           {results.artists.length > 0 && (
             <section className="section">
               <div className="section-head">
                 <h2>{t.artists}</h2>
+                <button type="button" className="link-btn" onClick={() => setFilter("artists")}>
+                  {t.seeAll}
+                </button>
               </div>
               <Shelf>
                 {results.artists.map((a, i) => (
@@ -225,8 +258,11 @@ export function Search({ q = "" }: { q?: string }) {
             <section className="section">
               <div className="section-head">
                 <h2>{t.moreSongs}</h2>
+                <button type="button" className="link-btn" onClick={() => setFilter("songs")}>
+                  {t.seeAll}
+                </button>
               </div>
-              <TrackList tracks={results.songs.slice(4)} context={`s-songs:${results.q}`} onPlayTrack={(track, i) => songPicked(track, i + 4)} />
+              <TrackList tracks={results.songs.slice(4)} context={`s-songs:${results.q}`} playContext={{ type: "search", name: results.q }} onPlayTrack={(track, i) => songPicked(track, i + 4)} />
             </section>
           )}
 
@@ -234,6 +270,9 @@ export function Search({ q = "" }: { q?: string }) {
             <section className="section">
               <div className="section-head">
                 <h2>{t.playlists}</h2>
+                <button type="button" className="link-btn" onClick={() => setFilter("playlists")}>
+                  {t.seeAll}
+                </button>
               </div>
               <Shelf>
                 {results.playlists.map((p, i) => (
@@ -244,7 +283,141 @@ export function Search({ q = "" }: { q?: string }) {
           )}
         </>
       )}
+
+      {searching && remote && results && !empty && filter === "songs" &&
+        (results.songs.length ? (
+          <TrackList tracks={results.songs} context={`s-all-songs:${results.q}`} playContext={{ type: "search", name: results.q }} onPlayTrack={songPicked} />
+        ) : (
+          <EmptyState compact title={t.noResults} />
+        ))}
+
+      {searching && remote && results && !empty && filter === "artists" &&
+        (results.artists.length ? (
+          <div className="grid">
+            {results.artists.map((a, i) => (
+              <ArtistCard
+                key={a.id || a.name}
+                artist={a}
+                onOpen={() => {
+                  picked("artist", a.id, i)
+                  openArtist(a)
+                }}
+                onPlay={() => picked("artist", a.id, i)}
+              />
+            ))}
+          </div>
+        ) : (
+          <EmptyState compact title={t.noResults} />
+        ))}
+
+      {searching && remote && results && !empty && filter === "playlists" &&
+        (results.playlists.length ? (
+          <div className="grid">
+            {results.playlists.map((p, i) => (
+              <PlaylistCard key={p.id} playlist={p} onOpen={() => picked("playlist", p.id, i)} />
+            ))}
+          </div>
+        ) : (
+          <EmptyState compact title={t.noResults} />
+        ))}
     </Page>
+  )
+}
+
+/** Moods and genres to start from, each a search. Colours drawn here: no artwork of anyone's. */
+const MOODS: { id: keyof Dict["moods"]; from: string; to: string }[] = [
+  { id: "chill", from: "#2f80ed", to: "#56ccf2" },
+  { id: "focus", from: "#4b6cb7", to: "#182848" },
+  { id: "workout", from: "#f12711", to: "#f5af19" },
+  { id: "rainyDay", from: "#536976", to: "#292e49" },
+  { id: "party", from: "#ee0979", to: "#ff6a00" },
+  { id: "sleep", from: "#2c3e50", to: "#4ca1af" },
+  { id: "roadTrip", from: "#f7971e", to: "#c0392b" },
+  { id: "nineties", from: "#8e2de2", to: "#4a00e0" },
+  { id: "turkishPop", from: "#e52d27", to: "#b31217" },
+  { id: "rap", from: "#11998e", to: "#0b5345" },
+  { id: "rock", from: "#c31432", to: "#240b36" },
+  { id: "lofi", from: "#c471f5", to: "#7f53ac" },
+]
+
+function BrowseMoods({ onPick }: { onPick: (query: string) => void }) {
+  const t = useT()
+  return (
+    <section className="section">
+      <div className="section-head">
+        <h2>{t.browseAll}</h2>
+      </div>
+      <div className="mood-grid">
+        {MOODS.map((m) => (
+          <button key={m.id} type="button" className="mood-tile" style={{ backgroundImage: `linear-gradient(135deg, ${m.from}, ${m.to})` }} onClick={() => onPick(t.moods[m.id])}>
+            <span>{t.moods[m.id]}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/** Letters compared without case or accents: "beyonce" finds "Beyoncé". */
+function fold(text: string): string {
+  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase()
+}
+
+/** Every word of the search somewhere in the text. */
+function matches(words: string[], text: string): boolean {
+  const hay = fold(text)
+  return words.every((w) => hay.includes(w))
+}
+
+/**
+ * "In your library": the liked songs and the listener's own playlists that
+ * match, searched on this computer from what is saved (fetched if it is not).
+ */
+function LibraryResults({ query }: { query: string }) {
+  const t = useT()
+  const [liked, setLiked] = useState<Track[] | null>(() => peek<Track[]>(cacheKeys.liked()) ?? null)
+  const [failed, setFailed] = useState(false)
+  const playlists = useStore(myPlaylistsStore)
+  useEffect(() => {
+    let alive = true
+    api.liked().then(
+      (list) => alive && setLiked(list),
+      () => alive && setFailed(true),
+    )
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const words = fold(query).split(/\s+/).filter(Boolean)
+  const songs = (liked ?? []).filter((s) => matches(words, `${s.title} ${s.artist ?? ""}`))
+  const lists = (playlists ?? []).filter((p) => matches(words, p.name))
+
+  if (!liked && !failed) return <RowSkeleton n={4} />
+  if (!songs.length && !lists.length) return <EmptyState icon={<SearchIcon size={28} />} title={fill(t.libraryNoMatch, { query })} />
+  return (
+    <>
+      {songs.length > 0 && (
+        <section className="section">
+          <div className="section-head">
+            <h2>{t.likedSongs}</h2>
+          </div>
+          <TrackList tracks={songs} context={`s-lib:${query}`} playContext={{ type: "liked", name: t.likedSongs }} />
+        </section>
+      )}
+      {lists.length > 0 && (
+        <section className="section">
+          <div className="section-head">
+            <h2>{t.playlists}</h2>
+          </div>
+          <div className="grid">
+            {lists.map((p) => (
+              <PlaylistCard key={p.id} playlist={p} />
+            ))}
+          </div>
+        </section>
+      )}
+    </>
   )
 }
 
@@ -270,7 +443,7 @@ function TopCard({ top, songs, onPicked }: { top: TopResult; songs: Track[]; onP
           onClick={(e) => {
             e.stopPropagation()
             onPicked("artist", a.id, 0)
-            if (own.length) playTracks(own, 0)
+            if (own.length) playTracks(own, 0, { context: { type: "artist", id: a.id, name: a.name } })
             else void playArtist(a)
           }}
         >

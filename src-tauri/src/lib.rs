@@ -14,6 +14,7 @@ mod auth_page;
 mod browser;
 mod controls;
 mod crash;
+mod deeplink;
 mod devlog;
 mod discord;
 mod error;
@@ -25,6 +26,7 @@ mod links;
 mod media;
 mod presence;
 mod settings;
+mod shortcuts;
 mod sponsor;
 mod updater;
 mod watchdog;
@@ -63,10 +65,14 @@ pub fn run() {
     let repair = instance::preflight().repair;
     let app = tauri::Builder::default()
         // First: a second launch only focuses the window that is already open.
+        // A beatra:// link it was started with (Windows, Linux) reaches the
+        // deep-link plugin first, then deeplink.rs.
         .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
             log::info!("Beatra was opened again: showing this window");
             controls::show_main(app)
         }))
+        .plugin(tauri_plugin_deep_link::init())
+        .plugin(shortcuts::plugin())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -157,6 +163,7 @@ pub fn run() {
             audio::audio_capture,
             audio::audio_capture_stop,
             audio::audio_capture_take,
+            audio::audio_devices,
             settings::settings_get,
             settings::settings_set,
             updater::update_status,
@@ -178,6 +185,9 @@ pub fn run() {
             devlog::dev_logs,
             devlog::dev_logs_clear,
             repair_restart,
+            deeplink::deep_link_take,
+            shortcuts::global_shortcuts_status,
+            shortcuts::global_shortcuts_set,
             ]);
             // Each call is taken in on the main thread: noted for the watchdog.
             move |invoke: tauri::ipc::Invoke<tauri::Wry>| {
@@ -271,6 +281,8 @@ fn setup(app: &mut tauri::App, repair: bool) -> Result<(), Box<dyn std::error::E
     // Beatra works without its tray icon; a failure there is logged.
     windows::build_tray(&handle);
     controls::init(&handle);
+    deeplink::init(&handle);
+    shortcuts::init(&handle);
     presence::start(&handle);
     discord::init(&handle);
     watchdog::start(&handle);

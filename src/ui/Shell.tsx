@@ -2,11 +2,14 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useStore } from "../lib/store"
 import { useT } from "../lib/i18n"
 import { ipc } from "../lib/ipc"
-import { authStore, navStore, navigate, goBack, goForward, currentRoute, detectPlatform } from "../lib/app"
+import { authStore, navStore, navigate, goBack, goForward, currentRoute, detectPlatform, toast } from "../lib/app"
 import { myPlaylistsStore, loadMyPlaylists } from "./ui"
+import { openPlaylistMenu } from "./PlaylistMenu"
+import { api } from "../lib/api"
+import type { PlaylistSummary } from "../lib/types"
 import { Art } from "./common"
 import { planStore, showPremium } from "../lib/plan"
-import { openCreatePlaylist } from "./Dialog"
+import { openCreatePlaylist, openEditPlaylist } from "./Dialog"
 import { ChevronLeft, ChevronRight, Clock, Gear, Heart, Home, ListMusic, Search } from "./icons"
 
 const platform = detectPlatform()
@@ -21,6 +24,7 @@ export function Sidebar({ inert }: { inert?: boolean }) {
   const offerPremium = useStore(planStore, (p) => showPremium(p))
   const plan = useStore(planStore)
   const [q, setQ] = useState("")
+  const [renaming, setRenaming] = useState<string | null>(null)
 
   useEffect(() => {
     void loadMyPlaylists()
@@ -31,6 +35,12 @@ export function Sidebar({ inert }: { inert?: boolean }) {
   useEffect(() => {
     if (routeQ !== null) setQ((cur) => (cur.trim() === routeQ ? cur : routeQ))
   }, [routeQ])
+
+  // Renamed in place; in the folded sidebar (covers only) there is no room, so in the dialog.
+  const rename = (p: PlaylistSummary) => {
+    if (!matchMedia("(max-width: 920px)").matches) return setRenaming(p.id)
+    api.playlist(p.id).then(openEditPlaylist, () => toast(t.somethingWrong))
+  }
 
   const item = (active: boolean, icon: ReactNode, label: string, onClick: () => void) => (
     <button className={`nav-item ${active ? "active" : ""}`} onClick={onClick} title={label}>
@@ -78,17 +88,30 @@ export function Sidebar({ inert }: { inert?: boolean }) {
 
       <div className="nav-list scroll">
         <div className="nav-section with-action">
-          <span>{t.playlists}</span>
+          <span>{t.yourPlaylists}</span>
           <button className="nav-add" aria-label={t.newPlaylist} title={t.newPlaylist} onClick={() => openCreatePlaylist()}>
             +
           </button>
         </div>
-        {playlists?.map((p) => (
-          <button key={p.id} className={`nav-item ${route.name === "playlist" && route.id === p.id ? "active" : ""}`} onClick={() => navigate({ name: "playlist", id: p.id })}>
-            <Art className="pl-thumb" src={p.image} />
-            <span>{p.name}</span>
-          </button>
-        ))}
+        {playlists?.map((p) =>
+          renaming === p.id ? (
+            <RenameField key={p.id} playlist={p} onDone={() => setRenaming(null)} />
+          ) : (
+            <button
+              key={p.id}
+              className={`nav-item ${route.name === "playlist" && route.id === p.id ? "active" : ""}`}
+              title={p.name}
+              // Songs dragged from a list are dropped here (see drag.ts).
+              data-drop-playlist={p.id}
+              data-drop-name={p.name}
+              onClick={() => navigate({ name: "playlist", id: p.id })}
+              onContextMenu={(e) => openPlaylistMenu(e, p, { own: true, onRename: () => rename(p) })}
+            >
+              <Art className="pl-thumb" src={p.image} />
+              <span>{p.name}</span>
+            </button>
+          ),
+        )}
       </div>
 
       {user && (
@@ -103,6 +126,62 @@ export function Sidebar({ inert }: { inert?: boolean }) {
         </button>
       )}
     </nav>
+  )
+}
+
+/**
+ * A playlist's new name, typed in its place in the sidebar: Enter keeps it,
+ * Escape (or leaving the field unchanged) keeps the old one.
+ */
+function RenameField({ playlist, onDone }: { playlist: PlaylistSummary; onDone: () => void }) {
+  const t = useT()
+  const [name, setName] = useState(playlist.name)
+  const field = useRef<HTMLInputElement>(null)
+  const done = useRef(false)
+  useEffect(() => {
+    field.current?.focus()
+    field.current?.select()
+  }, [])
+  const save = () => {
+    if (done.current) return
+    done.current = true
+    onDone()
+    const next = name.trim()
+    if (!next || next === playlist.name) return
+    api.updatePlaylist(playlist.id, { name: next }).then(
+      () => {
+        toast(t.playlistSaved)
+        void loadMyPlaylists()
+      },
+      () => toast(t.somethingWrong),
+    )
+  }
+  return (
+    <form
+      className="nav-item renaming"
+      onSubmit={(e) => {
+        e.preventDefault()
+        save()
+      }}
+    >
+      <Art className="pl-thumb" src={playlist.image} />
+      <input
+        ref={field}
+        value={name}
+        maxLength={100}
+        spellCheck={false}
+        aria-label={t.rename}
+        onChange={(e) => setName(e.target.value)}
+        onBlur={save}
+        onKeyDown={(e) => {
+          if (e.key !== "Escape") return
+          e.preventDefault()
+          e.stopPropagation()
+          done.current = true
+          onDone()
+        }}
+      />
+    </form>
   )
 }
 

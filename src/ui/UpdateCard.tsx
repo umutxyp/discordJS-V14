@@ -24,6 +24,10 @@ export function UpdateCard() {
         <div className="u-text">
           <b>{fill(t.updateReadyTitle, { version: status.version ?? "" })}</b>
           <span>{t.updateReadyText}</span>
+          {/* What the restart brings, before deciding when. */}
+          <button type="button" className="link-btn u-notes" onClick={() => openLink(RELEASES_URL)}>
+            {t.whatsNewNotes}
+          </button>
         </div>
         <div className="u-actions">
           <button className="btn primary" onClick={() => void restartToUpdate()}>

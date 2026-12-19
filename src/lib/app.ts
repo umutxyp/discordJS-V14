@@ -58,18 +58,34 @@ authStore.subscribe(() => {
 
 export const settingsStore = createStore<Settings | null>(null)
 
-// The tray menu speaks the app's language too.
-langStore.subscribe(() => {
+// The tray menu speaks the app's language too. Rust keeps the last labels
+// on disk, so the tray opens in that language on the next start; they are
+// sent again once the language has loaded, in case it changed since.
+function sendTrayLabels() {
   const d = t()
   void invoke("tray_labels", {
-    labels: { toggle: d.playPause, next: d.next, previous: d.previous, show: d.showBeatra, mini: d.miniPlayer, quit: d.quitBeatra },
+    labels: {
+      idle: d.trayIdle,
+      toggle: d.playPause,
+      next: d.next,
+      previous: d.previous,
+      like: d.like,
+      unlike: d.trayUnlike,
+      shuffle: d.shuffle,
+      repeat: d.repeat,
+      repeatOne: d.repeatOne,
+      show: d.showBeatra,
+      mini: d.miniPlayer,
+      quit: d.quitBeatra,
+    },
   }).catch(() => {})
-})
+}
+langStore.subscribe(sendTrayLabels)
 
 export async function loadSettings() {
   const s = await ipc.settingsGet()
   settingsStore.set(s)
-  setLanguage(s.language)
+  void setLanguage(s.language).then(sendTrayLabels, sendTrayLabels)
   return s
 }
 
@@ -123,18 +139,85 @@ async function save(patch: Partial<Settings>, before: Settings | null) {
   }
 }
 
+export type ToastKind = "info" | "success" | "error"
+
+/** A button on a toast ("Undo"): pressing it runs `run` and closes the toast. */
+export interface ToastAction {
+  label: string
+  run: () => void
+}
+
+export interface ToastOptions {
+  action?: ToastAction
+  kind?: ToastKind
+}
+
 export interface Toast {
   id: number
   text: string
+  kind: ToastKind
+  action?: ToastAction
 }
 
 export const toastStore = createStore<Toast[]>([])
 let toastId = 0
 
-export function toast(text: string) {
+/** How long a toast stays: one with a button longer, so there is time to reach it. */
+const TOAST_MS = 3500
+const TOAST_ACTION_MS = 6000
+
+/** Each toast's timer: what is left of its time, and since when it runs (0 while held). */
+const toastTimers = new Map<number, { left: number; since: number; timer?: ReturnType<typeof setTimeout> }>()
+/** The pointer (or the keyboard focus) is on the toasts: they wait, so a button can be reached. */
+let toastsHeld = false
+
+function runToastTimer(id: number) {
+  const entry = toastTimers.get(id)
+  if (!entry) return
+  entry.since = Date.now()
+  entry.timer = setTimeout(() => dismissToast(id), entry.left)
+}
+
+/**
+ * A short message above the player bar. `action` adds a button (an Undo),
+ * `kind` an icon: success and error. Toasts with a button stay a little longer,
+ * and all of them wait while the pointer or the focus is on them.
+ */
+export function toast(text: string, opts: ToastOptions = {}) {
   const id = ++toastId
-  toastStore.set((list) => [...list.slice(-2), { id, text }])
-  setTimeout(() => toastStore.set((list) => list.filter((x) => x.id !== id)), 3200)
+  const item: Toast = { id, text, kind: opts.kind ?? "info", action: opts.action }
+  toastStore.set((list) => {
+    // Three at most: the oldest goes.
+    for (const old of list.slice(0, -2)) forgetToastTimer(old.id)
+    return [...list.slice(-2), item]
+  })
+  toastTimers.set(id, { left: opts.action ? TOAST_ACTION_MS : TOAST_MS, since: 0 })
+  if (!toastsHeld) runToastTimer(id)
+  return id
+}
+
+function forgetToastTimer(id: number) {
+  clearTimeout(toastTimers.get(id)?.timer)
+  toastTimers.delete(id)
+}
+
+export function dismissToast(id: number) {
+  forgetToastTimer(id)
+  toastStore.set((list) => (list.some((x) => x.id === id) ? list.filter((x) => x.id !== id) : list))
+}
+
+/** Pauses (true) or resumes (false) every toast's countdown. */
+export function holdToasts(hold: boolean) {
+  if (hold === toastsHeld) return
+  toastsHeld = hold
+  for (const [id, entry] of toastTimers) {
+    if (hold) {
+      clearTimeout(entry.timer)
+      entry.timer = undefined
+      if (entry.since) entry.left = Math.max(800, entry.left - (Date.now() - entry.since))
+      entry.since = 0
+    } else runToastTimer(id)
+  }
 }
 
 // ── Navigation ─────────────────────────────────────────────────────────────

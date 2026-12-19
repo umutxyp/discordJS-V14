@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main",
-  "description": "The main window: the whole app UI. It reaches the network only through the app's own commands (no direct HTTP), so the account token never enters JavaScript. It drives the native audio engine (audio_*: commands only; the sound itself never passes through the web view). Only the core permissions it uses: the app version, event listening, and moving/maximizing the window from its own title bar.",
+  "description": "The main window: the whole app UI. It reaches the network only through the app's own commands (no direct HTTP), so the account token never enters JavaScript. It drives the native audio engine (audio_*: commands only; the sound itself never passes through the web view). beatra:// links and the system-wide shortcuts are handled in Rust: the deep-link and global-shortcut plugins' own commands are granted to no window, so the page can only take the link Beatra was opened with (deep_link_take) and turn the fixed set of shortcuts on or off. Only the core permissions it uses: the app version, event listening, and moving/maximizing the window from its own title bar.",
   "windows": ["main"],
   "permissions": [
     "core:app:allow-version",
@@ -37,6 +37,7 @@
     "allow-audio-capture",
     "allow-audio-capture-stop",
     "allow-audio-capture-take",
+    "allow-audio-devices",
     "allow-settings-get",
     "allow-settings-set",
     "allow-update-status",
@@ -56,6 +57,9 @@
     "allow-dev-log",
     "allow-dev-logs",
     "allow-dev-logs-clear",
-    "allow-repair-restart"
+    "allow-repair-restart",
+    "allow-deep-link-take",
+    "allow-global-shortcuts-status",
+    "allow-global-shortcuts-set"
   ]
 }

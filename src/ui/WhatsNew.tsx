@@ -1,0 +1,131 @@
+import { useEffect, useState, type ReactNode } from "react"
+import { getVersion } from "@tauri-apps/api/app"
+import { fill, useT, type Dict } from "../lib/i18n"
+import { openLink } from "../lib/app"
+import { RELEASES_URL } from "../lib/update"
+import { versionsToShow } from "../lib/versions"
+import { Dialog } from "./Dialog"
+import { Expand, ListMusic, LinkIcon } from "./icons"
+import { Keyboard, Window } from "./states"
+import { shortcutsKeys } from "./Shortcuts"
+
+/**
+ * "What's new": once after Beatra updated itself, a sheet with the release's
+ * highlights. Not on a first install (everything is new then), and not for a
+ * version without highlights.
+ *
+ * A new release adds an entry to RELEASES below (newest first), with its texts
+ * in the locales ("news"). Someone who skipped versions sees the highlights of
+ * each one they missed, newest first, up to five.
+ */
+
+interface Highlight {
+  icon: ReactNode
+  title: string
+  text: string
+}
+
+const RELEASES: { version: string; highlights: (t: Dict) => Highlight[] }[] = [
+  {
+    version: "0.3.8",
+    highlights: (t) => [
+      { icon: <Expand size={22} />, title: t.news.nowPlayingTitle, text: t.news.nowPlayingText },
+      { icon: <ListMusic size={22} />, title: t.news.queueTitle, text: t.news.queueText },
+      { icon: <LinkIcon size={22} />, title: t.news.shareTitle, text: t.news.shareText },
+      { icon: <Keyboard size={22} />, title: t.news.shortcutsTitle, text: fill(t.news.shortcutsText, { keys: shortcutsKeys() }) },
+      { icon: <Window size={22} />, title: t.news.windowTitle, text: t.news.windowText },
+    ],
+  },
+]
+
+const SEEN_KEY = "beatra.whatsNew.seen.v1"
+const MAX_ITEMS = 5
+
+/** Set while the first-run sheet (Welcome) is shown: this run is a first install, not an update. */
+let welcomed = false
+export function markWelcomed() {
+  welcomed = true
+}
+
+function readSeen(): string | null {
+  try {
+    return localStorage.getItem(SEEN_KEY)
+  } catch {
+    return null
+  }
+}
+
+function writeSeen(version: string) {
+  try {
+    localStorage.setItem(SEEN_KEY, version)
+  } catch {
+    // Storage unavailable: at worst the sheet shows once more.
+  }
+}
+
+export function WhatsNew() {
+  const t = useT()
+  const [versions, setVersions] = useState<{ current: string; list: string[] } | null>(null)
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+    let timer = 0
+    void getVersion().then(
+      (current) => {
+        if (!alive) return
+        const seen = readSeen()
+        // First install (or a version before this one, never updated past): remember, say nothing.
+        if (welcomed || seen === current) {
+          if (seen !== current) writeSeen(current)
+          return
+        }
+        const list = versionsToShow(RELEASES.map((r) => r.version), current, seen)
+        writeSeen(current)
+        if (!list.length) return
+        // A moment after start-up, once the window has its content.
+        timer = window.setTimeout(() => {
+          if (!alive) return
+          setVersions({ current, list })
+          setOpen(true)
+        }, 1200)
+      },
+      () => {},
+    )
+    return () => {
+      alive = false
+      clearTimeout(timer)
+    }
+  }, [])
+
+  if (!versions) return null
+  const items = RELEASES.filter((r) => versions.list.includes(r.version))
+    .flatMap((r) => r.highlights(t))
+    .slice(0, MAX_ITEMS)
+
+  return (
+    <Dialog open={open} title={fill(t.whatsNewTitle, { version: versions.current })} onClose={() => setOpen(false)} className="whats-new">
+      <ul className="wn-list">
+        {items.map((h) => (
+          <li key={h.title}>
+            <span className="wn-icon" aria-hidden="true">
+              {h.icon}
+            </span>
+            <div>
+              <b>{h.title}</b>
+              <span>{h.text}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="dialog-actions">
+        <button type="button" className="btn" onClick={() => openLink(RELEASES_URL)}>
+          {t.whatsNewNotes}
+        </button>
+        <button type="button" className="btn primary" onClick={() => setOpen(false)}>
+          {t.whatsNewDone}
+        </button>
+      </div>
+    </Dialog>
+  )
+}

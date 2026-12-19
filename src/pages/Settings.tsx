@@ -1,15 +1,20 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { getVersion } from "@tauri-apps/api/app"
 import { useStore } from "../lib/store"
-import { fill, useT, LANGUAGES } from "../lib/i18n"
-import { ipc } from "../lib/ipc"
+import { fill, langStore, useT, LANGUAGES } from "../lib/i18n"
+import { ipc, type AudioStatus } from "../lib/ipc"
 import { formatBytes } from "../lib/format"
 import { copyText } from "../lib/clipboard"
-import { authStore, loadSettings, navigate, settingsStore, updateSettings, toast, openLink } from "../lib/app"
+import { authStore, detectPlatform, loadSettings, navigate, settingsStore, updateSettings, toast, openLink } from "../lib/app"
 import { planStore, showPremium } from "../lib/plan"
 import type { CacheInfo } from "../lib/types"
 import { EQ_FREQUENCIES, EQ_PRESETS } from "../player/engine"
+import { playerStore, toggleRadio } from "../player/player"
+import { confirmStore } from "../ui/Dialog"
+import { openShortcuts, shortcutsKeys } from "../ui/Shortcuts"
 import { Page } from "../ui/Shell"
+import { OutputDevicePicker } from "../ui/OutputDevicePicker"
+import { GlobalShortcutsSetting } from "../ui/GlobalShortcutsSetting"
 import { Art, Segmented, Switch, VSlider } from "../ui/common"
 import { RELEASES_URL, checkForUpdates, restartToUpdate, updateStore, type UpdateStatus } from "../lib/update"
 
@@ -32,6 +37,7 @@ export function Settings() {
   const [repairing, setRepairing] = useState(false)
   const update = useStore(updateStore)
   const discord = useDiscordStatus(!!s?.discordPresence)
+  const radio = useStore(playerStore, (p) => p.radio)
 
   useEffect(() => {
     void ipc.cacheInfo().then(setCache, () => {})
@@ -58,15 +64,43 @@ export function Settings() {
     void updateSettings({ eqBands: bands, eqPreset: "custom" }, { debounce: 300 })
   }
 
+  const sections: { id: SectionId; label: string }[] = [
+    ...(user ? [{ id: "account" as const, label: t.account }] : []),
+    { id: "playback", label: t.playback },
+    { id: "audio", label: t.audio },
+    { id: "storage", label: t.storage },
+    { id: "general", label: t.general },
+    { id: "updates", label: t.updates },
+    { id: "troubleshooting", label: t.troubleshooting },
+    { id: "about", label: t.about },
+  ]
+  const flat = s.eqBands.every((v) => v === 0)
+
+  const clearCache = () =>
+    confirmStore.set({
+      title: t.clearCacheTitle,
+      text: t.clearCacheConfirm,
+      action: t.clearCache,
+      danger: true,
+      onConfirm: async () => {
+        try {
+          setCache(await ipc.cacheClear())
+          toast(t.cacheCleared, { kind: "success" })
+        } catch {
+          toast(t.somethingWrong, { kind: "error" })
+        }
+      },
+    })
+
   return (
     <Page title={t.settings}>
-      <div className="settings">
-        <h1 className="page-title">{t.settings}</h1>
+      <div className="settings-layout">
+        <SettingsNav sections={sections} />
+        <div className="settings">
+          <h1 className="page-title">{t.settings}</h1>
 
-        {user && (
-          <section className="settings-group">
-            <h2>{t.account}</h2>
-            <div className="settings-card">
+          {user && (
+            <Section id="account" title={t.account}>
               <div className="setting">
                 <Art className="avatar" src={user.avatar} round name={user.name} />
                 <div className="s-text">
@@ -91,22 +125,42 @@ export function Settings() {
                   {t.viewMyProfile}
                 </button>
                 <button className="btn" onClick={() => navigate({ name: "privacy" })}>
-                  {t.open}
+                  {t.managePrivacy}
                 </button>
               </div>
               <div className="setting">
-                <div className="s-text" />
+                <div className="s-text">{t.signOutHint}</div>
                 <button className="btn danger" onClick={() => void ipc.signOut()}>
                   {t.signOut}
                 </button>
               </div>
-            </div>
-          </section>
-        )}
+            </Section>
+          )}
 
-        <section className="settings-group">
-          <h2>{t.audio}</h2>
-          <div className="settings-card">
+          <Section id="playback" title={t.playback}>
+            <div className="setting">
+              <div className="s-text">
+                <div>{t.autoplay}</div>
+                <div className="s-hint">{t.autoplayHint}</div>
+              </div>
+              {/* The same switch as the radio button in the player bar. */}
+              <Switch label={t.autoplay} on={radio} onChange={(v) => v !== playerStore.get().radio && toggleRadio()} />
+            </div>
+            <div className="setting">
+              <div className="s-text">{t.crossfade}</div>
+              {limits.crossfade ? (
+                <>
+                  <span style={{ color: "var(--text-2)", minWidth: 90, textAlign: "right" }}>{s.crossfadeSec ? `${s.crossfadeSec} ${t.seconds}` : t.crossfadeOff}</span>
+                  <input className="range" type="range" min={0} max={12} step={1} value={s.crossfadeSec} aria-label={t.crossfade} style={{ "--pct": `${(s.crossfadeSec / 12) * 100}%` } as React.CSSProperties} onChange={(e) => void updateSettings({ crossfadeSec: Number(e.target.value) })} />
+                </>
+              ) : (
+                lockNote ?? <span style={{ color: "var(--text-2)" }}>{t.crossfadeOff}</span>
+              )}
+            </div>
+          </Section>
+
+          <Section id="audio" title={t.audio}>
+            <OutputDevicePicker />
             <div className="setting">
               <div className="s-text">
                 <div>{t.normalize}</div>
@@ -115,61 +169,54 @@ export function Settings() {
               <Switch label={t.normalize} on={s.normalize} onChange={(v) => void updateSettings({ normalize: v })} />
             </div>
             <div className="setting">
-              <div className="s-text">{t.crossfade}</div>
-              {limits.crossfade ? (
-                <>
-                  <span style={{ color: "var(--text-2)", minWidth: 90, textAlign: "right" }}>{s.crossfadeSec ? `${s.crossfadeSec} ${t.seconds}` : t.crossfadeOff}</span>
-                  <input className="range" type="range" min={0} max={12} step={1} value={s.crossfadeSec} style={{ "--pct": `${(s.crossfadeSec / 12) * 100}%` } as React.CSSProperties} onChange={(e) => void updateSettings({ crossfadeSec: Number(e.target.value) })} />
-                </>
-              ) : (
-                lockNote ?? <span style={{ color: "var(--text-2)" }}>{t.crossfadeOff}</span>
-              )}
-            </div>
-            <div className="setting">
               <div className="s-text">{t.equalizer}</div>
               <Switch label={t.equalizer} on={s.eqEnabled} onChange={(v) => void updateSettings({ eqEnabled: v })} />
             </div>
-            <div className={s.eqEnabled ? "" : "disabled-block"}>
-              <div className="setting" style={{ borderTop: "1px solid var(--hair)" }}>
-                <div className="s-text">{t.preset}</div>
-                <select
-                  value={s.eqPreset in EQ_PRESETS ? s.eqPreset : "custom"}
-                  onChange={(e) => {
-                    const bands = EQ_PRESETS[e.target.value]
-                    if (bands) void updateSettings({ eqPreset: e.target.value, eqBands: bands.slice() })
-                  }}
-                  className="select"
-                >
-                  {presetOptions.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                  {!(s.eqPreset in EQ_PRESETS) && <option value="custom">{t.presets.custom}</option>}
-                </select>
-              </div>
-              {!limits.customEq && (
+            {/* Off, the equalizer folds away: ten sliders that do nothing are only in the way. */}
+            {s.eqEnabled && (
+              <div className="eq-block">
                 <div className="setting">
-                  <div className="s-hint">{t.customEqPremium}</div>
-                  {lockNote}
+                  <div className="s-text">{t.preset}</div>
+                  <select
+                    value={s.eqPreset in EQ_PRESETS ? s.eqPreset : "custom"}
+                    aria-label={t.preset}
+                    onChange={(e) => {
+                      const bands = EQ_PRESETS[e.target.value]
+                      if (bands) void updateSettings({ eqPreset: e.target.value, eqBands: bands.slice() })
+                    }}
+                    className="select"
+                  >
+                    {presetOptions.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                    {!(s.eqPreset in EQ_PRESETS) && <option value="custom">{t.presets.custom}</option>}
+                  </select>
+                  <button type="button" className="btn" disabled={flat && s.eqPreset === "flat"} onClick={() => void updateSettings({ eqPreset: "flat", eqBands: EQ_PRESETS.flat.slice() })}>
+                    {t.eqReset}
+                  </button>
                 </div>
-              )}
-              <div className={`eq ${limits.customEq ? "" : "disabled-block"}`} aria-disabled={!limits.customEq}>
-                {EQ_FREQUENCIES.map((f, i) => (
-                  <div className="band" key={f}>
-                    <span>{s.eqBands[i] > 0 ? "+" : ""}{s.eqBands[i]}</span>
-                    <VSlider label={`${f} Hz`} value={s.eqBands[i] ?? 0} min={-12} max={12} disabled={!limits.customEq} onChange={(v) => setBand(i, v)} />
-                    <span>{f >= 1000 ? `${f / 1000}k` : f}</span>
+                {!limits.customEq && (
+                  <div className="setting">
+                    <div className="s-hint">{t.customEqPremium}</div>
+                    {lockNote}
                   </div>
-                ))}
+                )}
+                <div className={`eq ${limits.customEq ? "" : "disabled-block"}`} aria-disabled={!limits.customEq}>
+                  {EQ_FREQUENCIES.map((f, i) => (
+                    <div className="band" key={f}>
+                      <span>{s.eqBands[i] > 0 ? "+" : ""}{s.eqBands[i]}</span>
+                      <VSlider label={`${f} Hz`} value={s.eqBands[i] ?? 0} min={-12} max={12} disabled={!limits.customEq} onChange={(v) => setBand(i, v)} />
+                      <span>{f >= 1000 ? `${f / 1000}k` : f}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          </div>
-        </section>
+            )}
+          </Section>
 
-        <section className="settings-group">
-          <h2>{t.storage}</h2>
-          <div className="settings-card">
+          <Section id="storage" title={t.storage}>
             <div className="setting">
               <div className="s-text">
                 <div>{t.cacheSize}</div>
@@ -185,28 +232,20 @@ export function Settings() {
               />
             </div>
             <div className="setting">
-              <div className="s-text" />
-              <button
-                className="btn"
-                onClick={() =>
-                  void ipc.cacheClear().then(
-                    (c) => setCache(c),
-                    () => toast(t.somethingWrong),
-                  )
-                }
-              >
+              <div className="s-text">
+                <div>{t.clearCache}</div>
+                <div className="s-hint">{t.clearCacheHint}</div>
+              </div>
+              <button className="btn" disabled={cache?.count === 0} onClick={clearCache}>
                 {t.clearCache}
               </button>
             </div>
-          </div>
-        </section>
+          </Section>
 
-        <section className="settings-group">
-          <h2>{t.general}</h2>
-          <div className="settings-card">
+          <Section id="general" title={t.general}>
             <div className="setting">
               <div className="s-text">{t.language}</div>
-              <select className="select" value={s.language} onChange={(e) => void updateSettings({ language: e.target.value })}>
+              <select className="select" value={s.language} aria-label={t.language} onChange={(e) => void updateSettings({ language: e.target.value })}>
                 <option value="auto">{t.languageAuto}</option>
                 {LANGUAGES.map((l) => (
                   <option key={l.code} value={l.code}>
@@ -248,12 +287,19 @@ export function Settings() {
                 <Switch label={t.discordPresence} on={s.discordPresence} onChange={(v) => void updateSettings({ discordPresence: v })} />
               </div>
             )}
-          </div>
-        </section>
+            <div className="setting">
+              <div className="s-text">
+                <div>{t.keyboardShortcuts}</div>
+                <div className="s-hint">{fill(t.shortcutsHint, { keys: shortcutsKeys() })}</div>
+              </div>
+              <button className="btn" onClick={openShortcuts}>
+                {t.showShortcuts}
+              </button>
+            </div>
+            <GlobalShortcutsSetting />
+          </Section>
 
-        <section className="settings-group">
-          <h2>{t.updates}</h2>
-          <div className="settings-card">
+          <Section id="updates" title={t.updates}>
             <div className="setting">
               <div className="s-text">
                 <div>{t.autoUpdate}</div>
@@ -280,12 +326,21 @@ export function Settings() {
                 </button>
               )}
             </div>
-          </div>
-        </section>
+          </Section>
 
-        <section className="settings-group">
-          <h2>{t.troubleshooting}</h2>
-          <div className="settings-card">
+          <Section id="troubleshooting" title={t.troubleshooting}>
+            <div className="setting">
+              <div className="s-text">
+                <div>{t.reportProblem}</div>
+                <div className="s-hint">{t.reportProblemHint}</div>
+              </div>
+              <button className="btn" onClick={() => void copyDiagnostics(t)}>
+                {t.copyDiagnostics}
+              </button>
+              <button className="btn" onClick={() => void reportProblem(version)}>
+                {t.reportOpen}
+              </button>
+            </div>
             <div className="setting">
               <div className="s-text">
                 <div>{t.developerMode}</div>
@@ -306,19 +361,16 @@ export function Settings() {
                   setRepairing(true)
                   ipc.repairRestart().catch(() => {
                     setRepairing(false)
-                    toast(t.somethingWrong)
+                    toast(t.somethingWrong, { kind: "error" })
                   })
                 }}
               >
                 {t.repairButton}
               </button>
             </div>
-          </div>
-        </section>
+          </Section>
 
-        <section className="settings-group">
-          <h2>{t.about}</h2>
-          <div className="settings-card">
+          <Section id="about" title={t.about}>
             <div className="setting">
               <img className="about-mark" src="/brand-wave.png" alt="" draggable={false} />
               <div className="s-text">
@@ -331,11 +383,144 @@ export function Settings() {
                 {t.viewSource}
               </button>
             </div>
-          </div>
-        </section>
+          </Section>
+        </div>
       </div>
     </Page>
   )
+}
+
+type SectionId = "account" | "playback" | "audio" | "storage" | "general" | "updates" | "troubleshooting" | "about"
+
+function Section({ id, title, children }: { id: SectionId; title: string; children: ReactNode }) {
+  return (
+    <section className="settings-group" id={`settings-${id}`} data-section={id} aria-labelledby={`settings-${id}-h`}>
+      <h2 id={`settings-${id}-h`} tabIndex={-1}>
+        {title}
+      </h2>
+      <div className="settings-card">{children}</div>
+    </section>
+  )
+}
+
+/**
+ * The sections, down the side of a wide window: a click scrolls to one, and
+ * the one being read is marked as you scroll.
+ */
+function SettingsNav({ sections }: { sections: { id: SectionId; label: string }[] }) {
+  const t = useT()
+  const [active, setActive] = useState<SectionId | null>(sections[0]?.id ?? null)
+  const ref = useRef<HTMLElement>(null)
+  /** The section clicked: it stays marked (the last ones can't scroll to the top) until the person scrolls. */
+  const picked = useRef<SectionId | null>(null)
+  const first = sections[0]?.id ?? null
+  // Rebuilt on every render of the page: followed by the ids, not the array.
+  const ids = sections.map((sec) => sec.id).join()
+  useEffect(() => {
+    const scroller = ref.current?.closest(".page")
+    if (!scroller) return
+    // The section whose heading was passed last, under the floating top bar.
+    const update = () => {
+      if (picked.current) return setActive(picked.current)
+      const top = scroller.getBoundingClientRect().top + 90
+      let current: SectionId | null = null
+      for (const el of scroller.querySelectorAll<HTMLElement>("[data-section]")) {
+        if (el.getBoundingClientRect().top <= top) current = el.dataset.section as SectionId
+      }
+      // At the very bottom the last sections can't reach the top: the last one counts.
+      if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4) {
+        const all = scroller.querySelectorAll<HTMLElement>("[data-section]")
+        current = (all[all.length - 1]?.dataset.section as SectionId) ?? current
+      }
+      setActive(current ?? first)
+    }
+    const release = () => {
+      if (!picked.current) return
+      picked.current = null
+      update()
+    }
+    update()
+    scroller.addEventListener("scroll", update, { passive: true })
+    scroller.addEventListener("wheel", release, { passive: true })
+    scroller.addEventListener("touchstart", release, { passive: true })
+    scroller.addEventListener("keydown", release)
+    return () => {
+      scroller.removeEventListener("scroll", update)
+      scroller.removeEventListener("wheel", release)
+      scroller.removeEventListener("touchstart", release)
+      scroller.removeEventListener("keydown", release)
+    }
+  }, [ids, first])
+
+  const go = (id: SectionId) => {
+    const el = document.getElementById(`settings-${id}`)
+    const scroller = el?.closest<HTMLElement>(".page")
+    if (!el || !scroller) return
+    const top = scroller.scrollTop + el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 64
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches
+    picked.current = id
+    setActive(id)
+    scroller.scrollTo({ top, behavior: smooth ? "smooth" : "auto" })
+    // The keyboard follows: Tab goes on from the section's first control.
+    document.getElementById(`settings-${id}-h`)?.focus({ preventScroll: true })
+  }
+
+  return (
+    <nav className="settings-nav" ref={ref} aria-label={t.settingsSections}>
+      {sections.map((sec) => (
+        <button key={sec.id} type="button" className={active === sec.id ? "on" : ""} aria-current={active === sec.id ? "true" : undefined} onClick={() => go(sec.id)}>
+          {sec.label}
+        </button>
+      ))}
+    </nav>
+  )
+}
+
+/** The diagnostic log to the clipboard (it is always kept, in memory; Developer mode only shows it). */
+async function copyDiagnostics(t: ReturnType<typeof useT>) {
+  try {
+    await copyText(await ipc.devLogs())
+    toast(t.devLogsCopied, { kind: "success" })
+  } catch {
+    toast(t.somethingWrong, { kind: "error" })
+  }
+}
+
+/**
+ * Opens a new GitHub issue, filled in with what helps and nothing personal:
+ * the version, the system and how the sound is played. No device names, no
+ * account, no log (the person may attach that themselves).
+ */
+async function reportProblem(version: string) {
+  const audio = await ipc.audioStatus().then(describeAudio, () => "unknown")
+  const os = /\(([^)]{1,80})\)/.exec(navigator.userAgent)?.[1] ?? "unknown"
+  const body = [
+    "### What happened?",
+    "",
+    "",
+    "### What did you expect to happen?",
+    "",
+    "",
+    "### Steps to reproduce",
+    "1. ",
+    "",
+    "---",
+    `- Beatra: ${version || "unknown"}`,
+    `- System: ${detectPlatform()} (${os})`,
+    `- Audio: ${audio}`,
+    `- Language: ${langStore.get()}`,
+    "",
+    "<!-- If you can, attach the diagnostic log: Settings → Troubleshooting → Copy diagnostic log. -->",
+  ].join("\n")
+  const url = `${REPO}/issues/new?title=${encodeURIComponent("[Bug] ")}&body=${encodeURIComponent(body)}`
+  openLink(url)
+}
+
+/** How the sound is played, without the output device's name (it can carry a person's name). */
+function describeAudio(s: AudioStatus): string {
+  if (s.disabled) return "native engine off (web audio)"
+  if (!s.available) return `native engine unavailable${s.error && /^[a-z_]{1,40}$/.test(s.error) ? ` (${s.error})` : ""} (web audio)`
+  return `native · ${s.rate} Hz · ${s.channels} ch${s.format ? ` · ${s.format}` : ""}`
 }
 
 /** Whether this build offers Discord Rich Presence, and (while it is on) whether Discord is connected. */
@@ -381,9 +566,9 @@ function DevLog() {
   const copy = async () => {
     try {
       await copyText(await ipc.devLogs())
-      toast(t.devLogsCopied)
+      toast(t.devLogsCopied, { kind: "success" })
     } catch {
-      toast(t.somethingWrong)
+      toast(t.somethingWrong, { kind: "error" })
     }
   }
 

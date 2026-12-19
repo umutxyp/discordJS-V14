@@ -5,7 +5,7 @@ import { api, ApiError } from "../lib/api"
 import { trackKey, shuffle as shuffled } from "../lib/format"
 import { authStore, settingsStore, toast, updateSettings } from "../lib/app"
 import { t } from "../lib/i18n"
-import type { Prepared, RepeatMode, Track } from "../lib/types"
+import type { LyricLine, Prepared, RepeatMode, Track } from "../lib/types"
 import { normalizeGainDb } from "./engine"
 import type { EngineEvent } from "./output"
 import { HybridEngine } from "./native"
@@ -21,9 +21,26 @@ import { devlog } from "../lib/devlog"
  * playing (OS media controls, notifications, the mini player, play history).
  */
 
+/** Where the music being played comes from, shown as "Playing from" (the queue, Now Playing). */
+export type PlayContextType = "playlist" | "liked" | "artist" | "mix" | "album" | "search" | "recent" | "radio"
+export interface PlayContext {
+  type: PlayContextType
+  /** The playlist's, artist's or mix's id (a search: none, its words are the name). */
+  id?: string
+  name: string
+}
+
+/**
+ * A song in the queue. `queued`: the listener put it there (Play next, Add to
+ * queue): it plays before the rest of the list, and shows as "Next in queue".
+ */
+export type QueueTrack = Track & { queued?: boolean }
+
 export interface PlayerState {
-  queue: Track[]
+  queue: QueueTrack[]
   index: number
+  /** What the queue was started from (null: a single song, or not known). */
+  context: PlayContext | null
   playing: boolean
   /** Waiting for the first bytes of a song. */
   loading: boolean
@@ -45,6 +62,7 @@ export interface PlayerState {
 export const playerStore = createStore<PlayerState>({
   queue: [],
   index: -1,
+  context: null,
   playing: false,
   loading: false,
   waiting: false,
@@ -61,6 +79,24 @@ export const playerStore = createStore<PlayerState>({
 
 /** Position updates are frequent; they live in their own store so lists don't re-render. */
 export const timeStore = createStore({ position: 0, duration: 0 })
+
+/**
+ * Songs played this session, the latest last (the queue's History): kept apart
+ * from the queue, which a new list replaces. Not saved: a new session starts
+ * a new history (the account's own lives in Recently Played).
+ */
+export const historyStore = createStore<Track[]>([])
+const HISTORY_MAX = 50
+
+function remember(track: Track) {
+  const list = historyStore.get()
+  // The same song again (repeat one, a reload) is one entry.
+  if (sameTrack(list[list.length - 1], track)) return
+  const plain: QueueTrack = { ...track }
+  delete plain.queued
+  delete plain.radio
+  historyStore.set([...list, plain].slice(-HISTORY_MAX))
+}
 
 /** The native engine when the system's audio output works, else the web view's (see native.ts). */
 const engine = new HybridEngine()
@@ -210,6 +246,7 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     loadingBehindAd = false
     if (token !== loadToken) return
     played.add(videoId)
+    remember(track)
     listen_ = { track, seconds: 0, lastTick: 0 }
     // From here on the deck holds this song: its reports count again.
     let at = seekOnLoad ?? startAt
@@ -415,6 +452,7 @@ function announce(track: Track) {
   const { playing } = playerStore.get()
   void ipc.notifyTrack(track.title, track.artist).catch(() => {})
   pushControls(playing)
+  loadMiniLyrics()
   broadcast(true)
 }
 
@@ -442,11 +480,56 @@ function pushControls(playing: boolean) {
     trackId: track?.trackId ?? null,
     listenLabel: t().discordListen,
     getLabel: t().discordGet,
+    // For the tray's Like and its Shuffle and Repeat checkboxes.
+    liked: track?.videoId ? !!playerStore.get().liked[track.videoId] : null,
+    shuffle: playerStore.get().shuffle,
+    repeat: playerStore.get().repeat,
   }
   const sig = JSON.stringify({ ...payload, position: Math.round(payload.position / 5) })
   if (sig === lastControls) return
   lastControls = sig
   void ipc.controlsUpdate(payload).catch(() => {})
+}
+
+// ── The mini player's lyric line ────────────────────────────────────────────
+// Once the mini player has opened (it asks for the state with "sync"), the
+// line being sung goes out with the state, from the lyrics already looked up
+// for this song (the lyrics view's cached answer). The mini player asks the
+// server for nothing: songs whose lyrics were never opened show no line.
+
+let miniOpened = false
+let miniLyrics: { key: string; lines: LyricLine[] | null } = { key: "", lines: null }
+let miniLine = -1
+
+function loadMiniLyrics() {
+  const track = currentTrack()
+  if (!miniOpened || !track) return
+  const key = trackKey(track)
+  // Looked at again while there are none: the lyrics view may have just fetched them.
+  if (miniLyrics.key === key && miniLyrics.lines) return
+  const l = api.cachedLyrics(track)
+  if (miniLyrics.key !== key) miniLine = -1
+  miniLyrics = { key, lines: l?.synced?.length ? l.synced : null }
+}
+
+/** The line sung at `position` (as the lyrics view reckons it), -1 before the first. */
+function lineAt(lines: LyricLine[] | null, position: number): number {
+  let at = -1
+  if (!lines) return at
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].time <= position + 0.25) at = i
+    else break
+  }
+  return at
+}
+
+/** The sung line changed: the mini player hears of it at once, not within the second. */
+function miniLineMoved(position: number): boolean {
+  if (!miniLyrics.lines) return false
+  const at = lineAt(miniLyrics.lines, position)
+  if (at === miniLine) return false
+  miniLine = at
+  return true
 }
 
 let lastBroadcast = 0
@@ -456,14 +539,22 @@ function broadcast(force = false) {
   lastBroadcast = now
   const s = playerStore.get()
   const track = currentTrack()
+  const position = out().position
+  // The song's key changes once its video id is looked up; lyrics may be cached since the last look.
+  if (track && miniOpened && (miniLyrics.key !== trackKey(track) || !miniLyrics.lines)) loadMiniLyrics()
+  const lines = track && miniLyrics.key === trackKey(track) ? miniLyrics.lines : null
+  const line = lines ? lines[lineAt(lines, position)] : undefined
   void ipc
     .playerBroadcast({
       track,
       playing: s.playing,
       loading: s.loading,
-      position: out().position,
+      position,
       duration: s.duration,
       liked: track?.videoId ? !!s.liked[track.videoId] : false,
+      // The song has synced lyrics: the mini player keeps a line for them.
+      hasLyrics: !!lines,
+      lyric: line ? line.text.trim() || "♪" : null,
     })
     .catch(() => {})
 }
@@ -492,7 +583,7 @@ function onOutput(type: EngineEvent) {
         if (listen_.lastTick) listen_.seconds += Math.min(2, (now - listen_.lastTick) / 1000)
         listen_.lastTick = now
       }
-      broadcast()
+      broadcast(miniLineMoved(position))
       skipOfftopic(position, duration)
       watchEnding(position, duration)
       maybeAnalyze(position, duration)
@@ -813,7 +904,13 @@ listen<{ action: string; value: number | null }>("controls:action", ({ payload }
   else if (action === "seek" && typeof value === "number") seek(value)
   else if (action === "seekBy" && typeof value === "number") seek(Math.max(0, timeStore.get().position + value))
   else if (action === "like") void like()
-  else if (action === "sync") broadcast(true)
+  else if (action === "shuffle") toggleShuffle()
+  else if (action === "repeat") cycleRepeat()
+  else if (action === "sync") {
+    miniOpened = true
+    loadMiniLyrics()
+    broadcast(true)
+  }
 })
 
 // Signing out (or another account signing in) ends the music and forgets the
@@ -843,7 +940,8 @@ function stopEverything(forget = true) {
   stopAd()
   resumeAt = null
   if (forget) forgetSession()
-  playerStore.set({ ...playerStore.get(), queue: [], index: -1, playing: false, loading: false, waiting: false, position: 0, duration: 0, downloaded: 0, liked: {} })
+  historyStore.set([])
+  playerStore.set({ ...playerStore.get(), queue: [], index: -1, context: null, playing: false, loading: false, waiting: false, position: 0, duration: 0, downloaded: 0, liked: {} })
   timeStore.set({ position: 0, duration: 0 })
   pushControls(false)
   broadcast(true)
@@ -868,6 +966,7 @@ interface SavedSession {
   shuffle: boolean
   repeat: RepeatMode
   radio: boolean
+  context?: PlayContext | null
 }
 
 /** The saved second of the restored song, used when that song is first loaded. */
@@ -876,12 +975,12 @@ let resumeAt: { track: Track; position: number } | null = null
 let restored = false
 
 const str = (v: unknown) => (typeof v === "string" ? v : null)
-function cleanTrack(v: unknown): Track | null {
+function cleanTrack(v: unknown): QueueTrack | null {
   if (!v || typeof v !== "object") return null
   const o = v as Record<string, unknown>
   const title = str(o.title)
   if (!title) return null
-  const track: Track = {
+  const track: QueueTrack = {
     videoId: str(o.videoId),
     trackId: str(o.trackId),
     songId: str(o.songId),
@@ -891,7 +990,21 @@ function cleanTrack(v: unknown): Track | null {
     artwork: str(o.artwork),
   }
   if (o.radio === true) track.radio = true
+  if (o.queued === true) track.queued = true
   return track
+}
+
+const CONTEXT_TYPES: readonly PlayContextType[] = ["playlist", "liked", "artist", "mix", "album", "search", "recent", "radio"]
+/** A saved (or passed in) context, checked: it becomes a link in the queue. */
+export function cleanContext(v: unknown): PlayContext | null {
+  if (!v || typeof v !== "object") return null
+  const o = v as Record<string, unknown>
+  const type = CONTEXT_TYPES.find((x) => x === o.type)
+  const name = str(o.name)?.trim().slice(0, 200)
+  if (!type || !name) return null
+  const id = str(o.id)
+  // Ids are the server's: letters, digits and a few marks, never a path.
+  return id && /^[\w.:-]{1,128}$/.test(id) ? { type, id, name } : { type, name }
 }
 
 function saveSession() {
@@ -912,6 +1025,7 @@ function saveSession() {
       shuffle: s.shuffle,
       repeat: s.repeat,
       radio: s.radio,
+      context: s.context,
     }
     localStorage.setItem(SESSION_KEY, JSON.stringify(saved))
   } catch {
@@ -957,6 +1071,7 @@ function restoreSession(id: string) {
     shuffle: saved.shuffle === true,
     repeat,
     radio: saved.radio !== false,
+    context: cleanContext(saved.context),
   }))
   timeStore.set({ position, duration: track.duration })
   pushControls(false)
@@ -1050,10 +1165,15 @@ async function fetchRadio(s: PlayerState, current: Track) {
 
 // ── Public controls ────────────────────────────────────────────────────────
 
-export function playTracks(tracks: Track[], startIndex = 0, opts: { radio?: boolean } = {}) {
+/**
+ * Plays `tracks` from `startIndex`. `context`: what they are (a playlist, an
+ * artist…), shown as where the music plays from and linked back to it.
+ */
+export function playTracks(tracks: Track[], startIndex = 0, opts: { radio?: boolean; context?: PlayContext | null } = {}) {
   if (!tracks.length) return
   const s = playerStore.get()
-  let queue = tracks.slice()
+  // A list played afresh: nothing in it was queued by hand.
+  let queue: QueueTrack[] = tracks.map((x) => ((x as QueueTrack).queued ? { ...x, queued: undefined } : x))
   let index = Math.max(0, Math.min(startIndex, queue.length - 1))
   unshuffled = null
   resumeAt = null
@@ -1064,37 +1184,48 @@ export function playTracks(tracks: Track[], startIndex = 0, opts: { radio?: bool
     index = 0
   }
   failures = 0
-  playerStore.set((p) => ({ ...p, queue, index: -1, radio: opts.radio ?? p.radio }))
+  const context = cleanContext(opts.context)
+  playerStore.set((p) => ({ ...p, queue, index: -1, context, radio: opts.radio ?? p.radio }))
   void loadIndex(index)
 }
 
 export function startRadio(seed: Track) {
-  playTracks([seed], 0, { radio: true })
+  playTracks([seed], 0, { radio: true, context: { type: "radio", id: seed.videoId ?? undefined, name: seed.title } })
+}
+
+/** Where the listener's own queue ends: the songs they queued right after the current one. */
+function queuedEnd(queue: QueueTrack[], index: number): number {
+  let at = index + 1
+  while (at < queue.length && queue[at].queued) at++
+  return at
+}
+
+function enqueue(tracks: Track[], first: boolean) {
+  if (!tracks.length) return
+  const items: QueueTrack[] = tracks.map((x) => ({ ...x, radio: undefined, queued: true }))
+  playerStore.set((s) => {
+    if (s.index < 0) return { ...s, queue: items.map((x) => ({ ...x, queued: undefined })), index: -1, context: null }
+    const queue = s.queue.slice()
+    // Play next: right after this song. Add to queue: after what the listener
+    // queued before, ahead of the rest of the list and the radio's picks.
+    queue.splice(first ? s.index + 1 : queuedEnd(queue, s.index), 0, ...items)
+    return { ...s, queue }
+  })
+  if (playerStore.get().index < 0) void loadIndex(0)
+  else toast(t().addedToQueue)
 }
 
 export function playNext(track: Track) {
-  playerStore.set((s) => {
-    if (s.index < 0) return { ...s, queue: [track], index: -1 }
-    const queue = s.queue.slice()
-    queue.splice(s.index + 1, 0, { ...track, radio: undefined })
-    return { ...s, queue }
-  })
-  if (playerStore.get().index < 0) void loadIndex(0)
-  else toast(t().addedToQueue)
+  enqueue([track], true)
+}
+
+/** Several songs (a selection), in their order, with one message: Play next or Add to queue. */
+export function queueMany(tracks: Track[], next: boolean) {
+  enqueue(tracks, next)
 }
 
 export function addToQueue(track: Track) {
-  playerStore.set((s) => {
-    if (s.index < 0) return { ...s, queue: [track], index: -1 }
-    const queue = s.queue.slice()
-    // Ahead of the radio's picks, after what the listener queued.
-    let at = queue.findIndex((q, i) => i > s.index && q.radio)
-    if (at < 0) at = queue.length
-    queue.splice(at, 0, { ...track, radio: undefined })
-    return { ...s, queue }
-  })
-  if (playerStore.get().index < 0) void loadIndex(0)
-  else toast(t().addedToQueue)
+  enqueue([track], false)
 }
 
 export function removeFromQueue(i: number) {
@@ -1106,13 +1237,72 @@ export function removeFromQueue(i: number) {
   })
 }
 
-export function clearUpcoming() {
-  playerStore.set((s) => ({ ...s, queue: s.queue.slice(0, s.index + 1) }))
+/**
+ * Clears what is still to come: `queued`, only the songs the listener queued;
+ * `rest`, the rest of the list and the radio's picks (their queue stays);
+ * nothing given, all of it.
+ */
+export function clearUpcoming(which?: "queued" | "rest") {
+  playerStore.set((s) => {
+    const kept = s.queue.slice(0, s.index + 1)
+    if (!which) return { ...s, queue: kept }
+    const after = s.queue.slice(s.index + 1).filter((x) => (which === "queued" ? !x.queued : !!x.queued))
+    return { ...s, queue: [...kept, ...after] }
+  })
 }
 
+/**
+ * Plays the song at `i`. Jumping ahead in the list keeps what the listener
+ * queued in between: it plays after the song jumped to.
+ */
 export function jumpTo(i: number) {
-  if (i === playerStore.get().index) return
+  const { queue, index } = playerStore.get()
+  if (i === index || i < 0 || i >= queue.length) return
+  if (i > index + 1) {
+    const skipped = queue.slice(index + 1, i)
+    const kept = skipped.filter((x) => x.queued)
+    if (kept.length && !queue[i].queued) {
+      const rest = skipped.filter((x) => !x.queued)
+      const reordered = [...queue.slice(0, index + 1), ...rest, queue[i], ...kept, ...queue.slice(i + 1)]
+      playerStore.set((s) => ({ ...s, queue: reordered }))
+      void loadIndex(index + 1 + rest.length)
+      return
+    }
+  }
   void loadIndex(i)
+}
+
+/**
+ * Moves a song that is still to come from `from` to `to` (both after the
+ * current one, the current index stays). Where it lands decides what it is:
+ * among the songs the listener queued it joins their queue, among the radio's
+ * picks it is one of them, anywhere else it is part of the list.
+ */
+export function moveInQueue(from: number, to: number) {
+  playerStore.set((s) => {
+    const { index } = s
+    if (from === to || from <= index || to <= index || from >= s.queue.length || to >= s.queue.length) return s
+    const queue = s.queue.slice()
+    const [moved] = queue.splice(from, 1)
+    const before = to - 1 > index ? queue[to - 1] : null
+    const after = queue[to] ?? null
+    const queued = before ? !!before.queued : !!(moved.queued || after?.queued)
+    const radio = !queued && !!before?.radio && (!after || !!after.radio)
+    queue.splice(to, 0, { ...moved, queued: queued || undefined, radio: radio || undefined })
+    return { ...s, queue }
+  })
+}
+
+/** Plays `track` now (a song from the History), keeping the queue as it is. */
+export function playNow(track: Track) {
+  const { index } = playerStore.get()
+  if (index < 0) return playTracks([track], 0)
+  playerStore.set((s) => {
+    const queue = s.queue.slice()
+    queue.splice(s.index + 1, 0, { ...track, radio: undefined, queued: undefined })
+    return { ...s, queue }
+  })
+  void loadIndex(index + 1)
 }
 
 export async function play() {
@@ -1240,28 +1430,48 @@ export function toggleMute() {
   set({ muted: !muted })
 }
 
+/**
+ * Shuffle mixes the rest of the list; the songs the listener queued stay next,
+ * and the radio's picks stay last. Turned off, the list carries on in its own
+ * order from the song playing, still after their queue, without the songs
+ * taken out of it meanwhile.
+ */
 export function toggleShuffle() {
   playerStore.set((s) => {
     const shuffle = !s.shuffle
     if (s.index < 0) return { ...s, shuffle }
-    const current = s.queue[s.index]
+    const head = s.queue.slice(0, s.index + 1)
+    const upcoming = s.queue.slice(s.index + 1)
+    const mine = upcoming.filter((x) => x.queued)
+    const picks = upcoming.filter((x) => !x.queued && x.radio)
+    const list = upcoming.filter((x) => !x.queued && !x.radio)
     if (shuffle) {
-      unshuffled = s.queue.slice()
-      const rest = shuffled(s.queue.slice(s.index + 1))
-      return { ...s, shuffle, queue: [...s.queue.slice(0, s.index + 1), ...rest] }
+      unshuffled = s.queue.filter((x) => !x.queued && !x.radio)
+      return { ...s, shuffle, queue: [...head, ...mine, ...shuffled(list), ...picks] }
     }
-    if (unshuffled) {
-      const at = unshuffled.findIndex((x) => sameTrack(x, current))
-      const queue = unshuffled
-      unshuffled = null
-      if (at >= 0) return { ...s, shuffle, queue, index: at }
-    }
-    return { ...s, shuffle }
+    const original = unshuffled
+    unshuffled = null
+    const at = original ? original.findIndex((x) => sameTrack(x, s.queue[s.index])) : -1
+    if (!original || at < 0) return { ...s, shuffle }
+    // The songs still in the queue (not queued by hand), counted: a song in the list twice stays twice.
+    const left = new Map<string, number>()
+    for (const x of [...head.slice(0, -1), ...list]) left.set(trackKey(x), (left.get(trackKey(x)) ?? 0) + 1)
+    const rest = original.slice(at + 1).filter((x) => {
+      const n = left.get(trackKey(x)) ?? 0
+      if (n > 0) left.set(trackKey(x), n - 1)
+      return n > 0
+    })
+    // Songs that were not in the list when shuffle came on (none, normally) follow it.
+    const known = new Set(original.map(trackKey))
+    const others = list.filter((x) => !known.has(trackKey(x)))
+    return { ...s, shuffle, queue: [...head, ...mine, ...rest, ...others, ...picks] }
   })
+  pushControls(playerStore.get().playing)
 }
 
 export function cycleRepeat() {
   playerStore.set((s) => ({ ...s, repeat: s.repeat === "off" ? "all" : s.repeat === "all" ? "one" : "off" }))
+  pushControls(playerStore.get().playing)
 }
 
 export function toggleRadio() {
@@ -1277,12 +1487,14 @@ export async function like(track: Track | null = currentTrack()) {
   const was = !!playerStore.get().liked[id]
   playerStore.set((s) => ({ ...s, liked: { ...s.liked, [id]: !was } }))
   broadcast(true)
+  pushControls(playerStore.get().playing)
   try {
     await api.feedback(id, was ? "dislike" : "like", Math.round(out().position))
     if (!was) toast(t().likedToast)
   } catch {
     playerStore.set((s) => ({ ...s, liked: { ...s.liked, [id]: was } }))
     broadcast(true)
+    pushControls(playerStore.get().playing)
   }
 }
 
@@ -1290,6 +1502,7 @@ export async function notForMe(track: Track) {
   const id = await ensureVideoId(track)
   if (!id) return
   playerStore.set((s) => ({ ...s, liked: { ...s.liked, [id]: false } }))
+  pushControls(playerStore.get().playing)
   await api.feedback(id, "dislike", track === currentTrack() ? Math.round(out().position) : 0).catch(() => {})
   toast(t().dislikedToast)
   if (track === currentTrack()) void next()

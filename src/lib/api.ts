@@ -1,9 +1,11 @@
 import { ipc } from "./ipc"
 import { adRequired } from "../player/ads"
-import { imageUrl, normalizeTrack, normalizeTracks } from "./format"
+import { imageUrl, normalizeTrack, normalizeTracks, trackKey } from "./format"
+import { LIKED_MAX_PAGES, LIKED_PAGE, nextLikedPage, type PageCursor } from "./collection-core"
+import { createStore } from "./store"
 import type { UserProfile, ArtistDetail, ArtistSummary, HomeData, Lyrics, Mix, MixKind, PlaylistDetail, PlaylistSummary, SearchResults, Track, User } from "./types"
 import { langStore } from "./i18n"
-import { ageOf, cached, invalidate, markStale, peek, DAY, HOUR, MINUTE } from "./cache"
+import { ageOf, cached, invalidate, markStale, onStale, peek, DAY, HOUR, MINUTE } from "./cache"
 
 /** A non-2xx answer from Beatra, with what the server said. */
 export class ApiError extends Error {
@@ -162,6 +164,64 @@ async function loadPlaylist(id: string): Promise<PlaylistDetail> {
     ownerId: p.ownerId || null,
     isPublic: !!p.isPublic,
     tracks,
+  }
+}
+
+/**
+ * The liked songs found so far while `api.liked()` fetches them page by page;
+ * null when no fetch is under way. The Liked page shows it until the whole
+ * list is in.
+ */
+export const likedProgressStore = createStore<Track[] | null>(null)
+
+/** Bumped whenever the liked songs change (a like, an unlike): a fetch under way starts over. */
+let likedChanges = 0
+onStale((prefix) => {
+  if ("liked".startsWith(prefix)) likedChanges++
+})
+
+/**
+ * All liked songs: `limit` 100 and `skip` from the server (which answers with
+ * `items`, `total` and `hasMore`), one page after another. Starts over (at
+ * most twice) when the list changes on the way: a song liked or unliked here,
+ * or the total moving because of another device.
+ */
+async function loadAllLiked(): Promise<Track[]> {
+  try {
+    for (let attempt = 0; ; attempt++) {
+      const changes = likedChanges
+      const seen = new Set<string>()
+      const all: Track[] = []
+      let next: PageCursor | null = { offset: 0 }
+      let total: number | null = null
+      let moved = false
+      for (let pages = 0; next && pages < LIKED_MAX_PAGES; pages++) {
+        const data = await call("GET", "/api/library/liked", { query: { limit: String(LIKED_PAGE), skip: String(next.offset) } })
+        const items: unknown[] = Array.isArray(data?.items) ? data.items : []
+        const pageTotal = Number(data?.total)
+        if (Number.isFinite(pageTotal)) {
+          if (total != null && pageTotal !== total) moved = true
+          total = pageTotal
+        }
+        if (moved || likedChanges !== changes) break
+        let added = 0
+        for (const t of normalizeTracks(items)) {
+          const k = trackKey(t)
+          if (seen.has(k)) continue
+          seen.add(k)
+          all.push(t)
+          added++
+        }
+        // A server that does not page answers the same songs again: that is all there is.
+        if (!added) break
+        next = nextLikedPage(data, items.length, LIKED_PAGE, next.offset)
+        if (next) likedProgressStore.set(all.slice())
+      }
+      const changed = moved || likedChanges !== changes
+      if (!changed || attempt >= 2) return all
+    }
+  } finally {
+    likedProgressStore.set(null)
   }
 }
 
@@ -384,11 +444,12 @@ export const api = {
       throw e
     }),
 
-  liked: (): Promise<Track[]> =>
-    cached("liked", { fresh: MINUTE, keep: 7 * DAY, persist: true }, async () => {
-      const data = await call("GET", "/api/library/liked", { query: { limit: "100" } })
-      return normalizeTracks(data?.items)
-    }),
+  /**
+   * Every liked song, newest first, saved on the device. The server gives
+   * them a page at a time; the pages are asked for one after another, and
+   * `likedProgress` shows what has come so far (the first page at once).
+   */
+  liked: (): Promise<Track[]> => cached("liked", { fresh: MINUTE, keep: 7 * DAY, persist: true }, loadAllLiked),
 
   myPlaylists: (): Promise<PlaylistSummary[]> =>
     cached("playlists", { fresh: MINUTE, keep: 7 * DAY, persist: true }, async () => {
@@ -465,6 +526,21 @@ export const api = {
     if (peek(key) === null && ageOf(key) > DAY) invalidate(key)
     return cached(key, { fresh: 30 * DAY, keep: 30 * DAY, persist: true }, () => loadLyrics(t))
   },
+
+  /** One catalogue song by its id (a beatra://song link); null when there is none. */
+  song: async (trackId: string): Promise<Track | null> => {
+    if (!/^[a-f0-9]{20,24}$/i.test(trackId)) return null
+    try {
+      const d = await call("GET", `/api/desktop/v1/song/${trackId.toLowerCase()}`)
+      return normalizeTrack(d?.track)
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 404) return null
+      throw e
+    }
+  },
+
+  /** A song's lyrics only if they were looked up before (no request: the mini player's line). */
+  cachedLyrics: (t: Track): Lyrics | null | undefined => peek<Lyrics | null>(lyricsKey(t), 30 * DAY),
 
   /** One play, reported when it ends (single-shot client). */
   trackPlayed: (t: Track, listenSec: number, skipped: boolean, position: number, sessionId: string) =>

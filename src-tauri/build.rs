@@ -46,6 +46,8 @@ fn main() {
             "audio_capture",
             "audio_capture_stop",
             "audio_capture_take",
+            // Settings → Audio → Output (audio/mod.rs)
+            "audio_devices",
             "extract_reply",
             "attest_call",
             "yt_fetch",
@@ -78,6 +80,11 @@ fn main() {
             "dev_logs_clear",
             // Settings → Repair (instance.rs)
             "repair_restart",
+            // a beatra:// link Beatra was opened with (deeplink.rs)
+            "deep_link_take",
+            // Settings → General → Global shortcuts (shortcuts.rs)
+            "global_shortcuts_status",
+            "global_shortcuts_set",
         ]),
     ))
     .expect("failed to run tauri-build");

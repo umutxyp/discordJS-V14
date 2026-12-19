@@ -99,6 +99,14 @@ pub struct NowPlaying {
     listen_label: Option<String>,
     #[serde(default)]
     get_label: Option<String>,
+    /// For the tray menu: whether the song is liked, and the player's modes.
+    #[serde(default)]
+    liked: Option<bool>,
+    #[serde(default)]
+    shuffle: Option<bool>,
+    /// "off", "all" or "one".
+    #[serde(default)]
+    repeat: Option<String>,
 }
 
 #[tauri::command(async)]
@@ -107,9 +115,13 @@ pub fn controls_update(app: AppHandle, now: NowPlaying) {
         || now.key.len() > 200
         || now.artwork.as_ref().is_some_and(|a| a.len() > 2048)
         || [&now.track_id, &now.listen_label, &now.get_label].iter().any(|v| v.as_ref().is_some_and(|s| s.len() > 200))
+        || now.artist.as_ref().is_some_and(|a| a.len() > 500)
+        || now.repeat.as_ref().is_some_and(|r| r.len() > 8)
     {
         return;
     }
+    // The tray menu's first line, its Like item and its Shuffle and Repeat ticks.
+    crate::windows::tray_now_playing(&app, &now.title, now.artist.as_deref(), now.stopped, now.liked, now.shuffle, now.repeat.as_deref());
     // try_from: a huge (but finite) number from a page must not bring the app down.
     let duration = (now.duration > 0.0).then(|| media_time(now.duration)).flatten();
     // Discord's status follows the same report (it runs on a thread of its own).

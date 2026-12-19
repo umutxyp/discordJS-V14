@@ -1,11 +1,13 @@
-//! The way out to the speakers: the system's default output device through
-//! cpal, fed from a lock-free ring. The real-time callback only copies
-//! samples, ramps the volume and the pause/resume fade, and counts the times
-//! it ran dry: no locks, no allocation, no logging.
+//! The way out to the speakers: the output device through cpal, fed from a
+//! lock-free ring. The real-time callback only copies samples, ramps the
+//! volume and the pause/resume fade, and counts the times it ran dry: no
+//! locks, no allocation, no logging.
 //!
-//! A device thread owns the stream: it opens the default device, rebuilds the
-//! stream when it reports an error (unplugged) or when the default device
-//! changes (looked at every 2 s), and pauses the stream when nothing has
+//! A device thread owns the stream: it opens the device the listener chose in
+//! Settings → Audio, or the system's default when they chose none (or theirs
+//! is not plugged in), rebuilds the stream when it reports an error
+//! (unplugged), when the default device changes (looked at every 2 s) and
+//! when the chosen one comes back, and pauses the stream when nothing has
 //! played for a while, so an idle Beatra does not keep the computer awake.
 
 use std::panic::AssertUnwindSafe;
@@ -15,7 +17,7 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
-use cpal::{FromSample, SampleFormat, SizedSample, StreamConfig};
+use cpal::{DeviceId, FromSample, SampleFormat, SizedSample, StreamConfig};
 use serde::Serialize;
 
 /// Room in the ring (it is filled to RING_FILL_SEC, more for large device buffers).
@@ -30,6 +32,12 @@ pub const HUSH_FADE_SEC: f64 = 0.100;
 const VOLUME_TAU_SEC: f64 = 0.02;
 /// The default device is looked at this often.
 const DEVICE_POLL: Duration = Duration::from_secs(2);
+/// A chosen device that is not plugged in is looked for this often, and one
+/// in use is checked for this often (unplugged, it usually reports an error
+/// first). Less often than the default: finding it lists the devices.
+const CHOSEN_POLL: Duration = Duration::from_secs(6);
+/// The fade-out before the stream moves to another device the listener chose.
+const SWITCH_FADE: Duration = Duration::from_millis(25);
 
 /// What the callback and the mixer share: atomics only.
 pub struct OutShared {
@@ -188,6 +196,8 @@ pub enum DeviceMsg {
     StreamError(String, bool),
     /// Sound is wanted (play) or not (paused for a while).
     SetActive(bool),
+    /// The device chosen in Settings → Audio (cpal's id); none = the system's default.
+    Prefer(Option<String>),
     Shutdown,
 }
 
@@ -217,6 +227,10 @@ struct Open {
     id: Option<cpal::DeviceId>,
     name: String,
     running: bool,
+    /// The device chosen in Settings (else the default, followed as it changes).
+    chosen: bool,
+    /// For a quiet move to another device: the callback fades out first.
+    shared: Arc<OutShared>,
 }
 
 fn build<T>(
@@ -264,9 +278,25 @@ fn device_name(device: &cpal::Device) -> String {
     device.description().map(|d| d.name().to_string()).unwrap_or_else(|_| "unknown device".into())
 }
 
-fn open_default(errors: &SyncSender<DeviceMsg>, sink: &dyn LinkSink, status: &StatusCell) -> Result<Open, String> {
+/// The chosen output device, when it is plugged in.
+fn find_chosen(host: &cpal::Host, id: &str) -> Option<cpal::Device> {
+    let id = id.parse::<DeviceId>().ok()?;
+    host.device_by_id(&id).filter(|d| d.supports_output())
+}
+
+/// The device to play on: the chosen one when it is there, else the default
+/// (`true` with a device that is the chosen one).
+fn pick(preferred: Option<&str>) -> Result<(cpal::Device, bool), String> {
     let host = cpal::default_host();
+    if let Some(device) = preferred.and_then(|id| find_chosen(&host, id)) {
+        return Ok((device, true));
+    }
     let device = host.default_output_device().ok_or_else(|| "no output device".to_string())?;
+    Ok((device, false))
+}
+
+fn open_device(preferred: Option<&str>, errors: &SyncSender<DeviceMsg>, sink: &dyn LinkSink, status: &StatusCell) -> Result<Open, String> {
+    let (device, chosen) = pick(preferred)?;
     let name = device_name(&device);
     let id = device.id().ok();
     let supported = device.default_output_config().map_err(|e| format!("{name}: {e}"))?;
@@ -303,13 +333,14 @@ fn open_default(errors: &SyncSender<DeviceMsg>, sink: &dyn LinkSink, status: &St
     }
     .map_err(|e| format!("{name}: {e}"))?;
     let buffer = stream.buffer_size().map(|b| format!(", buffer {b} frames")).unwrap_or_default();
-    log::info!("audio: output device \"{name}\" opened: {rate} Hz, {channels} channels, {format}{buffer}");
+    let which = if chosen { "chosen" } else { "default" };
+    log::info!("audio: {which} output device \"{name}\" opened: {rate} Hz, {channels} channels, {format}{buffer}");
     if let Ok(mut s) = status.0.lock() {
         *s = DeviceStatus { tried: true, available: true, device: Some(name.clone()), rate, channels, format: Some(format.to_string()), error: None };
     }
     status.1.notify_all();
-    sink.link(OutputLink { producer, shared, rate, device: name.clone() });
-    Ok(Open { stream, id, name, running: false })
+    sink.link(OutputLink { producer, shared: shared.clone(), rate, device: name.clone() });
+    Ok(Open { stream, id, name, running: false, chosen, shared })
 }
 
 fn default_id() -> Option<(Option<cpal::DeviceId>, String)> {
@@ -317,19 +348,73 @@ fn default_id() -> Option<(Option<cpal::DeviceId>, String)> {
     Some((device.id().ok(), device_name(&device)))
 }
 
-/// Runs until Shutdown. `tx` is the sender of `rx` (handed to the stream's error callback).
-pub fn device_thread(rx: Receiver<DeviceMsg>, tx: SyncSender<DeviceMsg>, sink: Box<dyn LinkSink>, status: StatusCell) {
+/// Lets the music fade out (the callback's pause fade) before the stream is
+/// dropped for another device, so the move is not a click. The mixer starts
+/// the new stream where the listener was (see Mixer::set_output).
+fn close_quietly(open: Open) {
+    if open.running && open.shared.playing.swap(false, Ordering::AcqRel) {
+        std::thread::sleep(SWITCH_FADE);
+    }
+    let _ = open.stream.pause();
+}
+
+/// What the device thread should do about the device in use, looked at now and then.
+#[derive(Debug, PartialEq, Eq)]
+enum Check {
+    Keep,
+    /// Open again now (the default changed, or the chosen device is back).
+    Reopen,
+    /// The device is gone and there is no other: try again in a moment.
+    Gone,
+}
+
+/// `chosen_open`: the device in use is the chosen one. `chosen_back`: a
+/// chosen device that is not in use is plugged in (looked for only when one
+/// was chosen). `default`: the default device's id now (None: no device).
+fn check(chosen_open: bool, chosen_back: Option<bool>, open_id: Option<&DeviceId>, default: Option<Option<DeviceId>>) -> Check {
+    if chosen_open {
+        // The chosen device is used whatever the default is; when it goes,
+        // its stream fails (or the presence check below notices).
+        return match chosen_back {
+            Some(false) => Check::Reopen,
+            _ => Check::Keep,
+        };
+    }
+    if chosen_back == Some(true) {
+        return Check::Reopen;
+    }
+    match default {
+        Some(id) if id.is_some() && id.as_ref() != open_id => Check::Reopen,
+        None => Check::Gone,
+        _ => Check::Keep,
+    }
+}
+
+/// Runs until Shutdown. `tx` is the sender of `rx` (handed to the stream's
+/// error callback); `preferred` is the device chosen in Settings, if any.
+pub fn device_thread(rx: Receiver<DeviceMsg>, tx: SyncSender<DeviceMsg>, sink: Box<dyn LinkSink>, status: StatusCell, mut preferred: Option<String>) {
     let mut open: Option<Open> = None;
     let mut active = false;
     let mut retry_at = Some(Instant::now());
     let mut failures = 0u32;
     let mut next_poll = Instant::now() + DEVICE_POLL;
+    let mut next_chosen_poll = Instant::now() + CHOSEN_POLL;
+    // Said once per absence, not every few seconds.
+    let mut told_missing = false;
     loop {
         if open.is_none() && retry_at.is_some_and(|t| Instant::now() >= t) {
-            match open_default(&tx, sink.as_ref(), &status) {
+            match open_device(preferred.as_deref(), &tx, sink.as_ref(), &status) {
                 Ok(mut o) => {
                     failures = 0;
                     retry_at = None;
+                    match (&preferred, o.chosen) {
+                        (Some(id), false) if !told_missing => {
+                            log::warn!("audio: the chosen output device ({id}) is not there; playing on the default until it is back");
+                            told_missing = true;
+                        }
+                        (_, true) => told_missing = false,
+                        _ => {}
+                    }
                     if active {
                         o.running = o.stream.play().is_ok();
                     }
@@ -375,7 +460,7 @@ pub fn device_thread(rx: Receiver<DeviceMsg>, tx: SyncSender<DeviceMsg>, sink: B
                     log::info!("audio: output reported: {e}");
                     continue;
                 }
-                log::warn!("audio: output stream error ({e}): opening the default device again");
+                log::warn!("audio: output stream error ({e}): opening the output again");
                 open = None;
                 retry_at = Some(Instant::now() + Duration::from_millis(200));
             }
@@ -398,22 +483,57 @@ pub fn device_thread(rx: Receiver<DeviceMsg>, tx: SyncSender<DeviceMsg>, sink: B
                     }
                 }
             }
+            Ok(DeviceMsg::Prefer(id)) => {
+                if id == preferred {
+                    continue;
+                }
+                log::info!("audio: output device set to {}", id.as_deref().unwrap_or("the system default"));
+                preferred = id;
+                told_missing = false;
+                // Whatever plays moves now, from where it is (the mixer seeks
+                // the new stream to the spot the listener heard last).
+                if let Some(o) = open.take() {
+                    close_quietly(o);
+                }
+                failures = 0;
+                retry_at = Some(Instant::now());
+            }
             Err(RecvTimeoutError::Timeout) => {
-                if Instant::now() >= next_poll {
-                    next_poll = Instant::now() + DEVICE_POLL;
+                let now = Instant::now();
+                if now >= next_poll {
+                    next_poll = now + DEVICE_POLL;
                     if let Some(o) = open.as_ref() {
-                        match default_id() {
-                            Some((id, name)) if id.is_some() && id != o.id => {
-                                log::info!("audio: default output changed from \"{}\" to \"{name}\"", o.name);
-                                open = None;
+                        // The chosen device is looked for less often (see CHOSEN_POLL).
+                        let chosen_back = match &preferred {
+                            Some(id) if now >= next_chosen_poll => {
+                                next_chosen_poll = now + CHOSEN_POLL;
+                                Some(find_chosen(&cpal::default_host(), id).is_some())
+                            }
+                            _ => None,
+                        };
+                        let default = if o.chosen { Some(None) } else { default_id().map(|(id, _)| id) };
+                        match check(o.chosen, chosen_back, o.id.as_ref(), default) {
+                            Check::Keep => {}
+                            Check::Reopen => {
+                                match (o.chosen, chosen_back) {
+                                    (true, _) => log::warn!("audio: the chosen output device \"{}\" is gone: playing on the default", o.name),
+                                    (false, Some(true)) => log::info!("audio: the chosen output device is back: moving to it from \"{}\"", o.name),
+                                    _ => log::info!(
+                                        "audio: default output changed from \"{}\" to \"{}\"",
+                                        o.name,
+                                        default_id().map(|(_, n)| n).unwrap_or_default()
+                                    ),
+                                }
+                                if let Some(o) = open.take() {
+                                    close_quietly(o);
+                                }
                                 retry_at = Some(Instant::now());
                             }
-                            None => {
+                            Check::Gone => {
                                 log::warn!("audio: the output device \"{}\" is gone and there is no other", o.name);
                                 open = None;
                                 retry_at = Some(Instant::now() + Duration::from_millis(500));
                             }
-                            _ => {}
                         }
                     }
                 }
@@ -485,6 +605,24 @@ mod tests {
         let mut six = vec![9f32; 6];
         fill(&mut st, &sh, &mut six, 6);
         assert_eq!(&six[..], &[0.2, 0.4, 0.0, 0.0, 0.0, 0.0]);
+    }
+
+    #[test]
+    fn follows_the_chosen_device_or_the_default() {
+        let id = |s: &str| s.parse::<DeviceId>().ok();
+        let (a, b) = (id("coreaudio:A"), id("coreaudio:B"));
+        // Nothing chosen: the default is followed as it changes; gone with no other: try again.
+        assert_eq!(check(false, None, a.as_ref(), Some(a.clone())), Check::Keep);
+        assert_eq!(check(false, None, a.as_ref(), Some(b.clone())), Check::Reopen);
+        assert_eq!(check(false, None, a.as_ref(), Some(None)), Check::Keep);
+        assert_eq!(check(false, None, a.as_ref(), None), Check::Gone);
+        // The chosen device plays whatever the default does, until it is gone.
+        assert_eq!(check(true, None, a.as_ref(), Some(b.clone())), Check::Keep);
+        assert_eq!(check(true, Some(true), a.as_ref(), Some(b.clone())), Check::Keep);
+        assert_eq!(check(true, Some(false), a.as_ref(), Some(a.clone())), Check::Reopen);
+        // Chosen but missing: the default plays, and the chosen one is moved to when it is back.
+        assert_eq!(check(false, Some(false), a.as_ref(), Some(a.clone())), Check::Keep);
+        assert_eq!(check(false, Some(true), a.as_ref(), Some(a.clone())), Check::Reopen);
     }
 
     #[test]

@@ -7,6 +7,7 @@ import { WindowControls } from "../ui/Shell"
 import { Download, ListMusic, Quote } from "../ui/icons"
 import { AnnouncementBar } from "../ui/AnnouncementBar"
 import { SignInLink } from "../ui/SignInLink"
+import { markWelcomed } from "../ui/WhatsNew"
 
 /** First run / signed out — laid out like Apple's "What's New" sheet. */
 export function Welcome() {
@@ -15,6 +16,8 @@ export function Welcome() {
   const [error, setError] = useState<string | null>(null)
   const [stalled, setStalled] = useState(false)
   const attempt = useRef(0)
+  // Signing in for the first time: "What's new" has nothing to tell yet.
+  useEffect(markWelcomed, [])
 
   const signIn = async () => {
     const mine = ++attempt.current
@@ -67,6 +70,7 @@ export function Welcome() {
       <div className="sheet">
         <img className="logo" src="/brand-wave.png" alt="Beatra" draggable={false} />
         <h1>{t.welcomeTitle}</h1>
+        <p className="welcome-lead">{t.welcomeExisting}</p>
         <div className="features">
           <div className="feature">
             <Download size={28} />

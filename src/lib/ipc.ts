@@ -101,6 +101,10 @@ export const ipc = {
     trackId: string | null
     listenLabel: string
     getLabel: string
+    /** For the tray: the song's heart, Shuffle and Repeat. */
+    liked?: boolean | null
+    shuffle?: boolean
+    repeat?: "off" | "all" | "one"
   }) => invoke<void>("controls_update", { now }),
   notifyTrack: (title: string, artist: string | null) => invoke<void>("notify_track", { title, artist }),
   openExternal: (url: string) => invoke<void>("open_external", { url }),
@@ -119,6 +123,57 @@ export const ipc = {
   linkInfo: (videoId: string) => invoke<{ title: string; artist: string | null }>("link_info", { videoId }),
   /** Closes Beatra and starts it again, repaired (see instance.rs). */
   repairRestart: () => invoke<void>("repair_restart"),
+
+  /** Settings → Audio → Output: the devices the music can come out of (audio/mod.rs). */
+  audioDevices: () => invoke<AudioDevices>("audio_devices"),
+  /** A device's id from audioDevices, or null for the system's default. Music moves at once. */
+  setOutputDevice: (id: string | null) => invoke<Settings & PlatformSettings>("settings_set", { patch: { outputDevice: id } }),
+  /** Settings → General → Global shortcuts (shortcuts.rs). */
+  globalShortcuts: () => invoke<ShortcutsStatus>("global_shortcuts_status"),
+  /** On or off (saved as a setting); on again retries keys another app had. */
+  setGlobalShortcuts: (on: boolean) => invoke<ShortcutsStatus>("global_shortcuts_set", { on }),
+  /** The beatra:// link Beatra was opened with, once (deeplink.rs; src/lib/deeplink.ts). */
+  deepLinkTake: () => invoke<DeepLink | null>("deep_link_take"),
+}
+
+/** Settings kept in Rust that src/lib/types.ts Settings may not list yet. */
+export interface PlatformSettings {
+  /** cpal's device id, or null for the system's default (followed as it changes). */
+  outputDevice: string | null
+  /** System-wide keys for the player (off by default). */
+  globalShortcuts: boolean
+}
+
+export interface AudioDevice {
+  id: string
+  name: string
+  /** The system's default output now. */
+  default: boolean
+}
+
+export interface AudioDevices {
+  devices: AudioDevice[]
+  /** The chosen device (null: the system's default). */
+  selected: string | null
+  /** The device the music comes out of now, when the engine has one open. */
+  current: string | null
+  /** The chosen device is not plugged in: the default plays until it is back. */
+  missing: boolean
+}
+
+export interface ShortcutsStatus {
+  /** False on a Wayland desktop, which gives apps no system-wide keys. */
+  supported: boolean
+  enabled: boolean
+  keys: { action: "toggle" | "next" | "previous" | "like" | "show"; keys: string; registered: boolean }[]
+}
+
+/** A checked beatra:// link (only these three kinds ever arrive). */
+export interface DeepLink {
+  kind: "song" | "playlist" | "artist"
+  id: string
+  /** Counts the links: each is acted on once. */
+  seq: number
 }
 
 /** URL the <audio> element plays a cached/downloading song from (media:// scheme). */

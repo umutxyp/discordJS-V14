@@ -7,12 +7,14 @@ import { useAsync } from "../ui/common"
 import { TrackList } from "../ui/TrackList"
 import { MixCover, mixSubtitle, mixTitle } from "../ui/Cards"
 import { Play, Shuffle } from "../ui/icons"
+import { EmptyState, RowSkeleton } from "../ui/states"
 
 /** One of the listener's daily mixes. */
 export function MixPage({ id }: { id: string }) {
   const t = useT()
   const { data, loading, error, retry } = useAsync(() => api.mix(id), [id], undefined, "mix")
   const title = data ? mixTitle(data, t) : ""
+  const ctx = data ? { type: "mix" as const, id, name: title } : undefined
   return (
     <Page title={title} flush>
       <header className="collection-head">
@@ -23,10 +25,10 @@ export function MixPage({ id }: { id: string }) {
           {data && <div className="owner">{mixSubtitle(data, t)}</div>}
           {data && <div className="meta">{plural(t.songCount, data.tracks.length)}</div>}
           <div className="actions">
-            <button className="btn primary wide" disabled={!data?.tracks.length} onClick={() => data && playTracks(data.tracks, 0)}>
+            <button className="btn primary wide" disabled={!data?.tracks.length} onClick={() => data && playTracks(data.tracks, 0, { context: ctx })}>
               <Play size={12} /> {t.playAll}
             </button>
-            <button className="btn wide" disabled={!data?.tracks.length} onClick={() => data && playTracks(shuffle(data.tracks), 0)}>
+            <button className="btn wide" disabled={!data?.tracks.length} onClick={() => data && playTracks(shuffle(data.tracks), 0, { context: ctx })}>
               <Shuffle size={13} /> {t.shuffle}
             </button>
           </div>
@@ -34,16 +36,11 @@ export function MixPage({ id }: { id: string }) {
       </header>
       <div className="collection-body">
         {error && !data ? (
-          <div className="empty">
-            <p>{t.mixGone}</p>
-            <button className="btn" onClick={retry}>
-              {t.retry}
-            </button>
-          </div>
+          <EmptyState title={t.mixGone} action={{ label: t.retry, run: retry, primary: true }} />
         ) : loading && !data ? (
-          <div className="empty">{t.loading}</div>
+          <RowSkeleton n={8} />
         ) : data ? (
-          <TrackList tracks={data.tracks} context={`mix:${id}`} />
+          <TrackList tracks={data.tracks} context={`mix:${id}`} playContext={ctx} />
         ) : null}
       </div>
     </Page>
