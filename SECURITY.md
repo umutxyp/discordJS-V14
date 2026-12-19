@@ -66,7 +66,7 @@ beatra.app, or degrade the service for others.
   `A-Za-z0-9_-`), with the resolver's https-only client (redirects only between
   YouTube hosts), 8-second and 64 KB caps; only a title and a channel name
   come back.
-- Discord Rich Presence (`discord.rs`, off by default): Discord's local IPC
+- Discord Rich Presence (`discord.rs`, on by default, Settings → Show on Discord turns it off): Discord's local IPC
   only (Unix socket / named pipe), on a thread of its own, under the Beatra
   bot's public application id; a cover is passed only as an https URL on the
   image host allow-list, otherwise Beatra's logo on beatra.app.

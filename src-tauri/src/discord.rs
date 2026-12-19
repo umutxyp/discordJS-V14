@@ -1,5 +1,5 @@
 //! Discord Rich Presence: "Listening to <song> · <artist>" on the listener's
-//! Discord profile, while Beatra plays (Settings → Show on Discord, off by
+//! Discord profile, while Beatra plays (Settings → Show on Discord, on by
 //! default).
 //!
 //! It talks only to the Discord app on this computer, through its local IPC

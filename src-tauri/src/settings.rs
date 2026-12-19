@@ -35,15 +35,16 @@ pub struct Settings {
     pub auto_update: bool,
     /// Shows the diagnostic log in Settings (the log itself is always kept, in memory).
     pub developer_mode: bool,
-    /// Shows the song on the listener's Discord profile (discord.rs); off by default.
+    /// Shows the song on the listener's Discord profile (discord.rs); on by default.
     pub discord_presence: bool,
     /// Which one-time changes of defaults this file has had (0 = written by 0.1.0-0.1.2).
     #[serde(default)]
     pub settings_version: u32,
 }
 
-/// The current settings_version: 1 made 5 s of crossfade the default.
-const SETTINGS_VERSION: u32 = 1;
+/// The current settings_version: 1 made 5 s of crossfade the default, 2
+/// turned Show on Discord on.
+const SETTINGS_VERSION: u32 = 2;
 
 impl Default for Settings {
     fn default() -> Self {
@@ -64,7 +65,7 @@ impl Default for Settings {
             mini_on_top: true,
             auto_update: true,
             developer_mode: false,
-            discord_presence: false,
+            discord_presence: true,
             settings_version: SETTINGS_VERSION,
         }
     }
@@ -80,7 +81,13 @@ impl Settings {
             if self.crossfade_sec == 0 {
                 self.crossfade_sec = 5;
             }
-            self.settings_version = SETTINGS_VERSION;
+            self.settings_version = 1;
+        }
+        // Show on Discord came out off (0.3.0) and is on by default since: every
+        // file gets it on once; turned off afterwards, it stays off.
+        if self.settings_version < 2 {
+            self.discord_presence = true;
+            self.settings_version = 2;
         }
         // The 30 languages of the Beatra website and bot (src/lib/i18n.ts).
         let languages = [
@@ -196,7 +203,7 @@ mod crossfade_default {
         // A file of 0.1.0-0.1.2: crossfade 0, no version.
         let old: Settings = serde_json::from_str(r#"{"crossfadeSec":0,"volume":0.5}"#).unwrap();
         let old = old.sanitized();
-        assert_eq!((old.crossfade_sec, old.settings_version), (5, 1));
+        assert_eq!((old.crossfade_sec, old.settings_version), (5, 2));
         // Turned off again afterwards: stays off.
         let off: Settings = serde_json::from_str(r#"{"crossfadeSec":0,"settingsVersion":1}"#).unwrap();
         assert_eq!(off.sanitized().crossfade_sec, 0);
@@ -206,12 +213,17 @@ mod crossfade_default {
     }
 
     #[test]
-    fn discord_presence_is_off_unless_chosen() {
-        assert!(!Settings::default().discord_presence);
-        // A file from before the option: off.
+    fn discord_presence_is_on_unless_turned_off() {
+        assert!(Settings::default().discord_presence);
+        // A file from before the option: on.
         let old: Settings = serde_json::from_str(r#"{"volume":0.5,"settingsVersion":1}"#).unwrap();
-        assert!(!old.sanitized().discord_presence);
-        let on: Settings = serde_json::from_str(r#"{"discordPresence":true,"settingsVersion":1}"#).unwrap();
-        assert!(on.sanitized().discord_presence);
+        assert!(old.sanitized().discord_presence);
+        // Off as 0.3.0 left it: on, once.
+        let v030: Settings = serde_json::from_str(r#"{"discordPresence":false,"settingsVersion":1}"#).unwrap();
+        let v030 = v030.sanitized();
+        assert_eq!((v030.discord_presence, v030.settings_version), (true, 2));
+        // Turned off since: stays off.
+        let off: Settings = serde_json::from_str(r#"{"discordPresence":false,"settingsVersion":2}"#).unwrap();
+        assert!(!off.sanitized().discord_presence);
     }
 }

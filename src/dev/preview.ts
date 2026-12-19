@@ -111,7 +111,7 @@ const settings = {
   miniOnTop: true,
   autoUpdate: true,
   developerMode: false,
-  discordPresence: false,
+  discordPresence: true,
 }
 
 const user = { id: "1", name: "Alex Morgan", avatar: null, plan: { tier: "free", isPremium: false }, links: { premium: "", account: "" } }
