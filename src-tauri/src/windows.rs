@@ -211,7 +211,31 @@ pub fn toggle_mini(app: &AppHandle) -> AppResult<()> {
     Ok(())
 }
 
-pub fn build_tray(app: &AppHandle) -> tauri::Result<()> {
+/// The tray icon was made (see `build_tray`).
+static TRAY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Closing the main window may only hide it while there is a way back to it:
+/// the tray icon, or on macOS the Dock icon.
+pub fn can_hide() -> bool {
+    cfg!(target_os = "macos") || TRAY.load(std::sync::atomic::Ordering::Acquire)
+}
+
+/// The tray icon and its menu. Beatra works without them, so a failure is
+/// logged and the app carries on: on Linux the tray needs an AppIndicator
+/// library (libayatana-appindicator3), and where none is installed making
+/// the icon panics; that ended the start-up before the window showed.
+pub fn build_tray(app: &AppHandle) {
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| tray(app))) {
+        Ok(Ok(())) => TRAY.store(true, std::sync::atomic::Ordering::Release),
+        Ok(Err(e)) => log::warn!("tray icon unavailable: {e}"),
+        Err(_) => {
+            log::warn!("tray icon unavailable (see the panic above); Beatra carries on without it");
+            crate::crash::survived();
+        }
+    }
+}
+
+fn tray(app: &AppHandle) -> tauri::Result<()> {
     let toggle = MenuItem::with_id(app, "toggle", "Play / Pause", true, None::<&str>)?;
     let next = MenuItem::with_id(app, "next", "Next", true, None::<&str>)?;
     let previous = MenuItem::with_id(app, "previous", "Previous", true, None::<&str>)?;
@@ -256,7 +280,16 @@ pub fn build_tray(app: &AppHandle) -> tauri::Result<()> {
             }
             "show" => show_main(app),
             "mini" => {
-                let _ = toggle_mini(app);
+                // Not here on the main thread: the first time, this makes the
+                // mini player's web view, and Tauri warns that making one from
+                // an event handler can deadlock on Windows (WebView2). The
+                // command `mini_toggle` runs off the main thread too.
+                let app = app.clone();
+                tauri::async_runtime::spawn(async move {
+                    if let Err(e) = toggle_mini(&app) {
+                        log::warn!("mini player from the tray: {e}");
+                    }
+                });
             }
             "quit" => app.exit(0),
             _ => {}
@@ -284,7 +317,7 @@ pub fn window_action(app: AppHandle, window: tauri::Window, state: State<'_, App
             }
         }
         ("main", "close") => {
-            if state.settings.get().close_to_tray {
+            if state.settings.get().close_to_tray && can_hide() {
                 window.hide()?
             } else {
                 app.exit(0)

@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
+import { Component, useCallback, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from "react"
 import { ChevronLeft, ChevronRight, Note } from "./icons"
 import { useT } from "../lib/i18n"
+import { devlog } from "../lib/devlog"
 import { cachedImage, imageUrl } from "../lib/format"
 import { onStale, peek, subscribe } from "../lib/cache"
 
@@ -360,4 +361,50 @@ export function Shelf({ children }: { children: ReactNode }) {
       )}
     </div>
   )
+}
+
+/** "Something went wrong." and Try again, where a part of the interface failed. */
+export function SomethingWrong({ onRetry }: { onRetry: () => void }) {
+  const t = useT()
+  return (
+    <div className="empty">
+      <p>{t.somethingWrong}</p>
+      <button className="btn" onClick={onRetry}>
+        {t.retry}
+      </button>
+    </div>
+  )
+}
+
+/**
+ * Keeps a part of the interface that fails while drawing from taking the
+ * whole window with it: React removes everything when a render throws, and
+ * the window stayed blank until Beatra was restarted. The error goes to the
+ * diagnostic log; the part shows "Something went wrong." with Try again.
+ */
+export class ErrorBoundary extends Component<
+  /** `reset`: when it changes (another page was opened), a failed part tries again. */
+  { where: string; children: ReactNode; reset?: unknown; fallback?: (retry: () => void) => ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  componentDidUpdate(prev: { reset?: unknown }) {
+    if (this.state.failed && prev.reset !== this.props.reset) this.setState({ failed: false })
+  }
+
+  componentDidCatch(error: unknown, info: ErrorInfo) {
+    devlog.error(`interface (${this.props.where}) failed:`, error, info.componentStack ?? "")
+  }
+
+  private retry = () => this.setState({ failed: false })
+
+  render() {
+    if (!this.state.failed) return this.props.children
+    return this.props.fallback ? this.props.fallback(this.retry) : <SomethingWrong onRetry={this.retry} />
+  }
 }

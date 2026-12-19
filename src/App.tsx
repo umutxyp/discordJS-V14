@@ -23,8 +23,27 @@ import { UserPage } from "./pages/User"
 import { MixPage } from "./pages/MixPage"
 import { ConfirmDialog, PlaylistDialog } from "./ui/Dialog"
 import { refreshPlan } from "./lib/plan"
+import { ErrorBoundary, SomethingWrong } from "./ui/common"
 
 export function App() {
+  // The last line of defence: without it a failure anywhere blanked the
+  // window. The window keeps its controls and can still be dragged.
+  return (
+    <ErrorBoundary
+      where="window"
+      fallback={(retry) => (
+        <div data-tauri-drag-region style={{ height: "100vh", display: "grid", placeItems: "center" }}>
+          <WindowControls fixed />
+          <SomethingWrong onRetry={retry} />
+        </div>
+      )}
+    >
+      <Root />
+    </ErrorBoundary>
+  )
+}
+
+function Root() {
   const auth = useStore(authStore)
   useEffect(startAnnouncements, [])
   if (!auth.ready) return null
@@ -103,7 +122,10 @@ function Main() {
       <main className="main">
         <AnnouncementBar />
         {offline && <div className="offline-banner">{t.offline}</div>}
-        {page}
+        {/* A page that fails leaves the rest of the window (and the music) alone; another page starts afresh. */}
+        <ErrorBoundary reset={route} where={`page ${route.name}`}>
+          {page}
+        </ErrorBoundary>
       </main>
       <SidePanel />
       <PlaylistDialog />

@@ -15,7 +15,9 @@ type Stored = Record<string, AudioFeatures & { at: number }>
 
 function load(): Stored {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}")
+    const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}")
+    // Anything but an object ("null", a list) would break every later read.
+    return stored && typeof stored === "object" && !Array.isArray(stored) ? (stored as Stored) : {}
   } catch {
     return {}
   }

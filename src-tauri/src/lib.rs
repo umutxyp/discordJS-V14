@@ -89,112 +89,13 @@ pub fn run() {
             });
         })
         .setup(move |app| {
-            let handle = app.handle().clone();
-            devlog::log_environment();
-            if instance::begin(repair) {
-                instance::repair(&handle);
-            }
-            let settings = settings::SettingsStore::load(&handle);
-            let limit = settings.get().cache_limit_mb * 1024 * 1024;
-
-            let http = reqwest::Client::builder()
-                .user_agent(format!("BeatraDesktop/{} ({})", env!("CARGO_PKG_VERSION"), std::env::consts::OS))
-                .https_only(true)
-                .connect_timeout(Duration::from_secs(10))
-                // A stalled server must not hold sign-in or the token lock forever.
-                .timeout(Duration::from_secs(30))
-                // Tokens travel in request bodies, which a 307/308 would resend:
-                // follow a redirect only while it stays on beatra.app.
-                .redirect(reqwest::redirect::Policy::custom(|attempt| {
-                    if attempt.previous().len() >= 3 {
-                        attempt.error("too many redirects")
-                    } else if attempt.url().scheme() == "https" && attempt.url().host_str() == Some("beatra.app") {
-                        attempt.follow()
-                    } else {
-                        attempt.stop()
-                    }
-                }))
-                .build()?;
-            // Audio is already compressed; asking for gzip would only blur byte counts and ranges.
-            let media_http = reqwest::Client::builder()
-                .no_gzip()
-                .user_agent(MEDIA_USER_AGENT)
-                .https_only(true)
-                .connect_timeout(Duration::from_secs(10))
-                .build()?;
-
-            let media = Arc::new(media::MediaManager::new(&handle, media_http, limit));
-            {
-                // Songs left unplayed past their keeping time also go while the app stays open.
-                let media = media.clone();
-                tauri::async_runtime::spawn(async move {
-                    loop {
-                        tokio::time::sleep(Duration::from_secs(6 * 60 * 60)).await;
-                        media.evict();
-                    }
-                });
-            }
-            app.manage(AppState {
-                http,
-                yt_http: ytfetch::client()?,
-                auth: auth::AuthState::default(),
-                settings,
-                media,
-                images: Arc::new(images::ImageCache::new(&handle)),
-                extractor: extractor::ExtractorBridge::default(),
-                attester: attest::Attester::default(),
-                updater: updater::UpdaterState::default(),
-            });
-
-            app.manage(audio::AudioEngine::new(&handle));
-            app.manage(sponsor::Sponsor::default());
-
-            windows::create_main(&handle)?;
-            windows::build_tray(&handle)?;
-            controls::init(&handle);
-            presence::start(&handle);
-            discord::init(&handle);
-            watchdog::start(&handle);
-            updater::start(&handle);
-
-            // The resolver mints its token while the app opens, not on the first play.
-            {
-                let handle = handle.clone();
-                tauri::async_runtime::spawn(async move {
-                    tokio::time::sleep(Duration::from_secs(2)).await;
-                    handle.state::<AppState>().extractor.warm(&handle);
-                });
-            }
-
-            // Development aid: BEATRA_SELFTEST=<videoId>[:aac],... resolves and
-            // downloads those songs at start-up, one after another, and prints
-            // each step. Not in release builds.
-            #[cfg(debug_assertions)]
-            if let Ok(list) = std::env::var("BEATRA_SELFTEST") {
-                let handle = handle.clone();
-                tauri::async_runtime::spawn(async move {
-                    tokio::time::sleep(Duration::from_secs(3)).await;
-                    let state = handle.state::<AppState>();
-                    let media = state.media.clone();
-                    for item in list.split(',').map(str::trim).filter(|s| !s.is_empty()) {
-                        if let Some(id) = item.strip_prefix("fallback:") {
-                            fallback::selftest(&handle, id).await;
-                            continue;
-                        }
-                        // ui:<id> plays the song through the app's player, muted.
-                        if let Some(id) = item.strip_prefix("ui:") {
-                            tokio::time::sleep(Duration::from_secs(3)).await;
-                            let _ = tauri::Emitter::emit_to(&handle, "main", "selftest:play", id);
-                            continue;
-                        }
-                        let (video_id, prefer) = item.split_once(':').unwrap_or((item, "opus"));
-                        let started = std::time::Instant::now();
-                        match media.prepare(&handle, &state, video_id, prefer).await {
-                            Ok(p) => eprintln!("[selftest] {video_id} prepared in {:?}: {p:?}", started.elapsed()),
-                            Err(e) => eprintln!("[selftest] {video_id} prepare failed after {:?}: {e:?}", started.elapsed()),
-                        }
-                    }
-                });
+            // What stops the start goes to crash.rs, which tells the person (a
+            // message box on Windows) and leaves a report. Handed back to Tauri
+            // it became a panic of Tauri's own ("Failed to setup app") inside
+            // the event loop, and Beatra closed without a word: a missing or
+            // broken WebView2, say, showed nothing at all.
+            if let Err(e) = setup(app, repair) {
+                crash::startup_failed(&e);
             }
             Ok(())
         })
@@ -203,7 +104,7 @@ pub fn run() {
                 match window.label() {
                     "main" => {
                         let app = window.app_handle();
-                        if app.state::<AppState>().settings.get().close_to_tray {
+                        if app.state::<AppState>().settings.get().close_to_tray && windows::can_hide() {
                             api.prevent_close();
                             let _ = window.hide();
                         } else {
@@ -301,6 +202,119 @@ pub fn run() {
                 controls::show_main(app);
             }
         });
+}
+
+/// Everything the app sets up once the event loop runs (see `run`).
+fn setup(app: &mut tauri::App, repair: bool) -> Result<(), Box<dyn std::error::Error>> {
+    let handle = app.handle().clone();
+    devlog::log_environment();
+    if instance::begin(repair) {
+        instance::repair(&handle);
+    }
+    let settings = settings::SettingsStore::load(&handle);
+    let limit = settings.get().cache_limit_mb * 1024 * 1024;
+
+    let http = reqwest::Client::builder()
+        .user_agent(format!("BeatraDesktop/{} ({})", env!("CARGO_PKG_VERSION"), std::env::consts::OS))
+        .https_only(true)
+        .connect_timeout(Duration::from_secs(10))
+        // A stalled server must not hold sign-in or the token lock forever.
+        .timeout(Duration::from_secs(30))
+        // Tokens travel in request bodies, which a 307/308 would resend:
+        // follow a redirect only while it stays on beatra.app.
+        .redirect(reqwest::redirect::Policy::custom(|attempt| {
+            if attempt.previous().len() >= 3 {
+                attempt.error("too many redirects")
+            } else if attempt.url().scheme() == "https" && attempt.url().host_str() == Some("beatra.app") {
+                attempt.follow()
+            } else {
+                attempt.stop()
+            }
+        }))
+        .build()?;
+    // Audio is already compressed; asking for gzip would only blur byte counts and ranges.
+    let media_http = reqwest::Client::builder()
+        .no_gzip()
+        .user_agent(MEDIA_USER_AGENT)
+        .https_only(true)
+        .connect_timeout(Duration::from_secs(10))
+        .build()?;
+
+    let media = Arc::new(media::MediaManager::new(&handle, media_http, limit));
+    {
+        // Songs left unplayed past their keeping time also go while the app stays open.
+        let media = media.clone();
+        tauri::async_runtime::spawn(async move {
+            loop {
+                tokio::time::sleep(Duration::from_secs(6 * 60 * 60)).await;
+                media.evict();
+            }
+        });
+    }
+    app.manage(AppState {
+        http,
+        yt_http: ytfetch::client()?,
+        auth: auth::AuthState::default(),
+        settings,
+        media,
+        images: Arc::new(images::ImageCache::new(&handle)),
+        extractor: extractor::ExtractorBridge::default(),
+        attester: attest::Attester::default(),
+        updater: updater::UpdaterState::default(),
+    });
+
+    app.manage(audio::AudioEngine::new(&handle));
+    app.manage(sponsor::Sponsor::default());
+
+    windows::create_main(&handle)?;
+    // Beatra works without its tray icon; a failure there is logged.
+    windows::build_tray(&handle);
+    controls::init(&handle);
+    presence::start(&handle);
+    discord::init(&handle);
+    watchdog::start(&handle);
+    updater::start(&handle);
+
+    // The resolver mints its token while the app opens, not on the first play.
+    {
+        let handle = handle.clone();
+        tauri::async_runtime::spawn(async move {
+            tokio::time::sleep(Duration::from_secs(2)).await;
+            handle.state::<AppState>().extractor.warm(&handle);
+        });
+    }
+
+    // Development aid: BEATRA_SELFTEST=<videoId>[:aac],... resolves and
+    // downloads those songs at start-up, one after another, and prints
+    // each step. Not in release builds.
+    #[cfg(debug_assertions)]
+    if let Ok(list) = std::env::var("BEATRA_SELFTEST") {
+        let handle = handle.clone();
+        tauri::async_runtime::spawn(async move {
+            tokio::time::sleep(Duration::from_secs(3)).await;
+            let state = handle.state::<AppState>();
+            let media = state.media.clone();
+            for item in list.split(',').map(str::trim).filter(|s| !s.is_empty()) {
+                if let Some(id) = item.strip_prefix("fallback:") {
+                    fallback::selftest(&handle, id).await;
+                    continue;
+                }
+                // ui:<id> plays the song through the app's player, muted.
+                if let Some(id) = item.strip_prefix("ui:") {
+                    tokio::time::sleep(Duration::from_secs(3)).await;
+                    let _ = tauri::Emitter::emit_to(&handle, "main", "selftest:play", id);
+                    continue;
+                }
+                let (video_id, prefer) = item.split_once(':').unwrap_or((item, "opus"));
+                let started = std::time::Instant::now();
+                match media.prepare(&handle, &state, video_id, prefer).await {
+                    Ok(p) => eprintln!("[selftest] {video_id} prepared in {:?}: {p:?}", started.elapsed()),
+                    Err(e) => eprintln!("[selftest] {video_id} prepare failed after {:?}: {e:?}", started.elapsed()),
+                }
+            }
+        });
+    }
+    Ok(())
 }
 
 /// Settings → Repair: start again, repaired (see instance.rs).

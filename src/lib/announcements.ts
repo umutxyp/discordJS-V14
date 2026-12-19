@@ -30,7 +30,11 @@ function readDismissed(): string[] {
 export function dismissAnnouncement(id: string) {
   const next = [...dismissedStore.get().filter((x) => x !== id), id].slice(-200)
   dismissedStore.set(next)
-  localStorage.setItem(DISMISSED_KEY, JSON.stringify(next))
+  try {
+    localStorage.setItem(DISMISSED_KEY, JSON.stringify(next))
+  } catch {
+    // Storage full or unavailable: dismissed until the app closes.
+  }
 }
 
 async function refresh() {

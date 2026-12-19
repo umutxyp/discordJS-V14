@@ -59,7 +59,8 @@ pub fn install_panic_hook() {
     }));
 }
 
-/// Tauri could not build the app: say why, everywhere it can be seen.
+/// Tauri could not build the app, or its setup failed (lib.rs): say why,
+/// everywhere it can be seen.
 pub fn startup_failed(error: &dyn std::fmt::Display) -> ! {
     let headline = format!("could not start: {error}");
     log::error!("{headline}");

@@ -256,7 +256,9 @@ pub fn start(app: &AppHandle) {
 pub fn install_on_exit(app: &AppHandle) {
     #[cfg(target_os = "windows")]
     {
-        let state = app.state::<AppState>();
+        // try_state: an exit before setup managed the state must not panic
+        // here, inside the event loop.
+        let Some(state) = app.try_state::<AppState>() else { return };
         // A check may hold the lock for a moment: wait for it briefly rather
         // than lose a downloaded update.
         let mut pending = None;

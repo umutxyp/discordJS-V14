@@ -38,6 +38,13 @@ pub fn init(app: &AppHandle) {
         .map(|h| h.0 as *mut std::ffi::c_void);
     #[cfg(not(target_os = "windows"))]
     let hwnd = None;
+    // Without the window's handle souvlaki panics (it expects one on Windows),
+    // and this runs in setup, on the main thread.
+    #[cfg(target_os = "windows")]
+    if hwnd.is_none() {
+        log::warn!("media controls unavailable: no handle for the main window");
+        return;
+    }
 
     let config = PlatformConfig { dbus_name: "beatra_desktop", display_name: "Beatra", hwnd };
     let mut controls = match MediaControls::new(config) {
@@ -104,7 +111,7 @@ pub fn controls_update(app: AppHandle, now: NowPlaying) {
         return;
     }
     // try_from: a huge (but finite) number from a page must not bring the app down.
-    let duration = (now.duration > 0.0).then(|| Duration::try_from_secs_f64(now.duration).ok()).flatten();
+    let duration = (now.duration > 0.0).then(|| media_time(now.duration)).flatten();
     // Discord's status follows the same report (it runs on a thread of its own).
     crate::discord::now_playing((!now.stopped && !now.title.is_empty() && now.duration.is_finite() && now.position.is_finite()).then(|| crate::discord::Song {
         key: now.key.clone(),
@@ -147,7 +154,7 @@ pub fn controls_update(app: AppHandle, now: NowPlaying) {
                 spawn_cover(handle, now.key.clone(), now.title.clone(), now.artist.clone(), duration, artwork);
             }
         }
-        let progress = Duration::try_from_secs_f64(now.position).ok().map(MediaPosition);
+        let progress = media_time(now.position).map(MediaPosition);
         let playback = if now.stopped {
             MediaPlayback::Stopped
         } else if now.playing {
@@ -157,6 +164,20 @@ pub fn controls_update(app: AppHandle, now: NowPlaying) {
         };
         let _ = controls.set_playback(playback);
     });
+}
+
+/// The longest length or position handed to the OS widgets.
+const MAX_MEDIA_SECS: f64 = 7.0 * 24.0 * 3600.0;
+
+/// A length or position from the page as the OS widgets take it: none when it
+/// is not a number, below zero or beyond a week. Linux's MPRIS code turns it
+/// into microseconds in an i64 with `unwrap`, on its own D-Bus thread when
+/// the desktop asks for the position, where a panic is not caught.
+fn media_time(secs: f64) -> Option<Duration> {
+    if secs > MAX_MEDIA_SECS {
+        return None;
+    }
+    Duration::try_from_secs_f64(secs).ok()
 }
 
 /// How many times a change waits for the controls to be free (see `with_controls`).
@@ -243,4 +264,19 @@ fn spawn_cover(app: AppHandle, key: String, title: String, artist: Option<String
 #[cfg(not(target_os = "windows"))]
 fn cover_url(path: &std::path::Path) -> Option<String> {
     url::Url::from_file_path(path).ok().map(|u| u.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn media_times_from_the_page_are_bounded() {
+        assert_eq!(media_time(0.0), Some(Duration::ZERO));
+        assert_eq!(media_time(212.5), Some(Duration::from_secs_f64(212.5)));
+        assert_eq!(media_time(MAX_MEDIA_SECS), Some(Duration::from_secs_f64(MAX_MEDIA_SECS)));
+        for bad in [-1.0, f64::NAN, f64::INFINITY, MAX_MEDIA_SECS + 1.0, 1e300] {
+            assert_eq!(media_time(bad), None, "{bad}");
+        }
+    }
 }
