@@ -2436,9 +2436,17 @@ html[data-platform="windows"] .welcome {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
-  height: 5px;
+  /* One pixel past the edge (the cover clips it): at 125% or 150% display
+     scaling a band ending exactly on the edge can land half a pixel short and
+     leave a sliver of cover under it. */
+  bottom: -1px;
+  height: 6px;
   z-index: 2;
+}
+/* A mix cover ends in its coloured band: no hairline ring under it, which read
+   as a gap between the band and the edge. */
+.card .art.mosaic {
+  box-shadow: none;
 }
 .mosaic.kind-daily::before { background: #1f72fe; }
 .mosaic.kind-discover::before { background: #20c8f8; }
