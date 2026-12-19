@@ -31,6 +31,14 @@ fn write_report(headline: &str) -> Option<PathBuf> {
     Some(path)
 }
 
+/// A panic that was caught and survived (see `controls::on_main`): its report
+/// is not a crash for the next start to tell about.
+pub fn survived() {
+    if let Some(path) = report_path() {
+        let _ = std::fs::remove_file(path);
+    }
+}
+
 /// Installed first thing at start-up.
 pub fn install_panic_hook() {
     std::panic::set_hook(Box::new(|info| {

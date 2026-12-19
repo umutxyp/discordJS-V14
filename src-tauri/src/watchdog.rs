@@ -112,7 +112,9 @@ fn report_previous(app: &AppHandle) {
         let Ok(bytes) = std::fs::read(&path) else { continue };
         let _ = std::fs::remove_file(&path);
         log::warn!("the last session {what}; its report follows");
-        for line in String::from_utf8_lossy(&bytes).lines().take(240) {
+        // Not the lines it carried over from the session before it: a crash at
+        // every start would otherwise nest each report in the next.
+        for line in String::from_utf8_lossy(&bytes).lines().filter(|l| !l.contains("previous session |")).take(240) {
             log::warn!("previous session | {line}");
         }
     }

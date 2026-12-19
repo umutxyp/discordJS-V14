@@ -3,6 +3,8 @@
 //! platforms require it), so every touch goes through run_on_main_thread.
 
 use std::cell::RefCell;
+use std::panic::AssertUnwindSafe;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use serde::Deserialize;
@@ -116,43 +118,86 @@ pub fn controls_update(app: AppHandle, now: NowPlaying) {
         listen_label: now.listen_label.clone(),
         get_label: now.get_label.clone(),
     }));
+    // Only the newest report is worth showing: one that waited (see
+    // `with_controls`) and was overtaken is dropped.
+    let seq = SEQ.fetch_add(1, Ordering::Relaxed) + 1;
+    let handle = app.clone();
+    with_controls(app, "updating the system's media controls", RETRIES, move |controls| {
+        if SEQ.load(Ordering::Relaxed) != seq {
+            return;
+        }
+        let changed = LAST_KEY.with(|k| match k.try_borrow_mut() {
+            Ok(mut k) if *k != now.key => {
+                *k = now.key.clone();
+                true
+            }
+            Ok(_) => false,
+            Err(_) => true,
+        });
+        if changed {
+            // Title and artist at once; the cover follows when it is on disk.
+            let _ = controls.set_metadata(MediaMetadata {
+                title: Some(&now.title),
+                artist: now.artist.as_deref(),
+                album: None,
+                cover_url: None,
+                duration,
+            });
+            if let Some(artwork) = now.artwork.clone() {
+                spawn_cover(handle, now.key.clone(), now.title.clone(), now.artist.clone(), duration, artwork);
+            }
+        }
+        let progress = Duration::try_from_secs_f64(now.position).ok().map(MediaPosition);
+        let playback = if now.stopped {
+            MediaPlayback::Stopped
+        } else if now.playing {
+            MediaPlayback::Playing { progress }
+        } else {
+            MediaPlayback::Paused { progress }
+        };
+        let _ = controls.set_playback(playback);
+    });
+}
+
+/// How many times a change waits for the controls to be free (see `with_controls`).
+const RETRIES: u8 = 20;
+/// Counts the reports from the page: the newest one wins.
+static SEQ: AtomicU64 = AtomicU64::new(0);
+
+/// Runs `work` on the main thread with the media controls, never twice at once
+/// and never bringing the app down.
+///
+/// On Windows a call into the media overlay (SMTC) can pump the window
+/// messages while it waits, so the next main-thread task can start in the
+/// middle of it. That task then found the controls still in use, the RefCell
+/// panicked, and a panic in the window procedure ends the process: Beatra
+/// closed a second after every start (the song restored from the last session
+/// reached the overlay, its cover right behind it). Now a task that finds the
+/// controls in use tries again a moment later, and a failure is logged.
+fn with_controls(app: AppHandle, what: &'static str, retries: u8, work: impl FnOnce(&mut MediaControls) + Send + 'static) {
     let handle = app.clone();
     let _ = app.run_on_main_thread(move || {
-        let _busy = crate::watchdog::busy("updating the system's media controls");
-        CONTROLS.with(|cell| {
-            let mut guard = cell.borrow_mut();
-            let Some(controls) = guard.as_mut() else { return };
-            let changed = LAST_KEY.with(|k| {
-                let mut k = k.borrow_mut();
-                if *k != now.key {
-                    *k = now.key.clone();
-                    true
-                } else {
-                    false
+        let _busy = crate::watchdog::busy(what);
+        let pending = CONTROLS.with(|cell| match cell.try_borrow_mut() {
+            Ok(mut guard) => {
+                if let Some(controls) = guard.as_mut() {
+                    if std::panic::catch_unwind(AssertUnwindSafe(|| work(controls))).is_err() {
+                        log::error!("{what}: failed (see the panic above); Beatra carries on");
+                        crate::crash::survived();
+                    }
                 }
-            });
-            if changed {
-                // Title and artist at once; the cover follows when it is on disk.
-                let _ = controls.set_metadata(MediaMetadata {
-                    title: Some(&now.title),
-                    artist: now.artist.as_deref(),
-                    album: None,
-                    cover_url: None,
-                    duration,
-                });
-                if let Some(artwork) = now.artwork.clone() {
-                    spawn_cover(handle.clone(), now.key.clone(), now.title.clone(), now.artist.clone(), duration, artwork);
-                }
+                None
             }
-            let progress = Duration::try_from_secs_f64(now.position).ok().map(MediaPosition);
-            let playback = if now.stopped {
-                MediaPlayback::Stopped
-            } else if now.playing {
-                MediaPlayback::Playing { progress }
-            } else {
-                MediaPlayback::Paused { progress }
-            };
-            let _ = controls.set_playback(playback);
+            Err(_) => Some(work),
+        });
+        let Some(work) = pending else { return };
+        if retries == 0 {
+            log::warn!("{what}: the media controls stayed busy; skipped");
+            return;
+        }
+        tauri::async_runtime::spawn(async move {
+            tokio::time::sleep(Duration::from_millis(50)).await;
+            with_controls(handle, what, retries - 1, work);
         });
     });
 }
@@ -160,6 +205,20 @@ pub fn controls_update(app: AppHandle, now: NowPlaying) {
 /// Fetches the cover through the image cache (allowed hosts, JPEG/PNG only) and
 /// hands the widget a local file — if the song is still the one playing.
 fn spawn_cover(app: AppHandle, key: String, title: String, artist: Option<String>, duration: Option<Duration>, artwork: String) {
+    let show = move |app: AppHandle, cover: String| {
+        with_controls(app, "giving the system's media controls the cover", RETRIES, move |controls| {
+            if LAST_KEY.with(|k| k.try_borrow().map(|k| *k != key).unwrap_or(true)) {
+                return;
+            }
+            let _ = controls.set_metadata(MediaMetadata {
+                title: Some(&title),
+                artist: artist.as_deref(),
+                album: None,
+                cover_url: Some(&cover),
+                duration,
+            });
+        });
+    };
     // Windows: the widget is handed the picture's https address, which it loads
     // by itself. A local file would make souvlaki wait on the main thread for
     // Windows to open it (StorageFile ... join()), and while the main thread
@@ -168,46 +227,14 @@ fn spawn_cover(app: AppHandle, key: String, title: String, artist: Option<String
     #[cfg(target_os = "windows")]
     {
         let Some(cover) = crate::images::cover_source(&artwork) else { return };
-        let _ = app.run_on_main_thread(move || {
-            if LAST_KEY.with(|k| *k.borrow() != key) {
-                return;
-            }
-            let _busy = crate::watchdog::busy("giving the system's media controls the cover");
-            CONTROLS.with(|cell| {
-                if let Some(controls) = cell.borrow_mut().as_mut() {
-                    let _ = controls.set_metadata(MediaMetadata {
-                        title: Some(&title),
-                        artist: artist.as_deref(),
-                        album: None,
-                        cover_url: Some(&cover),
-                        duration,
-                    });
-                }
-            });
-        });
+        show(app, cover);
     }
     #[cfg(not(target_os = "windows"))]
     tauri::async_runtime::spawn(async move {
         let images = app.state::<crate::AppState>().images.clone();
         let Some(path) = images.now_playing_file(&artwork).await else { return };
         let Some(cover) = cover_url(&path) else { return };
-        let _ = app.run_on_main_thread(move || {
-            if LAST_KEY.with(|k| *k.borrow() != key) {
-                return;
-            }
-            let _busy = crate::watchdog::busy("giving the system's media controls the cover");
-            CONTROLS.with(|cell| {
-                if let Some(controls) = cell.borrow_mut().as_mut() {
-                    let _ = controls.set_metadata(MediaMetadata {
-                        title: Some(&title),
-                        artist: artist.as_deref(),
-                        album: None,
-                        cover_url: Some(&cover),
-                        duration,
-                    });
-                }
-            });
-        });
+        show(app, cover);
     });
 }
 
