@@ -1,8 +1,12 @@
 // First: freezes Object.prototype in this page's top frame (see harden.ts).
 import "../harden"
+import { installDevLog } from "../lib/devlog"
 import { Innertube, Platform, UniversalCache } from "youtubei.js/web"
 import { listen } from "@tauri-apps/api/event"
 import { invoke } from "@tauri-apps/api/core"
+
+// The resolver's own errors (warm-up, attestation) belong in the troubleshooting log too.
+installDevLog()
 
 /**
  * Hidden window that finds the audio stream of a YouTube upload.
@@ -217,7 +221,7 @@ async function resolveOnce({ videoId, prefer, maxKbps = 0 }: Request) {
     try {
       const info = await innertube.getBasicInfo(videoId, { client })
       if (info.playability_status?.status !== "OK") {
-        errors.push(`${client}: ${info.playability_status?.status ?? "unplayable"}`)
+        errors.push(`${client}: ${info.playability_status?.status ?? "unplayable"}${info.playability_status?.reason ? ` (${String(info.playability_status.reason).slice(0, 80)})` : ""}`)
         continue
       }
       const all = (info.streaming_data?.adaptive_formats ?? []).filter((f) => f.has_audio && !f.has_video && f.content_length && (f.url || f.signature_cipher || f.cipher))
@@ -277,6 +281,6 @@ void listen<Request>("extract:request", async ({ payload }) => {
   void invoke("extract_reply", { reply: { id: 0, ready: true } })
   // Attest and open the session now, so the first song doesn't wait for them.
   void session().catch((e) => {
-    if (import.meta.env.DEV) console.warn("[extractor] warm-up failed:", e instanceof Error ? e.message : String(e))
+    console.warn("[extractor] warm-up failed:", e instanceof Error ? e.message : String(e))
   })
 })

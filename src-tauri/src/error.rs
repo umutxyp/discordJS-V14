@@ -36,12 +36,33 @@ impl Serialize for AppError {
     }
 }
 
+/// An error and its causes on one line: reqwest's own text ("error sending
+/// request") hides the reason (DNS, refused, TLS certificate, proxy) in its sources.
+pub fn error_chain(err: &dyn std::error::Error) -> String {
+    let mut text = err.to_string();
+    let mut source = err.source();
+    let mut depth = 0;
+    while let Some(cause) = source {
+        let part = cause.to_string();
+        if !text.contains(&part) {
+            text.push_str(": ");
+            text.push_str(&part);
+        }
+        source = cause.source();
+        depth += 1;
+        if depth >= 6 {
+            break;
+        }
+    }
+    text
+}
+
 impl From<reqwest::Error> for AppError {
     fn from(err: reqwest::Error) -> Self {
         if err.is_timeout() {
             AppError::Timeout
         } else {
-            log::warn!("network error: {}", err.without_url());
+            log::warn!("network error: {}", error_chain(&err.without_url()));
             AppError::Network
         }
     }

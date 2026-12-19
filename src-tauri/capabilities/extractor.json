@@ -1,12 +1,15 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "extractor",
-  "description": "The hidden stream resolver. It runs the YouTube client library, whose requests go through yt_fetch (https, YouTube's three API hosts only, redirects only between them, no cookies, size and time caps), and asks the app (attest_call) for the proof-of-origin token YouTube now requires for full-length playback, which is minted on this device from its own IP. It can only hand its answer back (extract_reply). It never sees the Beatra account token and has storage of its own.",
-  "windows": ["extractor"],
+  "description": "The hidden stream resolver. It runs the YouTube client library, whose requests go through yt_fetch (https, YouTube's three API hosts only, redirects only between them, no cookies, size and time caps), and asks the app (attest_call) for the proof-of-origin token YouTube now requires for full-length playback, which is minted on this device from its own IP. It can only hand its answer back (extract_reply). It never sees the Beatra account token and has storage of its own. It may also add lines to the troubleshooting log (dev_log: capped, rate-limited and cleaned of secrets in Rust).",
+  "windows": [
+    "extractor"
+  ],
   "permissions": [
     "core:event:allow-listen",
     "allow-extract-reply",
     "allow-attest-call",
-    "allow-yt-fetch"
+    "allow-yt-fetch",
+    "allow-dev-log"
   ]
 }

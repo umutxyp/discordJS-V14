@@ -26,6 +26,10 @@ use crate::AppState;
 
 const FIRST_CHECK: Duration = Duration::from_secs(15);
 const CHECK_EVERY: Duration = Duration::from_secs(4 * 3600);
+/// The update manifest is a few KB.
+const CHECK_TIMEOUT: Duration = Duration::from_secs(30);
+/// The largest package (the AppImage) is about 85 MB, on a slow link too.
+const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(45 * 60);
 
 #[derive(Debug, Clone, Default, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -88,12 +92,12 @@ fn error_code(err: &tauri_plugin_updater::Error) -> &'static str {
 /// The short code for an updater error, with the error itself in the diagnostic log.
 fn fail(err: tauri_plugin_updater::Error) -> &'static str {
     let code = error_code(&err);
-    log::warn!("updater: {err} ({code})");
+    log::warn!("updater: {} ({code})", crate::error::error_chain(&err));
     code
 }
 
 /// Check, and when there is a newer version download and verify it.
-async fn run(app: &AppHandle) -> AppResult<()> {
+async fn run(app: &AppHandle, manual: bool) -> AppResult<()> {
     {
         let state = app.state::<AppState>();
         let mut inner = state.updater.inner.lock().await;
@@ -102,7 +106,7 @@ async fn run(app: &AppHandle) -> AppResult<()> {
         }
         inner.busy = true;
     }
-    let result = check_and_download(app).await;
+    let result = check_and_download(app, manual).await;
     app.state::<AppState>().updater.inner.lock().await.busy = false;
     if let Err(code) = &result {
         log::warn!("update failed: {code}");
@@ -117,7 +121,7 @@ async fn run(app: &AppHandle) -> AppResult<()> {
     result.map_err(|_| AppError::Unavailable)
 }
 
-async fn check_and_download(app: &AppHandle) -> Result<(), &'static str> {
+async fn check_and_download(app: &AppHandle, manual: bool) -> Result<(), &'static str> {
     set(app, |s| {
         s.phase = Phase::Checking;
         s.error = None;
@@ -127,12 +131,36 @@ async fn check_and_download(app: &AppHandle) -> Result<(), &'static str> {
     .await;
 
     let updater = app.updater().map_err(fail)?;
-    let Some(update) = updater.check().await.map_err(fail)? else {
+    // Bounded: a connection that stalls must not leave the updater busy for good
+    // (every later check would then return at once and nothing would happen).
+    let checked = tokio::time::timeout(CHECK_TIMEOUT, updater.check()).await.map_err(|_| {
+        log::warn!("updater: no answer within {} s", CHECK_TIMEOUT.as_secs());
+        "network"
+    })?;
+    let Some(update) = checked.map_err(fail)? else {
         set(app, |s| s.phase = Phase::UpToDate).await;
         return Ok(());
     };
 
     let version = update.version.clone();
+    // A .deb or .rpm install is updated by the system package tool, which asks
+    // for the administrator password: never out of the blue in the background,
+    // only when the person presses Check for updates.
+    #[cfg(target_os = "linux")]
+    if !manual {
+        use tauri::utils::config::BundleType;
+        if matches!(tauri::utils::platform::bundle_type(), Some(BundleType::Deb | BundleType::Rpm)) {
+            log::info!("updater: version {version} available; a deb/rpm install updates when asked");
+            set(app, |s| {
+                s.phase = Phase::Idle;
+                s.version = Some(version.clone());
+            })
+            .await;
+            return Ok(());
+        }
+    }
+    #[cfg(not(target_os = "linux"))]
+    let _ = manual;
     log::info!("updater: version {version} found, downloading");
     let notes = update.body.clone();
     set(app, |s| {
@@ -147,7 +175,7 @@ async fn check_and_download(app: &AppHandle) -> Result<(), &'static str> {
     let mut received: u64 = 0;
     let mut last_step: i32 = -1;
     let handle = app.clone();
-    let bytes = update
+    let download = update
         .download(
             move |chunk, total| {
                 received += chunk as u64;
@@ -162,8 +190,13 @@ async fn check_and_download(app: &AppHandle) -> Result<(), &'static str> {
                 }
             },
             || {},
-        )
+        );
+    let bytes = tokio::time::timeout(DOWNLOAD_TIMEOUT, download)
         .await
+        .map_err(|_| {
+            log::warn!("updater: download not finished within {} min", DOWNLOAD_TIMEOUT.as_secs() / 60);
+            "network"
+        })?
         .map_err(fail)?;
 
     #[cfg(not(target_os = "windows"))]
@@ -191,7 +224,7 @@ pub fn start(app: &AppHandle) {
         tokio::time::sleep(FIRST_CHECK).await;
         loop {
             if app.state::<AppState>().settings.get().auto_update {
-                let _ = run(&app).await;
+                let _ = run(&app, false).await;
             }
             tokio::time::sleep(CHECK_EVERY).await;
         }
@@ -228,7 +261,7 @@ pub async fn update_status(state: State<'_, AppState>) -> AppResult<UpdateStatus
 /// it at once (also with automatic updates off: the person asked for it).
 #[tauri::command]
 pub async fn update_check(app: AppHandle) -> AppResult<()> {
-    run(&app).await
+    run(&app, true).await
 }
 
 /// Restart into the downloaded version.

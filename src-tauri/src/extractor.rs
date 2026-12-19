@@ -53,7 +53,12 @@ pub struct ExtractorBridge {
     /// Highest audio bitrate to pick, in kbps (0: the best there is). Set from
     /// the account's plan (`set_quality_cap`); the server decides the plan.
     max_kbps: AtomicU32,
+    /// Requests in a row that got no answer at all: a hung or crashed resolver page.
+    silent: AtomicU32,
 }
+
+/// After this many unanswered requests in a row the resolver window is rebuilt.
+const SILENT_LIMIT: u32 = 2;
 
 impl Default for ExtractorBridge {
     fn default() -> Self {
@@ -63,6 +68,7 @@ impl Default for ExtractorBridge {
             ready_tx: watch::channel(false).0,
             cache: Mutex::new(HashMap::new()),
             max_kbps: AtomicU32::new(0),
+            silent: AtomicU32::new(0),
         }
     }
 }
@@ -181,13 +187,27 @@ impl ExtractorBridge {
             pending.remove(&id);
         }
         let info = match outcome {
-            Ok(Ok(Ok(info))) => info,
+            Ok(Ok(Ok(info))) => {
+                self.silent.store(0, Ordering::Relaxed);
+                info
+            }
             Ok(Ok(Err(reason))) => {
+                self.silent.store(0, Ordering::Relaxed);
                 log::warn!("resolve {video_id}: unavailable: {reason}");
                 return Err(AppError::Unavailable);
             }
             _ => {
                 log::warn!("resolve {video_id}: no answer within {} s (timeout)", REQUEST_TIMEOUT.as_secs());
+                // A page that no longer answers (its renderer crashed or hung) would
+                // fail every song until a restart: open a fresh one instead.
+                if self.silent.fetch_add(1, Ordering::Relaxed) + 1 >= SILENT_LIMIT {
+                    self.silent.store(0, Ordering::Relaxed);
+                    log::warn!("resolver window did not answer {SILENT_LIMIT} times in a row: rebuilding it");
+                    self.ready_tx.send_replace(false);
+                    if let Some(w) = app.get_webview_window("extractor") {
+                        let _ = w.destroy();
+                    }
+                }
                 return Err(AppError::Timeout);
             }
         };
