@@ -5,7 +5,9 @@
 #
 # Secrets (repository settings, never in the repository):
 #   TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PASSWORD  – update signing (required)
-#   APPLE_* – optional macOS code signing and notarization
+#   APPLE_* – optional macOS code signing and notarization (Apple Developer ID)
+#   MACOS_SELF_SIGNED_P12, MACOS_SELF_SIGNED_P12_PASSWORD – optional stable
+#     self-signed macOS signature, used when no Apple certificate is set
 #
 # Hardening: every action is pinned to a commit, the token is read-only except
 # in the jobs that write the release, checkouts keep no credentials, and the
@@ -136,6 +138,46 @@ jobs:
               printf '%s<<__END__\n%s\n__END__\n' "$name" "${!name}" >> "$GITHUB_ENV"
             done
           fi
+
+      # Without an Apple certificate the app was signed ad hoc, and an ad hoc
+      # signature changes with every build: macOS then asked for the login
+      # password after each update before Beatra could read its saved sign-in.
+      # A self-signed identity gives every version the same signature, so
+      # "Always Allow" lasts. The bundler accepts only a trusted identity, so
+      # the certificate is trusted for code signing on this (throwaway) runner.
+      # It changes nothing for Gatekeeper, which still asks on the first launch.
+      - name: Stable self-signed signature (when no Apple certificate)
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          P12: ${{ secrets.MACOS_SELF_SIGNED_P12 }}
+          P12_PASSWORD: ${{ secrets.MACOS_SELF_SIGNED_P12_PASSWORD }}
+        run: |
+          if [ -n "$APPLE_CERTIFICATE" ] || [ -z "$P12" ]; then
+            echo "Not used: an Apple certificate is set, or no self-signed identity is configured."
+            exit 0
+          fi
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP"
+          identity="Beatra Desktop"
+          printf '%s' "$P12" | base64 --decode > id.p12
+          kc=beatra-sign.keychain
+          kcpass=$(openssl rand -hex 24)
+          security create-keychain -p "$kcpass" "$kc"
+          security set-keychain-settings "$kc"
+          security unlock-keychain -p "$kcpass" "$kc"
+          security import id.p12 -k "$kc" -P "$P12_PASSWORD" -T /usr/bin/codesign >/dev/null
+          rm -f id.p12
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$kcpass" "$kc" >/dev/null
+          security list-keychains -d user -s "$kc" $(security list-keychains -d user | tr -d '"')
+          security find-certificate -c "$identity" -p "$kc" > cert.pem
+          sudo security add-trusted-cert -d -r trustRoot -p codeSign -k /Library/Keychains/System.keychain cert.pem
+          rm -f cert.pem
+          valid=$(security find-identity -v -p codesigning "$kc")
+          case "$valid" in *"\"$identity\""*) ;; *) echo "The signing identity is not usable."; exit 1 ;; esac
+          echo "APPLE_SIGNING_IDENTITY=$identity" >> "$GITHUB_ENV"
 
       - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
         env:
