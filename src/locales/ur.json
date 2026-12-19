@@ -370,6 +370,8 @@
   "playlistLinkUnsupported": "پلے لسٹ کے لنک ابھی نہیں چل سکتے۔ کسی ایک گانے کا لنک پیسٹ کریں۔",
   "discordPresence": "Discord پر دکھائیں",
   "discordPresenceHint": "آپ جو گانا سن رہے ہیں اسے آپ کی Discord پروفائل پر دکھاتا ہے۔",
+  "discordListen": "Beatra پر سنیں",
+  "discordGet": "Beatra حاصل کریں",
   "discordConnected": "Discord سے منسلک ہے۔",
   "discordNotRunning": "Discord کھلا نہیں ہے۔ Discord شروع ہونے پر Beatra منسلک ہو جائے گا۔"
 }

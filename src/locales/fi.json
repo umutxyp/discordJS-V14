@@ -370,6 +370,8 @@
   "playlistLinkUnsupported": "Soittolistalinkkejä ei voi vielä toistaa. Liitä yksittäisen kappaleen linkki.",
   "discordPresence": "Näytä Discordissa",
   "discordPresenceHint": "Näyttää kuuntelemasi kappaleen Discord-profiilissasi.",
+  "discordListen": "Kuuntele Beatrassa",
+  "discordGet": "Hanki Beatra",
   "discordConnected": "Yhdistetty Discordiin.",
   "discordNotRunning": "Discord ei ole auki. Beatra yhdistää, kun se käynnistyy."
 }

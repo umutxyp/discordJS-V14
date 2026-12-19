@@ -370,6 +370,8 @@
   "playlistLinkUnsupported": "Spillelistelenker kan ikke spilles av ennå. Lim inn en lenke til én enkelt sang.",
   "discordPresence": "Vis på Discord",
   "discordPresenceHint": "Viser sangen du hører på, på Discord-profilen din.",
+  "discordListen": "Lytt på Beatra",
+  "discordGet": "Last ned Beatra",
   "discordConnected": "Koblet til Discord.",
   "discordNotRunning": "Discord er ikke åpent. Beatra kobler til når det starter."
 }

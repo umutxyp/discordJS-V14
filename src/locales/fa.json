@@ -370,6 +370,8 @@
   "playlistLinkUnsupported": "پیوندهای فهرست پخش هنوز پخش نمی‌شوند. پیوند یک آهنگ را جای‌گذاری کنید.",
   "discordPresence": "نمایش در Discord",
   "discordPresenceHint": "آهنگی را که گوش می‌دهید در نمایه Discord شما نشان می‌دهد.",
+  "discordListen": "در Beatra گوش دهید",
+  "discordGet": "دریافت Beatra",
   "discordConnected": "به Discord وصل است.",
   "discordNotRunning": "Discord باز نیست. Beatra با اجرای آن وصل می‌شود."
 }

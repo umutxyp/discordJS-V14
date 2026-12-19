@@ -370,6 +370,8 @@
   "playlistLinkUnsupported": "Spellistelänkar kan inte spelas än. Klistra in en länk till en enskild låt.",
   "discordPresence": "Visa på Discord",
   "discordPresenceHint": "Visar låten du lyssnar på i din Discord-profil.",
+  "discordListen": "Lyssna på Beatra",
+  "discordGet": "Hämta Beatra",
   "discordConnected": "Ansluten till Discord.",
   "discordNotRunning": "Discord är inte öppet. Beatra ansluter när det startar."
 }

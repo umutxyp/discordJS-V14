@@ -97,6 +97,10 @@ export const ipc = {
     position: number
     playing: boolean
     stopped: boolean
+    /** For Discord's status: the song's catalogue id and the buttons' labels. */
+    trackId: string | null
+    listenLabel: string
+    getLabel: string
   }) => invoke<void>("controls_update", { now }),
   notifyTrack: (title: string, artist: string | null) => invoke<void>("notify_track", { title, artist }),
   openExternal: (url: string) => invoke<void>("open_external", { url }),

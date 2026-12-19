@@ -378,6 +378,8 @@
   "playlistLinkUnsupported": "لا يمكن تشغيل روابط قوائم التشغيل بعد. الصق رابط أغنية واحدة.",
   "discordPresence": "العرض على Discord",
   "discordPresenceHint": "يعرض الأغنية التي تستمع إليها في ملفك الشخصي على Discord.",
+  "discordListen": "استمع على Beatra",
+  "discordGet": "احصل على Beatra",
   "discordConnected": "متصل بـ Discord.",
   "discordNotRunning": "Discord غير مفتوح. سيتصل Beatra عند تشغيله."
 }

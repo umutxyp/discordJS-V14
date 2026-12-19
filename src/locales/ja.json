@@ -368,6 +368,8 @@
   "playlistLinkUnsupported": "プレイリストのリンクはまだ再生できません。1 曲のリンクを貼り付けてください。",
   "discordPresence": "Discord に表示",
   "discordPresenceHint": "聴いている曲を Discord のプロフィールに表示します。",
+  "discordListen": "Beatraで聴く",
+  "discordGet": "Beatraを入手",
   "discordConnected": "Discord に接続しました。",
   "discordNotRunning": "Discord が開いていません。起動すると Beatra が接続します。"
 }

@@ -368,6 +368,8 @@
   "playlistLinkUnsupported": "Tautan playlist belum bisa diputar. Tempel tautan ke satu lagu.",
   "discordPresence": "Tampilkan di Discord",
   "discordPresenceHint": "Menampilkan lagu yang kamu dengarkan di profil Discord-mu.",
+  "discordListen": "Dengarkan di Beatra",
+  "discordGet": "Dapatkan Beatra",
   "discordConnected": "Terhubung ke Discord.",
   "discordNotRunning": "Discord tidak terbuka. Beatra akan terhubung saat Discord dimulai."
 }

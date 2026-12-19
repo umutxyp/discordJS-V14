@@ -439,6 +439,9 @@ function pushControls(playing: boolean) {
     position: out().position,
     playing,
     stopped: !track,
+    trackId: track?.trackId ?? null,
+    listenLabel: t().discordListen,
+    getLabel: t().discordGet,
   }
   const sig = JSON.stringify({ ...payload, position: Math.round(payload.position / 5) })
   if (sig === lastControls) return

@@ -370,6 +370,8 @@
   "playlistLinkUnsupported": "Playlist links can't be played yet. Paste a link to a single song.",
   "discordPresence": "Show on Discord",
   "discordPresenceHint": "Shows the song you're listening to on your Discord profile.",
+  "discordListen": "Listen on Beatra",
+  "discordGet": "Get Beatra",
   "discordConnected": "Connected to Discord.",
   "discordNotRunning": "Discord isn't open. Beatra connects when it starts."
 }

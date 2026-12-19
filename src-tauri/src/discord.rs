@@ -41,6 +41,8 @@ const RETRY: Duration = Duration::from_secs(20);
 /// A seek (or a drifting clock) moves the shown start by more than this: resend.
 const DRIFT_MS: i64 = 3000;
 const SITE: &str = "https://beatra.app";
+/// Where "Get Beatra" goes: the desktop download page.
+const DOWNLOAD: &str = "https://beatra.app/desktop";
 
 /// Whether an application id is set in this build.
 pub fn available() -> bool {
@@ -62,6 +64,25 @@ pub struct Song {
     pub duration: f64,
     pub position: f64,
     pub playing: bool,
+    /// The song's Beatra catalogue id, when it has one: its link is then the song.
+    pub track_id: Option<String>,
+    /// The buttons' labels in the listener's language: "Listen on Beatra", "Get Beatra".
+    pub listen_label: Option<String>,
+    pub get_label: Option<String>,
+}
+
+/// Where the song's title, cover and "Listen" button go: beatra.app/go/song/<id>
+/// opens the song's page when it has one and the download page otherwise
+/// (the website decides, so the link never ends on a missing page).
+fn song_link(track_id: Option<&str>) -> Option<String> {
+    let id = track_id?;
+    (matches!(id.len(), 20..=24) && id.bytes().all(|b| b.is_ascii_hexdigit())).then(|| format!("{SITE}/go/song/{id}"))
+}
+
+/// A button label: Discord allows 32 characters.
+fn label(text: Option<&str>, fallback: &str) -> String {
+    let text = field(text.unwrap_or(""), fallback);
+    text.chars().take(32).collect::<String>().trim().to_string()
 }
 
 enum Msg {
@@ -171,6 +192,11 @@ struct Shown {
     details: String,
     state: String,
     image: String,
+    /// The song's link (see `song_link`); the download page without one.
+    link: String,
+    has_song: bool,
+    listen_label: String,
+    get_label: String,
     playing: bool,
     /// Unix milliseconds when the song (as it plays now) started, and ends.
     start_ms: i64,
@@ -187,6 +213,10 @@ impl Shown {
             details: field(&song.title, "Beatra"),
             state: field(song.artist.as_deref().unwrap_or(""), "Beatra"),
             image: song.artwork.as_deref().and_then(crate::images::cover_source).filter(|u| u.len() <= 256).unwrap_or_else(|| LOGO.into()),
+            link: song_link(song.track_id.as_deref()).unwrap_or_else(|| DOWNLOAD.into()),
+            has_song: song_link(song.track_id.as_deref()).is_some(),
+            listen_label: label(song.listen_label.as_deref(), "Listen on Beatra"),
+            get_label: label(song.get_label.as_deref(), "Get Beatra"),
             playing: song.playing,
             start_ms,
             end_ms,
@@ -199,22 +229,33 @@ impl Shown {
             || self.details != sent.details
             || self.state != sent.state
             || self.image != sent.image
+            || self.link != sent.link
+            || self.listen_label != sent.listen_label
+            || self.get_label != sent.get_label
             || self.playing != sent.playing
             || (self.playing && (self.start_ms - sent.start_ms).abs() > DRIFT_MS)
     }
 
     fn activity(&self) -> Activity<'_> {
-        let mut assets = Assets::new().large_image(self.image.as_str()).large_text(self.details.as_str());
+        // The cover and the title open the song (or the download page); the
+        // Beatra badge opens the download page.
+        let mut assets = Assets::new().large_image(self.image.as_str()).large_text(self.details.as_str()).large_url(self.link.as_str());
         if self.image != LOGO {
-            assets = assets.small_image(LOGO).small_text("Beatra");
+            assets = assets.small_image(LOGO).small_text("Beatra").small_url(DOWNLOAD);
         }
+        let mut buttons = Vec::with_capacity(2);
+        if self.has_song {
+            buttons.push(Button::new(self.listen_label.as_str(), self.link.as_str()));
+        }
+        buttons.push(Button::new(self.get_label.as_str(), DOWNLOAD));
         let mut activity = Activity::new()
             .activity_type(ActivityType::Listening)
             .status_display_type(StatusDisplayType::Details)
             .details(self.details.as_str())
+            .details_url(self.link.as_str())
             .state(self.state.as_str())
             .assets(assets)
-            .buttons(vec![Button::new("Listen on Beatra", SITE)]);
+            .buttons(buttons);
         // Paused: no running clock.
         if self.playing {
             let mut ts = Timestamps::new().start(self.start_ms);
@@ -403,6 +444,9 @@ mod tests {
             duration: 200.0,
             position,
             playing,
+            track_id: Some("d558f590f0fb6b4ac349acd7".into()),
+            listen_label: Some("Dinle".into()),
+            get_label: None,
         }
     }
 
@@ -467,7 +511,7 @@ mod tests {
         let server = std::thread::spawn(move || {
             let (mut sock, _) = listener.accept().unwrap();
             let mut frames = Vec::new();
-            let mut read = |sock: &mut std::os::unix::net::UnixStream| -> Option<(u32, serde_json::Value)> {
+            let read = |sock: &mut std::os::unix::net::UnixStream| -> Option<(u32, serde_json::Value)> {
                 let mut head = [0u8; 8];
                 sock.read_exact(&mut head).ok()?;
                 let op = u32::from_le_bytes(head[..4].try_into().unwrap());
@@ -513,8 +557,12 @@ mod tests {
         assert_eq!(activity["timestamps"]["end"], 290_000);
         assert_eq!(activity["assets"]["large_image"], "https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg");
         assert_eq!(activity["assets"]["small_image"], LOGO);
-        assert_eq!(activity["buttons"][0]["label"], "Listen on Beatra");
-        assert_eq!(activity["buttons"][0]["url"], "https://beatra.app");
+        assert_eq!(activity["details_url"], "https://beatra.app/go/song/d558f590f0fb6b4ac349acd7");
+        assert_eq!(activity["assets"]["large_url"], "https://beatra.app/go/song/d558f590f0fb6b4ac349acd7");
+        assert_eq!(activity["buttons"][0]["label"], "Dinle");
+        assert_eq!(activity["buttons"][0]["url"], "https://beatra.app/go/song/d558f590f0fb6b4ac349acd7");
+        assert_eq!(activity["buttons"][1]["label"], "Get Beatra");
+        assert_eq!(activity["buttons"][1]["url"], "https://beatra.app/desktop");
         assert!(frames[2].1["args"]["activity"].is_null(), "cleared");
 
         // Discord went away: the send fails quietly and the connection is dropped.

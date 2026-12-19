@@ -368,6 +368,8 @@
   "playlistLinkUnsupported": "재생목록 링크는 아직 재생할 수 없어요. 곡 하나의 링크를 붙여 넣으세요.",
   "discordPresence": "Discord에 표시",
   "discordPresenceHint": "듣고 있는 곡을 Discord 프로필에 표시합니다.",
+  "discordListen": "Beatra에서 듣기",
+  "discordGet": "Beatra 받기",
   "discordConnected": "Discord에 연결됨.",
   "discordNotRunning": "Discord가 열려 있지 않아요. Discord가 시작되면 Beatra가 연결됩니다."
 }

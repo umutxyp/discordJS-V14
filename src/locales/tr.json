@@ -370,6 +370,8 @@
   "playlistLinkUnsupported": "Çalma listesi bağlantıları henüz çalınamıyor. Tek bir şarkının bağlantısını yapıştır.",
   "discordPresence": "Discord'da göster",
   "discordPresenceHint": "Dinlediğin şarkıyı Discord profilinde gösterir.",
+  "discordListen": "Beatra'da dinle",
+  "discordGet": "Beatra'yı indir",
   "discordConnected": "Discord'a bağlı.",
   "discordNotRunning": "Discord açık değil. Beatra, Discord açılınca bağlanır."
 }

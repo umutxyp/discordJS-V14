@@ -370,6 +370,8 @@
   "playlistLinkUnsupported": "Hindi pa mape-play ang mga link ng playlist. Mag-paste ng link ng iisang kanta.",
   "discordPresence": "Ipakita sa Discord",
   "discordPresenceHint": "Ipinapakita ang pinakikinggan mong kanta sa iyong Discord profile.",
+  "discordListen": "Pakinggan sa Beatra",
+  "discordGet": "Kunin ang Beatra",
   "discordConnected": "Nakakonekta sa Discord.",
   "discordNotRunning": "Hindi bukas ang Discord. Kokonekta ang Beatra kapag nagsimula ito."
 }

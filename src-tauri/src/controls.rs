@@ -84,11 +84,21 @@ pub struct NowPlaying {
     position: f64,
     playing: bool,
     stopped: bool,
+    #[serde(default)]
+    track_id: Option<String>,
+    #[serde(default)]
+    listen_label: Option<String>,
+    #[serde(default)]
+    get_label: Option<String>,
 }
 
 #[tauri::command(async)]
 pub fn controls_update(app: AppHandle, now: NowPlaying) {
-    if now.title.len() > 500 || now.key.len() > 200 || now.artwork.as_ref().is_some_and(|a| a.len() > 2048) {
+    if now.title.len() > 500
+        || now.key.len() > 200
+        || now.artwork.as_ref().is_some_and(|a| a.len() > 2048)
+        || [&now.track_id, &now.listen_label, &now.get_label].iter().any(|v| v.as_ref().is_some_and(|s| s.len() > 200))
+    {
         return;
     }
     // try_from: a huge (but finite) number from a page must not bring the app down.
@@ -102,6 +112,9 @@ pub fn controls_update(app: AppHandle, now: NowPlaying) {
         duration: now.duration,
         position: now.position,
         playing: now.playing,
+        track_id: now.track_id.clone(),
+        listen_label: now.listen_label.clone(),
+        get_label: now.get_label.clone(),
     }));
     let handle = app.clone();
     let _ = app.run_on_main_thread(move || {
