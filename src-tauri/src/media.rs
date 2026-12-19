@@ -22,7 +22,7 @@ use tokio::io::AsyncWriteExt;
 use tokio::sync::Notify;
 
 use crate::error::{AppError, AppResult};
-use crate::extractor::{is_video_id, valid_stream_url, StreamInfo};
+use crate::extractor::{is_video_id, valid_stream_url, Fresh, StreamInfo};
 use crate::AppState;
 
 const CHUNK: u64 = 1024 * 1024;
@@ -34,6 +34,39 @@ const WAIT_FOR_BYTES: Duration = Duration::from_secs(30);
 const PROGRESS_EVERY: u64 = 256 * 1024;
 /// A download this young is not stopped as unwanted (see `keep_only`).
 const KEEP_GRACE: Duration = Duration::from_secs(5);
+/// How long the check of a new stream URL may take before it is skipped.
+const PROBE_WAIT: Duration = Duration::from_secs(2);
+/// How many bytes the check asks for.
+const PROBE_BYTES: u64 = 1024;
+/// How many times one download may ask for a new URL (expired, refused).
+const MAX_REFRESH: u32 = 3;
+
+/// What a small range from the middle of a stream said about its URL.
+#[derive(Debug, PartialEq, Eq)]
+enum Probe {
+    /// The bytes came: the URL serves the whole file, not just its start.
+    Serves,
+    /// HTTP 403, 404 or 410: refused or run out.
+    Refused(u16),
+    /// No clear answer (slow line, another error): the download finds out.
+    Unknown,
+}
+
+/// The range the check asks for: a kilobyte from the middle. YouTube serves
+/// the first megabyte of a song to almost anyone; a URL that will not serve
+/// the rest shows it here.
+fn probe_range(total: u64) -> Option<(u64, u64)> {
+    if total == 0 {
+        return None;
+    }
+    let start = total / 2;
+    Some((start, (start + PROBE_BYTES - 1).min(total - 1)))
+}
+
+/// A refused or vanished stream URL (as opposed to a server having a bad moment).
+fn url_refused(status: u16) -> bool {
+    matches!(status, 403 | 404 | 410)
+}
 
 const RUNNING: u8 = 0;
 const DONE: u8 = 1;
@@ -423,7 +456,21 @@ impl MediaManager {
             }
         }
 
-        let info = state.extractor.resolve_with_preference(app, video_id, prefer, false).await?;
+        let mut info = state.extractor.resolve_with_preference(app, video_id, prefer, None).await?;
+        // A URL that would stop after the first megabyte (refused ranges, run
+        // out) is found out now, not a minute into the song.
+        if let Probe::Refused(code) = self.probe(video_id, &info).await {
+            log::warn!(
+                "prepare {video_id}: stream URL refused (HTTP {code}, via {}), resolving again with new sessions",
+                info.client.as_deref().unwrap_or("?")
+            );
+            let fresh = Fresh { reset: true, skip: info.client.clone(), ..Fresh::default() };
+            info = state.extractor.resolve_with_preference(app, video_id, prefer, Some(&fresh)).await?;
+            if let Probe::Refused(code) = self.probe(video_id, &info).await {
+                log::warn!("prepare {video_id}: new stream URL refused too (HTTP {code}) (unavailable)");
+                return Err(AppError::Unavailable);
+            }
+        }
         let prepared = Prepared {
             mime: info.mime.clone(),
             size: info.content_length,
@@ -548,15 +595,54 @@ impl MediaManager {
         spared
     }
 
-    /// Fetch the whole stream in chunks. A URL that stops working mid-way is
-    /// resolved again once (stream URLs expire); the size must stay the same.
+    /// Asks for a kilobyte from the middle of the stream. Sent on the client
+    /// the download uses, so the connection it opens is the one the first
+    /// chunk goes over: on a working URL this costs one round trip.
+    async fn probe(&self, video_id: &str, info: &StreamInfo) -> Probe {
+        let Some((start, end)) = probe_range(info.content_length) else { return Probe::Unknown };
+        let started = std::time::Instant::now();
+        let url = format!("{}&range={start}-{end}", info.url);
+        let answer = tokio::time::timeout(PROBE_WAIT, async {
+            let res = self.http.get(&url).timeout(PROBE_WAIT).send().await.ok()?;
+            let status = res.status().as_u16();
+            if url_refused(status) {
+                return Some(Probe::Refused(status));
+            }
+            if !res.status().is_success() {
+                return Some(Probe::Unknown);
+            }
+            // Exactly what was asked for; reading stops as soon as there is more.
+            let want = end - start + 1;
+            let mut got = 0u64;
+            let mut body = res.bytes_stream();
+            while let Some(chunk) = body.next().await {
+                got += chunk.ok()?.len() as u64;
+                if got > want {
+                    break;
+                }
+            }
+            Some(if got == want { Probe::Serves } else { Probe::Unknown })
+        })
+        .await
+        .ok()
+        .flatten()
+        .unwrap_or(Probe::Unknown);
+        log::info!("probe {video_id}: {answer:?} in {} ms", started.elapsed().as_millis());
+        answer
+    }
+
+    /// Fetch the whole stream in chunks. A URL that stops working mid-way
+    /// (run out after some hours, or a range refused) is resolved again, the
+    /// same stream asked for, and the download carries on from the same byte;
+    /// a stream of another size cannot carry on and the download stops (the
+    /// player then goes on another way).
     async fn download(&self, app: &AppHandle, video_id: &str, prefer: &str, mut info: StreamInfo, dl: &Download) -> bool {
         let Ok(mut file) = tokio::fs::File::create(&dl.part_path).await else {
             log::error!("download {video_id}: could not create the file in the cache folder");
             return false;
         };
         let mut offset: u64 = 0;
-        let mut refreshed = false;
+        let mut refreshes = 0u32;
         let mut last_emit = 0u64;
 
         while offset < dl.total {
@@ -620,16 +706,39 @@ impl MediaManager {
                             break;
                         }
                     }
-                    Ok(r) if matches!(r.status().as_u16(), 403 | 410) && !refreshed => {
-                        refreshed = true;
-                        log::warn!("download {video_id}: HTTP {} at {offset}-{end}, resolving again", r.status().as_u16());
-                        match app.state::<AppState>().extractor.resolve_with_preference(app, video_id, prefer, true).await {
-                            Ok(fresh) if fresh.content_length == dl.total && valid_stream_url(&fresh.url).is_some() => {
+                    Ok(r) if url_refused(r.status().as_u16()) && refreshes < MAX_REFRESH => {
+                        refreshes += 1;
+                        let status = r.status().as_u16();
+                        drop(r);
+                        log::warn!(
+                            "download {video_id}: HTTP {status} at {offset}-{end} (via {}), resolving again ({refreshes} of {MAX_REFRESH})",
+                            info.client.as_deref().unwrap_or("?")
+                        );
+                        // The same stream, so the bytes on disk still fit. The
+                        // first time a new URL is all it takes (they run out); a
+                        // URL refused again gets new sessions and another client.
+                        let again = refreshes > 1;
+                        let fresh = Fresh {
+                            reset: again,
+                            skip: if again { info.client.clone() } else { None },
+                            itag: Some(info.itag),
+                            size: Some(dl.total),
+                        };
+                        match app.state::<AppState>().extractor.resolve_with_preference(app, video_id, prefer, Some(&fresh)).await {
+                            Ok(fresh) if fresh.itag == info.itag && fresh.content_length == dl.total && valid_stream_url(&fresh.url).is_some() => {
+                                log::info!("download {video_id}: carrying on at {offset} with a new URL (via {})", fresh.client.as_deref().unwrap_or("?"));
                                 info = fresh;
+                                attempt = 0;
                                 continue;
                             }
                             Ok(fresh) => {
-                                log::warn!("download {video_id}: new stream differs ({} bytes, was {})", fresh.content_length, dl.total);
+                                log::warn!(
+                                    "download {video_id}: new stream differs (itag {} with {} bytes, was itag {} with {})",
+                                    fresh.itag,
+                                    fresh.content_length,
+                                    info.itag,
+                                    dl.total
+                                );
                                 return false;
                             }
                             Err(e) => {
@@ -642,7 +751,7 @@ impl MediaManager {
                         #[cfg(debug_assertions)]
                         eprintln!("[media] chunk {offset}-{end} of {video_id}: HTTP {}", r.status());
                         log::warn!("download {video_id}: HTTP {} at {offset}-{end} (attempt {attempt})", r.status().as_u16());
-                        if attempt >= 3 || r.status().as_u16() == 403 {
+                        if attempt >= 3 || url_refused(r.status().as_u16()) {
                             return false;
                         }
                     }
@@ -978,7 +1087,26 @@ mod tests {
         assert_eq!(e.plays, 2);
     }
 
-    use super::{parse_range, Entry, DAY_SECS};
+    use super::{parse_range, probe_range, url_refused, Entry, DAY_SECS, PROBE_BYTES};
+
+    #[test]
+    fn probe_asks_for_a_kilobyte_from_the_middle() {
+        assert_eq!(probe_range(0), None);
+        assert_eq!(probe_range(1), Some((0, 0)));
+        assert_eq!(probe_range(3_449_447), Some((1_724_723, 1_724_723 + PROBE_BYTES - 1)));
+        // Never past the end.
+        assert_eq!(probe_range(1500), Some((750, 1499)));
+    }
+
+    #[test]
+    fn refused_urls() {
+        for code in [403, 404, 410] {
+            assert!(url_refused(code));
+        }
+        for code in [200, 206, 429, 500, 503] {
+            assert!(!url_refused(code));
+        }
+    }
 
     #[test]
     fn ranges() {

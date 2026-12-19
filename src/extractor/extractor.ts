@@ -4,6 +4,7 @@ import { installDevLog } from "../lib/devlog"
 import { Innertube, Platform, UniversalCache } from "youtubei.js/web"
 import { listen } from "@tauri-apps/api/event"
 import { invoke } from "@tauri-apps/api/core"
+import { ATTESTED_CLIENTS, PLAIN_CLIENT, clientOrder, isPlainUrl, pickAudio, type Candidate } from "./pick"
 
 // The resolver's own errors (warm-up, attestation) belong in the troubleshooting log too.
 installDevLog()
@@ -11,8 +12,11 @@ installDevLog()
 /**
  * Hidden window that finds the audio stream of a YouTube upload.
  *
- * It runs youtubei.js (MIT) because YouTube's player script, which unscrambles
- * stream URLs, is JavaScript. YouTube now serves only the first ~1 MB of a song
+ * It runs youtubei.js (MIT). First it asks as YouTube's visionOS app, whose
+ * stream URLs are plain and download in full with no token (see pick.ts): one
+ * request, no attestation. When that fails, the web clients follow; there
+ * YouTube's player script, which unscrambles stream URLs, is JavaScript, and
+ * YouTube serves only the first ~1 MB of a song
  * unless the stream URL carries a proof-of-origin token minted for that very
  * video. The key to mint them comes from YouTube's attestation (BotGuard),
  * which only answers code running on a youtube.com page — so the app runs it
@@ -34,6 +38,13 @@ interface Request {
   videoId: string
   prefer: "opus" | "aac"
   maxKbps?: number
+  /** A URL from before was refused: new sessions (see resetSessions). */
+  fresh?: boolean
+  /** The client whose URL was refused: not asked this time. */
+  skip?: string | null
+  /** The stream a download already began with, to carry on with (see pickAudio). */
+  itag?: number | null
+  size?: number | null
 }
 
 interface YtAnswer {
@@ -184,15 +195,33 @@ async function tokenFor(videoId: string): Promise<string> {
   return r.token
 }
 
-// ── the YouTube session ──────────────────────────────────────────────────────
+// ── the YouTube sessions ─────────────────────────────────────────────────────
 
 /**
- * YouTube Music still hands out plain stream URLs (the other web clients mostly
- * answer with SABR only); with a token for the video on the URL, the whole
- * file is served, not just the first megabyte.
+ * The plain session: a visitor of its own from YouTube (sw.js_data; one made
+ * up locally is asked to sign in), no player script, no attestation. It asks
+ * as YouTube's visionOS app, whose stream URLs download in full as they are.
  */
-const CLIENTS = ["YTMUSIC", "MWEB", "WEB"] as const
+let plain: Promise<Innertube> | null = null
+function plainSession(): Promise<Innertube> {
+  if (!plain) {
+    plain = Innertube.create({
+      fetch: ytFetch,
+      cache: new UniversalCache(false),
+      enable_session_cache: false,
+      retrieve_player: false,
+      retrieve_innertube_config: false,
+      // A visitor YouTube issued, or none: not a made-up one.
+      fail_fast: true,
+    }).catch((e) => {
+      plain = null
+      throw e
+    })
+  }
+  return plain
+}
 
+/** The attested session, for the fallback clients. */
 let yt: Promise<Innertube> | null = null
 function session(): Promise<Innertube> {
   if (!yt) {
@@ -214,57 +243,143 @@ function session(): Promise<Innertube> {
   return yt
 }
 
-async function resolveOnce({ videoId, prefer, maxKbps = 0 }: Request) {
-  const [innertube, pot] = await Promise.all([session(), tokenFor(videoId)])
+/**
+ * A stream URL was refused: start over with a new visitor and a fresh player
+ * script, at most every 20 s (a burst of refusals is not a reason to hammer
+ * YouTube for sessions).
+ */
+const RESET_EVERY_MS = 20_000
+let lastReset = 0
+function resetSessions(): boolean {
+  const now = Date.now()
+  if (now - lastReset < RESET_EVERY_MS) return false
+  lastReset = now
+  plain = null
+  yt = null
+  return true
+}
+
+type BasicInfo = Awaited<ReturnType<Innertube["getBasicInfo"]>>
+type Format = NonNullable<NonNullable<BasicInfo["streaming_data"]>["adaptive_formats"]>[number]
+type Pickable = Candidate & { format: Format }
+
+function candidates(info: BasicInfo, plainOnly: boolean): Pickable[] {
+  return (info.streaming_data?.adaptive_formats ?? [])
+    .filter((f) => f.has_audio && !f.has_video)
+    .map((f) => ({
+      format: f,
+      itag: f.itag,
+      mime: f.mime_type,
+      bitrate: f.bitrate ?? 0,
+      contentLength: Number(f.content_length ?? 0),
+      usable: plainOnly ? isPlainUrl(f.url) : !!(f.url || f.signature_cipher || f.cipher),
+      drc: !!f.is_drc,
+      original: f.audio_track ? !!(f.audio_track.audio_is_default || f.is_original) : null,
+    }))
+}
+
+function unplayable(client: string, info: BasicInfo): string | null {
+  const status = info.playability_status?.status
+  if (status === "OK") return null
+  const reason = info.playability_status?.reason ? ` (${String(info.playability_status.reason).slice(0, 80)})` : ""
+  return `${client}: ${status ?? "unplayable"}${reason}`
+}
+
+function stream(info: BasicInfo, pick: Pickable, url: string, client: string) {
+  const f = pick.format
+  const loudness = info.player_config?.audio_config?.loudness_db ?? f.loudness_db ?? null
+  return {
+    url,
+    mime: f.mime_type.split(";")[0],
+    contentLength: pick.contentLength,
+    itag: f.itag,
+    bitrate: f.bitrate ?? 0,
+    loudnessDb: typeof loudness === "number" ? loudness : null,
+    durationSec: info.basic_info?.duration ?? (f.approx_duration_ms ? f.approx_duration_ms / 1000 : null),
+    client,
+  }
+}
+
+const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e))
+
+/** At most this long for the plain client before the attested ones are asked. */
+const PLAIN_WAIT_MS = 6000
+
+async function viaPlain(req: Request) {
+  const work = (async () => {
+    const innertube = await plainSession()
+    const info = await innertube.getBasicInfo(req.videoId, { client: PLAIN_CLIENT })
+    const bad = unplayable(PLAIN_CLIENT, info)
+    if (bad) throw new Error(bad)
+    const pick = pickAudio(candidates(info, true), { prefer: req.prefer, maxKbps: req.maxKbps ?? 0, itag: req.itag, size: req.size })
+    if (!pick?.format.url) throw new Error(`${PLAIN_CLIENT}: no plain audio url`)
+    return stream(info, pick, pick.format.url, PLAIN_CLIENT)
+  })()
+  let timer = 0
+  const timeout = new Promise<never>((_, reject) => (timer = window.setTimeout(() => reject(new Error(`${PLAIN_CLIENT}: timeout`)), PLAIN_WAIT_MS)))
+  try {
+    return await Promise.race([work, timeout])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+async function viaAttested(req: Request, clients: string[]) {
+  const [innertube, pot] = await Promise.all([session(), tokenFor(req.videoId)])
   const errors: string[] = []
-  for (const client of CLIENTS) {
+  for (const client of clients) {
     try {
-      const info = await innertube.getBasicInfo(videoId, { client })
-      if (info.playability_status?.status !== "OK") {
-        errors.push(`${client}: ${info.playability_status?.status ?? "unplayable"}${info.playability_status?.reason ? ` (${String(info.playability_status.reason).slice(0, 80)})` : ""}`)
+      const info = await innertube.getBasicInfo(req.videoId, { client: client as (typeof ATTESTED_CLIENTS)[number] })
+      const bad = unplayable(client, info)
+      if (bad) {
+        errors.push(bad)
         continue
       }
-      const all = (info.streaming_data?.adaptive_formats ?? []).filter((f) => f.has_audio && !f.has_video && f.content_length && (f.url || f.signature_cipher || f.cipher))
-      if (!all.length) {
+      const pick = pickAudio(candidates(info, false), { prefer: req.prefer, maxKbps: req.maxKbps ?? 0, itag: req.itag, size: req.size })
+      if (!pick) {
         errors.push(`${client}: no audio url`)
         continue
       }
-      // The plan's quality cap (kbps, 0 = none), with some slack for VBR; the lowest stream if none fits.
-      const fits = maxKbps ? all.filter((f) => (f.bitrate ?? 0) <= maxKbps * 1150) : all
-      const audio = fits.length ? fits : all.sort((a, b) => (a.bitrate ?? 0) - (b.bitrate ?? 0)).slice(0, 1)
-      const wantWebm = prefer === "opus"
-      const pick =
-        audio.filter((f) => f.mime_type.includes(wantWebm ? "audio/webm" : "audio/mp4")).sort((a, b) => (b.bitrate ?? 0) - (a.bitrate ?? 0))[0] ??
-        audio.filter((f) => f.mime_type.includes("audio/mp4")).sort((a, b) => (b.bitrate ?? 0) - (a.bitrate ?? 0))[0]
-      if (!pick) {
-        errors.push(`${client}: no audio`)
-        continue
-      }
-      const url = new URL(await pick.decipher(innertube.session.player))
+      const url = new URL(await pick.format.decipher(innertube.session.player))
       url.searchParams.set("pot", pot)
-      return {
-        url: url.toString(),
-        mime: pick.mime_type.split(";")[0],
-        contentLength: Number(pick.content_length),
-        itag: pick.itag,
-        bitrate: pick.bitrate ?? 0,
-        loudnessDb: info.player_config?.audio_config?.loudness_db ?? null,
-        durationSec: info.basic_info?.duration ?? null,
-      }
+      return stream(info, pick, url.toString(), client)
     } catch (e) {
-      errors.push(`${client}: ${e instanceof Error ? e.message : String(e)}`)
+      errors.push(`${client}: ${errorText(e)}`)
     }
   }
   throw new Error(errors.join(" | ") || "unavailable")
 }
 
+async function resolveOnce(req: Request) {
+  const order = clientOrder(req.skip)
+  const errors: string[] = []
+  if (order.includes(PLAIN_CLIENT)) {
+    try {
+      return await viaPlain(req)
+    } catch (e) {
+      errors.push(errorText(e))
+    }
+  }
+  const attested = order.filter((c) => c !== PLAIN_CLIENT)
+  if (!attested.length) throw new Error(errors.join(" | ") || "unavailable")
+  try {
+    return await viaAttested(req, attested)
+  } catch (e) {
+    // "no_pot" stays as it is: the player knows it.
+    if (e instanceof Error && e.message === "no_pot") throw e
+    throw new Error([...errors, errorText(e)].join(" | "))
+  }
+}
+
 async function resolve(req: Request) {
+  if (req.fresh && resetSessions() && import.meta.env.DEV) console.warn("[extractor] new sessions after a refused stream URL")
   try {
     return await resolveOnce(req)
   } catch (first) {
     if (first instanceof Error && first.message === "no_pot") throw first
     // A fresh session (new player script, new visitor) and one more try.
     yt = null
+    plain = null
     return resolveOnce(req)
   }
 }
@@ -279,7 +394,11 @@ void listen<Request>("extract:request", async ({ payload }) => {
   }
 }).then(() => {
   void invoke("extract_reply", { reply: { id: 0, ready: true } })
-  // Attest and open the session now, so the first song doesn't wait for them.
+  // Open the plain session now, so the first song doesn't wait for it; attest
+  // too, so the fallback is ready when it is needed.
+  void plainSession().catch((e) => {
+    console.warn("[extractor] plain warm-up failed:", errorText(e))
+  })
   void session().catch((e) => {
     console.warn("[extractor] warm-up failed:", e instanceof Error ? e.message : String(e))
   })

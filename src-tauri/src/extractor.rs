@@ -32,6 +32,26 @@ pub struct StreamInfo {
     pub bitrate: u32,
     pub loudness_db: Option<f64>,
     pub duration_sec: Option<f64>,
+    /// Which YouTube client the URL came from (one of `CLIENTS`), so a
+    /// refused URL can be asked for again from another one.
+    #[serde(default)]
+    pub client: Option<String>,
+}
+
+/// The clients the resolver page asks (src/extractor/pick.ts); anything else it names is dropped.
+const CLIENTS: [&str; 4] = ["VISIONOS", "YTMUSIC", "MWEB", "WEB"];
+
+/// A resolve that must not come from the cache: the URL from before was
+/// refused or has run out.
+#[derive(Debug, Default, Clone)]
+pub struct Fresh {
+    /// Start the resolver's sessions over (a new visitor; the page does it at most every 20 s).
+    pub reset: bool,
+    /// The client whose URL was refused: asked last, not at all.
+    pub skip: Option<String>,
+    /// The stream a download already began with, so it can carry on from where it is.
+    pub itag: Option<u32>,
+    pub size: Option<u64>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -81,22 +101,33 @@ fn now_secs() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
-/// Only HTTPS URLs on YouTube's media servers are ever downloaded.
+/// Only HTTPS URLs on YouTube's media servers are ever downloaded. The
+/// answer is when the URL runs out (seconds since the epoch).
 pub fn valid_stream_url(raw: &str) -> Option<u64> {
+    stream_url_expiry(raw, now_secs())
+}
+
+/// Stream URLs live about six hours; no claim of more is believed.
+const MAX_URL_LIFE: u64 = 8 * 3600;
+
+fn stream_url_expiry(raw: &str, now: u64) -> Option<u64> {
     let url = url::Url::parse(raw).ok()?;
-    if url.scheme() != "https" {
+    if url.scheme() != "https" || url.port().is_some() || !url.username().is_empty() || url.password().is_some() {
         return None;
     }
     let host = url.host_str()?;
-    if !host.ends_with(".googlevideo.com") {
+    // A name on YouTube's media servers, not the bare domain or an address.
+    let Some(sub) = host.strip_suffix(".googlevideo.com") else { return None };
+    if sub.is_empty() || !sub.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '.') {
         return None;
     }
+    // No `expire` (or nonsense): an hour, as a guess on the safe side.
     let expire = url
         .query_pairs()
         .find(|(k, _)| k == "expire")
         .and_then(|(_, v)| v.parse::<u64>().ok())
-        .unwrap_or_else(|| now_secs() + 3600);
-    Some(expire)
+        .unwrap_or(now + 3600);
+    Some(expire.min(now + MAX_URL_LIFE))
 }
 
 fn valid_mime(mime: &str) -> bool {
@@ -140,7 +171,10 @@ impl ExtractorBridge {
 
     /// Resolve a video's best audio stream. `prefer` is "opus" (WebM) or "aac"
     /// (MP4), whichever the player can decode; the other is the fallback.
-    pub async fn resolve_with_preference(&self, app: &AppHandle, video_id: &str, prefer: &str, refresh: bool) -> AppResult<StreamInfo> {
+    /// Without `fresh` a stream resolved before is reused while its URL has
+    /// more than ten minutes to live.
+    pub async fn resolve_with_preference(&self, app: &AppHandle, video_id: &str, prefer: &str, fresh: Option<&Fresh>) -> AppResult<StreamInfo> {
+        let refresh = fresh.is_some();
         if !is_video_id(video_id) {
             return Err(AppError::InvalidInput);
         }
@@ -177,7 +211,19 @@ impl ExtractorBridge {
         let id = self.next_id.fetch_add(1, Ordering::Relaxed);
         let (tx, rx) = oneshot::channel();
         self.pending.lock().map_err(|_| AppError::Internal)?.insert(id, tx);
-        if let Err(e) = app.emit_to("extractor", "extract:request", json!({ "id": id, "videoId": video_id, "prefer": prefer, "maxKbps": max_kbps })) {
+        let fresh = fresh.cloned().unwrap_or_default();
+        let skip = fresh.skip.filter(|c| CLIENTS.contains(&c.as_str()));
+        let request = json!({
+            "id": id,
+            "videoId": video_id,
+            "prefer": prefer,
+            "maxKbps": max_kbps,
+            "fresh": fresh.reset,
+            "skip": skip,
+            "itag": fresh.itag,
+            "size": fresh.size,
+        });
+        if let Err(e) = app.emit_to("extractor", "extract:request", request) {
             log::error!("resolve {video_id}: could not reach the resolver window: {e}");
             return Err(e.into());
         }
@@ -221,15 +267,17 @@ impl ExtractorBridge {
             log::warn!("resolve {video_id}: rejected {} ({} bytes) (unavailable)", info.mime, info.content_length);
             return Err(AppError::Unavailable);
         }
+        // Numbers from YouTube's answer, kept to sensible ranges.
+        let mut info = info;
+        info.client = info.client.filter(|c| CLIENTS.contains(&c.as_str()));
         log::info!(
-            "resolve {video_id}: {} itag {} {} kbps, {} bytes",
+            "resolve {video_id}: {} itag {} {} kbps, {} bytes, via {}",
             info.mime,
             info.itag,
             info.bitrate / 1000,
-            info.content_length
+            info.content_length,
+            info.client.as_deref().unwrap_or("?")
         );
-        // Numbers from YouTube's answer, kept to sensible ranges.
-        let mut info = info;
         info.duration_sec = info.duration_sec.filter(|d| d.is_finite() && *d > 0.0 && *d <= 86_400.0);
         info.loudness_db = info.loudness_db.filter(|l| l.is_finite() && (-60.0..=60.0).contains(l));
         if let Ok(mut cache) = self.cache.lock() {
@@ -246,7 +294,7 @@ impl ExtractorBridge {
 pub async fn resolve_stream(app: AppHandle, state: State<'_, AppState>, video_id: String, prefer: Option<String>) -> AppResult<StreamInfo> {
     state
         .extractor
-        .resolve_with_preference(&app, &video_id, prefer.as_deref().unwrap_or("opus"), false)
+        .resolve_with_preference(&app, &video_id, prefer.as_deref().unwrap_or("opus"), None)
         .await
 }
 
@@ -287,4 +335,48 @@ pub fn extract_reply(window: tauri::Window, state: State<'_, AppState>, reply: E
         let _ = tx.send(result);
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const NOW: u64 = 1_797_700_000;
+
+    #[test]
+    fn stream_urls_only_on_youtube_media_servers() {
+        let ok = |u: &str| stream_url_expiry(u, NOW).is_some();
+        assert!(ok("https://rr7---sn-8pxuuxa-q5qk.googlevideo.com/videoplayback?expire=1797719320&itag=140"));
+        assert!(!ok("http://rr7---sn-8pxuuxa-q5qk.googlevideo.com/videoplayback?expire=1797719320"));
+        assert!(!ok("https://googlevideo.com/videoplayback"));
+        assert!(!ok("https://.googlevideo.com/videoplayback"));
+        assert!(!ok("https://rr7.googlevideo.com.evil.example/videoplayback"));
+        assert!(!ok("https://rr7.googlevideo.com:8443/videoplayback"));
+        assert!(!ok("https://user@rr7.googlevideo.com/videoplayback"));
+        assert!(!ok("https://www.youtube.com/videoplayback"));
+        assert!(!ok("not a url"));
+    }
+
+    #[test]
+    fn expiry_comes_from_the_url_within_reason() {
+        let at = |u: &str| stream_url_expiry(u, NOW).unwrap();
+        // What YouTube hands out: about six hours.
+        assert_eq!(at("https://rr1.googlevideo.com/videoplayback?itag=140&expire=1797719320"), 1_797_719_320);
+        // Already run out: said so, so the cache never reuses it.
+        assert_eq!(at("https://rr1.googlevideo.com/videoplayback?expire=1797600000"), 1_797_600_000);
+        // None, or nonsense: an hour.
+        assert_eq!(at("https://rr1.googlevideo.com/videoplayback?itag=140"), NOW + 3600);
+        assert_eq!(at("https://rr1.googlevideo.com/videoplayback?expire=soon"), NOW + 3600);
+        // More than a URL lives: capped.
+        assert_eq!(at("https://rr1.googlevideo.com/videoplayback?expire=9999999999"), NOW + MAX_URL_LIFE);
+    }
+
+    #[test]
+    fn video_ids() {
+        assert!(is_video_id("dQw4w9WgXcQ"));
+        assert!(is_video_id("a-_b0c1d2e3"));
+        assert!(!is_video_id("dQw4w9WgXc"));
+        assert!(!is_video_id("dQw4w9WgXc/"));
+        assert!(!is_video_id("../../etc/x"));
+    }
 }
