@@ -34,7 +34,7 @@ export function App() {
       where="window"
       fallback={(retry) => (
         <div data-tauri-drag-region style={{ height: "100vh", display: "grid", placeItems: "center" }}>
-          <WindowControls fixed />
+          <WindowControls />
           <SomethingWrong onRetry={retry} />
         </div>
       )}
@@ -139,7 +139,7 @@ function Main() {
       <PlaylistDialog />
       <ConfirmDialog />
       <NowPlaying />
-      <WindowControls fixed />
+      <WindowControls />
       <PlayerBar />
       <TrackMenu />
       <UpdateCard />

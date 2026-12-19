@@ -7,7 +7,7 @@ import { myPlaylistsStore, loadMyPlaylists } from "./ui"
 import { Art } from "./common"
 import { planStore, showPremium } from "../lib/plan"
 import { openCreatePlaylist } from "./Dialog"
-import { ChevronLeft, ChevronRight, Clock, Close, Gear, Heart, Home, ListMusic, Search } from "./icons"
+import { ChevronLeft, ChevronRight, Clock, Gear, Heart, Home, ListMusic, Search } from "./icons"
 
 const platform = detectPlatform()
 
@@ -112,25 +112,85 @@ export function Sidebar({ inert }: { inert?: boolean }) {
  * `fixed`: pinned to the window's corner above everything, wherever the
  * person is (a side panel or Now Playing open).
  */
-export function WindowControls({ fixed }: { fixed?: boolean }) {
+/** Whether the main window is maximized (for the maximize/restore button), and whether it has focus. */
+function useWindowState() {
+  const [maximized, setMaximized] = useState(false)
+  const [focused, setFocused] = useState(() => document.hasFocus())
+  useEffect(() => {
+    if (platform === "macos") return
+    let alive = true
+    let unlisten: (() => void) | null = null
+    void import("@tauri-apps/api/window")
+      .then(async ({ getCurrentWindow }) => {
+        const win = getCurrentWindow()
+        const check = () => void win.isMaximized().then((m) => alive && setMaximized(m), () => {})
+        check()
+        const stop = await win.onResized(check)
+        if (alive) unlisten = stop
+        else stop()
+      })
+      .catch(() => {})
+    const onFocus = () => setFocused(true)
+    const onBlur = () => setFocused(false)
+    window.addEventListener("focus", onFocus)
+    window.addEventListener("blur", onBlur)
+    return () => {
+      alive = false
+      unlisten?.()
+      window.removeEventListener("focus", onFocus)
+      window.removeEventListener("blur", onBlur)
+    }
+  }, [])
+  return { maximized, focused }
+}
+
+/**
+ * Minimize, maximize/restore and close, drawn as the system draws them: on
+ * Windows the caption buttons of Windows 10 and 11 (46 x 32 at the window's
+ * corner, the system's own icon font, its hover colours and the red close);
+ * on Linux the round buttons of GNOME's header bars. Always pinned to the
+ * window's top corner, the same on every page.
+ */
+export function WindowControls() {
   const t = useT()
+  const { maximized, focused } = useWindowState()
   if (platform === "macos") return null
+  const linux = platform === "linux"
   return (
-    <div className={`winctl no-drag ${fixed ? "fixed" : ""}`}>
-      <button aria-label={t.minimize} onClick={() => void ipc.windowAction("minimize")}>
-        <svg width="10" height="10" viewBox="0 0 10 10">
-          <path d="M0 5h10" stroke="currentColor" />
-        </svg>
+    <div className={`winctl no-drag ${linux ? "gnome" : "caption"} ${focused ? "" : "blurred"}`}>
+      <button aria-label={t.minimize} title={t.minimize} onClick={() => void ipc.windowAction("minimize")}>
+        {linux ? <GnomeIcon kind="minimize" /> : <span className="glyph" aria-hidden>{"\uE921"}</span>}
       </button>
-      <button aria-label={t.maximize} onClick={() => void ipc.windowAction("toggle_maximize")}>
-        <svg width="10" height="10" viewBox="0 0 10 10">
-          <rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="currentColor" />
-        </svg>
+      <button aria-label={maximized ? t.restoreWindow : t.maximize} title={maximized ? t.restoreWindow : t.maximize} onClick={() => void ipc.windowAction("toggle_maximize")}>
+        {linux ? (
+          <GnomeIcon kind={maximized ? "restore" : "maximize"} />
+        ) : (
+          <span className="glyph" aria-hidden>
+            {maximized ? "\uE923" : "\uE922"}
+          </span>
+        )}
       </button>
-      <button className="close" aria-label={t.close} onClick={() => void ipc.windowAction("close")}>
-        <Close size={14} />
+      <button className="close" aria-label={t.close} title={t.close} onClick={() => void ipc.windowAction("close")}>
+        {linux ? <GnomeIcon kind="close" /> : <span className="glyph" aria-hidden>{"\uE8BB"}</span>}
       </button>
     </div>
+  )
+}
+
+/** The 16 px symbolic icons of GNOME's window buttons. */
+function GnomeIcon({ kind }: { kind: "minimize" | "maximize" | "restore" | "close" }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      {kind === "minimize" && <path d="M4.5 11.5h7" />}
+      {kind === "maximize" && <rect x="4.3" y="4.3" width="7.4" height="7.4" rx="1.4" />}
+      {kind === "restore" && (
+        <>
+          <rect x="3.8" y="6.2" width="6" height="6" rx="1.2" />
+          <path d="M6.2 3.8h4.8a1.2 1.2 0 0 1 1.2 1.2v4.8" />
+        </>
+      )}
+      {kind === "close" && <path d="M5 5l6 6M11 5l-6 6" />}
+    </svg>
   )
 }
 

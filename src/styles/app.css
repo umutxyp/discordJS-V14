@@ -405,45 +405,112 @@ html[data-platform="macos"] .sidebar-top .brand {
   background: var(--fill-2);
 }
 
+/* Window controls on Windows and Linux (Shell.tsx WindowControls), pinned to
+   the window's top corner on every page. */
 .winctl {
-  display: flex;
-  align-self: stretch;
-}
-.topbar .winctl {
-  margin-right: -14px;
-}
-.winctl.fixed {
   position: fixed;
   top: 0;
   right: 0;
-  height: 52px;
   z-index: 40;
+  display: flex;
 }
-html[dir="rtl"] .winctl.fixed {
+html[dir="rtl"] .winctl {
   right: auto;
   left: 0;
 }
-/* Room for the pinned window controls (three 46px buttons) on Windows and Linux. */
-html:not([data-platform="macos"]) .side-head {
+/* Windows 10 and 11: the system's caption buttons, 46 x 32 in the corner, its
+   icon font (Segoe Fluent Icons on 11, Segoe MDL2 Assets on 10) at 10 px, the
+   dark theme's colours, and the red close. */
+.winctl.caption {
+  height: 32px;
+}
+.winctl.caption button {
+  width: 46px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 0;
+  color: rgba(255, 255, 255, 0.786);
+  background: transparent;
+  transition: background 0.083s linear, color 0.083s linear;
+}
+.winctl.caption .glyph {
+  font-family: "Segoe Fluent Icons", "Segoe MDL2 Assets";
+  font-size: 10px;
+  line-height: 1;
+  font-weight: normal;
+  -webkit-font-smoothing: antialiased;
+}
+.winctl.caption.blurred button {
+  color: rgba(255, 255, 255, 0.3628);
+}
+.winctl.caption button:hover {
+  background: rgba(255, 255, 255, 0.0605);
+  color: #fff;
+}
+.winctl.caption button:active {
+  background: rgba(255, 255, 255, 0.0419);
+  color: rgba(255, 255, 255, 0.786);
+}
+.winctl.caption button.close:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+.winctl.caption button.close:active {
+  background: rgba(196, 43, 28, 0.9);
+  color: rgba(255, 255, 255, 0.7);
+}
+/* Linux: GNOME's header-bar buttons, 24 px circles in the middle of the top
+   bar, 16 px symbolic icons. */
+.winctl.gnome {
+  top: 14px;
+  right: 12px;
+  gap: 10px;
+}
+html[dir="rtl"] .winctl.gnome {
+  right: auto;
+  left: 12px;
+}
+.winctl.gnome button {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.1);
+  transition: background 0.15s, color 0.15s;
+}
+.winctl.gnome.blurred button {
+  color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.06);
+}
+.winctl.gnome button:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+.winctl.gnome button:active {
+  background: rgba(255, 255, 255, 0.28);
+}
+.winctl button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+/* The side panel's head keeps clear of them: three 46 px caption buttons on
+   Windows, three 24 px circles (and their gaps) on Linux. */
+html[data-platform="windows"] .side-head {
   padding-right: 148px;
 }
-html:not([data-platform="macos"])[dir="rtl"] .side-head {
+html[data-platform="linux"] .side-head {
+  padding-right: 112px;
+}
+html[data-platform="windows"][dir="rtl"] .side-head {
   padding-right: 16px;
   padding-left: 148px;
 }
-.winctl button {
-  width: 46px;
-  display: grid;
-  place-items: center;
-  color: var(--text-2);
-}
-.winctl button:hover {
-  background: var(--fill-2);
-  color: var(--text);
-}
-.winctl button.close:hover {
-  background: #c42b1c;
-  color: #fff;
+html[data-platform="linux"][dir="rtl"] .side-head {
+  padding-right: 16px;
+  padding-left: 112px;
 }
 
 .page {
