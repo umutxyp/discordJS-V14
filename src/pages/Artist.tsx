@@ -31,7 +31,7 @@ export function ArtistPage({ id, title, image }: { id: string; title?: string; i
             <button className="btn primary wide" disabled={!all.length} onClick={() => playTracks(all, 0)}>
               <Play size={12} /> {t.playAll}
             </button>
-            <button className="btn primary wide" disabled={!all.length} onClick={() => playTracks(shuffle(all), 0)}>
+            <button className="btn wide" disabled={!all.length} onClick={() => playTracks(shuffle(all), 0)}>
               <Shuffle size={13} /> {t.shuffle}
             </button>
             <button className="btn" disabled={!name} onClick={radio}>

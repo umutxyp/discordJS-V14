@@ -1989,24 +1989,12 @@ html[data-platform="windows"] .welcome {
   .player-bar { grid-template-columns: minmax(150px, 1fr) minmax(260px, 1.4fr) auto; gap: 12px; }
   .extras .volume, .extras .quality { display: none; }
   .side-panel { --side-w: 280px; }
-  .now-view { grid-template-columns: 1fr; padding: 56px var(--pad) 24px; }
-  .now-view .info .features {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-}
-.now-view .info .features span {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: rgba(255, 255, 255, 0.75);
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
-  padding: 2px 7px;
-  font-variant-numeric: tabular-nums;
-}
-.now-view .right { display: none; }
+  /* One column: the cover and title on top, the lyrics under them. */
+  .now-view { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 18px; padding: 56px var(--pad) 24px; }
+  .now-view .big-art { width: min(100%, 30vh); }
+  .now-view .info { width: min(100%, 520px); margin-top: 14px; }
+  .now-view .right .lyrics { padding-top: 24px; }
+  .now-view .right .lyrics p { font-size: 22px; }
 }
 @media (max-width: 760px) {
   .transport .icon-btn.dim { display: none; }

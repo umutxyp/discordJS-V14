@@ -54,15 +54,16 @@ function Collection({
           <h1>{title}</h1>
           {owner && <div className="owner">{owner}</div>}
           <div className="meta">{meta}</div>
-          <div className="actions">
+          {/* Not before the songs are here: no lone disabled buttons while loading. */}
+          {(tracks || extra) && <div className="actions">
             <button className="btn primary wide" disabled={!tracks?.length} onClick={() => tracks && playTracks(tracks, 0)}>
               <Play size={12} /> {t.playAll}
             </button>
-            <button className="btn primary wide" disabled={!tracks?.length} onClick={() => tracks && playTracks(shuffle(tracks), 0)}>
+            <button className="btn wide" disabled={!tracks?.length} onClick={() => tracks && playTracks(shuffle(tracks), 0)}>
               <Shuffle size={13} /> {t.shuffle}
             </button>
             {extra}
-          </div>
+          </div>}
         </div>
       </header>
       <div className="collection-body">

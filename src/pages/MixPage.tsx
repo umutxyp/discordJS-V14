@@ -26,7 +26,7 @@ export function MixPage({ id }: { id: string }) {
             <button className="btn primary wide" disabled={!data?.tracks.length} onClick={() => data && playTracks(data.tracks, 0)}>
               <Play size={12} /> {t.playAll}
             </button>
-            <button className="btn primary wide" disabled={!data?.tracks.length} onClick={() => data && playTracks(shuffle(data.tracks), 0)}>
+            <button className="btn wide" disabled={!data?.tracks.length} onClick={() => data && playTracks(shuffle(data.tracks), 0)}>
               <Shuffle size={13} /> {t.shuffle}
             </button>
           </div>
