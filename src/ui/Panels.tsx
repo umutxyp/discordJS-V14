@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
 import { useStore } from "../lib/store"
-import { fill, useT, type Dict } from "../lib/i18n"
+import { fill, langStore, useT, type Dict } from "../lib/i18n"
 import { api } from "../lib/api"
 import { navigate, type Route } from "../lib/app"
 import { trackKey } from "../lib/format"
@@ -20,8 +20,18 @@ import {
 } from "../player/player"
 import { uiStore, openTrackMenu } from "./ui"
 import { Art, usePresence } from "./common"
-import { ChevronDown, Close, Radio } from "./icons"
+import { ChevronDown, Close, Plus, Radio } from "./icons"
 import { reflowMain } from "./reflow"
+import {
+  OFFSET_STEP,
+  getLyricsOffset,
+  lyricsOffsetKey,
+  lyricsOffsetsVersion,
+  nudgeLyricsOffset,
+  setLyricsOffset,
+  subscribeLyricsOffsets,
+  syncedLineAt,
+} from "../lib/lyricsOffset"
 
 export function SidePanel() {
   const t = useT()
@@ -51,9 +61,12 @@ export function SidePanel() {
       <div className="side-inner">
         <div className="side-head" data-tauri-drag-region>
           <h3 data-tauri-drag-region>{view === "queue" ? t.queue : t.lyrics}</h3>
-          <button className="icon-btn" aria-label={t.close} onClick={() => uiStore.set((s) => ({ ...s, panel: null }))}>
-            <Close size={16} />
-          </button>
+          <div className="side-head-tools">
+            {view === "lyrics" && <LyricsTimingBar compact />}
+            <button className="icon-btn" aria-label={t.close} onClick={() => uiStore.set((s) => ({ ...s, panel: null }))}>
+              <Close size={16} />
+            </button>
+          </div>
         </div>
         <div className="side-body scroll">{view === "queue" ? <QueueList /> : <LyricsView />}</div>
       </div>
@@ -460,22 +473,26 @@ export function useLyrics() {
 /** How long the lyrics stay where the listener scrolled them before following the song again. */
 const FOLLOW_PAUSE_MS = 4000
 
+/** The song's lyrics timing (src/lib/lyricsOffset.ts), kept current. */
+function useLyricsOffset(): { key: string; offset: number } {
+  const track = useStore(playerStore, (s) => (s.index >= 0 ? s.queue[s.index] : null))
+  useSyncExternalStore(subscribeLyricsOffsets, lyricsOffsetsVersion)
+  const key = track ? lyricsOffsetKey(track) : ""
+  return { key, offset: getLyricsOffset(key) }
+}
+
 export function LyricsView() {
   const t = useT()
   const { lyrics, loading } = useLyrics()
+  const { key: offsetKey, offset } = useLyricsOffset()
   const position = useStore(timeStore, (s) => s.position)
   const box = useRef<HTMLDivElement>(null)
   // The listener scrolled the lyrics themselves: they stay put for a moment.
   const [paused, setPaused] = useState(false)
   const resume = useRef(0)
   const synced = lyrics?.synced
-  let active = -1
-  if (synced) {
-    for (let i = 0; i < synced.length; i++) {
-      if (synced[i].time <= position + 0.25) active = i
-      else break
-    }
-  }
+  // A positive offset shows each line that much later.
+  const active = syncedLineAt(synced, position, offset)
 
   // Keep the sung line in the upper part of the view (a third of the way down
   // in the full player, a little higher than the middle in the side panel),
@@ -498,6 +515,8 @@ export function LyricsView() {
   // What the listener does to the list (the wheel, a swipe, the scroll bar,
   // the scroll keys), not the list following the song, pauses the following.
   const hasSynced = !!synced
+  const offsetKeyRef = useRef(offsetKey)
+  offsetKeyRef.current = offsetKey
   useEffect(() => {
     const list = box.current?.closest<HTMLElement>(".scroll")
     if (!list || !hasSynced) return
@@ -511,6 +530,12 @@ export function LyricsView() {
       if (e.target === list) hold()
     }
     const onKey = (e: KeyboardEvent) => {
+      // [ and ]: the lines come earlier or later (AltGr types them on some layouts).
+      if ((e.key === "[" || e.key === "]") && !e.metaKey && !(e.ctrlKey && !e.altKey) && !e.defaultPrevented) {
+        e.preventDefault()
+        nudgeLyricsOffset(offsetKeyRef.current, e.key === "[" ? -OFFSET_STEP : OFFSET_STEP)
+        return
+      }
       if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key) && !(e.target instanceof HTMLButtonElement && e.key === " ")) hold()
     }
     list.addEventListener("wheel", hold, { passive: true })
@@ -545,7 +570,7 @@ export function LyricsView() {
             onClick={() => {
               window.clearTimeout(resume.current)
               setPaused(false)
-              seek(line.time)
+              seek(Math.max(0, line.time + offset))
             }}
           >
             {line.text || "♪"}
@@ -571,6 +596,64 @@ export function LyricsView() {
     <div className="lyrics plain">
       <p>{lyrics.plain}</p>
       {lyrics.source && <div className="source">{lyrics.source}</div>}
+    </div>
+  )
+}
+
+/** A minus sign drawn like icons.tsx's Plus. */
+const Minus = ({ size = 14 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" aria-hidden="true">
+    <path d="M5 12h14" />
+  </svg>
+)
+
+/**
+ * Lyrics running early or late for this song: −0.5 s, reset, +0.5 s (or [ and ]
+ * in the lyrics). Kept per song on this computer (src/lib/lyricsOffset.ts).
+ * Shown beside the lyrics (the side panel's title, Now Playing's tabs), out of
+ * the scrolling list, and only for synced lyrics. `compact`: no "Timing" word.
+ */
+export function LyricsTimingBar({ compact = false }: { compact?: boolean }) {
+  const t = useT()
+  const lang = useStore(langStore)
+  // The same cached answer the lyrics view has (no second request).
+  const { lyrics } = useLyrics()
+  const { key: songKey, offset } = useLyricsOffset()
+  if (!songKey || !lyrics?.synced?.length) return null
+  const sec = `${offset > 0 ? "+" : offset < 0 ? "−" : ""}${Math.abs(offset).toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`
+  const value = fill(t.lyricsOffsetValue, { sec })
+  return (
+    <div
+      className={`lyrics-timing ${offset ? "shifted" : ""}`}
+      role="group"
+      aria-label={t.lyricsTiming}
+      title={t.lyricsTimingHint}
+      onKeyDown={(e) => {
+        if ((e.key === "[" || e.key === "]") && !e.metaKey && !(e.ctrlKey && !e.altKey)) {
+          e.preventDefault()
+          nudgeLyricsOffset(songKey, e.key === "[" ? -OFFSET_STEP : OFFSET_STEP)
+        }
+      }}
+    >
+      {!compact && <span className="lt-label">{t.lyricsTiming}</span>}
+      <button type="button" className="icon-btn" aria-label={t.lyricsEarlier} title={`${t.lyricsEarlier} ([)`} aria-keyshortcuts="[" onClick={() => nudgeLyricsOffset(songKey, -OFFSET_STEP)}>
+        <Minus size={14} />
+      </button>
+      <button
+        type="button"
+        className="lt-value"
+        aria-label={offset ? `${t.lyricsTimingReset} (${value})` : value}
+        title={offset ? t.lyricsTimingReset : undefined}
+        disabled={!offset}
+        onClick={() => setLyricsOffset(songKey, 0)}
+      >
+        <span aria-hidden="true" dir="ltr">
+          {value}
+        </span>
+      </button>
+      <button type="button" className="icon-btn" aria-label={t.lyricsLater} title={`${t.lyricsLater} (])`} aria-keyshortcuts="]" onClick={() => nudgeLyricsOffset(songKey, OFFSET_STEP)}>
+        <Plus size={14} />
+      </button>
     </div>
   )
 }

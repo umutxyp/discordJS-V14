@@ -15,6 +15,7 @@ import { adPlaying, adStore, playAdIfDue, stopAd, toggleAd } from "./ads"
 import { planStore } from "../lib/plan"
 import { EQ_PRESETS } from "./dsp"
 import { devlog } from "../lib/devlog"
+import { getLyricsOffset, lyricsOffsetKey } from "../lib/lyricsOffset"
 
 /**
  * The player: queue, transport, radio, and everything that reports what's
@@ -513,6 +514,12 @@ function loadMiniLyrics() {
 }
 
 /** The line sung at `position` (as the lyrics view reckons it), -1 before the first. */
+/** The song's lyrics timing (lyrics view → Timing): its lines show this much later. */
+function lyricsShift(): number {
+  const track = currentTrack()
+  return track ? getLyricsOffset(lyricsOffsetKey(track)) : 0
+}
+
 function lineAt(lines: LyricLine[] | null, position: number): number {
   let at = -1
   if (!lines) return at
@@ -526,7 +533,7 @@ function lineAt(lines: LyricLine[] | null, position: number): number {
 /** The sung line changed: the mini player hears of it at once, not within the second. */
 function miniLineMoved(position: number): boolean {
   if (!miniLyrics.lines) return false
-  const at = lineAt(miniLyrics.lines, position)
+  const at = lineAt(miniLyrics.lines, position - lyricsShift())
   if (at === miniLine) return false
   miniLine = at
   return true
@@ -543,7 +550,7 @@ function broadcast(force = false) {
   // The song's key changes once its video id is looked up; lyrics may be cached since the last look.
   if (track && miniOpened && (miniLyrics.key !== trackKey(track) || !miniLyrics.lines)) loadMiniLyrics()
   const lines = track && miniLyrics.key === trackKey(track) ? miniLyrics.lines : null
-  const line = lines ? lines[lineAt(lines, position)] : undefined
+  const line = lines ? lines[lineAt(lines, position - lyricsShift())] : undefined
   void ipc
     .playerBroadcast({
       track,

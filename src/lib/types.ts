@@ -88,6 +88,16 @@ export interface Settings {
   accent: string
   /** Shorter song rows. */
   compactLists: boolean
+
+  // ── Integrations: ListenBrainz and the now playing file ──
+  /** Send listens to ListenBrainz (src-tauri/src/listenbrainz.rs); the token is in the keychain. */
+  listenbrainzEnabled: boolean
+  /** Write the song playing to files for streaming software (src-tauri/src/nowplaying_file.rs). */
+  nowPlayingFileEnabled: boolean
+  /** The folder for those files (set only by Rust's folder picker). */
+  nowPlayingDir: string | null
+  /** now-playing.txt's line: {title}, {artist}, {album}. At most 200 characters, one line. */
+  nowPlayingFormat: string
 }
 
 export interface LyricLine {

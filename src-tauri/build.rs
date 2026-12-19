@@ -85,6 +85,19 @@ fn main() {
             // Settings → General → Global shortcuts (shortcuts.rs)
             "global_shortcuts_status",
             "global_shortcuts_set",
+            // Settings → Integrations: ListenBrainz (listenbrainz.rs)
+            "listenbrainz_status",
+            "listenbrainz_connect",
+            "listenbrainz_disconnect",
+            "listenbrainz_playing_now",
+            "listenbrainz_listen",
+            "listenbrainz_open_settings",
+            // Settings → Integrations: now playing file (nowplaying_file.rs)
+            "now_playing_file_update",
+            "now_playing_file_clear",
+            "now_playing_file_pick_folder",
+            "now_playing_file_open_folder",
+            "now_playing_file_status",
         ]),
     ))
     .expect("failed to run tauri-build");

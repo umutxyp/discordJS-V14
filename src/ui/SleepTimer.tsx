@@ -93,14 +93,20 @@ export function SleepTimer() {
     <>
       <button
         ref={button}
-        className={`icon-btn ${active ? "on" : ""}`}
-        aria-label={t.sleepTimer}
+        className={`icon-btn sleep-btn ${active ? "on has-chip" : ""} ${sleep.fading ? "fading" : ""}`}
+        aria-label={label}
         title={label}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
         <Moon size={17} />
+        {/* The time left, in sight while the timer runs (the label says it to screen readers). */}
+        {active && (
+          <span className="sleep-chip" aria-hidden="true" dir="ltr">
+            {left != null ? formatTime(left) : "♪"}
+          </span>
+        )}
       </button>
       {/* On the page itself: the player bar's blur would hold (and clip) a fixed menu. */}
       {open &&

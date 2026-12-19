@@ -60,6 +60,10 @@ rtrb = "0.4"
 # Discord Rich Presence (discord.rs): Discord's local IPC socket / named pipe,
 # no system libraries.
 discord-rich-presence = "1.1"
+# The folder picker for Settings → Integrations → Now playing file
+# (nowplaying_file.rs). Used from Rust only: its JavaScript commands are
+# granted to no window.
+tauri-plugin-dialog = "2"
 
 [target.'cfg(windows)'.dependencies]
 windows-version = "0.101"

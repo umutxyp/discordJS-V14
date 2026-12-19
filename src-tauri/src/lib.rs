@@ -23,7 +23,9 @@ mod fallback;
 mod images;
 mod instance;
 mod links;
+mod listenbrainz;
 mod media;
+mod nowplaying_file;
 mod presence;
 mod settings;
 mod shortcuts;
@@ -74,6 +76,9 @@ pub fn run() {
         .plugin(tauri_plugin_deep_link::init())
         .plugin(shortcuts::plugin())
         .plugin(tauri_plugin_opener::init())
+        // The folder picker of Settings → Integrations, used from Rust only
+        // (nowplaying_file.rs): no window is granted its commands.
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
@@ -188,6 +193,17 @@ pub fn run() {
             deeplink::deep_link_take,
             shortcuts::global_shortcuts_status,
             shortcuts::global_shortcuts_set,
+            listenbrainz::listenbrainz_status,
+            listenbrainz::listenbrainz_connect,
+            listenbrainz::listenbrainz_disconnect,
+            listenbrainz::listenbrainz_playing_now,
+            listenbrainz::listenbrainz_listen,
+            listenbrainz::listenbrainz_open_settings,
+            nowplaying_file::now_playing_file_update,
+            nowplaying_file::now_playing_file_clear,
+            nowplaying_file::now_playing_file_pick_folder,
+            nowplaying_file::now_playing_file_open_folder,
+            nowplaying_file::now_playing_file_status,
             ]);
             // Each call is taken in on the main thread: noted for the watchdog.
             move |invoke: tauri::ipc::Invoke<tauri::Wry>| {
@@ -203,6 +219,7 @@ pub fn run() {
     app.run(|app, event| {
             if let RunEvent::Exit = event {
                 audio::shutdown(app);
+                nowplaying_file::shutdown(app);
                 discord::shutdown();
                 instance::end();
                 updater::install_on_exit(app);
@@ -285,6 +302,7 @@ fn setup(app: &mut tauri::App, repair: bool) -> Result<(), Box<dyn std::error::E
     shortcuts::init(&handle);
     presence::start(&handle);
     discord::init(&handle);
+    listenbrainz::init(&handle);
     watchdog::start(&handle);
     updater::start(&handle);
 

@@ -59,6 +59,18 @@ pub struct Settings {
     pub accent: String,
     /// Shorter song rows.
     pub compact_lists: bool,
+
+    // ── Integrations: ListenBrainz and the now playing file ──
+    /// Send listens to ListenBrainz (listenbrainz.rs); off by default. The
+    /// token is in the OS keychain, never in this file.
+    pub listenbrainz_enabled: bool,
+    /// Write the song playing to files for streaming software (nowplaying_file.rs); off by default.
+    pub now_playing_file_enabled: bool,
+    /// The folder for those files, chosen with the system's folder picker
+    /// (never set by the page: see settings_set).
+    pub now_playing_dir: Option<String>,
+    /// now-playing.txt's line: {title}, {artist} and {album} are filled in.
+    pub now_playing_format: String,
 }
 
 /// The themes and accents the page knows (src/lib/theme-core.ts).
@@ -103,6 +115,10 @@ impl Default for Settings {
             theme: "dark".into(),
             accent: "beatra".into(),
             compact_lists: false,
+            listenbrainz_enabled: false,
+            now_playing_file_enabled: false,
+            now_playing_dir: None,
+            now_playing_format: crate::nowplaying_file::DEFAULT_FORMAT.into(),
         }
     }
 }
@@ -166,6 +182,13 @@ impl Settings {
         if !ACCENTS.contains(&self.accent.as_str()) {
             self.accent = "beatra".into();
         }
+        // Integrations: a template on one line, of at most 200 characters; an absolute folder.
+        if !crate::nowplaying_file::format_ok(&self.now_playing_format) || self.now_playing_format.trim().is_empty() {
+            self.now_playing_format = crate::nowplaying_file::DEFAULT_FORMAT.into();
+        }
+        if self.now_playing_dir.as_ref().is_some_and(|d| !crate::nowplaying_file::dir_ok(d)) {
+            self.now_playing_dir = None;
+        }
         self
     }
 }
@@ -218,8 +241,10 @@ pub fn settings_set(app: AppHandle, state: State<'_, AppState>, patch: Value) ->
     let mut merged = serde_json::to_value(&before).map_err(|_| AppError::Internal)?;
     if let Value::Object(ref mut map) = merged {
         for (key, value) in patch {
-            // The migration marker is the app's own, never the page's to set.
-            if map.contains_key(&key) && key != "settingsVersion" {
+            // The migration marker is the app's own, never the page's to set;
+            // the now playing folder is set only by the folder picker, so a page
+            // can never point Beatra's file writes somewhere else.
+            if map.contains_key(&key) && key != "settingsVersion" && key != "nowPlayingDir" {
                 map.insert(key, value);
             }
         }
@@ -256,12 +281,51 @@ pub fn settings_set(app: AppHandle, state: State<'_, AppState>, patch: Value) ->
     if next.theme != before.theme {
         crate::windows::apply_theme(&app, &next.theme);
     }
+    if next.listenbrainz_enabled != before.listenbrainz_enabled {
+        crate::listenbrainz::enabled_changed(&app, next.listenbrainz_enabled);
+    }
     if next.mini_on_top != before.mini_on_top {
         if let Some(mini) = app.get_webview_window("mini") {
             let _ = mini.set_always_on_top(next.mini_on_top);
         }
     }
     Ok(next)
+}
+
+impl SettingsStore {
+    /// The now playing folder, from the folder picker (nowplaying_file.rs).
+    pub fn set_now_playing_dir(&self, dir: Option<String>) -> AppResult<Settings> {
+        let next = {
+            let mut current = self.current.lock().map_err(|_| AppError::Internal)?;
+            let mut next = current.clone();
+            next.now_playing_dir = dir;
+            let next = next.sanitized();
+            *current = next.clone();
+            next
+        };
+        self.save(&next)?;
+        Ok(next)
+    }
+}
+
+#[cfg(test)]
+mod integrations {
+    use super::Settings;
+
+    #[test]
+    fn off_by_default_and_checked() {
+        let old: Settings = serde_json::from_str(r#"{"volume":0.5,"settingsVersion":3}"#).unwrap();
+        let old = old.sanitized();
+        assert!(!old.listenbrainz_enabled && !old.now_playing_file_enabled);
+        assert_eq!((old.now_playing_dir, old.now_playing_format.as_str()), (None, "{artist} - {title}"));
+        let bad: Settings = serde_json::from_str(r#"{"nowPlayingFormat":"a\nb","nowPlayingDir":"relative"}"#).unwrap();
+        let bad = bad.sanitized();
+        assert_eq!((bad.now_playing_dir, bad.now_playing_format.as_str()), (None, "{artist} - {title}"));
+        let long = Settings { now_playing_format: "x".repeat(201), ..Settings::default() };
+        assert_eq!(long.sanitized().now_playing_format, "{artist} - {title}");
+        let own = Settings { now_playing_format: "♪ {title}".into(), ..Settings::default() };
+        assert_eq!(own.sanitized().now_playing_format, "♪ {title}");
+    }
 }
 
 #[cfg(test)]

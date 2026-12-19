@@ -184,3 +184,58 @@ export function mediaUrl(videoId: string): string {
 export function errorCode(err: unknown): string {
   return typeof err === "string" ? err : err instanceof Error ? err.message : "internal"
 }
+
+// ── Settings → Integrations ──────────────────────────────────────────────────
+
+/** What the page knows of the ListenBrainz account: never the token itself. */
+export interface ListenBrainzStatus {
+  connected: boolean
+  user: string | null
+  /** ListenBrainz no longer accepts the saved token: connect again. */
+  rejected: boolean
+  /** The system has no keychain: the token lasts until Beatra closes. */
+  sessionOnly: boolean
+  /** Listens waiting to be sent. */
+  pending: number
+}
+
+/** A song as ListenBrainz is told of it. */
+export interface ListenBrainzTrack {
+  title: string
+  artist: string | null
+  album: string | null
+  duration: number
+  videoId: string | null
+}
+
+export interface NowPlayingFileReport {
+  title: string
+  artist: string | null
+  album: string | null
+  artwork: string | null
+  duration: number
+  position: number
+  playing: boolean
+  stopped: boolean
+}
+
+export const integrationsIpc = {
+  /** ListenBrainz (src-tauri/src/listenbrainz.rs); every request goes from Rust to api.listenbrainz.org. */
+  listenbrainzStatus: () => invoke<ListenBrainzStatus>("listenbrainz_status"),
+  /** Checks the token with ListenBrainz and keeps it in the keychain. Errors: invalid_input, forbidden, network, timeout, unavailable. */
+  listenbrainzConnect: (token: string) => invoke<ListenBrainzStatus>("listenbrainz_connect", { token }),
+  listenbrainzDisconnect: () => invoke<ListenBrainzStatus>("listenbrainz_disconnect"),
+  listenbrainzPlayingNow: (track: ListenBrainzTrack) => invoke<void>("listenbrainz_playing_now", { track }),
+  /** `listenedAt`: unix seconds when the song started. */
+  listenbrainzListen: (track: ListenBrainzTrack, listenedAt: number) => invoke<void>("listenbrainz_listen", { track, listenedAt }),
+  /** listenbrainz.org/settings, where the token is. */
+  listenbrainzOpenSettings: () => invoke<void>("listenbrainz_open_settings"),
+
+  /** The now playing files (src-tauri/src/nowplaying_file.rs). */
+  nowPlayingFileUpdate: (now: NowPlayingFileReport) => invoke<void>("now_playing_file_update", { now }),
+  nowPlayingFileClear: () => invoke<void>("now_playing_file_clear"),
+  /** The system's folder picker, titled in the app's language; null when cancelled. */
+  nowPlayingFilePickFolder: (title: string) => invoke<Settings | null>("now_playing_file_pick_folder", { title }),
+  nowPlayingFileOpenFolder: () => invoke<void>("now_playing_file_open_folder"),
+  nowPlayingFileStatus: () => invoke<{ folderExists: boolean }>("now_playing_file_status"),
+}

@@ -16,6 +16,8 @@ import { Page } from "../ui/Shell"
 import { OutputDevicePicker } from "../ui/OutputDevicePicker"
 import { GlobalShortcutsSetting } from "../ui/GlobalShortcutsSetting"
 import { AppearanceSetting } from "../ui/AppearanceSetting"
+import { ListenBrainzSetting } from "../ui/ListenBrainzSetting"
+import { NowPlayingFileSetting } from "../ui/NowPlayingFileSetting"
 import { Art, Segmented, Switch, VSlider } from "../ui/common"
 import { RELEASES_URL, checkForUpdates, restartToUpdate, updateStore, type UpdateStatus } from "../lib/update"
 
@@ -72,6 +74,7 @@ export function Settings() {
     { id: "storage", label: t.storage },
     { id: "appearance", label: t.appearance },
     { id: "general", label: t.general },
+    { id: "integrations", label: t.integrations },
     { id: "updates", label: t.updates },
     { id: "troubleshooting", label: t.troubleshooting },
     { id: "about", label: t.about },
@@ -305,6 +308,11 @@ export function Settings() {
             <GlobalShortcutsSetting />
           </Section>
 
+          <Section id="integrations" title={t.integrations}>
+            <ListenBrainzSetting />
+            <NowPlayingFileSetting />
+          </Section>
+
           <Section id="updates" title={t.updates}>
             <div className="setting">
               <div className="s-text">
@@ -396,7 +404,7 @@ export function Settings() {
   )
 }
 
-type SectionId = "account" | "playback" | "audio" | "storage" | "appearance" | "general" | "updates" | "troubleshooting" | "about"
+type SectionId = "account" | "playback" | "audio" | "storage" | "appearance" | "general" | "integrations" | "updates" | "troubleshooting" | "about"
 
 function Section({ id, title, children }: { id: SectionId; title: string; children: ReactNode }) {
   return (

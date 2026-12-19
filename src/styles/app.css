@@ -2200,6 +2200,72 @@ html[data-platform="linux"] .player-bar {
   color: var(--text-3);
   margin-top: 30px;
 }
+/* Lyrics → Timing: −0.5 s, reset, +0.5 s for a song whose lines run early or late. */
+.lyrics-timing {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 2px;
+  padding: 2px 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+.lyrics-timing .lt-label {
+  margin: 0 4px 0 6px;
+  white-space: nowrap;
+}
+/* In the side panel's title row, beside the close button. */
+.side-head-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+/* Now Playing: the tabs on one side, the timing on the other. */
+.now-tabs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+  padding-right: 14px;
+}
+html[dir="rtl"] .now-tabs-row {
+  padding-right: 0;
+  padding-left: 14px;
+}
+.lyrics-timing .icon-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+}
+.lyrics-timing .icon-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+}
+.lyrics-timing .lt-value {
+  min-width: 46px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.lyrics-timing.shifted .lt-value {
+  color: var(--accent);
+}
+.lyrics-timing .lt-value:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+}
+.lyrics-timing .lt-value:disabled {
+  cursor: default;
+}
+.lyrics-timing button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
 
 /* ── Now playing (full) ────────────────────────────────────────────────── */
 
@@ -2662,6 +2728,35 @@ html[data-platform="macos"][dir="rtl"] .now-view > .close-now {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   padding-top: 0;
+}
+/* The player bar's sleep timer while it runs: the moon and the time left, as a pill. */
+.icon-btn.sleep-btn.has-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  padding: 0 8px 0 6px;
+  border-radius: 999px;
+  background: rgba(31, 114, 254, 0.14);
+}
+.sleep-chip {
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.icon-btn.sleep-btn.fading .sleep-chip {
+  animation: sleep-pulse 1.6s ease-in-out infinite;
+}
+@keyframes sleep-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon-btn.sleep-btn.fading .sleep-chip {
+    animation: none;
+  }
 }
 
 .toasts {
@@ -3280,6 +3375,51 @@ html[dir="rtl"] .mood-tile::after {
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
+}
+
+/* Settings → Integrations: the ListenBrainz token and the now playing template. */
+.lb-token {
+  display: grid;
+  gap: 5px;
+}
+.lb-token input {
+  width: 100%;
+  max-width: 360px;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--hair-strong);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+}
+.lb-token input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(31, 114, 254, 0.25);
+}
+.lb-token input[aria-invalid="true"] {
+  border-color: #ffb340;
+}
+.lb-connect {
+  align-items: flex-end;
+}
+.lb-connect .link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.now-playing-file .np-dir {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.np-file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
 }
 
 /* Settings → General → Global shortcuts: what each key does. */
