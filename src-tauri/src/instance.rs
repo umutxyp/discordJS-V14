@@ -59,23 +59,25 @@ pub fn preflight() -> Start {
             // After the computer slept, a healthy copy's sign is old too: give
             // it a moment to answer (it checks in every two seconds).
             if asked || (silent > STALE && !refreshes(pid, beat)) {
-                log::warn!("a copy of Beatra (process {pid}) has given no sign of life for {} s: closing it", silent.as_secs());
+                if asked {
+                    log::warn!("repair: closing the running copy of Beatra (process {pid})");
+                } else {
+                    log::warn!("a copy of Beatra (process {pid}) has given no sign of life for {} s: closing it", silent.as_secs());
+                }
                 if kill(pid) {
                     closed += 1;
                 }
             }
         }
     }
-    let others = others(asked);
+    let others: Vec<u32> = others(asked).into_iter().filter(|p| *p != me).collect();
     if !others.is_empty() {
         log::info!("start-up check: other copies {others:?}");
     }
     for pid in others {
-        if pid != me {
-            log::warn!("closing a copy of Beatra (process {pid}) that {}", if asked { "was running" } else { "the system reports as not responding" });
-            if kill(pid) {
-                closed += 1;
-            }
+        log::warn!("closing a copy of Beatra (process {pid}) that {}", if asked { "was running" } else { "the system reports as not responding" });
+        if kill(pid) {
+            closed += 1;
         }
     }
     if closed > 0 {
