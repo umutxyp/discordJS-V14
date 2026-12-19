@@ -81,8 +81,8 @@ export function PlayerBar() {
           <button className="icon-btn" aria-label={t.previous} disabled={!track || !!ad} onClick={() => void previous()}>
             <Prev size={19} />
           </button>
-          <button className={`play-btn ${s.loading && !ad ? "loading" : ""}`} aria-label={playing ? t.pause : t.play} disabled={!track && !ad} onClick={toggle}>
-            {s.loading && !s.playing && !ad ? <span className="spinner" /> : playing ? <Pause size={24} /> : <Play size={24} />}
+          <button className={`play-btn ${s.waiting && !ad ? "loading" : ""}`} aria-label={playing ? t.pause : t.play} aria-busy={s.waiting && !ad} disabled={!track && !ad} onClick={toggle}>
+            {s.waiting && !ad ? <span className="spinner" /> : playing ? <Pause size={24} /> : <Play size={24} />}
           </button>
           <button className="icon-btn" aria-label={t.next} disabled={!track || !!ad} onClick={() => void next()}>
             <Next size={19} />
@@ -95,7 +95,7 @@ export function PlayerBar() {
       </div>
 
       <div className="extras">
-        {track && (
+        {track && (s.loading || s.downloaded > 0) && (
           <span className={`quality ${s.downloaded >= 1 ? "done" : ""}`} title={s.downloaded >= 1 ? t.cached : `${t.downloading} ${Math.round(s.downloaded * 100)}%`}>
             {s.downloaded >= 1 ? "HQ" : `${Math.round(s.downloaded * 100)}%`}
           </span>

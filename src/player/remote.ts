@@ -96,6 +96,13 @@ export class RemoteDeck {
     }
   }
 
+  /** Another song was asked for: silence this one now (the player is not listening to it any more). */
+  hush() {
+    if (!this.timer || !this.wantPlaying) return
+    this.wantPlaying = false
+    void ipc.fallback({ kind: "pause" }).catch(() => undefined)
+  }
+
   seek(sec: number) {
     const d = this.s.duration
     const to = Math.max(0, d ? Math.min(sec, d - 0.25) : sec)

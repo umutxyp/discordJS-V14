@@ -271,6 +271,13 @@ html[data-platform="macos"] .sidebar-top .brand {
 .nav-item.active {
   background: rgba(255, 255, 255, 0.1);
 }
+.nav-item:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.05);
+}
+/* The playlist list clips sideways: draw the focus ring inside the item. */
+.nav-list .nav-item:focus-visible {
+  outline-offset: -2px;
+}
 .nav-item .pl-thumb {
   width: 18px;
   height: 18px;
@@ -864,6 +871,16 @@ html[dir="rtl"] .shelf-nav svg {
 .collection-body {
   padding: 0 calc(var(--pad) - 6px);
 }
+/* The rows reach 6px past the cover for their hover fill; headings and shelves
+   line up with the cover itself. */
+.collection-body .section-head,
+.collection-body .shelf-wrap {
+  padding-inline: 6px;
+}
+.collection-head,
+.collection-body {
+  max-width: 1600px;
+}
 
 /* ── Player bar ────────────────────────────────────────────────────────── */
 
@@ -955,6 +972,13 @@ html[data-platform="linux"] .player-bar {
 }
 .play-btn:active:not(:disabled) {
   opacity: 0.6;
+}
+/* Waiting for sound: the spinner takes the colour of the button, in either theme. */
+.play-btn.loading .spinner {
+  width: 20px;
+  height: 20px;
+  border-color: color-mix(in srgb, currentColor 22%, transparent);
+  border-top-color: currentColor;
 }
 
 .timeline {
@@ -1637,7 +1661,8 @@ html[dir="rtl"] .update-card .u-close {
   flex: 1;
   min-width: 0;
 }
-.setting .s-hint {
+.setting .s-hint,
+.dialog .s-hint {
   color: var(--text-2);
   font-size: 11.5px;
   margin-top: 1px;
@@ -1955,7 +1980,7 @@ html[data-platform="windows"] .welcome {
   .brand { font-size: 0; gap: 0; }
   .search-field, .nav-section, .nav-list, .account-chip .meta, .account-chip > svg { display: none; }
   .nav-item { width: 40px; height: 36px; padding: 0; justify-content: center; }
-  .nav-item span { display: none; }
+  .nav-item > span:not(.nav-star) { display: none; }
   .account-chip { width: 40px; padding: 6px; justify-content: center; }
   /* The traffic lights no longer fit in the folded sidebar. */
   html[data-platform="macos"] .topbar { padding-left: 40px; }
@@ -2277,6 +2302,15 @@ html[data-platform="windows"] .welcome {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+  /* The hairline spans the page, as under the other page titles. */
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 0.5px solid var(--hair-strong);
+}
+.page-head .page-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 .new-playlist-card {
   aspect-ratio: 1;
@@ -2466,8 +2500,24 @@ html[data-platform="windows"] .welcome {
   line-height: 1.15;
   color: #fff;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .collection-head .cover.mosaic .mix-name {
+  display: none;
+}
+/* On a card the hover dim (.card .art::after) would replace the scrim behind
+   the mix name: keep the gradient, darker on hover. */
+.card .art.mosaic::after {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.7));
+  opacity: 1;
+}
+.card:hover .art.mosaic::after {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0.75));
+}
+.collection-head .cover.mosaic::after {
   display: none;
 }
 .card.mix .play-fab {
@@ -2656,8 +2706,21 @@ input[type="checkbox"]:checked::after {
   height: 52px;
 }
 
-/* Progress and volume run left to right in every language, as on the system's own players. */
+/* Progress, volume and the transport buttons run left to right in every
+   language, as on the system's own players. */
 .timeline,
-.slider {
+.slider,
+.transport .buttons {
   direction: ltr;
+}
+/* Song and artist names take their own direction: a Latin title in an Arabic
+   window is cut at its end, not its start. */
+.track-row .t-title,
+.track-row .t-artist,
+.card .label,
+.card .sub,
+.np-title,
+.np-artist,
+.q-row .t-title {
+  unicode-bidi: plaintext;
 }

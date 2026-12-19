@@ -53,6 +53,8 @@ export class AudioEngine {
   /** The loudness correction for what's on the active deck (linear). */
   private trackGain = 1
   private fadeTimer: number | null = null
+  /** Counts loads, so a hush that is still on its way leaves a newer song alone. */
+  private loads = 0
 
   constructor() {
     this.decks = [this.makeDeck(0), this.makeDeck(1)]
@@ -213,6 +215,11 @@ export class AudioEngine {
     return this.current.el.paused
   }
 
+  /** A song is on the deck (loaded, or loading). */
+  get hasSource() {
+    return this.current.el.hasAttribute("src")
+  }
+
   private analyser: AnalyserNode | null = null
   private probe: Float32Array<ArrayBuffer> | null = null
   /** The mix's loudest sample just now (both decks, before volume; 0 = digital silence, -1 = no graph). */
@@ -270,6 +277,7 @@ export class AudioEngine {
       for (const d of this.decks) if (d !== old) this.stopDeck(d)
     }
 
+    this.loads++
     const nextIndex = fading ? 1 - this.active : this.active
     const deck = this.decks[nextIndex]
     if (!fading) this.stopDeck(old)
@@ -341,6 +349,35 @@ export class AudioEngine {
       this.fadeTimer = null
       for (const d of this.decks) if (d !== this.current) this.stopDeck(d)
     }
+  }
+
+  /**
+   * Another song was asked for: the one playing goes quiet at once (a short
+   * ramp, then a pause without a "pause" event), not when the next one is
+   * ready. A crossfade does not use this: there the song fades out under the next.
+   */
+  hush() {
+    if (this.fadeTimer) {
+      clearTimeout(this.fadeTimer)
+      this.fadeTimer = null
+      for (const d of this.decks) if (d !== this.current) this.stopDeck(d)
+    }
+    const deck = this.current
+    const el = deck.el
+    if (!el.hasAttribute("src") || el.paused) return
+    if (deck.gain && this.ctx) {
+      const g = deck.gain.gain
+      const now = this.ctx.currentTime
+      g.cancelScheduledValues(now)
+      g.setValueAtTime(g.value, now)
+      g.linearRampToValueAtTime(0, now + 0.12)
+    }
+    const loads = this.loads
+    window.setTimeout(() => {
+      if (this.loads !== loads || this.current !== deck || el.paused) return
+      deck.quietPause = true
+      el.pause()
+    }, 130)
   }
 
   /** Playing, but not moving: ask for the bytes at the current spot again. */

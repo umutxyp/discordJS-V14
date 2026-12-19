@@ -27,7 +27,11 @@ use crate::AppState;
 
 const CHUNK: u64 = 1024 * 1024;
 const SERVE_MAX: u64 = 2 * 1024 * 1024;
+/// How long a request waits for bytes while the download does not move.
 const WAIT_FOR_BYTES: Duration = Duration::from_secs(30);
+/// The player is told how far a download is at least this often (in bytes):
+/// a song waiting on its download is then not taken for a stuck one.
+const PROGRESS_EVERY: u64 = 256 * 1024;
 
 const RUNNING: u8 = 0;
 const DONE: u8 = 1;
@@ -100,6 +104,11 @@ pub struct MediaManager {
     dir: PathBuf,
     index: Mutex<Index>,
     active: Mutex<HashMap<String, Arc<Download>>>,
+    /// One prepare at a time per song: a second one (the look-ahead and a
+    /// click on the same song, say) waits and then finds the first one's download.
+    preparing: Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>,
+    /// Gives every download a file of its own.
+    part_seq: AtomicU64,
     limit: AtomicU64,
     http: reqwest::Client,
 }
@@ -172,6 +181,8 @@ impl MediaManager {
             dir,
             index: Mutex::new(index),
             active: Mutex::new(HashMap::new()),
+            preparing: Mutex::new(HashMap::new()),
+            part_seq: AtomicU64::new(0),
             limit: AtomicU64::new(limit_bytes),
             http,
         };
@@ -224,8 +235,13 @@ impl MediaManager {
     fn cached(&self, video_id: &str, prefer: &str) -> Option<Entry> {
         let mut index = self.index.lock().ok()?;
         let entry = index.entries.get_mut(video_id)?;
-        if prefer == "aac" && entry.mime.starts_with("audio/webm") {
-            let file = self.dir.join(&entry.file);
+        let file = self.dir.join(&entry.file);
+        // Gone from the folder (the system cleared its caches, say): fetched again.
+        let whole = std::fs::metadata(&file).map(|m| m.len() == entry.size).unwrap_or(false);
+        if !whole || (prefer == "aac" && entry.mime.starts_with("audio/webm")) {
+            if !whole {
+                log::warn!("cache {video_id}: file missing or incomplete, fetching again");
+            }
             index.entries.remove(video_id);
             drop(index);
             let _ = std::fs::remove_file(file);
@@ -313,6 +329,27 @@ impl MediaManager {
         if !is_video_id(video_id) {
             return Err(AppError::InvalidInput);
         }
+        let lock = self
+            .preparing
+            .lock()
+            .map_err(|_| AppError::Internal)?
+            .entry(video_id.to_string())
+            .or_default()
+            .clone();
+        let result = {
+            let _one_at_a_time = lock.lock().await;
+            self.prepare_one(app, state, video_id, prefer).await
+        };
+        if let Ok(mut preparing) = self.preparing.lock() {
+            // Nobody else waiting on it (the map and this call hold the only references).
+            if preparing.get(video_id).is_some_and(|l| Arc::ptr_eq(l, &lock) && Arc::strong_count(l) == 2) {
+                preparing.remove(video_id);
+            }
+        }
+        result
+    }
+
+    async fn prepare_one(self: &Arc<Self>, app: &AppHandle, state: &AppState, video_id: &str, prefer: &str) -> AppResult<Prepared> {
         log::info!("prepare {video_id}: prefer {prefer}");
         if let Some(e) = self.cached(video_id, prefer) {
             log::info!("prepare {video_id}: cached {} ({} bytes)", e.mime, e.size);
@@ -346,7 +383,7 @@ impl MediaManager {
             mime: info.mime.clone(),
             loudness_db: info.loudness_db,
             duration_sec: info.duration_sec,
-            part_path: self.dir.join(format!("{video_id}.part")),
+            part_path: self.dir.join(format!("{video_id}-{}.part", self.part_seq.fetch_add(1, Ordering::Relaxed))),
             downloaded: AtomicU64::new(0),
             state: AtomicU8::new(RUNNING),
             notify: Notify::new(),
@@ -361,7 +398,7 @@ impl MediaManager {
         let final_name = format!("{video_id}.{ext}");
         tauri::async_runtime::spawn(async move {
             let ok = manager.download(&app, &id, &prefer, info, &dl).await;
-            if ok && std::fs::rename(&dl.part_path, manager.dir.join(&final_name)).is_ok() {
+            if ok && rename_patiently(&id, &dl.part_path, &manager.dir.join(&final_name)).await {
                 if let Ok(mut index) = manager.index.lock() {
                     index.entries.insert(
                         id.clone(),
@@ -391,11 +428,18 @@ impl MediaManager {
                 eprintln!("[media] download of {id} stopped at {} of {} bytes", dl.downloaded.load(Ordering::Acquire), dl.total);
                 log::warn!("download {id}: failed at {} of {} bytes", dl.downloaded.load(Ordering::Acquire), dl.total);
                 let _ = std::fs::remove_file(&dl.part_path);
-                let _ = app.emit_to("main", "media:error", serde_json::json!({ "videoId": id }));
+                // A song that is on disk all the same is not broken off.
+                let on_disk = manager.index.lock().map(|i| i.entries.contains_key(&id)).unwrap_or(false);
+                if !on_disk {
+                    let _ = app.emit_to("main", "media:error", serde_json::json!({ "videoId": id }));
+                }
             }
             dl.notify.notify_waiters();
             if let Ok(mut active) = manager.active.lock() {
-                active.remove(&id);
+                // Only its own entry: a newer download of the same song stays.
+                if active.get(&id).is_some_and(|d| Arc::ptr_eq(d, &dl)) {
+                    active.remove(&id);
+                }
             }
         });
         Ok(prepared)
@@ -441,6 +485,14 @@ impl MediaManager {
                             wrote_any = true;
                             dl.downloaded.store(offset, Ordering::Release);
                             dl.notify.notify_waiters();
+                            if offset - last_emit >= PROGRESS_EVERY {
+                                last_emit = offset;
+                                let _ = app.emit_to(
+                                    "main",
+                                    "media:progress",
+                                    serde_json::json!({ "videoId": video_id, "downloaded": offset, "total": dl.total }),
+                                );
+                            }
                             if offset > end {
                                 break;
                             }
@@ -448,7 +500,12 @@ impl MediaManager {
                         if offset > end {
                             break;
                         }
-                        // A dropped connection: carry on from where it stopped.
+                        // A dropped connection: carry on from where it stopped. A
+                        // connection that brought bytes before it dropped starts
+                        // the count of tries again (a slow line is not a dead one).
+                        if wrote_any {
+                            attempt = 0;
+                        }
                         if (stream_failed || !wrote_any) && attempt >= 4 {
                             log::warn!("download {video_id}: connection kept dropping at {offset} of {}", dl.total);
                             return false;
@@ -492,7 +549,7 @@ impl MediaManager {
                 tokio::time::sleep(Duration::from_millis(400 * attempt as u64)).await;
             }
 
-            if offset - last_emit >= 4 * CHUNK || offset >= dl.total {
+            if offset >= dl.total {
                 last_emit = offset;
                 let _ = app.emit_to(
                     "main",
@@ -503,6 +560,27 @@ impl MediaManager {
         }
         file.flush().await.is_ok() && file.sync_all().await.is_ok()
     }
+}
+
+/// Moves a finished download to its final name. On Windows a virus scanner
+/// may hold a file that was just written for a moment: try a few times
+/// (about a second in all) before giving up.
+async fn rename_patiently(video_id: &str, from: &Path, to: &Path) -> bool {
+    let mut wait = 50;
+    for attempt in 1..=5 {
+        match std::fs::rename(from, to) {
+            Ok(()) => return true,
+            Err(e) if attempt < 5 => {
+                log::warn!("download {video_id}: moving the finished file failed ({e}), trying again");
+                tokio::time::sleep(Duration::from_millis(wait)).await;
+                wait *= 2;
+            }
+            Err(e) => {
+                log::error!("download {video_id}: moving the finished file failed ({e}), giving up");
+            }
+        }
+    }
+    false
 }
 
 // ── media:// ─────────────────────────────────────────────────────────────────
@@ -638,12 +716,19 @@ async fn serve_request(app: AppHandle, request: Request<Vec<u8>>) -> Response<Ve
             // with less: the macOS player takes a short answer for all there
             // is, and a song cut off inside one of its ~10 s fragments then
             // "plays" on in silence from there.
-            let deadline = tokio::time::Instant::now() + WAIT_FOR_BYTES;
+            // The deadline moves while the download does: only a download
+            // that stands still for WAIT_FOR_BYTES is given up on.
+            let mut deadline = tokio::time::Instant::now() + WAIT_FOR_BYTES;
+            let mut seen = dl.downloaded.load(Ordering::Acquire);
             loop {
                 let have = dl.downloaded.load(Ordering::Acquire);
                 let st = dl.state.load(Ordering::Acquire);
                 if have > last || st == DONE {
                     break;
+                }
+                if have != seen {
+                    seen = have;
+                    deadline = tokio::time::Instant::now() + WAIT_FOR_BYTES;
                 }
                 if st == FAILED || tokio::time::Instant::now() >= deadline {
                     return plain(StatusCode::SERVICE_UNAVAILABLE, origin);

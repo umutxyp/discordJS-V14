@@ -25,6 +25,8 @@ export interface PlayerState {
   playing: boolean
   /** Waiting for the first bytes of a song. */
   loading: boolean
+  /** The listener is waiting for sound: a song they asked for is loading, or the song waits on its download. */
+  waiting: boolean
   position: number
   duration: number
   shuffle: boolean
@@ -43,6 +45,7 @@ export const playerStore = createStore<PlayerState>({
   index: -1,
   playing: false,
   loading: false,
+  waiting: false,
   position: 0,
   duration: 0,
   shuffle: false,
@@ -79,8 +82,18 @@ devlog.info(
 )
 
 let loadToken = 0
+/**
+ * The load (its token) that has not put its song on the deck yet. Until then
+ * the deck still plays the song before, and what it reports is not about the
+ * current song: not for the clock, the queue or the guards.
+ */
+let switching = 0
+/** Whether the song being loaded is to start playing (pause may be pressed while it loads). */
+let wantPlay = true
+/** Where the song being loaded is to start, when the listener moved the slider meanwhile. */
+let seekOnLoad: number | null = null
 let failures = 0
-let refilling = false
+let refill: Promise<void> | null = null
 /** videoIds played this session — the radio shouldn't repeat them. */
 const played = new Set<string>()
 /** Listening accounting for the song on the deck, reported when it changes. */
@@ -92,6 +105,14 @@ let unshuffled: Track[] | null = null
 let capturing: string | null = null
 
 const set = (patch: Partial<PlayerState>) => playerStore.set((s) => ({ ...s, ...patch }))
+/** The same song, even after its video id was looked up (which gives the queue a new object). */
+function sameTrack(a: Track | null | undefined, b: Track | null | undefined): boolean {
+  if (!a || !b) return false
+  if (a === b) return true
+  if (a.videoId && b.videoId) return a.videoId === b.videoId
+  if (a.trackId && b.trackId) return a.trackId === b.trackId
+  return a.title === b.title && (a.artist ?? "") === (b.artist ?? "")
+}
 export const currentTrack = () => {
   const { queue, index } = playerStore.get()
   return index >= 0 ? queue[index] ?? null : null
@@ -136,7 +157,6 @@ export function cancelWarm() {
 }
 
 async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boolean } = {}) {
-  const autoplay = opts.autoplay ?? true
   const { queue } = playerStore.get()
   const track = queue[index]
   if (!track) return
@@ -146,11 +166,16 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     capturing = null
   }
   const token = ++loadToken
-  crossfadeArmed = false
+  switching = token
+  wantPlay = opts.autoplay ?? true
+  seekOnLoad = null
+  // A song the listener asked for: the one playing goes quiet now, not once the
+  // new one is ready. A crossfade keeps it: it fades out under the new song.
+  if (!opts.fade) out().hush()
   // The song the app was closed on starts again where it was left.
-  const startAt = resumeAt && resumeAt.index === index ? resumeAt.position : 0
+  const startAt = resumeAt && sameTrack(resumeAt.track, track) ? resumeAt.position : 0
   resumeAt = null
-  set({ index, loading: true, position: startAt, duration: track.duration, downloaded: 0 })
+  set({ index, loading: true, waiting: !opts.fade, position: startAt, duration: track.duration, downloaded: 0 })
   timeStore.set({ position: startAt, duration: track.duration })
   announce(track)
   devlog.info("load", track.videoId ?? "(no video id yet)", JSON.stringify(track.title))
@@ -171,12 +196,19 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     if (token !== loadToken) return
     played.add(videoId)
     listen_ = { track, seconds: 0, lastTick: 0 }
+    // From here on the deck holds this song: its reports count again.
+    const at = seekOnLoad ?? startAt
+    const autoplay = wantPlay
+    seekOnLoad = null
+    switching = 0
+    crossfadeArmed = false
     if (prepared) {
       const settings = settingsStore.get()
       currentLoudness = prepared.loudnessDb
       const gainDb = settings?.normalize ? normalizeGainDb(prepared.loudnessDb) : 0
-      const fadeSec = opts.fade && settings && !usingRemote ? crossfadeSec() : 0
-      set({ downloaded: prepared.cached ? 1 : 0 })
+      const fadeSec = opts.fade && autoplay && settings && !usingRemote ? crossfadeSec() : 0
+      if (!prepared.cached && !downloads.has(videoId)) downloads.set(videoId, { frac: 0, at: performance.now() })
+      set({ downloaded: prepared.cached ? 1 : (downloads.get(videoId)?.frac ?? 0) })
       if (prepared.durationSec && !track.duration) set({ duration: prepared.durationSec })
       if (usingRemote) {
         remote.stop()
@@ -186,36 +218,40 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
       // YouTube's own length of this very file: macOS misreads some files' headers.
       // (Not the catalog's song length: a video can run longer than the song.)
       stage = "engine"
-      await engine.load(mediaUrl(videoId), { gainDb, fadeSec, autoplay, startAt, durationSec: prepared.durationSec })
+      await engine.load(mediaUrl(videoId), { gainDb, fadeSec, autoplay, startAt: at, durationSec: prepared.durationSec })
     } else {
       // The last resort: YouTube's own player, so the song plays all the same.
       engine.stop()
       usingRemote = true
       set({ downloaded: 0 })
       stage = "embed"
-      await remote.load(videoId, { autoplay, startAt })
+      await remote.load(videoId, { autoplay, startAt: at })
     }
     if (token !== loadToken) return
     failures = 0
-    set({ loading: false, playing: autoplay && !out().paused })
+    set({ loading: false, waiting: false, playing: autoplay && !out().paused })
     void maybeRefill()
   } catch (err) {
     loadingBehindAd = false
     if (token !== loadToken) return
     const code = errorCode(err)
+    const name = err instanceof Error ? err.name : ""
     devlog.error("load failed:", track.videoId ?? "-", "stage", stage, "code", code, "· engine", engine.errorDetail, usingRemote ? "· embed" : "· native")
     if (import.meta.env.DEV) console.error("[player]", track.title, code)
-    // A play() rejected by the web view (no user gesture yet) is not a broken song.
-    if (code.includes("NotAllowedError")) {
-      set({ loading: false, playing: false })
+    // A play() rejected by the web view (no user gesture yet), or cut short by
+    // pause pressed while the song was starting, is not a broken song.
+    if (name === "NotAllowedError" || name === "AbortError" || code.includes("NotAllowedError")) {
+      set({ loading: false, waiting: false, playing: false })
       return
     }
     failures++
-    set({ loading: false, playing: false })
+    set({ loading: false, waiting: false, playing: false })
     toast(code === "not_signed_in" ? t().somethingWrong : t().unavailable)
     if (failures < 3 && index < playerStore.get().queue.length - 1) {
       setTimeout(() => token === loadToken && void loadIndex(index + 1), 1200)
     }
+  } finally {
+    if (switching === token) switching = 0
   }
 }
 
@@ -233,8 +269,23 @@ let nativeDownUntil = 0
 let broken = ""
 let rescuing = false
 
+/** Prepares under way, so the look-ahead and the crossfade of the same song share one. */
+const preparing = new Map<string, Promise<Prepared>>()
+
+function prepareOnce(videoId: string): Promise<Prepared> {
+  const running = preparing.get(videoId)
+  if (running) return running
+  const p = ipc.mediaPrepare(videoId, prefer)
+  preparing.set(videoId, p)
+  const done = () => {
+    if (preparing.get(videoId) === p) preparing.delete(videoId)
+  }
+  p.then(done, done)
+  return p
+}
+
 async function prepareNative(videoId: string): Promise<Prepared | null> {
-  const attempt = ipc.mediaPrepare(videoId, prefer)
+  const attempt = prepareOnce(videoId)
   attempt.then(() => (nativeDownUntil = 0), () => undefined)
   if (Date.now() < nativeDownUntil) devlog.info("prepare", videoId, "skipped: native playback failed recently, embed for now")
   if (Date.now() < nativeDownUntil) return null
@@ -251,13 +302,17 @@ async function prepareNative(videoId: string): Promise<Prepared | null> {
   return prepared
 }
 
-/** The current song broke off in the engine: carry on in the embed from the same spot. */
-async function rescue() {
+/**
+ * The current song broke off in the engine: carry on in the embed from the
+ * same spot. `networkDown` (its download failed): the next songs go to the
+ * embed too for a while. A song that only got stuck says nothing about them.
+ */
+async function rescue(networkDown: boolean) {
   const track = currentTrack()
   const id = track?.videoId
   if (!id || usingRemote || rescuing) return
   rescuing = true
-  nativeDownUntil = Date.now() + NATIVE_RETRY_MS
+  if (networkDown) nativeDownUntil = Date.now() + NATIVE_RETRY_MS
   const token = loadToken
   const at = engine.position
   const autoplay = !engine.paused || playerStore.get().playing
@@ -266,13 +321,13 @@ async function rescue() {
     engine.stop()
     usingRemote = true
     broken = ""
-    set({ loading: true, downloaded: 0 })
+    set({ loading: true, waiting: true, downloaded: 0 })
     await remote.load(id, { startAt: at, autoplay })
-    if (token === loadToken) set({ loading: false, playing: autoplay })
+    if (token === loadToken) set({ loading: false, waiting: false, playing: autoplay })
   } catch {
     devlog.error("rescue", id, "failed: the embed could not play it either")
     if (token !== loadToken) return
-    set({ loading: false, playing: false })
+    set({ loading: false, waiting: false, playing: false })
     toast(t().unavailable)
     void advance(true)
   } finally {
@@ -344,13 +399,15 @@ remote.on((type) => {
 })
 
 function onOutput(type: EngineEvent) {
+  // The song before, still on the deck while the next one loads.
+  if (switching) return
   const o = out()
   switch (type) {
     case "time": {
       const position = o.position
       const duration = o.duration || playerStore.get().duration
       timeStore.set({ position, duration })
-      if (broken && broken === currentTrack()?.videoId && !usingRemote && engine.bufferedAhead < 3) void rescue()
+      if (broken && broken === currentTrack()?.videoId && !usingRemote && engine.bufferedAhead < 3) void rescue(true)
       if (!o.paused) {
         const now = performance.now()
         if (listen_.lastTick) listen_.seconds += Math.min(2, (now - listen_.lastTick) / 1000)
@@ -363,19 +420,20 @@ function onOutput(type: EngineEvent) {
     }
     case "playing":
       listen_.lastTick = performance.now()
-      set({ playing: true, loading: false })
+      set({ playing: true, loading: false, waiting: false })
       pushControls(true)
       broadcast(true)
       break
     case "pause":
       listen_.lastTick = 0
-      set({ playing: false })
+      set({ playing: false, waiting: false })
       pushControls(false)
       broadcast(true)
       break
     case "waiting":
       listen_.lastTick = 0
-      if (broken && broken === currentTrack()?.videoId && !usingRemote) void rescue()
+      if (!playerStore.get().loading) set({ waiting: true })
+      if (broken && broken === currentTrack()?.videoId && !usingRemote) void rescue(true)
       break
     case "loaded":
       if (o.duration) set({ duration: o.duration })
@@ -390,7 +448,7 @@ function onOutput(type: EngineEvent) {
       if (playerStore.get().loading) return
       // The engine failed mid-song: the embed carries on from the same spot.
       if (!usingRemote && currentTrack()?.videoId) {
-        void rescue()
+        void rescue(false)
         return
       }
       toast(t().unavailable)
@@ -423,7 +481,7 @@ function watchEnding(position: number, duration: number) {
     if (prefetchedFor !== key) {
       prefetchedFor = key
       void ensureVideoId(nextTrack).then((id) => {
-        if (id) void ipc.mediaPrepare(id, prefer).then(() => (nativeDownUntil = 0), () => {})
+        if (id) void prepareOnce(id).then(() => (nativeDownUntil = 0), () => {})
       })
     }
   }
@@ -435,9 +493,34 @@ function watchEnding(position: number, duration: number) {
   }
 }
 
+/**
+ * How far each song's download is (0..1) and when it last moved. A song that
+ * stands still while its download is still coming in is waiting for it (a seek
+ * past the downloaded part, say), not stuck.
+ */
+const downloads = new Map<string, { frac: number; at: number }>()
+/** Download progress older than this: the download is not moving. */
+const PROGRESS_FRESH_MS = 10_000
+
 listen<{ videoId: string; downloaded: number; total: number }>("media:progress", ({ payload }) => {
-  if (payload.videoId === currentTrack()?.videoId && payload.total) set({ downloaded: payload.downloaded / payload.total })
+  if (!payload.total) return
+  const frac = Math.min(1, payload.downloaded / payload.total)
+  if (frac >= 1) downloads.delete(payload.videoId)
+  else {
+    if (downloads.size > 20) downloads.clear()
+    downloads.set(payload.videoId, { frac, at: performance.now() })
+  }
+  if (payload.videoId === currentTrack()?.videoId) set({ downloaded: frac })
 })
+
+/** The playhead is at (or past) the end of what is downloaded, and the download is still moving. */
+function waitingOnDownload(): boolean {
+  const id = currentTrack()?.videoId
+  const d = id ? downloads.get(id) : undefined
+  if (!d || performance.now() - d.at > PROGRESS_FRESH_MS) return false
+  const duration = engine.duration
+  return duration > 0 && engine.position / duration >= d.frac - 0.03
+}
 
 // A song that is playing but stands still (the web view stopped asking for
 // bytes, say) is nudged, then loaded again, then carried on in the embed: the
@@ -453,8 +536,8 @@ const SILENCE_MS = 3000
 const SILENT_PEAK = 1e-5
 let silence = { since: 0, revived: 0, track: "" }
 window.setInterval(() => {
-  const { loading } = playerStore.get()
-  if (usingRemote || rescuing || loading || engine.paused || !currentTrack()) {
+  const { loading, waiting } = playerStore.get()
+  if (usingRemote || rescuing || loading || switching || engine.paused || !currentTrack()) {
     stall = { at: -1, since: 0, step: 0 }
     silence.since = 0
     return
@@ -463,6 +546,15 @@ window.setInterval(() => {
   const at = engine.position
   const key = trackKey(currentTrack()!)
   if (silence.track !== key) silence = { since: 0, revived: 0, track: key }
+  const moved = Math.abs(at - stall.at) > 0.05
+  if (moved && waiting) set({ waiting: false })
+  // Waiting for its download, which is still coming in: show it, and leave it be.
+  if (waitingOnDownload()) {
+    if (!moved && stall.at >= 0 && !waiting) set({ waiting: true })
+    stall = { at, since: now, step: 0 }
+    silence.since = 0
+    return
+  }
   const level = engine.level
   const body = at > 1 && engine.duration - at > 4
   if (level >= 0 && level < SILENT_PEAK && body && !engine.fading) {
@@ -476,11 +568,12 @@ window.setInterval(() => {
   } else {
     silence.since = 0
   }
-  if (Math.abs(at - stall.at) > 0.05) {
+  if (moved) {
     stall = { at, since: now, step: 0 }
     return
   }
   const still = now - stall.since
+  if (still >= 1000 && !waiting) set({ waiting: true })
   if (stall.step === 0 && still >= STALL_NUDGE_MS) {
     stall.step = 1
     devlog.warn("stall:", key, "stalled at", at.toFixed(1), "s, nudging")
@@ -495,7 +588,7 @@ window.setInterval(() => {
     stall.step = 3
     devlog.warn("stall:", key, "still stalled, the embed carries on")
     if (import.meta.env.DEV) console.warn("[player] still stalled - the embed carries on")
-    void rescue()
+    void rescue(false)
   }
 }, 1000)
 
@@ -503,7 +596,8 @@ listen<{ videoId: string }>("media:error", ({ payload }) => {
   if (payload.videoId !== currentTrack()?.videoId || usingRemote) return
   // The download broke off: play what is here, then let the embed carry on.
   broken = payload.videoId
-  if (engine.bufferedAhead < 3 && !playerStore.get().loading) void rescue()
+  nativeDownUntil = Date.now() + NATIVE_RETRY_MS
+  if (engine.bufferedAhead < 3 && !playerStore.get().loading) void rescue(true)
 })
 
 listen<{ action: string; value: number | null }>("controls:action", ({ payload }) => {
@@ -514,6 +608,7 @@ listen<{ action: string; value: number | null }>("controls:action", ({ payload }
   else if (action === "next") void next()
   else if (action === "previous") void previous()
   else if (action === "seek" && typeof value === "number") seek(value)
+  else if (action === "seekBy" && typeof value === "number") seek(Math.max(0, timeStore.get().position + value))
   else if (action === "like") void like()
   else if (action === "sync") broadcast(true)
 })
@@ -535,6 +630,7 @@ authStore.subscribe(() => {
 
 function stopEverything(forget = true) {
   ++loadToken
+  switching = 0
   cancelWarm()
   engine.stop()
   remote.stop()
@@ -542,7 +638,7 @@ function stopEverything(forget = true) {
   stopAd()
   resumeAt = null
   if (forget) forgetSession()
-  playerStore.set({ ...playerStore.get(), queue: [], index: -1, playing: false, loading: false, position: 0, duration: 0, downloaded: 0, liked: {} })
+  playerStore.set({ ...playerStore.get(), queue: [], index: -1, playing: false, loading: false, waiting: false, position: 0, duration: 0, downloaded: 0, liked: {} })
   timeStore.set({ position: 0, duration: 0 })
   pushControls(false)
   broadcast(true)
@@ -569,8 +665,8 @@ interface SavedSession {
   radio: boolean
 }
 
-/** The saved second of the restored song, used when it is first loaded. */
-let resumeAt: { index: number; position: number } | null = null
+/** The saved second of the restored song, used when that song is first loaded. */
+let resumeAt: { track: Track; position: number } | null = null
 /** Saving starts only once the saved session (if any) was read back. */
 let restored = false
 
@@ -602,7 +698,7 @@ function saveSession() {
       return
     }
     const from = Math.max(0, s.index - KEEP_BEFORE)
-    const pending = resumeAt && resumeAt.index === s.index ? resumeAt.position : null
+    const pending = resumeAt && sameTrack(resumeAt.track, s.queue[s.index]) ? resumeAt.position : null
     const saved: SavedSession = {
       account,
       queue: s.queue.slice(from, s.index + 1 + KEEP_AFTER),
@@ -642,7 +738,7 @@ function restoreSession(id: string) {
   const track = queue[index]
   let position = Number(saved.position)
   if (!Number.isFinite(position) || position < 1 || (track.duration > 0 && position > track.duration - 3)) position = 0
-  resumeAt = position ? { index, position } : null
+  resumeAt = position ? { track, position } : null
   const repeat: RepeatMode = saved.repeat === "all" || saved.repeat === "one" ? saved.repeat : "off"
   playerStore.set((p) => ({
     ...p,
@@ -688,15 +784,16 @@ function upcomingIndex(): number | null {
 }
 
 async function advance(auto: boolean) {
-  const { repeat, index } = playerStore.get()
-  if (auto && repeat === "one") {
+  const { index } = playerStore.get()
+  const nextIndex = upcomingIndex()
+  // Repeat one, or repeat all with a single song: the same song again, from the start.
+  if (auto && nextIndex === index) {
     void out().seek(0)
     listen_ = { track: currentTrack(), seconds: 0, lastTick: 0 }
     await out().play().catch(() => {})
     return
   }
-  const nextIndex = upcomingIndex()
-  if (nextIndex == null || (nextIndex === index && repeat !== "one")) {
+  if (nextIndex == null) {
     await maybeRefill(true)
     const after = playerStore.get()
     if (after.index + 1 < after.queue.length) return loadIndex(after.index + 1)
@@ -712,14 +809,22 @@ async function advance(auto: boolean) {
 }
 
 /** Ask the radio for more when two or fewer songs are left. */
-async function maybeRefill(force = false) {
+function maybeRefill(force = false): Promise<void> {
+  // One at a time; a forced one (Next on the last song) waits for the one under way.
+  if (refill) return force ? refill : Promise.resolve()
   const s = playerStore.get()
-  if (!s.radio || refilling || s.repeat !== "off") return
+  if (!s.radio || s.repeat !== "off") return Promise.resolve()
   const left = s.queue.length - 1 - s.index
-  if (!force && left > 2) return
+  if (!force && left > 2) return Promise.resolve()
   const current = s.queue[s.index]
-  if (!current) return
-  refilling = true
+  if (!current) return Promise.resolve()
+  refill = fetchRadio(s, current).finally(() => {
+    refill = null
+  })
+  return refill
+}
+
+async function fetchRadio(s: PlayerState, current: Track) {
   try {
     const recent = s.queue.slice(Math.max(0, s.index - 6), s.index + 1).reverse()
     const seeds = [current, ...recent.filter((x) => x !== current && !x.radio), ...recent.filter((x) => x !== current && x.radio)].slice(0, 8)
@@ -733,8 +838,6 @@ async function maybeRefill(force = false) {
       set({ radio: false })
       toast(t().voteRequired)
     }
-  } finally {
-    refilling = false
   }
 }
 
@@ -746,6 +849,7 @@ export function playTracks(tracks: Track[], startIndex = 0, opts: { radio?: bool
   let queue = tracks.slice()
   let index = Math.max(0, Math.min(startIndex, queue.length - 1))
   unshuffled = null
+  resumeAt = null
   if (s.shuffle) {
     const first = queue[index]
     unshuffled = queue.slice()
@@ -807,12 +911,28 @@ export function jumpTo(i: number) {
 export async function play() {
   if (adPlaying()) return toggleAd()
   if (!currentTrack()) return
-  if (out().duration === 0 && !playerStore.get().loading) return loadIndex(playerStore.get().index)
+  // While a song loads: it starts once it is ready.
+  if (switching) {
+    wantPlay = true
+    set({ playing: true })
+    pushControls(true)
+    return
+  }
+  if (!usingRemote && !engine.hasSource && !playerStore.get().loading) return loadIndex(playerStore.get().index)
   await out().play().catch(() => {})
 }
 
 export function pause() {
   if (adPlaying()) return toggleAd()
+  // While a song loads: it stays paused once it is ready.
+  if (switching) {
+    wantPlay = false
+    out().pause()
+    set({ playing: false })
+    pushControls(false)
+    broadcast(true)
+    return
+  }
   out().pause()
 }
 
@@ -868,7 +988,17 @@ export async function previous() {
 }
 
 export function seek(sec: number) {
-  if (adPlaying()) return
+  if (adPlaying() || !Number.isFinite(sec)) return
+  // While a song loads, or before the restored song was loaded: that is where it starts.
+  const track = currentTrack()
+  if (track && (switching || (!usingRemote && !engine.hasSource && !playerStore.get().loading))) {
+    const position = Math.max(0, sec)
+    if (switching) seekOnLoad = position
+    else resumeAt = position ? { track, position } : null
+    set({ position })
+    timeStore.set({ position, duration: timeStore.get().duration })
+    return
+  }
   // A jump in the middle of a tempo/key measurement would spoil it: drop it,
   // it is tried again from the next quiet stretch past the 20 s mark.
   if (capturing) {
@@ -906,7 +1036,7 @@ export function toggleShuffle() {
       return { ...s, shuffle, queue: [...s.queue.slice(0, s.index + 1), ...rest] }
     }
     if (unshuffled) {
-      const at = unshuffled.indexOf(current)
+      const at = unshuffled.findIndex((x) => sameTrack(x, current))
       const queue = unshuffled
       unshuffled = null
       if (at >= 0) return { ...s, shuffle, queue, index: at }
