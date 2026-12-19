@@ -52,10 +52,16 @@ export function TrackCard({ track, list, index, context }: { track: Track; list:
   )
 }
 
-export function PlaylistCard({ playlist }: { playlist: PlaylistSummary }) {
+export function PlaylistCard({ playlist, onOpen }: { playlist: PlaylistSummary; onOpen?: () => void }) {
   const t = useT()
   return (
-    <button className="card" onClick={() => navigate({ name: "playlist", id: playlist.id })}>
+    <button
+      className="card"
+      onClick={() => {
+        onOpen?.()
+        navigate({ name: "playlist", id: playlist.id })
+      }}
+    >
       <div className="art">
         <Art src={playlist.image} />
       </div>
@@ -100,7 +106,7 @@ export function ArtistLink({ line, className }: { line: string | null | undefine
 }
 
 /** A click opens the artist; the round button starts their radio. */
-export function ArtistCard({ artist, onOpen }: { artist: ArtistSummary; onOpen: () => void }) {
+export function ArtistCard({ artist, onOpen, onRadio }: { artist: ArtistSummary; onOpen: () => void; onRadio?: () => void }) {
   const t = useT()
   return (
     <div
@@ -124,6 +130,7 @@ export function ArtistCard({ artist, onOpen }: { artist: ArtistSummary; onOpen: 
           aria-label={t.startRadio}
           onClick={(e) => {
             e.stopPropagation()
+            onRadio?.()
             startRadio({ videoId: null, trackId: null, songId: null, title: artist.name, artist: artist.name, duration: 0, artwork: artist.image })
           }}
         >

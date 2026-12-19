@@ -10,7 +10,13 @@ import { Art } from "./common"
 import { Heart, More, Play } from "./icons"
 
 /** A numbered list of songs; double-click (or the play button) plays from that row. */
-export function TrackList({ tracks, showArt = true, context }: { tracks: Track[]; showArt?: boolean; context: string }) {
+export function TrackList({ tracks, showArt = true, context, onPlayTrack }: {
+  tracks: Track[]
+  showArt?: boolean
+  context: string
+  /** A row was started (not paused): the search page reports which result was played. */
+  onPlayTrack?: (track: Track, index: number) => void
+}) {
   const current = useStore(playerStore, (s) => (s.index >= 0 ? s.queue[s.index] : null))
   const playing = useStore(playerStore, (s) => s.playing)
   const liked = useStore(playerStore, (s) => s.liked)
@@ -34,7 +40,10 @@ export function TrackList({ tracks, showArt = true, context }: { tracks: Track[]
             menuOpen={menu?.key === key}
             onPlay={() => {
               if (currentKey === trackKey(track) && currentTrack()) toggle()
-              else playTracks(tracks, i)
+              else {
+                onPlayTrack?.(track, i)
+                playTracks(tracks, i)
+              }
             }}
           />
         )

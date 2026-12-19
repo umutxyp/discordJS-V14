@@ -65,8 +65,11 @@ function parseMix(m: any): Mix | null {
   }
 }
 
-async function loadSearchAll(q: string, retried = false): Promise<SearchResults> {
-  const res = await ipc.api("GET", "/api/desktop/v1/search", { query: { q, locale: langStore.get() } })
+async function loadSearchAll(q: string, retried = false, quick = false): Promise<SearchResults> {
+  const query: Record<string, string> = { q, locale: langStore.get() }
+  if (quick) query.quick = "1"
+  const res = await ipc.api("GET", "/api/desktop/v1/search", { query })
+  if (quick && (res.status < 200 || res.status >= 300)) throw new ApiError(res.status, res.data)
   if (res.status === 404) {
     // Server without the unified search yet: the older catalogue + wide search.
     const old = await loadSearch(q)
@@ -228,6 +231,29 @@ export const api = {
   searchAll: (q: string) => {
     const key = q.trim().toLocaleLowerCase()
     return cached(`search2:${key}`, { fresh: 10 * MINUTE, keep: 10 * MINUTE }, () => loadSearchAll(q.trim()))
+  },
+
+  /**
+   * The same search from the catalogue only: back in tens of milliseconds, shown
+   * while `searchAll` (which may wait on the outside search) is on its way. Fails
+   * quietly on a server that does not know it yet.
+   */
+  searchQuick: (q: string) => {
+    const key = q.trim().toLocaleLowerCase()
+    return cached(`search1:${key}`, { fresh: 2 * MINUTE, keep: 2 * MINUTE }, () => loadSearchAll(q.trim(), true, true))
+  },
+
+  /**
+   * Which search result was opened or played: the same words lead to it sooner,
+   * for everyone (counted once a day per account, query and result). Never
+   * awaited by the UI and never fails it.
+   */
+  searchPicked(q: string, pick: { type: "artist" | "song" | "playlist" | "video"; id: string | null | undefined; position: number }) {
+    const query = q.trim()
+    if (!pick.id || !ID.test(pick.id) || query.length < 2) return
+    void ipc
+      .api("POST", "/api/desktop/v1/search/click", { body: { q: query.slice(0, 80), type: pick.type, id: pick.id, position: Math.max(0, Math.min(99, Math.round(pick.position))) } })
+      .catch(() => {})
   },
 
   /** An artist's page. Kept an hour; shown from the saved copy for a week. */

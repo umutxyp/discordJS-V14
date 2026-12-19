@@ -17,12 +17,15 @@ export function Search({ q = "" }: { q?: string }) {
   const [results, setResults] = useState<(SearchResults & { q: string }) | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => setInput(q), [q])
   useEffect(() => inputRef.current?.focus(), [])
 
-  // Debounced: search while typing, but only once the typing pauses.
+  // Debounced: search while typing, but only once the typing pauses. The
+  // catalogue's answer (quick) shows at once; the full one, which may wait on
+  // the outside search, replaces it when it comes.
   useEffect(() => {
     const query = input.trim()
     if (query.length < 2) {
@@ -31,27 +34,44 @@ export function Search({ q = "" }: { q?: string }) {
       return
     }
     let alive = true
+    let fullDone = false
     setLoading(true)
     const timer = setTimeout(() => {
+      api.searchQuick(query).then(
+        (r) => {
+          if (!alive || fullDone) return
+          setResults({ q: query, ...r })
+          setError(null)
+        },
+        () => {}, // the full search answers for both
+      )
       api.searchAll(query).then(
         (r) => {
+          fullDone = true
           if (!alive) return
           setResults({ q: query, ...r })
           setError(null)
           setLoading(false)
         },
         (e) => {
+          fullDone = true
           if (!alive) return
           setError(e instanceof ApiError && e.voteRequired ? t.voteRequired : t.somethingWrong)
           setLoading(false)
         },
       )
-    }, 280)
+    }, 250)
     return () => {
       alive = false
       clearTimeout(timer)
     }
-  }, [input, t])
+  }, [input, t, attempt])
+
+  // What is opened or played from the results teaches the search (counted on the server, once a day per result).
+  const picked = (type: "artist" | "song" | "playlist" | "video", id: string | null | undefined, position: number) => {
+    if (results) api.searchPicked(results.q, { type, id, position })
+  }
+  const songPicked = (track: Track, position: number) => (track.songId ? picked("song", track.songId, position) : picked("video", track.videoId, position))
 
   const empty = results && !results.top && !results.songs.length && !results.artists.length && !results.playlists.length
   const top = results?.top ?? null
@@ -77,7 +97,14 @@ export function Search({ q = "" }: { q?: string }) {
       </div>
 
       {!results && !loading && !error && <div className="empty">{t.searchHint}</div>}
-      {error && <div className="empty">{error}</div>}
+      {error && (
+        <div className="empty">
+          <p>{error}</p>
+          <button className="btn" onClick={() => setAttempt((n) => n + 1)}>
+            {t.retry}
+          </button>
+        </div>
+      )}
       {loading && !results && <div className="empty">{t.loading}</div>}
       {empty && <div className="empty">{t.noResults}</div>}
 
@@ -88,14 +115,14 @@ export function Search({ q = "" }: { q?: string }) {
               <div className="section-head">
                 <h2>{t.topResult}</h2>
               </div>
-              {top && <TopCard top={top} songs={results.songs} />}
+              {top && <TopCard top={top} songs={results.songs} onPicked={picked} />}
             </section>
             {side.length > 0 && (
               <section>
                 <div className="section-head">
                   <h2>{t.songs}</h2>
                 </div>
-                <TrackList tracks={side} context={`s-top:${results.q}`} />
+                <TrackList tracks={side} context={`s-top:${results.q}`} onPlayTrack={songPicked} />
               </section>
             )}
           </div>
@@ -106,8 +133,16 @@ export function Search({ q = "" }: { q?: string }) {
                 <h2>{t.artists}</h2>
               </div>
               <Shelf>
-                {results.artists.map((a) => (
-                  <ArtistCard key={a.id || a.name} artist={a} onOpen={() => openArtist(a)} />
+                {results.artists.map((a, i) => (
+                  <ArtistCard
+                    key={a.id || a.name}
+                    artist={a}
+                    onOpen={() => {
+                      picked("artist", a.id, i)
+                      openArtist(a)
+                    }}
+                    onRadio={() => picked("artist", a.id, i)}
+                  />
                 ))}
               </Shelf>
             </section>
@@ -118,7 +153,7 @@ export function Search({ q = "" }: { q?: string }) {
               <div className="section-head">
                 <h2>{t.moreSongs}</h2>
               </div>
-              <TrackList tracks={results.songs.slice(4)} context={`s-songs:${results.q}`} />
+              <TrackList tracks={results.songs.slice(4)} context={`s-songs:${results.q}`} onPlayTrack={(track, i) => songPicked(track, i + 4)} />
             </section>
           )}
 
@@ -128,8 +163,8 @@ export function Search({ q = "" }: { q?: string }) {
                 <h2>{t.playlists}</h2>
               </div>
               <Shelf>
-                {results.playlists.map((p) => (
-                  <PlaylistCard key={p.id} playlist={p} />
+                {results.playlists.map((p, i) => (
+                  <PlaylistCard key={p.id} playlist={p} onOpen={() => picked("playlist", p.id, i)} />
                 ))}
               </Shelf>
             </section>
@@ -140,13 +175,17 @@ export function Search({ q = "" }: { q?: string }) {
   )
 }
 
-function TopCard({ top, songs }: { top: TopResult; songs: Track[] }) {
+function TopCard({ top, songs, onPicked }: { top: TopResult; songs: Track[]; onPicked: (type: "artist" | "song" | "playlist" | "video", id: string | null | undefined, position: number) => void }) {
   const t = useT()
   if (top.type === "artist") {
     const a = top.artist
     const own = songs.filter((s) => (s.artist || "").toLocaleLowerCase().includes(a.name.toLocaleLowerCase()))
+    const open = () => {
+      onPicked("artist", a.id, 0)
+      openArtist(a)
+    }
     return (
-      <div className="top-card artist" onClick={() => openArtist(a)} role="button" tabIndex={0} onKeyDown={(e) => activate(e, () => openArtist(a))}>
+      <div className="top-card artist" onClick={open} role="button" tabIndex={0} onKeyDown={(e) => activate(e, open)}>
         <Art src={a.image} round name={a.name} />
         <div>
           <h3>{a.name}</h3>
@@ -157,6 +196,7 @@ function TopCard({ top, songs }: { top: TopResult; songs: Track[] }) {
           aria-label={t.play}
           onClick={(e) => {
             e.stopPropagation()
+            onPicked("artist", a.id, 0)
             if (own.length) playTracks(own, 0)
             else startRadio({ videoId: null, trackId: null, songId: null, title: a.name, artist: a.name, duration: 0, artwork: a.image })
           }}
@@ -168,8 +208,12 @@ function TopCard({ top, songs }: { top: TopResult; songs: Track[] }) {
   }
   if (top.type === "playlist") {
     const p = top.playlist
+    const open = () => {
+      onPicked("playlist", p.id, 0)
+      navigate({ name: "playlist", id: p.id })
+    }
     return (
-      <div className="top-card" onClick={() => navigate({ name: "playlist", id: p.id })} role="button" tabIndex={0} onKeyDown={(e) => activate(e, () => navigate({ name: "playlist", id: p.id }))}>
+      <div className="top-card" onClick={open} role="button" tabIndex={0} onKeyDown={(e) => activate(e, open)}>
         <Art src={p.image} />
         <div>
           <h3>{p.name}</h3>
@@ -181,8 +225,13 @@ function TopCard({ top, songs }: { top: TopResult; songs: Track[] }) {
   }
   const song = top.song
   const list = [song, ...songs.filter((s) => s !== song && trackKey(s) !== trackKey(song))]
+  const play = () => {
+    if (song.songId) onPicked("song", song.songId, 0)
+    else onPicked("video", song.videoId, 0)
+    playTracks(list, 0)
+  }
   return (
-    <div className="top-card" role="button" tabIndex={0} onClick={() => playTracks(list, 0)} onKeyDown={(e) => activate(e, () => playTracks(list, 0))}>
+    <div className="top-card" role="button" tabIndex={0} onClick={play} onKeyDown={(e) => activate(e, play)}>
       <Art src={artworkAt(song.artwork, "lg")} />
       <div>
         <h3>{song.title}</h3>
@@ -194,7 +243,7 @@ function TopCard({ top, songs }: { top: TopResult; songs: Track[] }) {
         aria-label={t.play}
         onClick={(e) => {
           e.stopPropagation()
-          playTracks(list, 0)
+          play()
         }}
       >
         <Play size={20} />

@@ -25,6 +25,7 @@ const ALLOWED_PATHS: &[&str] = &[
     "/api/desktop/v1/features",
     "/api/desktop/v1/plan",
     "/api/desktop/v1/search",
+    "/api/desktop/v1/search/click",
     "/api/desktop/v1/artist",
     "/api/desktop/v1/mixes",
     "/api/desktop/v1/account/privacy",
@@ -174,6 +175,7 @@ mod tests {
         assert!(!path_allowed("/api/desktop/v1/auth/token"));
         assert!(!path_allowed("/api/admin"));
         assert!(path_allowed("/api/desktop/v1/ad/next"));
+        assert!(path_allowed("/api/desktop/v1/search/click"));
         assert!(!path_allowed("/api/desktop/v1/ad"));
         assert!(!path_allowed("/api/admin/desktop/settings"));
         assert!(!path_allowed("/api/playlists/../admin"));
