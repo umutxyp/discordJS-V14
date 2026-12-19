@@ -23,11 +23,11 @@ Sistemine uygun dosyayı [Sürümler sayfasından](https://github.com/umutxyp/be
 | Sistem | Dosya |
 |---|---|
 | Windows | `.exe` kurulum dosyası (istersen `.msi`) |
-| macOS, Apple silicon (M1 ve sonrası) | Adında `aarch64` geçen `.dmg` |
+| macOS, Apple silicon (M1 ve sonrası) | Adında `arm64` geçen `.dmg` |
 | macOS, Intel | Adında `x64` geçen `.dmg` |
 | Linux | `.AppImage`, `.deb` (Ubuntu, Debian) veya `.rpm` (Fedora) |
 
-**macOS.** Sürümler henüz Apple tarafından onaylanmış (notarize edilmiş) olmayabilir. macOS uygulamanın açılamayacağını söylerse, Uygulamalar klasöründe Beatra'ya sağ tıkla (veya Control tuşuyla tıkla), **Aç**'ı seç ve onayla. Diğer yol: **Sistem Ayarları → Gizlilik ve Güvenlik** bölümüne gidip **Yine de Aç**'a tıklamak. Bunu yalnızca bir kez yapman yeterli.
+**macOS.** Beatra, Apple tarafından imzalanmış ve onaylanmıştır (notarize edilmiştir): `.dmg` dosyasını aç, Beatra'yı Uygulamalar klasörüne sürükle ve diğer uygulamalar gibi başlat.
 
 **Windows.** SmartScreen "Windows bilgisayarınızı korudu" uyarısı gösterirse **Ek bilgi**'ye, ardından **Yine de çalıştır**'a tıkla.
 
@@ -55,18 +55,39 @@ Tarayıcı sekmesini kapatırsan ya da web sitesinde İptal'e basarsan Beatra be
 ## Müzik çalma
 
 - **Ara** ile şarkı ve sanatçı bulursun. "Yağmurlu gecede araba yolculuğu" gibi bir ruh hâli de yazabilirsin.
-- **Çalma listeleri**, **Beğendiğim şarkılar** ve **Son çalınanlar** **Kitaplık** içinde. Çalma listeleri beatra.app'te veya Discord'da oluşturulur.
-- **Sıra**: herhangi bir şarkıda **Sıradaki yap** ya da **Sıraya ekle**'yi kullan. **Karıştır** ve **Tekrarla** oynatıcı çubuğunda.
+- **Çalma listeleri**, **Beğenilen şarkılar** ve **Son çalınanlar** **Kitaplık** içinde. Yeni bir çalma listesini kenar çubuğunda **Çalma listelerin** başlığının yanındaki **+** ile oluşturursun (beatra.app'te ve Discord'da da oluşturabilirsin; hepsi aynı çalma listeleridir). Bir çalma listesinde sütun başlığına tıklayarak sıralayabilir, **Filtrele** alanına yazarak listeyi daraltabilir, birden fazla şarkı seçebilir (Shift ya da Ctrl/⌘ ile tıklayarak) ve kendi çalma listendeki şarkıları sürükleyerek yeniden dizebilirsin. Şarkıları bir çalma listesine eklemek için kenar çubuğundaki listenin üzerine sürükle.
+- **Sıra**: herhangi bir şarkıda **Sıradaki olarak çal** ya da **Sıraya ekle**'yi kullan. Sırayı oynatıcı çubuğundan açtığında **Sıraya eklediklerin** (senin eklediğin şarkılar), başlattığın listede sırada olanlar (**Ardından**), **Otomatik çalma** ve bu oturumun **Geçmiş**'i görünür. Şarkıların yerini sürükleyerek değiştirebilirsin. **Karıştır** ve **Tekrarla** oynatıcı çubuğunda.
+- **Çalma kaynağı**: sıra ve "Şu an çalıyor" görünümü, müziğin nereden çaldığını (bir çalma listesi, sanatçı, mix ya da arama) gösterir; oraya geri dönmek için üzerine tıkla.
 - **Radyo**: sıran bittiğinde radyo önerilerle çalmaya devam eder. Bir şarkıdan **Radyoyu başlat** ile de açabilirsin. Radyo, temposu ve tonu bir öncekinden pürüzsüzce devam eden şarkıları tercih eder.
-- **Sözler**: sözü olan şarkılarda gösterilir, mümkün olduğunda müzikle eş zamanlı akar.
+- **Sözler**: sözü olan şarkılarda gösterilir, mümkün olduğunda müzikle eş zamanlı akar. Bir satıra tıklarsan şarkı o yere atlar. Sözler müziğin önünde ya da gerisinde kalıyorsa **Zamanlama** ile (−0,5 sn / +0,5 sn ya da **[** ve **]** tuşları) o şarkı için kaydırabilirsin.
 - **Şu an çalıyor**: tam pencere görünümünü oynatıcı çubuğundan açarsın.
-- **Mini oynatıcı**: müziğin göz önünde durmasını istemediğinde küçük bir pencere. Diğer pencerelerin üstünde kalması için **Ayarlar → Genel** altında **Mini oynatıcıyı her zaman üstte tut**'u aç.
+- **Mini oynatıcı**: müziğin göz önünde durmasını istemediğinde küçük bir pencere; o an söylenen söz satırını da gösterir. Diğer pencerelerin üstünde kalması için **Ayarlar → Genel** altında **Mini oynatıcıyı her zaman üstte tut**'u aç.
+- **Uyku zamanlayıcısı**: oynatıcı çubuğundaki ay düğmesi, müziği 15 ila 90 dakika sonra ya da şarkı bitince sesi yavaşça kısarak durdurur.
+- **Klavye kısayolları**: hepsini görmek için ⌘/ (macOS) ya da Ctrl+/ (Windows, Linux) tuşlarına bas. **Ayarlar → Genel** altındaki **Sistem genelinde kısayollar**, önde başka bir uygulama varken de müziği çalıp duraklatmanı ve şarkı atlamanı sağlar.
+- **Web sitesinden bağlantılar**: beatra.app'te bir şarkı, sanatçı ya da çalma listesi sayfasındaki **Beatra Desktop'ta aç**, o sayfayı uygulamada açar.
 - Klavyendeki **medya tuşları** çalışır; sistemin "şu an çalıyor" denetimleri de (örneğin macOS'ta Denetim Merkezi, Windows'ta medya katmanı) çalışır.
 - **Sistem tepsisi / menü çubuğu simgesi**: **Pencere kapatıldığında çalmaya devam et** açıksa pencereyi kapattığında müzik çalmaya devam eder ve Beatra sistem tepsisinde ya da menü çubuğunda kalır. Simgeden **Beatra'yı göster** veya **Beatra'dan çık**'ı seçebilirsin.
 - **Bildirimler**: her yeni şarkıda bildirim istiyorsan **Şarkı değiştiğinde bildirim göster**'i aç.
 - **Oturum açtığında Beatra'yı başlat**, uygulamayı bilgisayarınla birlikte açar.
 
 ![Beatra'da bir çalma listesi](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+
+## Başka uygulamalardan çalma listesi aktarma
+
+**Çalma listesi aktar**'a tıkla (**Çalma listelerin** altındaki **+** düğmesinin yanında, **Çalma listeleri** sayfasında ya da **Ara** sayfasında bulunur), ardından bir bağlantı yapıştır ya da bir dosya seç:
+
+- **YouTube ve YouTube Music**: çalma listesinin bağlantısını yapıştır. Herkese açık ve liste dışı çalma listeleri desteklenir.
+- **Spotify**: bir çalma listesini **Exportify** ile CSV olarak dışa aktar ya da Spotify hesap verilerindeki `Playlist1.json` / `YourLibrary.json` dosyalarını kullan. İki bağlantı da aktarma penceresinde var.
+- **Apple Music ve iTunes**: bir bilgisayardaki Müzik uygulamasından çalma listesini (metin ya da XML olarak) dışa aktar ve o dosyayı seç.
+- **Diğer uygulamalar**: M3U/M3U8 dosyaları ve her satırında bir "Sanatçı - Şarkı" olan düz metin.
+
+Beatra her şarkıyı senin bilgisayarında bulur ve sonucu sana gösterir. **Kontrol edilecek** altındaki şarkılara bak, doğru sürümü seç ya da şarkıyı çıkar; sonra hepsini yeni bir çalma listesi olarak kaydet, kendi listelerinden birine ekle ya da kaydetmeden **Hemen çal**. Sen seçmedikçe hiçbir şey kaydedilmez.
+
+## Kendi müzik dosyaların
+
+Kenar çubuğunda **Yerel dosyalar**'ı açıp **Klasör ekle**'yi seç ya da **Ayarlar → Yerel dosyalar** bölümüne git. Beatra MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, WAV ve AIFF dosyalarını aynı oynatıcı, ekolayzır ve çapraz geçişle çalar; bunları şarkıya, albüme ya da sanatçıya göre listeler. Opus dosyaları henüz çalınamıyor.
+
+Dosyaların bilgisayarında kalır: adları, etiketleri ve kapakları hiçbir yere gönderilmez. Beatra çalma listeleri ve beğeniler hesabında tutulduğu için bu dosyalar çalma listelerine eklenemez ve beğenilemez.
 
 ## Ses
 
@@ -77,6 +98,24 @@ Bunların hepsi **Ayarlar → Ses** altında.
 - **Ekolayzır** 10 bantlıdır. Bir **Hazır ayar** seç (**Düz**, **Bas güçlendirme**, **Tiz güçlendirme**, **Vokal**, **Elektronik**, **Akustik**) ya da bantları kendin ayarla; bu durumda hazır ayar **Özel** olur. Bantları yükselttiğinde Beatra genel seviyeyi otomatik olarak düşürür, böylece ses bozulmaz.
 
 **Tempo (BPM) ve ton.** Bir şarkı çalarken Beatra temposunu ve müzikal tonunu senin bilgisayarında ölçer. İlk 20 saniyeden sonra başlayarak yaklaşık 30 saniyelik sesi dinler. Sonuç "Şu an çalıyor" görünümünde gösterilir (örneğin "120 BPM · A minör"). Beatra'ya yalnızca bu sayılar gönderilir, ses asla gönderilmez; bu sayılar radyonun ve önerilerin birbirine uyan şarkıları seçmesine yardımcı olur.
+
+Yine **Ayarlar → Ses** altında: **Çıkış aygıtı**, sesin nereden çıkacağını seçer (hoparlör, kulaklık, ses kartı). Bu aygıtın bağlantısı kesilirse Beatra sistemin varsayılan aygıtından çalar, aygıt geri geldiğinde yeniden ona geçer.
+
+## Görünüm
+
+**Ayarlar → Görünüm** altında:
+
+- **Tema**: **Koyu**, **Açık** ya da **Sistem** (bilgisayarının ayarını izler).
+- **Vurgu rengi**: sekiz renkten biri ya da çalan şarkının kapağından rengini alan **Kapak rengi**.
+- **Kompakt listeler**: şarkı satırları daha ince olur, ekrana daha çok şarkı sığar.
+
+## Entegrasyonlar
+
+**Ayarlar → Entegrasyonlar** altında:
+
+- **ListenBrainz**: dinlediklerinin kaydını tutmak için listenbrainz.org'daki kullanıcı token'ını yapıştır. Token yalnızca sisteminin güvenli kimlik bilgisi deposunda saklanır. **Dinlediklerimi gönder**'i istediğin an kapatabilir ya da bağlantıyı kesebilirsin.
+- **Çalan şarkı dosyası**: OBS ve diğer yayın uygulamaları için. Bir klasör seç; Beatra oradaki `now-playing.txt` (belirlediğin biçimde, örneğin `{artist} - {title}`), `now-playing.json` ve kapak dosyalarını sürekli güncel tutar.
+- **Discord**: **Ayarlar → Genel** altındaki **Discord'da göster**, çalan şarkıyı Discord profilinde gösterir; profiline bakanlar bir düğmeyle Beatra'da birlikte dinleyebilir.
 
 ## Çevrimdışı önbellek
 
@@ -111,7 +150,10 @@ Bilgisayarından dışarı çıkanlar:
 - GitHub'a yapılan güncelleme denetimleri.
 - Doğru duyurunun gösterilmesi için uygulama sürümü, işletim sistemi ve dil bilgisini içeren duyuru denetimleri.
 
-Reklam yok, üçüncü taraf analiz aracı yok. [Gizlilik Politikası](https://beatra.app/privacy)'nın ve [Kullanım Koşulları](https://beatra.app/terms)'nın tamamını okuyabilirsin.
+- Yalnızca sen açarsan: ListenBrainz'e gönderilen, dinlediğin şarkılar.
+- Bir çalma listesi aktardığında: şarkıları bulmak için YouTube'a gönderilen şarkı adları ve sanatçılar.
+
+Kendi müzik dosyaların bilgisayarından hiç çıkmaz. Üçüncü taraf analiz aracı yok. Ücretsiz hesaplarda şarkı aralarında kısa bir sesli duyuru çıkabilir; Premium'da hiç çıkmaz. [Gizlilik Politikası](https://beatra.app/privacy)'nın ve [Kullanım Koşulları](https://beatra.app/terms)'nın tamamını okuyabilirsin.
 
 ## Premium
 
@@ -156,6 +198,6 @@ Giriş bilgin sistemin güvenli kimlik bilgisi deposunda saklanır: macOS'ta Ana
 
 ### Bir hatayı nasıl bildiririm?
 
-[GitHub Issues](https://github.com/umutxyp/beatra-player/issues) üzerinde bir kayıt aç. Sistemini, Beatra sürümünü (**Ayarlar → Hakkında** bölümünde yazar) ve sorun çıkmadan önce ne yaptığını ekle.
+**Ayarlar → Sorun giderme → Sorun bildir**'i kullan: sistemin ve Beatra sürümün önceden doldurulmuş bir GitHub kaydı açar. Ya da [GitHub Issues](https://github.com/umutxyp/beatra-player/issues) üzerinde kendin bir kayıt aç. Sistemini, Beatra sürümünü (**Ayarlar → Hakkında** bölümünde yazar) ve sorun çıkmadan önce ne yaptığını ekle.
 
 Güvenlik sorunları herkese açık kayıtlara yazılmamalı. Bunları [SECURITY.md](https://github.com/umutxyp/beatra-player/blob/main/SECURITY.md) dosyasında anlatıldığı şekilde gizli olarak bildir.

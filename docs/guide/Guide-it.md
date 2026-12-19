@@ -23,11 +23,11 @@ Scarica il file per il tuo sistema dalla [pagina delle release](https://github.c
 | Sistema | File |
 |---|---|
 | Windows | Programma di installazione `.exe` (oppure `.msi`, se preferisci) |
-| macOS, Apple silicon (M1 e successivi) | `.dmg` con `aarch64` nel nome |
+| macOS, Apple silicon (M1 e successivi) | `.dmg` con `arm64` nel nome |
 | macOS, Intel | `.dmg` con `x64` nel nome |
 | Linux | `.AppImage`, `.deb` (Ubuntu, Debian) o `.rpm` (Fedora) |
 
-**macOS.** Le build potrebbero non essere ancora autenticate (notarizzate) da Apple. Se macOS dice che l'app non può essere aperta, fai clic destro (o Ctrl-clic) su Beatra nella cartella Applicazioni, scegli **Apri** e conferma. In alternativa vai in **Impostazioni di Sistema → Privacy e sicurezza** e fai clic su **Apri comunque**. Basta farlo una volta.
+**macOS.** L'app è firmata e autenticata (notarizzata) da Apple: apri il `.dmg`, trascina Beatra nella cartella Applicazioni e avviala come qualsiasi altra app.
 
 **Windows.** Se SmartScreen mostra "PC protetto da Windows", fai clic su **Ulteriori informazioni** e poi su **Esegui comunque**.
 
@@ -55,18 +55,39 @@ Per uscire, apri **Impostazioni → Account** e fai clic su **Esci**. Se dal sit
 ## Ascoltare musica
 
 - **Cerca** trova brani e artisti. Puoi anche scrivere un'atmosfera, per esempio "guidare di notte sotto la pioggia".
-- **Playlist**, **Brani che ti piacciono** e **Ascoltati di recente** si trovano nella tua **Libreria**. Le playlist si creano su beatra.app o su Discord.
-- **Coda**: su qualsiasi brano trovi **Riproduci dopo** e **Aggiungi alla coda**. **Riproduzione casuale** e **Ripeti** sono nella barra del player.
+- **Playlist**, **Brani che ti piacciono** e **Ascoltati di recente** si trovano nella tua **Libreria**. Per creare una playlist usa il **+** accanto a **Le tue playlist** nella barra laterale (oppure beatra.app e Discord: le playlist sono le stesse). In una playlist puoi ordinare i brani facendo clic sull'intestazione di una colonna, scrivere in **Filtra**, selezionare più brani (Maiusc-clic o Ctrl/⌘-clic) e trascinare i brani delle tue playlist per cambiarne l'ordine. Per aggiungere brani a una playlist, trascinali sulla playlist nella barra laterale.
+- **Coda**: su qualsiasi brano trovi **Riproduci dopo** e **Aggiungi alla coda**. Apri la coda dalla barra del player: mostra **Prossimi in coda** (quello che hai aggiunto tu), **Prossimi da** (la lista che hai avviato), **Riproduzione automatica** e la **Cronologia** di questa sessione. Trascina i brani per riordinarli. **Riproduzione casuale** e **Ripeti** sono nella barra del player.
+- **In riproduzione da**: la coda e la vista In riproduzione mostrano da dove arriva la musica (una playlist, un artista, un mix o una ricerca); fai clic per tornarci.
 - **Radio**: quando la coda finisce, la radio continua con dei consigli. Puoi anche avviarla da un brano con **Avvia radio**. Preferisce brani il cui tempo e la cui tonalità si collegano bene al precedente.
-- **Testo**: compare per i brani che ce l'hanno, sincronizzato con la musica quando disponibile.
+- **Testo**: compare per i brani che ce l'hanno, sincronizzato con la musica quando disponibile. Fai clic su una riga per saltare a quel punto. Se il testo è in anticipo o in ritardo, usa **Sincronia** (−0,5 s / +0,5 s, oppure i tasti **[** e **]**) per spostarlo per quel brano.
 - **In riproduzione**: apri la vista a tutta finestra dalla barra del player.
-- **Mini player**: una finestrella per quando vuoi la musica a portata di mano senza ingombro. Attiva **Mantieni il mini player in primo piano** in **Impostazioni → Generali** per tenerlo sopra le altre finestre.
+- **Mini player**: una finestrella per quando vuoi la musica a portata di mano senza ingombro; mostra anche la riga del testo che si sta cantando. Attiva **Mantieni il mini player in primo piano** in **Impostazioni → Generali** per tenerlo sopra le altre finestre.
+- **Timer di spegnimento**: il pulsante con la luna nella barra del player ferma la musica dopo un tempo da 15 a 90 minuti o alla fine del brano, abbassando il volume gradualmente.
+- **Scorciatoie da tastiera**: premi ⌘/ (macOS) o Ctrl+/ (Windows, Linux) per vederle tutte. Con **Scorciatoie globali**, in **Impostazioni → Generali**, puoi avviare, mettere in pausa e saltare i brani anche mentre stai usando un'altra app.
+- **Link dal sito**: su beatra.app, il pulsante **Apri in Beatra Desktop** nella pagina di un brano, di un artista o di una playlist apre lo stesso contenuto nell'app.
 - I **tasti multimediali** della tastiera funzionano, così come i controlli di riproduzione del sistema (per esempio il Centro di Controllo su macOS o il pannello multimediale su Windows).
 - **Icona nell'area di notifica / barra dei menu**: con **Continua la riproduzione quando chiudi la finestra** attivo, chiudendo la finestra la musica continua e Beatra resta nell'area di notifica o nella barra dei menu. Dall'icona puoi scegliere **Mostra Beatra** o **Esci da Beatra**.
 - **Notifiche**: attiva **Mostra una notifica al cambio di brano** se vuoi un avviso a ogni nuovo brano.
 - **Apri Beatra all'accesso** avvia l'app insieme al computer.
 
 ![Una playlist in Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+
+## Importare playlist da altre app
+
+Fai clic su **Importa playlist** (accanto al **+** sotto **Le tue playlist**, nella pagina **Playlist** o in **Cerca**), poi incolla un link o scegli un file:
+
+- **YouTube e YouTube Music**: incolla il link della playlist. Funzionano le playlist pubbliche e quelle non in elenco.
+- **Spotify**: esporta una playlist in CSV con **Exportify**, oppure usa i file `Playlist1.json` / `YourLibrary.json` dei dati del tuo account Spotify. Nella finestra trovi entrambi i link.
+- **Apple Music e iTunes**: esporta una playlist (come testo o XML) dall'app Musica su un computer e scegli quel file.
+- **Altre app**: file M3U/M3U8 e testo semplice con un "Artista - Titolo" per riga.
+
+Beatra cerca ogni brano direttamente dal tuo computer e ti mostra il risultato. Controlla i brani in **Da controllare**, scegli la versione giusta o rimuovila, poi salva tutto come nuova playlist, aggiungilo a una delle tue o scegli semplicemente **Riproduci ora**. Non viene salvato nulla finché non lo decidi tu.
+
+## I tuoi file musicali
+
+Apri **File locali** nella barra laterale e scegli **Aggiungi cartella**, oppure vai in **Impostazioni → File locali**. Beatra riproduce file MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, WAV e AIFF con lo stesso player, lo stesso equalizzatore e la stessa dissolvenza incrociata, e li mostra per brano, album o artista. I file Opus non si possono ancora riprodurre.
+
+I tuoi file restano sul tuo computer: nomi, tag e copertine non vengono mai inviati da nessuna parte. Non si possono aggiungere alle playlist di Beatra né ai brani che ti piacciono, perché questi sono salvati nel tuo account.
 
 ## Audio
 
@@ -77,6 +98,24 @@ Tutto questo si trova in **Impostazioni → Audio**.
 - L'**Equalizzatore** ha 10 bande. Scegli un **Preset** (**Neutro**, **Bassi potenziati**, **Alti potenziati**, **Voce**, **Elettronica**, **Acustica**) oppure regola tu le bande: in quel caso il preset diventa **Personalizzato**. Quando alzi delle bande, Beatra abbassa automaticamente il livello generale per evitare distorsioni.
 
 **Tempo (BPM) e tonalità.** Mentre un brano è in riproduzione, Beatra ne misura il tempo e la tonalità sul tuo computer. Analizza circa 30 secondi di audio, a partire dal ventesimo secondo. Il risultato compare nella vista In riproduzione (per esempio "120 BPM · A minore"). A Beatra vengono inviati solo questi numeri, mai l'audio, e servono alla radio e ai consigli per scegliere brani che stanno bene insieme.
+
+Sempre in **Impostazioni → Audio**: **Dispositivo di uscita** sceglie dove esce il suono (altoparlanti, cuffie, un'interfaccia audio). Se quel dispositivo viene scollegato, Beatra passa all'uscita predefinita del sistema e torna al dispositivo quando viene ricollegato.
+
+## Aspetto
+
+In **Impostazioni → Aspetto**:
+
+- **Tema**: **Scuro**, **Chiaro** o **Sistema** (segue l'impostazione del computer).
+- **Colore di evidenziazione**: otto colori, oppure **Dalla copertina**, che prende il colore della copertina del brano in riproduzione.
+- **Elenchi compatti**: righe dei brani più basse, così ne entrano di più sullo schermo.
+
+## Integrazioni
+
+In **Impostazioni → Integrazioni**:
+
+- **ListenBrainz**: incolla il tuo token utente di listenbrainz.org per tenere traccia di ciò che ascolti. Il token viene conservato solo nell'archivio sicuro delle credenziali del sistema. Puoi disattivare **Invia i miei ascolti** in qualsiasi momento, o scollegare l'account.
+- **File «In riproduzione»**: per OBS e altre app di streaming. Scegli una cartella e Beatra vi terrà aggiornati `now-playing.txt` (nel formato che imposti tu, per esempio `{artist} - {title}`), `now-playing.json` e la copertina.
+- **Discord**: con **Mostra su Discord**, in **Impostazioni → Generali**, il brano compare sul tuo profilo Discord, con un pulsante che permette anche agli altri di ascoltarlo su Beatra.
 
 ## Cache offline
 
@@ -111,7 +150,10 @@ Cosa esce dal tuo computer:
 - I controlli degli aggiornamenti su GitHub.
 - I controlli degli avvisi, che includono versione dell'app, sistema operativo e lingua, per mostrare l'avviso giusto.
 
-Niente pubblicità e nessuno strumento di analisi di terze parti. Leggi l'[Informativa sulla privacy](https://beatra.app/privacy) completa e i [Termini di utilizzo](https://beatra.app/terms).
+- Solo se lo attivi: i brani che ascolti, a ListenBrainz.
+- Quando importi una playlist: titoli e artisti dei suoi brani, a YouTube, per trovarli.
+
+I tuoi file musicali non lasciano mai il computer. Nessuno strumento di analisi di terze parti. Gli account gratuiti possono sentire un breve annuncio vocale tra un brano e l'altro; con Premium non ce ne sono. Leggi l'[Informativa sulla privacy](https://beatra.app/privacy) completa e i [Termini di utilizzo](https://beatra.app/terms).
 
 ## Premium
 
@@ -156,6 +198,6 @@ L'accesso viene conservato nell'archivio sicuro delle credenziali del sistema: P
 
 ### Come segnalo un bug?
 
-Apri una segnalazione su [GitHub Issues](https://github.com/umutxyp/beatra-player/issues). Indica il tuo sistema, la versione di Beatra (la trovi in **Impostazioni → Info**) e cosa stavi facendo prima che comparisse il problema.
+Usa **Impostazioni → Risoluzione dei problemi → Segnala un problema**: si apre una segnalazione su GitHub con il sistema e la versione di Beatra già compilati. In alternativa, apri una segnalazione su [GitHub Issues](https://github.com/umutxyp/beatra-player/issues). Indica il tuo sistema, la versione di Beatra (la trovi in **Impostazioni → Info**) e cosa stavi facendo prima che comparisse il problema.
 
 I problemi di sicurezza non vanno pubblicati nelle segnalazioni pubbliche. Segnalali in privato come descritto in [SECURITY.md](https://github.com/umutxyp/beatra-player/blob/main/SECURITY.md).

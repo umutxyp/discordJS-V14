@@ -40,6 +40,15 @@ idles at a fraction of the memory of an Electron app.
 
 - **Library** – home, search, liked songs, playlists, recently played, queue,
   shuffle and repeat. Everything you do is the same account as the web player.
+  Playlists can be sorted, filtered, reordered by dragging and edited many
+  songs at a time; the queue shows what you added, what comes next from the
+  list and what radio will play, and you can drag to reorder it.
+- **Import** – bring playlists from Spotify (Exportify CSV or your account
+  data), YouTube and YouTube Music links, Apple Music / iTunes, M3U and plain
+  text. Songs are matched on your computer and you check them before saving.
+- **Your own files** – add music folders and play your MP3, AAC/ALAC, FLAC,
+  Ogg Vorbis, WAV and AIFF files with the same player, by song, album or
+  artist. Nothing about them leaves your computer.
 - **Radio** – keeps going with recommendations once the queue ends. Songs whose
   tempo and key follow the current one move up a little, so transitions feel
   natural.
@@ -49,11 +58,18 @@ idles at a fraction of the memory of an Electron app.
 - **Sound** – loudness normalization, crossfade (0–12 s, or gapless), a 10-band
   equalizer with presets. Boosting a band automatically lowers the level just
   enough, and a limiter at the end keeps anything from clipping.
-- **Lyrics** – time-synced where available, in a full-window Now Playing view.
+- **Lyrics** – time-synced where available, in a full-window Now Playing view;
+  click a line to jump there, and shift the timing per song if it is off.
 - **Offline cache** – 1 to 10 GB, oldest songs go first; clear it any time.
 - **Desktop integration** – media keys and the system's now-playing controls
   (Now Playing on macOS, SMTC on Windows, MPRIS on Linux), tray menu, song
-  notifications, mini player, launch at login.
+  notifications, mini player (with the lyric line), launch at login, a choice
+  of audio output device, optional system-wide shortcuts, `beatra://` links
+  that open songs, playlists and artists from the website.
+- **Look** – dark, light or following the system, eight accent colours or one
+  taken from the cover of the song playing, compact lists.
+- **Integrations** – ListenBrainz listens, a now playing file for OBS and other
+  streaming apps, Discord status, a sleep timer.
 - **30 languages** – starts in your computer's language; RTL for Arabic,
   Persian and Urdu.
 - **Updates** – automatic and signed; can be turned off in Settings.
@@ -118,6 +134,12 @@ What the app sends, and to whom:
 | The video id of a YouTube link you paste into Search | YouTube (oEmbed) | Showing the song's title and channel before it plays |
 | The song you are playing (title, artist, cover) | The Discord app on your computer | Settings → Show on Discord (on by default; turn it off there) |
 | The first 4 characters of a hash of the video id | SponsorBlock (sponsor.ajay.app) | Skipping the parts of a music video that are not music |
+| The songs you listen to (title, artist, length) | ListenBrainz (api.listenbrainz.org) | Only after you connect it in Settings → Integrations and while it is on |
+| Song titles and artists from a playlist you import | YouTube | Finding each song; done by the app on your computer |
+
+Your own music files are read only on your computer: their names, tags and
+covers are never sent anywhere. The now playing file is written only to the
+folder you choose.
 
 There are no third-party analytics, ad networks or crash-reporting SDKs. Free
 accounts may hear a short voice announcement between songs when beatra.app turns
@@ -184,6 +206,13 @@ API paths. Each window is granted only the commands it uses
   anything else is ignored. A link never changes a setting.
 - System-wide keyboard shortcuts are off until you turn them on in Settings,
   and the page can't register keys of its own.
+- Folders (your music, the now playing file) are chosen only with the system's
+  folder picker, which the app's native side opens; the interface can't hand
+  it a path. Your files are played by an opaque id, and only from inside the
+  folders you chose ([src-tauri/src/local.rs](src-tauri/src/local.rs)).
+- The ListenBrainz token is kept only in the operating system's credential
+  store; the interface can save one but never read it back, and the requests
+  can only go to api.listenbrainz.org.
 
 Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 

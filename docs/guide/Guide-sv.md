@@ -23,11 +23,11 @@ Ladda ner filen för ditt system från [sidan Releases](https://github.com/umutx
 | System | Fil |
 |---|---|
 | Windows | `.exe`-installerare (eller `.msi` om du föredrar det) |
-| macOS, Apple silicon (M1 och senare) | `.dmg` med `aarch64` i namnet |
+| macOS, Apple silicon (M1 och senare) | `.dmg` med `arm64` i namnet |
 | macOS, Intel | `.dmg` med `x64` i namnet |
 | Linux | `.AppImage`, `.deb` (Ubuntu, Debian) eller `.rpm` (Fedora) |
 
-**macOS.** Versionerna är kanske inte notariserade av Apple ännu. Om macOS säger att appen inte kan öppnas högerklickar du (eller Ctrl-klickar) på Beatra i Program, väljer ”Öppna” och bekräftar. Du kan också gå till ”Systeminställningar → Integritet och säkerhet” och klicka på ”Öppna ändå”. Det behöver du bara göra en gång.
+**macOS.** Beatra är signerad och notariserad av Apple: öppna `.dmg`-filen, dra Beatra till Program och starta den som vilken app som helst.
 
 **Windows.** Om SmartScreen varnar att Windows har skyddat datorn klickar du på ”Mer information” och sedan ”Kör ändå”.
 
@@ -55,18 +55,39 @@ För att logga ut öppnar du **Inställningar → Konto** och klickar på **Logg
 ## Spela musik
 
 - **Sök** hittar låtar och artister. Du kan också skriva en stämning, till exempel ”nattlig bilfärd i regnet”.
-- **Spellistor**, **Gillade låtar** och **Nyligen spelat** finns i ditt **Bibliotek**. Spellistor skapar du på beatra.app eller i Discord.
-- **Kö**: använd **Spela härnäst** eller **Lägg till i kö** på valfri låt. **Blanda** och **Upprepa** finns i spelarfältet.
+- **Spellistor**, **Gillade låtar** och **Nyligen spelat** finns i ditt **Bibliotek**. Skapa en spellista med **+** bredvid **Dina spellistor** i sidofältet (eller på beatra.app och i Discord – det är samma spellistor). I en spellista kan du sortera genom att klicka på en kolumnrubrik, skriva i **Filtrera**, markera flera låtar (Skift-klicka eller Ctrl/⌘-klicka) och dra låtarna i dina egna spellistor till en ny ordning. Dra låtar till en spellista i sidofältet för att lägga till dem där.
+- **Kö**: använd **Spela härnäst** eller **Lägg till i kön** på valfri låt. Öppna kön från spelarfältet: där ser du **Näst på tur i kön** (det du har lagt till), **Näst på tur från** listan du startade, **Autouppspelning** och **Historik** för den här sessionen. Dra i låtarna för att ändra ordningen. **Blanda** och **Upprepa** finns i spelarfältet.
+- **Spelas från**: kön och Spelas nu visar var musiken kommer ifrån (en spellista, en artist, en mix eller en sökning); klicka på det för att gå tillbaka dit.
 - **Radio**: när kön tar slut fortsätter radion med rekommendationer. Du kan också starta den från en låt med **Starta radio**. Den föredrar låtar vars tempo och tonart följer naturligt på den föregående.
-- **Låttext**: visas för låtar som har det, tidssynkad där det finns.
+- **Låttext**: visas för låtar som har det, tidssynkad där det finns. Klicka på en rad för att hoppa dit i låten. Om texten ligger före eller efter kan du flytta den för just den låten med **Synk** (−0,5 s / +0,5 s, eller tangenterna **[** och **]**).
 - **Spelas nu**: öppna helfönstervyn från spelarfältet.
-- **Minispelare**: ett litet fönster för när du vill ha musiken ur vägen. Slå på **Håll minispelaren överst** under **Inställningar → Allmänt** så ligger den ovanför andra fönster.
+- **Minispelare**: ett litet fönster för när du vill ha musiken ur vägen; den visar också raden som sjungs just nu. Slå på **Håll minispelaren överst** under **Inställningar → Allmänt** så ligger den ovanför andra fönster.
+- **Insomningstimer**: månknappen i spelarfältet stoppar musiken efter 15 till 90 minuter eller när låten är slut, och tonar ut den mjukt.
+- **Kortkommandon**: tryck på ⌘/ (macOS) eller Ctrl+/ (Windows, Linux) för att se alla. Med **Globala kortkommandon** under **Inställningar → Allmänt** kan du spela, pausa och hoppa mellan låtar medan en annan app ligger överst.
+- **Länkar från webbplatsen**: på beatra.app öppnar **Öppna i Beatra Desktop** på en låt-, artist- eller spellistesida den i appen.
 - **Medieknapparna** på tangentbordet fungerar, liksom systemets egna uppspelningskontroller (till exempel Kontrollcenter på macOS eller mediepanelen i Windows).
 - **Ikon i systemfältet / menyraden**: när **Fortsätt spela när fönstret stängs** är på fortsätter musiken när du stänger fönstret, och Beatra ligger kvar i systemfältet eller menyraden. Använd **Visa Beatra** eller **Avsluta Beatra** från ikonen.
 - **Notiser**: slå på **Visa en notis när låten byts** om du vill få en för varje ny låt.
 - **Öppna Beatra vid inloggning** startar appen tillsammans med datorn.
 
 ![En spellista i Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+
+## Importera spellistor från andra appar
+
+Klicka på **Importera spellista** (bredvid **+** under **Dina spellistor**, på sidan **Spellistor** eller i **Sök**) och klistra sedan in en länk eller välj en fil:
+
+- **YouTube och YouTube Music**: klistra in spellistans länk. Offentliga och olistade spellistor fungerar.
+- **Spotify**: exportera en spellista som CSV med **Exportify**, eller använd filerna `Playlist1.json` / `YourLibrary.json` från dina Spotify-kontodata. Båda länkarna finns i dialogrutan.
+- **Apple Music och iTunes**: exportera en spellista (som text eller XML) från Musik-appen på en dator och välj den filen.
+- **Andra appar**: M3U/M3U8-filer och vanlig text med en ”Artist - Titel” per rad.
+
+Beatra letar upp varje låt på din dator och visar resultatet. Gå igenom låtarna under **Att granska**, välj rätt version eller ta bort låten, och spara sedan allt som en ny spellista, lägg till det i en av dina egna eller välj bara **Spela nu**. Ingenting sparas förrän du väljer det.
+
+## Dina egna musikfiler
+
+Öppna **Lokala filer** i sidofältet och välj **Lägg till mapp**, eller gå till **Inställningar → Lokala filer**. Beatra spelar MP3-, AAC/ALAC- (M4A), FLAC-, Ogg Vorbis-, WAV- och AIFF-filer med samma spelare, equalizer och crossfade, och visar dem per låt, album eller artist. Opus-filer kan inte spelas än.
+
+Dina filer stannar på din dator: deras namn, taggar och omslag skickas aldrig någonstans. De kan inte läggas till i Beatra-spellistor eller gillas, eftersom spellistor och gillamarkeringar sparas på ditt konto.
 
 ## Ljud
 
@@ -77,6 +98,24 @@ Allt detta finns under **Inställningar → Ljud**.
 - **Equalizer** har 10 band. Välj en **Förinställning** (**Platt**, **Mer bas**, **Mer diskant**, **Sång**, **Elektroniskt**, **Akustiskt**) eller dra i banden själv, så byts förinställningen till **Anpassad**. När du höjer band sänker Beatra den totala nivån automatiskt så att ljudet inte förvrängs.
 
 **Tempo (BPM) och tonart.** Medan en låt spelas mäter Beatra dess tempo och tonart på din dator. Analysen använder ungefär 30 sekunder ljud, med start efter de första 20 sekunderna. Resultatet visas i vyn Spelas nu (till exempel ”120 BPM · A-moll”). Bara dessa siffror skickas till Beatra, aldrig något ljud, och de hjälper radion och rekommendationerna att välja låtar som passar ihop.
+
+Också under **Inställningar → Ljud**: **Ljudutgång** väljer vart ljudet ska (högtalare, hörlurar, ett ljudkort). Om enheten kopplas från spelar Beatra via systemets standardenhet och byter tillbaka när den är ansluten igen.
+
+## Utseende
+
+Under **Inställningar → Utseende**:
+
+- **Tema**: **Mörkt**, **Ljust** eller **System** (följer datorn).
+- **Accentfärg**: åtta färger, eller **Från omslaget**, som tar färgen från omslaget till låten som spelas.
+- **Kompakta listor**: lägre låtrader, så att fler får plats på skärmen.
+
+## Integrationer
+
+Under **Inställningar → Integrationer**:
+
+- **ListenBrainz**: klistra in din användartoken från listenbrainz.org för att spara en logg över det du lyssnar på. Token sparas bara i systemets säkra lagring för inloggningsuppgifter. Du kan när som helst stänga av **Skicka mina lyssningar** eller koppla från.
+- **Fil för Spelas nu**: för OBS och andra streamingappar. Välj en mapp, så håller Beatra `now-playing.txt` (i ett format du bestämmer, till exempel `{artist} - {title}`), `now-playing.json` och omslaget uppdaterade där.
+- **Discord**: **Visa på Discord** under **Inställningar → Allmänt** visar låten på din Discord-profil, med en knapp så att andra också kan lyssna på Beatra.
 
 ## Offlinecache
 
@@ -111,7 +150,10 @@ Det här lämnar din dator:
 - Uppdateringskontroller mot GitHub.
 - Kontroller av meddelanden, som innehåller appversion, operativsystem och språk så att rätt meddelande visas.
 
-Det finns inga annonser och ingen analys från tredje part. Läs hela [integritetspolicyn](https://beatra.app/privacy) och [användarvillkoren](https://beatra.app/terms).
+- Bara om du slår på det: låtarna du lyssnar på, till ListenBrainz.
+- När du importerar en spellista: dess låttitlar och artister, till YouTube, för att hitta låtarna.
+
+Dina egna musikfiler lämnar aldrig din dator. Det finns ingen analys från tredje part. Med ett gratiskonto kan du höra ett kort röstmeddelande mellan låtarna; med Premium hörs inga. Läs hela [integritetspolicyn](https://beatra.app/privacy) och [användarvillkoren](https://beatra.app/terms).
 
 ## Premium
 
@@ -156,6 +198,6 @@ Inloggningen sparas i systemets säkra lagring för inloggningsuppgifter: Nyckel
 
 ### Hur rapporterar jag en bugg?
 
-Skapa ett ärende på [GitHub Issues](https://github.com/umutxyp/beatra-player/issues). Ange ditt system, Beatra-versionen (visas under **Inställningar → Om**) och vad du gjorde innan problemet uppstod.
+Använd **Inställningar → Felsökning → Rapportera ett problem**: då öppnas ett GitHub-ärende där ditt system och din Beatra-version redan är ifyllda. Eller skapa ett ärende själv på [GitHub Issues](https://github.com/umutxyp/beatra-player/issues). Ange ditt system, Beatra-versionen (visas under **Inställningar → Om**) och vad du gjorde innan problemet uppstod.
 
 Säkerhetsproblem ska inte rapporteras i offentliga ärenden. Rapportera dem privat enligt [SECURITY.md](https://github.com/umutxyp/beatra-player/blob/main/SECURITY.md).

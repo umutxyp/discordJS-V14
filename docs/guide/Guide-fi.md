@@ -23,11 +23,11 @@ Lataa järjestelmääsi sopiva tiedosto [Releases-sivulta](https://github.com/um
 | Järjestelmä | Tiedosto |
 |---|---|
 | Windows | `.exe`-asennusohjelma (tai halutessasi `.msi`) |
-| macOS, Apple silicon (M1 ja uudemmat) | `.dmg`, jonka nimessä on `aarch64` |
+| macOS, Apple silicon (M1 ja uudemmat) | `.dmg`, jonka nimessä on `arm64` |
 | macOS, Intel | `.dmg`, jonka nimessä on `x64` |
 | Linux | `.AppImage`, `.deb` (Ubuntu, Debian) tai `.rpm` (Fedora) |
 
-**macOS.** Apple ei ehkä ole vielä notarisoinut versioita. Jos macOS ilmoittaa, ettei sovellusta voi avata, napsauta Beatraa Ohjelmat-kansiossa hiiren oikealla painikkeella (tai ctrl-osoita), valitse ”Avaa” ja vahvista. Vaihtoehtoisesti avaa ”Järjestelmäasetukset → Tietosuoja ja turvallisuus” ja valitse ”Avaa silti”. Tämä tarvitsee tehdä vain kerran.
+**macOS.** Beatra on Applen allekirjoittama ja notarisoima: avaa `.dmg`-tiedosto, vedä Beatra Ohjelmat-kansioon ja käynnistä se kuten mikä tahansa muu sovellus.
 
 **Windows.** Jos SmartScreen varoittaa, että Windows suojasi tietokonettasi, valitse ”Lisätietoja” ja sitten ”Suorita silti”.
 
@@ -55,18 +55,39 @@ Kirjaudu ulos avaamalla **Asetukset → Tili** ja valitsemalla **Kirjaudu ulos**
 ## Musiikin kuuntelu
 
 - **Haku** löytää kappaleita ja artisteja. Voit kirjoittaa myös tunnelman, esimerkiksi ”sateinen yöajelu”.
-- **Soittolistat**, **Tykätyt kappaleet** ja **Viimeksi soitetut** löytyvät **Kirjasto**-osiosta. Soittolistat luodaan beatra.appissa tai Discordissa.
-- **Jono**: valitse mistä tahansa kappaleesta **Soita seuraavaksi** tai **Lisää jonoon**. **Sekoita** ja **Jatkuva toisto** ovat soitinpalkissa.
+- **Soittolistat**, **Tykätyt kappaleet** ja **Viimeksi soitetut** löytyvät **Kirjasto**-osiosta. Luo soittolista sivupalkin **Soittolistasi**-otsikon vieressä olevalla **+**-painikkeella (tai beatra.appissa ja Discordissa; soittolistat ovat samat kaikkialla). Soittolistassa voit lajitella napsauttamalla sarakkeen otsikkoa, kirjoittaa **Suodata**-kenttään, valita useita kappaleita (vaihto- tai Ctrl/⌘-napsautuksella) ja vetää omien soittolistojesi kappaleet uuteen järjestykseen. Lisää kappaleita soittolistaan vetämällä ne sivupalkissa olevan soittolistan päälle.
+- **Jono**: valitse mistä tahansa kappaleesta **Soita seuraavaksi** tai **Lisää jonoon**. Avaa jono soitinpalkista: siinä näkyvät **Seuraavana jonossa** (itse lisäämäsi kappaleet), **Seuraavana kohteesta** eli aloittamasi lista, **Automaattinen toisto** ja tämän istunnon **Historia**. Voit muuttaa järjestystä vetämällä kappaleita. **Sekoita** ja **Jatkuva toisto** ovat soitinpalkissa.
+- **Toistetaan kohteesta**: jono ja Nyt soi -näkymä kertovat, mistä musiikki on peräisin (soittolista, artisti, mix tai haku); napsauta sitä palataksesi sinne.
 - **Radio**: kun jono loppuu, radio jatkaa suosituksilla. Voit käynnistää sen myös kappaleesta valitsemalla **Käynnistä radio**. Se suosii kappaleita, joiden tempo ja sävellaji jatkavat sujuvasti edellisestä.
-- **Sanoitukset**: näkyvät kappaleissa, joille ne löytyvät, ja ovat ajastettuja silloin kun mahdollista.
+- **Sanoitukset**: näkyvät kappaleissa, joille ne löytyvät, ja ovat ajastettuja silloin kun mahdollista. Napsauta riviä, niin kappale siirtyy siihen kohtaan. Jos sanat ovat edellä tai jäljessä, voit siirtää niitä kyseisessä kappaleessa **Ajoitus**-säätimellä (−0,5 s / +0,5 s tai näppäimet **[** ja **]**).
 - **Nyt soi**: avaa koko ikkunan näkymä soitinpalkista.
-- **Minisoitin**: pieni ikkuna silloin, kun haluat musiikin pois tieltä. Ota **Asetukset → Yleiset** -kohdasta käyttöön **Pidä minisoitin muiden ikkunoiden päällä**, niin se pysyy muiden ikkunoiden yläpuolella.
+- **Minisoitin**: pieni ikkuna silloin, kun haluat musiikin pois tieltä; se näyttää myös parhaillaan laulettavan rivin. Ota **Asetukset → Yleiset** -kohdasta käyttöön **Pidä minisoitin muiden ikkunoiden päällä**, niin se pysyy muiden ikkunoiden yläpuolella.
+- **Uniajastin**: soitinpalkin kuupainikkeella musiikki pysähtyy 15–90 minuutin kuluttua tai kappaleen lopussa, ja ääni hiljenee pehmeästi.
+- **Pikanäppäimet**: paina ⌘/ (macOS) tai Ctrl+/ (Windows, Linux), niin näet ne kaikki. **Asetukset → Yleiset** -kohdan **Yleiset pikanäppäimet** -asetuksella voit toistaa, keskeyttää ja ohittaa kappaleita, vaikka toinen sovellus olisi edessä.
+- **Linkit verkkosivustolta**: beatra.appin kappale-, artisti- tai soittolistasivulla **Avaa Beatra Desktopissa** avaa kyseisen sivun sovelluksessa.
 - **Näppäimistön mediapainikkeet** toimivat, samoin järjestelmän omat toistosäätimet (esimerkiksi Ohjauskeskus macOS:ssä tai Windowsin mediapaneeli).
 - **Ilmaisinalueen / valikkorivin kuvake**: kun **Jatka toistoa, kun ikkuna suljetaan** on päällä, musiikki jatkuu ikkunan sulkemisen jälkeen ja Beatra jää ilmaisinalueelle tai valikkoriville. Kuvakkeesta voit valita **Näytä Beatra** tai **Lopeta Beatra**.
 - **Ilmoitukset**: ota käyttöön **Näytä ilmoitus, kun kappale vaihtuu**, jos haluat ilmoituksen jokaisesta uudesta kappaleesta.
 - **Avaa Beatra sisäänkirjautumisen yhteydessä** käynnistää sovelluksen tietokoneen mukana.
 
 ![Soittolista Beatrassa](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+
+## Soittolistojen tuominen muista sovelluksista
+
+Valitse **Tuo soittolista** (**Soittolistasi**-otsikon alla olevan **+**-painikkeen vieressä, **Soittolistat**-sivulla tai **Haku**-näkymässä) ja liitä sitten linkki tai valitse tiedosto:
+
+- **YouTube ja YouTube Music**: liitä soittolistan linkki. Julkiset ja listaamattomat soittolistat toimivat.
+- **Spotify**: vie soittolista CSV-muodossa **Exportify**-palvelulla tai käytä Spotify-tilisi tiedoista saatavia `Playlist1.json`- / `YourLibrary.json`-tiedostoja. Molemmat linkit löytyvät ikkunasta.
+- **Apple Music ja iTunes**: vie soittolista (tekstinä tai XML-muodossa) tietokoneen Musiikki-apista ja valitse se tiedosto.
+- **Muut sovellukset**: M3U/M3U8-tiedostot ja tavallinen teksti, jossa on yksi ”Artisti - Kappale” riviä kohden.
+
+Beatra etsii jokaisen kappaleen tietokoneellasi ja näyttää tuloksen. Käy läpi **Tarkistettavat**-kohdan kappaleet, valitse oikea versio tai poista kappale ja tallenna sitten kaikki uudeksi soittolistaksi, lisää ne johonkin omista soittolistoistasi tai valitse vain **Toista nyt**. Mitään ei tallenneta ennen kuin itse niin päätät.
+
+## Omat musiikkitiedostosi
+
+Avaa sivupalkista **Paikalliset tiedostot** ja valitse **Lisää kansio**, tai siirry kohtaan **Asetukset → Paikalliset tiedostot**. Beatra toistaa MP3-, AAC/ALAC- (M4A), FLAC-, Ogg Vorbis-, WAV- ja AIFF-tiedostoja samalla soittimella, taajuuskorjaimella ja ristihäivytyksellä ja näyttää ne kappaleittain, albumeittain tai artisteittain. Opus-tiedostoja ei voi vielä toistaa.
+
+Tiedostosi pysyvät tietokoneellasi: niiden nimiä, tunnisteita tai kansikuvia ei lähetetä minnekään. Niitä ei voi lisätä Beatran soittolistoihin eikä niistä voi tykätä, koska soittolistat ja tykkäykset tallentuvat tilillesi.
 
 ## Ääni
 
@@ -77,6 +98,24 @@ Kaikki nämä löytyvät kohdasta **Asetukset → Ääni**.
 - **Taajuuskorjain** on 10-kaistainen. Valitse **Esiasetus** (**Tasainen**, **Bassokorostus**, **Diskanttikorostus**, **Laulu**, **Elektroninen**, **Akustinen**) tai säädä kaistoja itse, jolloin esiasetukseksi vaihtuu **Mukautettu**. Kun korostat kaistoja, Beatra laskee kokonaistasoa automaattisesti, jottei ääni särjy.
 
 **Tempo (BPM) ja sävellaji.** Kappaleen soidessa Beatra mittaa sen tempon ja sävellajin omalla tietokoneellasi. Analyysiin käytetään noin 30 sekuntia ääntä ensimmäisten 20 sekunnin jälkeen. Tulos näkyy Nyt soi -näkymässä (esimerkiksi ”120 BPM · A-molli”). Beatraan lähetetään vain nämä luvut, ei koskaan ääntä, ja ne auttavat radiota ja suosituksia valitsemaan yhteen sopivia kappaleita.
+
+Samassa **Asetukset → Ääni** -kohdassa **Äänen ulostulo** määrää, mistä ääni kuuluu (kaiuttimet, kuulokkeet, äänikortti). Jos laite irrotetaan, Beatra toistaa järjestelmän oletuslaitteella ja vaihtaa takaisin, kun laite on taas kytkettynä.
+
+## Ulkoasu
+
+Kohdassa **Asetukset → Ulkoasu**:
+
+- **Teema**: **Tumma**, **Vaalea** tai **Järjestelmä** (seuraa tietokoneesi asetusta).
+- **Korostusväri**: kahdeksan väriä tai **Kansikuvasta**, joka ottaa värin soivan kappaleen kansikuvasta.
+- **Tiiviit luettelot**: matalammat kappalerivit, joten näytölle mahtuu enemmän.
+
+## Integraatiot
+
+Kohdassa **Asetukset → Integraatiot**:
+
+- **ListenBrainz**: liitä listenbrainz.orgista saamasi käyttäjätunniste (token), niin kuuntelemasi musiikki kirjataan talteen. Tunniste säilytetään vain järjestelmäsi suojatussa tunnistetietojen säilössä. Voit milloin tahansa poistaa **Lähetä kuunteluni** -asetuksen käytöstä tai katkaista yhteyden.
+- **Nyt soi -tiedosto**: OBS:ää ja muita striimaussovelluksia varten. Valitse kansio, niin Beatra pitää siellä ajan tasalla tiedostot `now-playing.txt` (itse valitsemassasi muodossa, esimerkiksi `{artist} - {title}`), `now-playing.json` ja kansikuvan.
+- **Discord**: **Asetukset → Yleiset** -kohdan **Näytä Discordissa** näyttää kappaleen Discord-profiilissasi, ja painikkeella muutkin voivat kuunnella sitä Beatrassa.
 
 ## Offline-välimuisti
 
@@ -111,7 +150,10 @@ Tietokoneeltasi lähtee:
 - Päivitysten tarkistukset GitHubista.
 - Tiedotteiden tarkistukset, joissa mukana ovat sovelluksen versio, käyttöjärjestelmä ja kieli, jotta näytetään oikea tiedote.
 
-Mainoksia ei ole, eikä kolmansien osapuolten analytiikkaa käytetä. Lue koko [tietosuojakäytäntö](https://beatra.app/privacy) ja [käyttöehdot](https://beatra.app/terms).
+- Vain jos otat sen käyttöön: kuuntelemasi kappaleet ListenBrainziin.
+- Kun tuot soittolistan: sen kappaleiden nimet ja artistit YouTubeen kappaleiden löytämiseksi.
+
+Omat musiikkitiedostosi eivät koskaan lähde tietokoneeltasi. Kolmansien osapuolten analytiikkaa ei käytetä. Ilmaisilla tileillä kappaleiden välissä voi kuulua lyhyt puhuttu ilmoitus; Premiumissa niitä ei ole. Lue koko [tietosuojakäytäntö](https://beatra.app/privacy) ja [käyttöehdot](https://beatra.app/terms).
 
 ## Premium
 
@@ -156,6 +198,6 @@ Kirjautumistietosi säilytetään järjestelmän suojatussa tunnistetietojen sä
 
 ### Miten ilmoitan viasta?
 
-Avaa uusi issue [GitHub Issuesissa](https://github.com/umutxyp/beatra-player/issues). Kerro järjestelmäsi, Beatran versio (näkyy kohdassa **Asetukset → Tietoja**) ja mitä teit ennen ongelman ilmenemistä.
+Valitse **Asetukset → Vianmääritys → Ilmoita ongelmasta**: se avaa GitHub-issuen, johon järjestelmäsi ja Beatran versio on jo täytetty. Voit myös avata uuden issuen itse [GitHub Issuesissa](https://github.com/umutxyp/beatra-player/issues). Kerro järjestelmäsi, Beatran versio (näkyy kohdassa **Asetukset → Tietoja**) ja mitä teit ennen ongelman ilmenemistä.
 
 Tietoturvaongelmia ei pidä ilmoittaa julkisissa issueissa. Ilmoita niistä yksityisesti [SECURITY.md](https://github.com/umutxyp/beatra-player/blob/main/SECURITY.md)-tiedoston ohjeiden mukaan.

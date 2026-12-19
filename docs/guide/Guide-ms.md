@@ -23,11 +23,11 @@ Muat turun fail untuk sistem anda dari [halaman Releases](https://github.com/umu
 | Sistem | Fail |
 |---|---|
 | Windows | Pemasang `.exe` (atau `.msi` jika anda lebih suka) |
-| macOS, Apple silicon (M1 dan seterusnya) | `.dmg` yang namanya mengandungi `aarch64` |
+| macOS, Apple silicon (M1 dan seterusnya) | `.dmg` yang namanya mengandungi `arm64` |
 | macOS, Intel | `.dmg` yang namanya mengandungi `x64` |
 | Linux | `.AppImage`, `.deb` (Ubuntu, Debian) atau `.rpm` (Fedora) |
 
-**macOS.** Binaan Beatra mungkin belum dinotarikan oleh Apple. Jika macOS menyatakan aplikasi tidak boleh dibuka, klik kanan (atau Control-klik) Beatra dalam folder Applications dan pilih "Open", kemudian sahkan. Cara lain: pergi ke "System Settings → Privacy & Security" dan klik "Open Anyway". Langkah ini hanya perlu dibuat sekali.
+**macOS.** Beatra ditandatangani dan dinotarikan oleh Apple: buka fail `.dmg`, seret Beatra ke folder Applications dan mulakan seperti aplikasi lain.
 
 **Windows.** Jika SmartScreen memaparkan "Windows protected your PC", klik "More info", kemudian "Run anyway".
 
@@ -55,18 +55,39 @@ Untuk log keluar, buka **Tetapan → Akaun** dan klik **Log keluar**. Jika anda 
 ## Memainkan muzik
 
 - **Cari** untuk mencari lagu dan artis. Anda juga boleh menaip suasana, contohnya "memandu malam ketika hujan".
-- **Senarai Main**, **Lagu yang Disukai** dan **Baru Dimainkan** terletak dalam **Pustaka**. Senarai main dicipta di beatra.app atau dalam Discord.
-- **Baris gilir**: gunakan **Main seterusnya** atau **Tambah ke baris gilir** pada mana-mana lagu. **Rawak** dan **Ulang** ada pada bar pemain.
+- **Senarai Main**, **Lagu yang Disukai** dan **Baru Dimainkan** terletak dalam **Pustaka**. Cipta senarai main dengan **+** di sebelah **Senarai main anda** pada bar sisi (atau di beatra.app dan dalam Discord; senarai mainnya tetap sama). Dalam senarai main, anda boleh mengisih dengan mengklik tajuk lajur, menaip dalam **Tapis**, memilih beberapa lagu (Shift-klik atau Ctrl/⌘-klik) dan menyeret lagu dalam senarai main anda sendiri untuk menyusunnya semula. Seret lagu ke senarai main pada bar sisi untuk menambahkannya.
+- **Baris gilir**: gunakan **Main seterusnya** atau **Tambah ke baris gilir** pada mana-mana lagu. Buka baris gilir daripada bar pemain: ia menunjukkan **Seterusnya dalam baris gilir** (lagu yang anda tambah), **Seterusnya daripada** senarai yang anda mulakan, **Main automatik** dan **Sejarah** sesi ini. Seret lagu untuk menyusunnya semula. **Rawak** dan **Ulang** ada pada bar pemain.
+- **Dimainkan daripada**: baris gilir dan paparan sedang dimainkan menunjukkan dari mana muzik itu datang (senarai main, artis, campuran atau carian); klik untuk kembali ke situ.
 - **Radio**: apabila baris gilir habis, radio meneruskan dengan lagu cadangan. Anda juga boleh memulakannya daripada sebuah lagu dengan **Mulakan radio**. Radio mengutamakan lagu yang tempo dan kuncinya bersambung lancar daripada lagu sebelumnya.
-- **Lirik**: dipaparkan untuk lagu yang mempunyainya, dan disegerakkan mengikut masa jika ada.
+- **Lirik**: dipaparkan untuk lagu yang mempunyainya, dan disegerakkan mengikut masa jika ada. Klik satu baris untuk melompat ke situ. Jika lirik terlalu awal atau terlalu lewat, gunakan **Pemasaan** (−0.5 s / +0.5 s, atau kekunci **[** dan **]**) untuk melaraskannya bagi lagu itu.
 - **Sedang dimainkan**: buka paparan skrin penuh tetingkap daripada bar pemain.
-- **Pemain mini**: tetingkap kecil apabila anda mahu muzik tidak mengganggu kerja. Hidupkan **Kekalkan pemain mini di atas** dalam **Tetapan → Umum** supaya ia sentiasa berada di atas tetingkap lain.
+- **Pemain mini**: tetingkap kecil apabila anda mahu muzik tidak mengganggu kerja; ia juga menunjukkan baris lirik yang sedang dinyanyikan. Hidupkan **Kekalkan pemain mini di atas** dalam **Tetapan → Umum** supaya ia sentiasa berada di atas tetingkap lain.
+- **Pemasa tidur**: butang bulan pada bar pemain menghentikan muzik selepas 15 hingga 90 minit atau pada hujung lagu, dengan bunyi yang beransur-ansur perlahan.
+- **Pintasan papan kekunci**: tekan ⌘/ (macOS) atau Ctrl+/ (Windows, Linux) untuk melihat semuanya. **Pintasan global** dalam **Tetapan → Umum** membolehkan anda memainkan, menjeda dan melangkau lagu walaupun aplikasi lain berada di hadapan.
+- **Pautan dari laman web**: di beatra.app, butang **Buka dalam Beatra Desktop** pada halaman lagu, artis atau senarai main akan membukanya dalam aplikasi.
 - **Kekunci media** pada papan kekunci berfungsi, begitu juga kawalan main semasa sistem anda (contohnya Control Center pada macOS atau paparan media pada Windows).
 - **Ikon dulang sistem / bar menu**: jika **Terus bermain apabila tetingkap ditutup** dihidupkan, menutup tetingkap tidak menghentikan muzik dan Beatra kekal dalam dulang sistem atau bar menu. Pilih **Tunjukkan Beatra** atau **Keluar Beatra** daripada ikon itu.
 - **Pemberitahuan**: hidupkan **Tunjukkan pemberitahuan apabila lagu bertukar** jika anda mahu dimaklumkan setiap kali lagu baharu bermula.
 - **Buka Beatra apabila anda log masuk** memulakan aplikasi bersama komputer anda.
 
 ![Senarai main dalam Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+
+## Import senarai main dari aplikasi lain
+
+Klik **Import senarai main** (di sebelah **+** di bawah **Senarai main anda**, pada halaman **Senarai Main** atau dalam **Cari**), kemudian tampal pautan atau pilih fail:
+
+- **YouTube dan YouTube Music**: tampal pautan senarai main. Senarai main awam dan tidak tersenarai boleh diimport.
+- **Spotify**: eksport senarai main sebagai CSV dengan **Exportify**, atau gunakan fail `Playlist1.json` / `YourLibrary.json` daripada data akaun Spotify anda. Kedua-dua pautan ada dalam tetingkap import.
+- **Apple Music dan iTunes**: eksport senarai main (sebagai teks atau XML) daripada aplikasi Muzik pada komputer dan pilih fail itu.
+- **Apl lain**: fail M3U/M3U8 dan teks biasa dengan satu "Artis - Tajuk" bagi setiap baris.
+
+Beatra mencari setiap lagu dari komputer anda dan menunjukkan hasilnya. Semak lagu di bawah **Perlu disemak**, pilih versi yang betul atau buang lagu itu, kemudian simpan semuanya sebagai senarai main baharu, tambahkan ke salah satu senarai main anda, atau terus **Main sekarang**. Tiada apa-apa disimpan sehingga anda memilih untuk menyimpannya.
+
+## Fail muzik anda sendiri
+
+Buka **Fail setempat** pada bar sisi dan pilih **Tambah folder**, atau pergi ke **Tetapan → Fail setempat**. Beatra memainkan fail MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, WAV dan AIFF dengan pemain, penyama dan crossfade yang sama, dan memaparkannya mengikut lagu, album atau artis. Fail Opus belum boleh dimainkan.
+
+Fail anda kekal dalam komputer anda: nama, tag dan kulit albumnya tidak pernah dihantar ke mana-mana. Fail ini tidak boleh ditambah ke senarai main Beatra atau disukai, kerana kedua-duanya disimpan dalam akaun anda.
 
 ## Bunyi
 
@@ -77,6 +98,24 @@ Semua tetapan ini ada dalam **Tetapan → Audio**.
 - **Penyama** mempunyai 10 jalur. Pilih **Pratetap** (**Rata**, **Tingkatkan bes**, **Tingkatkan trebel**, **Vokal**, **Elektronik**, **Akustik**) atau laraskan jalur sendiri, dan pratetap akan bertukar kepada **Tersuai**. Apabila anda menaikkan jalur, Beatra merendahkan tahap keseluruhan secara automatik supaya bunyi tidak pecah.
 
 **Tempo (BPM) dan kunci muzik.** Semasa lagu dimainkan, Beatra mengukur tempo dan kunci muziknya dalam komputer anda. Ia mendengar kira-kira 30 saat audio, bermula selepas 20 saat pertama. Hasilnya dipaparkan dalam paparan sedang dimainkan (contohnya "120 BPM · A minor"). Hanya nombor ini dihantar kepada Beatra, bukan audio, dan nombor ini membantu radio dan cadangan memilih lagu yang sesuai antara satu sama lain.
+
+Juga dalam **Tetapan → Audio**: **Peranti output** memilih ke mana bunyi dihantar (pembesar suara, fon kepala, antara muka audio). Jika peranti itu dicabut, Beatra bermain melalui peranti lalai sistem dan bertukar semula apabila peranti itu disambung kembali.
+
+## Penampilan
+
+Dalam **Tetapan → Penampilan**:
+
+- **Tema**: **Gelap**, **Cerah** atau **Sistem** (mengikut komputer anda).
+- **Warna aksen**: lapan warna, atau **Daripada kulit album**, yang mengambil warna kulit album lagu yang sedang dimainkan.
+- **Senarai padat**: baris lagu lebih rendah, jadi lebih banyak lagu muat pada skrin.
+
+## Integrasi
+
+Dalam **Tetapan → Integrasi**:
+
+- **ListenBrainz**: tampal token pengguna anda dari listenbrainz.org untuk menyimpan rekod lagu yang anda dengar. Token itu hanya disimpan dalam stor kelayakan selamat sistem anda. Matikan **Hantar rekod pendengaran saya** pada bila-bila masa, atau putuskan sambungan.
+- **Fail lagu yang sedang dimainkan**: untuk OBS dan apl penstriman lain. Pilih folder dan Beatra akan sentiasa mengemas kini `now-playing.txt` (dalam format yang anda tetapkan, contohnya `{artist} - {title}`), `now-playing.json` dan kulit album di situ.
+- **Discord**: **Tunjukkan di Discord** dalam **Tetapan → Umum** memaparkan lagu pada profil Discord anda, dengan butang supaya orang lain boleh turut mendengar di Beatra.
 
 ## Cache luar talian
 
@@ -111,7 +150,10 @@ Apa yang keluar dari komputer anda:
 - Semakan kemas kini ke GitHub.
 - Semakan pengumuman, yang menyertakan versi aplikasi, sistem pengendalian dan bahasa supaya notis yang betul dipaparkan.
 
-Tiada iklan dan tiada analitik pihak ketiga. Baca [Dasar Privasi](https://beatra.app/privacy) penuh dan [Terma Penggunaan](https://beatra.app/terms).
+- Hanya jika anda menghidupkannya: lagu yang anda dengar, kepada ListenBrainz.
+- Apabila anda mengimport senarai main: tajuk lagu dan nama artisnya, kepada YouTube, untuk mencari lagu-lagu itu.
+
+Fail muzik anda sendiri tidak pernah keluar dari komputer anda. Tiada analitik pihak ketiga. Pengguna akaun percuma mungkin mendengar pengumuman suara yang ringkas antara lagu; Premium tiada pengumuman ini. Baca [Dasar Privasi](https://beatra.app/privacy) penuh dan [Terma Penggunaan](https://beatra.app/terms).
 
 ## Premium
 
@@ -156,6 +198,6 @@ Maklumat log masuk anda disimpan dalam stor kelayakan selamat sistem: Keychain p
 
 ### Bagaimana untuk melaporkan pepijat?
 
-Buka isu di [GitHub Issues](https://github.com/umutxyp/beatra-player/issues). Nyatakan sistem anda, versi Beatra (dipaparkan dalam **Tetapan → Perihal**) dan apa yang anda lakukan sebelum masalah itu berlaku.
+Gunakan **Tetapan → Penyelesaian masalah → Laporkan masalah**: ia membuka isu GitHub dengan sistem dan versi Beatra anda sudah diisi. Atau buka isu di [GitHub Issues](https://github.com/umutxyp/beatra-player/issues). Nyatakan sistem anda, versi Beatra (dipaparkan dalam **Tetapan → Perihal**) dan apa yang anda lakukan sebelum masalah itu berlaku.
 
 Masalah keselamatan tidak patut dilaporkan dalam isu awam. Laporkan secara peribadi seperti yang diterangkan dalam [SECURITY.md](https://github.com/umutxyp/beatra-player/blob/main/SECURITY.md).

@@ -23,11 +23,11 @@ Hent filen til dit system på [Releases-siden](https://github.com/umutxyp/beatra
 | System | Fil |
 |---|---|
 | Windows | `.exe`-installationsprogram (eller `.msi`, hvis du foretrækker det) |
-| macOS, Apple silicon (M1 og nyere) | `.dmg` med `aarch64` i navnet |
+| macOS, Apple silicon (M1 og nyere) | `.dmg` med `arm64` i navnet |
 | macOS, Intel | `.dmg` med `x64` i navnet |
 | Linux | `.AppImage`, `.deb` (Ubuntu, Debian) eller `.rpm` (Fedora) |
 
-**macOS.** Versionerne er måske endnu ikke notariseret af Apple. Hvis macOS siger, at appen ikke kan åbnes, så højreklik (eller ctrl-klik) på Beatra i Programmer, vælg »Åbn«, og bekræft. Du kan også gå til »Systemindstillinger → Anonymitet og sikkerhed« og klikke på »Åbn alligevel«. Det skal du kun gøre én gang.
+**macOS.** Beatra er signeret og notariseret af Apple: åbn `.dmg`-filen, træk Beatra over i Programmer, og start den som enhver anden app.
 
 **Windows.** Hvis SmartScreen advarer om, at Windows har beskyttet din pc, så klik på »Flere oplysninger« og derefter »Kør alligevel«.
 
@@ -55,18 +55,39 @@ For at logge ud åbner du **Indstillinger → Konto** og klikker på **Log ud**.
 ## Afspil musik
 
 - **Søg** finder sange og kunstnere. Du kan også skrive en stemning, f.eks. »køretur en regnfuld nat«.
-- **Playlister**, **Synes godt om-sange** og **Senest afspillet** ligger i dit **Bibliotek**. Playlister opretter du på beatra.app eller i Discord.
-- **Kø**: brug **Afspil som det næste** eller **Føj til kø** på en hvilken som helst sang. **Bland** og **Gentag** sidder i afspillerlinjen.
+- **Playlister**, **Synes godt om-sange** og **Senest afspillet** ligger i dit **Bibliotek**. Opret en playliste med **+** ud for **Dine playlister** i sidepanelet (eller på beatra.app og i Discord – det er de samme playlister). I en playliste kan du sortere ved at klikke på en kolonneoverskrift, skrive i **Filtrér**, markere flere sange (Shift-klik eller Ctrl/⌘-klik) og trække sangene i dine egne playlister i en ny rækkefølge. Træk sange hen på en playliste i sidepanelet for at føje dem til den.
+- **Kø**: brug **Afspil som det næste** eller **Føj til kø** på en hvilken som helst sang. Åbn køen fra afspillerlinjen: den viser **Næste i køen** (det, du selv har tilføjet), **Næste fra** den liste, du startede, **Autoafspilning** og **Historik** for denne session. Træk i sangene for at ændre rækkefølgen. **Bland** og **Gentag** sidder i afspillerlinjen.
+- **Afspilles fra**: køen og Afspilles nu viser, hvor musikken kommer fra (en playliste, en kunstner, et mix eller en søgning); klik på det for at komme tilbage dertil.
 - **Radio**: når køen løber tør, fortsætter radioen med anbefalinger. Du kan også starte den fra en sang med **Start radio**. Den foretrækker sange, hvis tempo og toneart følger naturligt efter den forrige.
-- **Sangtekst**: vises for sange, der har en, tidssynkroniseret hvor det findes.
+- **Sangtekst**: vises for sange, der har en, tidssynkroniseret hvor det findes. Klik på en linje for at springe derhen i sangen. Hvis teksten kommer for tidligt eller for sent, kan du forskyde den for den pågældende sang med **Synkronisering** (−0,5 s / +0,5 s eller tasterne **[** og **]**).
 - **Afspilles nu**: åbn visningen i hele vinduet fra afspillerlinjen.
-- **Miniafspiller**: et lille vindue, når du vil have musikken af vejen. Slå **Hold miniafspilleren øverst** til under **Indstillinger → Generelt** for at holde den over andre vinduer.
+- **Miniafspiller**: et lille vindue, når du vil have musikken af vejen; den viser også den tekstlinje, der synges lige nu. Slå **Hold miniafspilleren øverst** til under **Indstillinger → Generelt** for at holde den over andre vinduer.
+- **Sleep-timer**: måneknappen i afspillerlinjen stopper musikken efter 15 til 90 minutter eller når sangen slutter, og toner den blødt ud.
+- **Tastaturgenveje**: tryk på ⌘/ (macOS) eller Ctrl+/ (Windows, Linux) for at se dem alle. Med **Globale genveje** under **Indstillinger → Generelt** kan du afspille, sætte på pause og springe over, mens en anden app er i forgrunden.
+- **Links fra hjemmesiden**: på beatra.app åbner **Åbn i Beatra Desktop** på en sang-, kunstner- eller playlisteside den pågældende side i appen.
 - **Medietasterne** på dit tastatur virker, og det samme gør systemets egne afspilningskontroller (f.eks. Kontrolcenter på macOS eller mediepanelet i Windows).
 - **Ikon i proceslinjens meddelelsesområde / menulinjen**: når **Fortsæt afspilningen, når vinduet lukkes** er slået til, fortsætter musikken, når du lukker vinduet, og Beatra bliver i meddelelsesområdet eller menulinjen. Brug **Vis Beatra** eller **Afslut Beatra** fra ikonet.
 - **Notifikationer**: slå **Vis en notifikation, når sangen skifter** til, hvis du vil have en for hver ny sang.
 - **Åbn Beatra, når du logger ind** starter appen sammen med computeren.
 
 ![En playliste i Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+
+## Importér playlister fra andre apps
+
+Klik på **Importér playliste** (ud for **+** under **Dine playlister**, på siden **Playlister** eller i **Søg**), og indsæt et link eller vælg en fil:
+
+- **YouTube og YouTube Music**: indsæt linket til playlisten. Offentlige og skjulte playlister virker.
+- **Spotify**: eksportér en playliste som CSV med **Exportify**, eller brug filerne `Playlist1.json` / `YourLibrary.json` fra dine Spotify-kontodata. Du finder begge links i dialogboksen.
+- **Apple Music og iTunes**: eksportér en playliste (som tekst eller XML) fra Musik-appen på en computer, og vælg den fil.
+- **Andre apps**: M3U/M3U8-filer og almindelig tekst med én »Kunstner - Titel« pr. linje.
+
+Beatra finder hver sang på din computer og viser dig resultatet. Gennemgå sangene under **Skal tjekkes**, vælg den rigtige version eller fjern sangen, og gem så det hele som en ny playliste, føj det til en af dine egne, eller vælg bare **Afspil nu**. Intet bliver gemt, før du selv vælger det.
+
+## Dine egne musikfiler
+
+Åbn **Lokale filer** i sidepanelet, og vælg **Tilføj mappe**, eller gå til **Indstillinger → Lokale filer**. Beatra afspiller MP3-, AAC/ALAC- (M4A), FLAC-, Ogg Vorbis-, WAV- og AIFF-filer med den samme afspiller, equalizer og crossfade og viser dem efter sang, album eller kunstner. Opus-filer kan endnu ikke afspilles.
+
+Dine filer bliver på din computer: deres navne, tags og covers sendes aldrig nogen steder hen. De kan ikke føjes til Beatra-playlister eller markeres med synes godt om, fordi playlister og synes godt om-markeringer hører til din konto.
 
 ## Lyd
 
@@ -77,6 +98,24 @@ Alt dette finder du under **Indstillinger → Lyd**.
 - **Equalizer** har 10 bånd. Vælg en **Forudindstilling** (**Flad**, **Basforstærkning**, **Diskantforstærkning**, **Vokal**, **Elektronisk**, **Akustisk**), eller flyt selv på båndene, så skifter forudindstillingen til **Brugerdefineret**. Når du forstærker bånd, sænker Beatra automatisk det samlede niveau, så lyden ikke forvrænges.
 
 **Tempo (BPM) og toneart.** Mens en sang spiller, måler Beatra dens tempo og toneart på din computer. Analysen bruger cirka 30 sekunders lyd, med start efter de første 20 sekunder. Resultatet vises i visningen Afspilles nu (f.eks. »120 BPM · A-mol«). Kun disse tal sendes til Beatra, aldrig selve lyden, og de hjælper radioen og anbefalingerne med at vælge sange, der passer sammen.
+
+Også under **Indstillinger → Lyd**: **Lydudgang** bestemmer, hvor lyden kommer ud (højttalere, hovedtelefoner, et lydkort). Hvis enheden bliver frakoblet, spiller Beatra via systemets standardenhed og skifter tilbage, når den er tilsluttet igen.
+
+## Udseende
+
+Under **Indstillinger → Udseende**:
+
+- **Tema**: **Mørkt**, **Lyst** eller **System** (følger din computer).
+- **Accentfarve**: otte farver eller **Fra coveret**, som henter farven fra coveret på den sang, der spiller.
+- **Kompakte lister**: lavere sangrækker, så der er plads til flere på skærmen.
+
+## Integrationer
+
+Under **Indstillinger → Integrationer**:
+
+- **ListenBrainz**: indsæt dit brugertoken fra listenbrainz.org for at føre en log over det, du lytter til. Tokenet gemmes kun i systemets sikre lager til loginoplysninger. Du kan når som helst slå **Send mine lytninger** fra eller afbryde forbindelsen.
+- **Fil til »Afspilles nu«**: til OBS og andre streamingapps. Vælg en mappe, så holder Beatra `now-playing.txt` (i et format, du selv bestemmer, f.eks. `{artist} - {title}`), `now-playing.json` og coveret opdateret der.
+- **Discord**: **Vis på Discord** under **Indstillinger → Generelt** viser sangen på din Discord-profil med en knap, så andre også kan lytte med på Beatra.
 
 ## Offline-cache
 
@@ -111,7 +150,10 @@ Det her forlader din computer:
 - Opdateringstjek mod GitHub.
 - Tjek for meddelelser, som indeholder appversion, styresystem og sprog, så den rigtige meddelelse vises.
 
-Der er ingen reklamer og ingen analyse fra tredjeparter. Læs hele [privatlivspolitikken](https://beatra.app/privacy) og [vilkårene for brug](https://beatra.app/terms).
+- Kun hvis du slår det til: de sange, du lytter til, til ListenBrainz.
+- Når du importerer en playliste: sangtitler og kunstnere fra den til YouTube, så sangene kan findes.
+
+Dine egne musikfiler forlader aldrig din computer. Der er ingen analyse fra tredjeparter. Med en gratis konto kan du høre en kort talt meddelelse mellem sangene; med Premium er der ingen. Læs hele [privatlivspolitikken](https://beatra.app/privacy) og [vilkårene for brug](https://beatra.app/terms).
 
 ## Premium
 
@@ -156,6 +198,6 @@ Dit login gemmes i systemets sikre lager til loginoplysninger: Nøglering på ma
 
 ### Hvordan rapporterer jeg en fejl?
 
-Opret en sag på [GitHub Issues](https://github.com/umutxyp/beatra-player/issues). Skriv dit system, Beatra-versionen (vises under **Indstillinger → Om**), og hvad du gjorde, før problemet opstod.
+Brug **Indstillinger → Fejlfinding → Rapportér et problem**: det åbner en sag på GitHub, hvor dit system og din Beatra-version allerede er udfyldt. Eller opret selv en sag på [GitHub Issues](https://github.com/umutxyp/beatra-player/issues). Skriv dit system, Beatra-versionen (vises under **Indstillinger → Om**), og hvad du gjorde, før problemet opstod.
 
 Sikkerhedsproblemer hører ikke hjemme i offentlige sager. Rapporter dem privat som beskrevet i [SECURITY.md](https://github.com/umutxyp/beatra-player/blob/main/SECURITY.md).

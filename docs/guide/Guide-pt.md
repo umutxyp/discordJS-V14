@@ -23,11 +23,11 @@ Baixe o arquivo do seu sistema na [página de Releases](https://github.com/umutx
 | Sistema | Arquivo |
 |---|---|
 | Windows | Instalador `.exe` (ou `.msi`, se preferir) |
-| macOS, Apple silicon (M1 em diante) | `.dmg` com `aarch64` no nome |
+| macOS, Apple silicon (M1 em diante) | `.dmg` com `arm64` no nome |
 | macOS, Intel | `.dmg` com `x64` no nome |
 | Linux | `.AppImage`, `.deb` (Ubuntu, Debian) ou `.rpm` (Fedora) |
 
-**macOS.** As versões podem ainda não ter sido notarizadas pela Apple. Se o macOS disser que não é possível abrir o app, clique com o botão direito (ou Control + clique) no Beatra, na pasta Aplicativos, escolha **Abrir** e confirme. Outra opção é ir em **Ajustes do Sistema → Privacidade e Segurança** e clicar em **Abrir Mesmo Assim**. Isso só precisa ser feito uma vez.
+**macOS.** O Beatra é assinado e notarizado pela Apple: abra o `.dmg`, arraste o Beatra para a pasta Aplicativos e abra-o como qualquer outro app.
 
 **Windows.** Se o SmartScreen mostrar "O Windows protegeu o computador", clique em **Mais informações** e depois em **Executar assim mesmo**.
 
@@ -55,18 +55,39 @@ Para sair da conta, abra **Configurações → Conta** e clique em **Sair**. Se 
 ## Ouvindo música
 
 - **Pesquisar** encontra músicas e artistas. Você também pode digitar uma vibe, como "dirigindo numa noite de chuva".
-- **Playlists**, **Músicas curtidas** e **Tocadas recentemente** ficam na sua **Biblioteca**. As playlists são criadas no beatra.app ou no Discord.
-- **Fila**: use **Tocar a seguir** ou **Adicionar à fila** em qualquer música. **Aleatório** e **Repetir** ficam na barra do player.
+- **Playlists**, **Músicas curtidas** e **Tocadas recentemente** ficam na sua **Biblioteca**. Crie uma playlist com o **+** ao lado de **Suas playlists** na barra lateral (ou no beatra.app e no Discord; são as mesmas playlists). Em uma playlist, você pode ordenar clicando no título de uma coluna, digitar em **Filtrar**, selecionar várias músicas (Shift + clique ou Ctrl/⌘ + clique) e arrastar as músicas das suas próprias playlists para mudar a ordem. Para adicionar músicas a uma playlist, arraste-as até ela na barra lateral.
+- **Fila**: use **Tocar a seguir** ou **Adicionar à fila** em qualquer música. Abra a fila pela barra do player: ela mostra **Próximas na fila** (o que você adicionou), **Próximas de** (a lista que você começou a tocar), **Reprodução automática** e o **Histórico** desta sessão. Arraste as músicas para reordená-las. **Aleatório** e **Repetir** ficam na barra do player.
+- **Tocando de**: a fila e a tela Tocando agora mostram de onde vem a música (uma playlist, um artista, um mix ou uma pesquisa); clique ali para voltar.
 - **Rádio**: quando a fila acaba, o rádio continua com recomendações. Você também pode começar a partir de uma música com **Iniciar rádio**. Ele dá preferência a músicas cujo andamento e tom combinam bem com a anterior.
-- **Letra**: aparece nas músicas que têm letra, sincronizada com o tempo quando disponível.
+- **Letra**: aparece nas músicas que têm letra, sincronizada com o tempo quando disponível. Clique em um verso para pular até ele. Se a letra estiver adiantada ou atrasada, use **Sincronia** (−0,5 s / +0,5 s, ou as teclas **[** e **]**) para ajustá-la naquela música.
 - **Tocando agora**: abra a visualização em tela cheia pela barra do player.
-- **Miniplayer**: uma janela pequena para quando você quer a música fora do caminho. Ative **Manter o miniplayer sempre visível** em **Configurações → Geral** para que ele fique acima das outras janelas.
+- **Miniplayer**: uma janela pequena para quando você quer a música fora do caminho; ele também mostra o verso que está sendo cantado. Ative **Manter o miniplayer sempre visível** em **Configurações → Geral** para que ele fique acima das outras janelas.
+- **Timer de sono**: o botão de lua na barra do player para a música depois de 15 a 90 minutos ou no fim da música, diminuindo o volume suavemente.
+- **Atalhos de teclado**: pressione ⌘/ (macOS) ou Ctrl+/ (Windows, Linux) para ver todos. Com **Atalhos globais**, em **Configurações → Geral**, você pode tocar, pausar e pular músicas mesmo com outro app em primeiro plano.
+- **Links do site**: no beatra.app, o botão **Abrir no Beatra Desktop** na página de uma música, de um artista ou de uma playlist abre esse conteúdo no app.
 - As **teclas de mídia** do teclado funcionam, assim como os controles de reprodução do sistema (por exemplo, a Central de Controle no macOS ou o painel de mídia no Windows).
 - **Ícone na bandeja / barra de menus**: com **Continuar tocando ao fechar a janela** ativado, fechar a janela não interrompe a música, e o Beatra fica na bandeja do sistema ou na barra de menus. Pelo ícone, use **Mostrar o Beatra** ou **Sair do Beatra**.
 - **Notificações**: ative **Mostrar uma notificação quando a música mudar** se quiser um aviso a cada nova música.
 - **Abrir o Beatra ao iniciar a sessão** abre o app junto com o computador.
 
 ![Uma playlist no Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+
+## Importar playlists de outros apps
+
+Clique em **Importar playlist** (ao lado do **+** em **Suas playlists**, na página **Playlists** ou em **Pesquisar**) e cole um link ou escolha um arquivo:
+
+- **YouTube e YouTube Music**: cole o link da playlist. Funciona com playlists públicas e não listadas.
+- **Spotify**: exporte uma playlist como CSV com o **Exportify** ou use os arquivos `Playlist1.json` / `YourLibrary.json` dos dados da sua conta do Spotify. A janela traz os dois links.
+- **Apple Music e iTunes**: exporte uma playlist (como texto ou XML) no app Música de um computador e escolha esse arquivo.
+- **Outros apps**: arquivos M3U/M3U8 e texto simples com um "Artista - Título" por linha.
+
+O Beatra procura cada música a partir do seu computador e mostra o resultado. Confira as músicas em **Para revisar**, escolha a versão certa ou remova a música e depois salve tudo como uma nova playlist, adicione a uma das suas ou simplesmente clique em **Tocar agora**. Nada é salvo até você decidir.
+
+## Seus próprios arquivos de música
+
+Abra **Arquivos locais** na barra lateral e escolha **Adicionar pasta**, ou vá em **Configurações → Arquivos locais**. O Beatra toca arquivos MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, WAV e AIFF com o mesmo player, o mesmo equalizador e o mesmo crossfade, e organiza tudo por música, álbum ou artista. Arquivos Opus ainda não podem ser tocados.
+
+Seus arquivos ficam no seu computador: nomes, tags e capas nunca são enviados para lugar nenhum. Eles não podem ser adicionados a playlists do Beatra nem curtidos, porque playlists e curtidas ficam na sua conta.
 
 ## Som
 
@@ -77,6 +98,24 @@ Tudo isto fica em **Configurações → Áudio**.
 - O **Equalizador** tem 10 bandas. Escolha uma **Predefinição** (**Plano**, **Reforço de graves**, **Reforço de agudos**, **Vocal**, **Eletrônica**, **Acústica**) ou ajuste as bandas você mesmo, o que muda a predefinição para **Personalizado**. Quando você aumenta bandas, o Beatra reduz o nível geral automaticamente para que o som não distorça.
 
 **Andamento (BPM) e tom.** Enquanto uma música toca, o Beatra mede o andamento e o tom musical no seu computador. Ele analisa cerca de 30 segundos de áudio, a partir dos primeiros 20 segundos. O resultado aparece na tela Tocando agora (por exemplo, "120 BPM · A menor"). Só esses números são enviados ao Beatra, nunca o áudio, e eles ajudam o rádio e as recomendações a escolher músicas que combinam entre si.
+
+Também em **Configurações → Áudio**: **Dispositivo de saída** escolhe para onde vai o som (alto-falantes, fones de ouvido, uma interface de áudio). Se esse dispositivo for desconectado, o Beatra passa a tocar na saída padrão do sistema e volta para ele quando for reconectado.
+
+## Aparência
+
+Em **Configurações → Aparência**:
+
+- **Tema**: **Escuro**, **Claro** ou **Sistema** (segue o computador).
+- **Cor de destaque**: oito cores, ou **Da capa**, que usa a cor da capa da música que está tocando.
+- **Listas compactas**: linhas de músicas mais baixas, para caber mais coisa na tela.
+
+## Integrações
+
+Em **Configurações → Integrações**:
+
+- **ListenBrainz**: cole seu token de usuário do listenbrainz.org para manter um registro do que você ouve. O token fica guardado apenas no armazenamento seguro de credenciais do sistema. Desative **Enviar minhas audições** quando quiser, ou desconecte a conta.
+- **Arquivo "Tocando agora"**: para o OBS e outros apps de streaming. Escolha uma pasta, e o Beatra mantém atualizados nela o `now-playing.txt` (no formato que você definir, como `{artist} - {title}`), o `now-playing.json` e a capa.
+- **Discord**: com **Mostrar no Discord**, em **Configurações → Geral**, a música aparece no seu perfil do Discord, com um botão para que outras pessoas também ouçam no Beatra.
 
 ## Cache offline
 
@@ -111,7 +150,10 @@ O que sai do seu computador:
 - Verificações de atualização no GitHub.
 - Verificações de avisos, que incluem a versão do app, o sistema operacional e o idioma, para mostrar o aviso certo.
 
-Não há anúncios nem ferramentas de análise de terceiros. Leia a [Política de Privacidade](https://beatra.app/privacy) completa e os [Termos de Uso](https://beatra.app/terms).
+- Só se você ativar: as músicas que você ouve, para o ListenBrainz.
+- Quando você importa uma playlist: os títulos e artistas das músicas, para o YouTube, para encontrá-las.
+
+Seus próprios arquivos de música nunca saem do seu computador. Não há ferramentas de análise de terceiros. Contas gratuitas podem ouvir um breve anúncio em voz entre as músicas; no Premium não há nenhum. Leia a [Política de Privacidade](https://beatra.app/privacy) completa e os [Termos de Uso](https://beatra.app/terms).
 
 ## Premium
 
@@ -156,6 +198,6 @@ O seu login fica no armazenamento seguro de credenciais do sistema: Chaves (Keyc
 
 ### Como relato um bug?
 
-Abra uma issue no [GitHub Issues](https://github.com/umutxyp/beatra-player/issues). Informe seu sistema, a versão do Beatra (que aparece em **Configurações → Sobre**) e o que você fez antes de o problema aparecer.
+Use **Configurações → Solução de problemas → Relatar um problema**: isso abre uma issue no GitHub com seu sistema e a versão do Beatra já preenchidos. Ou abra uma issue no [GitHub Issues](https://github.com/umutxyp/beatra-player/issues). Informe seu sistema, a versão do Beatra (que aparece em **Configurações → Sobre**) e o que você fez antes de o problema aparecer.
 
 Problemas de segurança não devem ir para issues públicas. Relate-os de forma privada, como descrito no [SECURITY.md](https://github.com/umutxyp/beatra-player/blob/main/SECURITY.md).

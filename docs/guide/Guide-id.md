@@ -23,11 +23,11 @@ Unduh file untuk sistem Anda dari [halaman Releases](https://github.com/umutxyp/
 | Sistem | File |
 |---|---|
 | Windows | Penginstal `.exe` (atau `.msi` jika lebih suka) |
-| macOS, Apple silicon (M1 dan seterusnya) | `.dmg` yang namanya mengandung `aarch64` |
+| macOS, Apple silicon (M1 dan seterusnya) | `.dmg` yang namanya mengandung `arm64` |
 | macOS, Intel | `.dmg` yang namanya mengandung `x64` |
 | Linux | `.AppImage`, `.deb` (Ubuntu, Debian) atau `.rpm` (Fedora) |
 
-**macOS.** Build Beatra mungkin belum dinotarisasi oleh Apple. Jika macOS mengatakan aplikasi tidak dapat dibuka, klik kanan (atau Control-klik) Beatra di folder Aplikasi, pilih **Buka**, lalu konfirmasi. Cara lain: buka **Pengaturan Sistem → Privasi & Keamanan**, lalu klik **Tetap Buka**. Langkah ini cukup dilakukan sekali.
+**macOS.** Beatra ditandatangani dan dinotarisasi oleh Apple: buka file `.dmg`, seret Beatra ke folder Aplikasi, lalu jalankan seperti aplikasi lainnya.
 
 **Windows.** Jika SmartScreen menampilkan "Windows melindungi PC Anda", klik **Info selengkapnya**, lalu **Tetap jalankan**.
 
@@ -55,18 +55,39 @@ Untuk keluar, buka **Pengaturan → Akun** lalu klik **Keluar**. Jika Anda kelua
 ## Memutar musik
 
 - **Cari** untuk menemukan lagu dan artis. Anda juga bisa mengetik suasana hati, misalnya "perjalanan malam saat hujan".
-- **Playlist**, **Lagu yang Disukai**, dan **Baru Diputar** ada di **Koleksi**. Playlist dibuat di beatra.app atau di Discord.
-- **Antrean**: gunakan **Putar berikutnya** atau **Tambahkan ke antrean** pada lagu mana pun. **Acak** dan **Ulangi** ada di bilah pemutar.
+- **Playlist**, **Lagu yang Disukai**, dan **Baru Diputar** ada di **Koleksi**. Buat playlist dengan tombol **+** di samping **Playlist kamu** di bilah samping (atau di beatra.app dan di Discord; playlist-nya tetap sama). Di dalam playlist, Anda bisa mengurutkan lagu dengan mengklik judul kolom, mengetik di **Filter**, memilih beberapa lagu sekaligus (Shift-klik atau Ctrl/⌘-klik), dan menyeret lagu di playlist Anda sendiri untuk mengubah urutannya. Seret lagu ke sebuah playlist di bilah samping untuk menambahkannya.
+- **Antrean**: gunakan **Putar berikutnya** atau **Tambahkan ke antrean** pada lagu mana pun. Buka antrean dari bilah pemutar: di sana ada **Berikutnya di antrean** (lagu yang Anda tambahkan), **Berikutnya dari** daftar yang Anda putar, **Putar otomatis**, dan **Riwayat** sesi ini. Seret lagu untuk mengubah urutannya. **Acak** dan **Ulangi** ada di bilah pemutar.
+- **Diputar dari**: antrean dan tampilan sedang diputar menunjukkan asal musik yang sedang diputar (playlist, artis, mix, atau pencarian); klik untuk kembali ke sana.
 - **Radio**: saat antrean habis, radio melanjutkan dengan lagu rekomendasi. Anda juga bisa memulainya dari sebuah lagu dengan **Mulai radio**. Radio mengutamakan lagu yang tempo dan nadanya menyambung dengan lagu sebelumnya.
-- **Lirik**: tampil untuk lagu yang memilikinya, dan tersinkron dengan waktu jika tersedia.
+- **Lirik**: tampil untuk lagu yang memilikinya, dan tersinkron dengan waktu jika tersedia. Klik sebuah baris untuk melompat ke bagian itu. Jika lirik muncul terlalu cepat atau terlambat, gunakan **Sinkronisasi** (−0,5 dtk / +0,5 dtk, atau tombol **[** dan **]**) untuk menggesernya khusus untuk lagu itu.
 - **Sedang diputar**: buka tampilan satu jendela penuh dari bilah pemutar.
-- **Pemutar mini**: jendela kecil saat Anda ingin musik tidak menghalangi. Aktifkan **Pemutar mini selalu di atas** di **Pengaturan → Umum** agar jendela itu tetap di atas jendela lain.
+- **Pemutar mini**: jendela kecil saat Anda ingin musik tidak menghalangi; jendela ini juga menampilkan baris lirik yang sedang dinyanyikan. Aktifkan **Pemutar mini selalu di atas** di **Pengaturan → Umum** agar jendela itu tetap di atas jendela lain.
+- **Timer tidur**: tombol bulan di bilah pemutar menghentikan musik setelah 15 hingga 90 menit atau di akhir lagu, dengan suara yang memudar perlahan.
+- **Pintasan keyboard**: tekan ⌘/ (macOS) atau Ctrl+/ (Windows, Linux) untuk melihat semuanya. Dengan **Pintasan global** di **Pengaturan → Umum**, Anda bisa memutar, menjeda, dan melewati lagu meskipun aplikasi lain sedang aktif.
+- **Tautan dari situs web**: di beatra.app, tombol **Buka di Beatra Desktop** pada halaman lagu, artis, atau playlist akan membukanya langsung di aplikasi.
 - **Tombol media** di keyboard berfungsi, begitu juga kontrol pemutaran bawaan sistem (misalnya Pusat Kontrol di macOS atau panel media di Windows).
 - **Ikon baki sistem / bilah menu**: jika **Tetap memutar saat jendela ditutup** aktif, menutup jendela tidak menghentikan musik dan Beatra tetap ada di baki sistem atau bilah menu. Pilih **Tampilkan Beatra** atau **Keluar dari Beatra** dari ikon tersebut.
 - **Notifikasi**: aktifkan **Tampilkan notifikasi saat lagu berganti** jika ingin diberi tahu setiap kali lagu baru mulai.
 - **Buka Beatra saat login** menjalankan aplikasi bersamaan dengan komputer.
 
 ![Sebuah playlist di Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+
+## Mengimpor playlist dari aplikasi lain
+
+Klik **Impor playlist** (di samping **+** di bawah **Playlist kamu**, di halaman **Playlist**, atau di **Cari**), lalu tempel tautan atau pilih file:
+
+- **YouTube dan YouTube Music**: tempel tautan playlist. Playlist publik dan tidak publik (unlisted) bisa diimpor.
+- **Spotify**: ekspor playlist sebagai CSV dengan **Exportify**, atau gunakan file `Playlist1.json` / `YourLibrary.json` dari data akun Spotify Anda. Kedua tautannya ada di jendela impor.
+- **Apple Music dan iTunes**: ekspor playlist (sebagai teks atau XML) dari aplikasi Musik di komputer, lalu pilih file tersebut.
+- **Aplikasi lain**: file M3U/M3U8 dan teks biasa berisi satu "Artis - Judul" per baris.
+
+Beatra mencari setiap lagu dari komputer Anda dan menampilkan hasilnya. Periksa lagu di **Perlu dicek**, pilih versi yang tepat atau hapus lagunya, lalu simpan semuanya sebagai playlist baru, tambahkan ke salah satu playlist Anda, atau langsung **Putar sekarang**. Tidak ada yang disimpan sampai Anda memilihnya.
+
+## File musik Anda sendiri
+
+Buka **File lokal** di bilah samping lalu pilih **Tambah folder**, atau buka **Pengaturan → File lokal**. Beatra memutar file MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, WAV, dan AIFF dengan pemutar, equalizer, dan crossfade yang sama, serta menampilkannya per lagu, album, atau artis. File Opus belum bisa diputar.
+
+File Anda tetap di komputer Anda: nama, tag, dan sampulnya tidak pernah dikirim ke mana pun. File ini tidak bisa ditambahkan ke playlist Beatra atau disukai, karena keduanya tersimpan di akun Anda.
 
 ## Suara
 
@@ -77,6 +98,24 @@ Semua pengaturan ini ada di **Pengaturan → Audio**.
 - **Equalizer** memiliki 10 band. Pilih **Preset** (**Datar**, **Penguat bass**, **Penguat treble**, **Vokal**, **Elektronik**, **Akustik**) atau geser band sendiri, dan preset akan berubah menjadi **Kustom**. Saat Anda menaikkan band, Beatra otomatis menurunkan level keseluruhan agar suara tidak pecah.
 
 **Tempo (BPM) dan nada dasar.** Saat lagu diputar, Beatra mengukur tempo dan nada dasarnya di komputer Anda. Yang dianalisis sekitar 30 detik audio, dimulai setelah 20 detik pertama. Hasilnya tampil di tampilan sedang diputar (misalnya "120 BPM · A minor"). Hanya angka-angka ini yang dikirim ke Beatra, tidak pernah audionya, dan angka ini membantu radio dan rekomendasi memilih lagu yang cocok satu sama lain.
+
+Di **Pengaturan → Audio** juga ada **Perangkat output** untuk memilih ke mana suara dikirim (speaker, headphone, antarmuka audio). Jika perangkat itu dicabut, Beatra memutar lewat perangkat bawaan sistem dan beralih kembali saat perangkat itu tersambung lagi.
+
+## Tampilan
+
+Di **Pengaturan → Tampilan**:
+
+- **Tema**: **Gelap**, **Terang**, atau **Sistem** (mengikuti komputer Anda).
+- **Warna aksen**: delapan warna, atau **Dari sampul**, yang mengambil warna dari sampul lagu yang sedang diputar.
+- **Daftar ringkas**: baris lagu lebih pendek, sehingga lebih banyak lagu muat di layar.
+
+## Integrasi
+
+Di **Pengaturan → Integrasi**:
+
+- **ListenBrainz**: tempel token pengguna Anda dari listenbrainz.org untuk mencatat lagu yang Anda dengarkan. Token hanya disimpan di penyimpanan kredensial aman milik sistem. Anda bisa menonaktifkan **Kirim riwayat dengar saya** kapan saja, atau memutuskan sambungan.
+- **File lagu yang sedang diputar**: untuk OBS dan aplikasi streaming lainnya. Pilih sebuah folder, dan Beatra akan terus memperbarui `now-playing.txt` (dengan format yang Anda tentukan, misalnya `{artist} - {title}`), `now-playing.json`, dan gambar sampul di sana.
+- **Discord**: **Tampilkan di Discord** di **Pengaturan → Umum** menampilkan lagu yang sedang diputar di profil Discord Anda, lengkap dengan tombol agar orang lain bisa ikut mendengarkan di Beatra.
 
 ## Cache offline
 
@@ -111,7 +150,10 @@ Data yang keluar dari komputer Anda:
 - Pemeriksaan pembaruan ke GitHub.
 - Pemeriksaan pengumuman, yang menyertakan versi aplikasi, sistem operasi, dan bahasa agar pemberitahuan yang tepat ditampilkan.
 
-Tidak ada iklan dan tidak ada analitik pihak ketiga. Baca [Kebijakan Privasi](https://beatra.app/privacy) lengkap dan [Ketentuan Penggunaan](https://beatra.app/terms).
+- Hanya jika Anda mengaktifkannya: lagu yang Anda dengarkan, ke ListenBrainz.
+- Saat Anda mengimpor playlist: judul lagu dan nama artisnya, ke YouTube, untuk menemukan lagu-lagunya.
+
+File musik Anda sendiri tidak pernah keluar dari komputer Anda. Tidak ada analitik pihak ketiga. Pengguna akun gratis mungkin mendengar pengumuman suara singkat di antara lagu; di Premium tidak ada. Baca [Kebijakan Privasi](https://beatra.app/privacy) lengkap dan [Ketentuan Penggunaan](https://beatra.app/terms).
 
 ## Premium
 
@@ -156,6 +198,6 @@ Data masuk Anda disimpan di penyimpanan kredensial aman milik sistem: Keychain d
 
 ### Bagaimana cara melaporkan bug?
 
-Buat laporan di [GitHub Issues](https://github.com/umutxyp/beatra-player/issues). Sertakan sistem operasi Anda, versi Beatra (terlihat di **Pengaturan → Tentang**), dan apa yang Anda lakukan sebelum masalah muncul.
+Gunakan **Pengaturan → Pemecahan masalah → Laporkan masalah**: menu ini membuka laporan baru di GitHub dengan sistem dan versi Beatra Anda yang sudah terisi. Atau buat laporan di [GitHub Issues](https://github.com/umutxyp/beatra-player/issues). Sertakan sistem operasi Anda, versi Beatra (terlihat di **Pengaturan → Tentang**), dan apa yang Anda lakukan sebelum masalah muncul.
 
 Masalah keamanan jangan dilaporkan di issue publik. Laporkan secara pribadi sesuai petunjuk di [SECURITY.md](https://github.com/umutxyp/beatra-player/blob/main/SECURITY.md).

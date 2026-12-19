@@ -23,11 +23,11 @@ Download the file for your system from the [Releases page](https://github.com/um
 | System | File |
 |---|---|
 | Windows | `.exe` installer (or `.msi` if you prefer) |
-| macOS, Apple silicon (M1 and later) | `.dmg` with `aarch64` in the name |
+| macOS, Apple silicon (M1 and later) | `.dmg` with `arm64` in the name |
 | macOS, Intel | `.dmg` with `x64` in the name |
 | Linux | `.AppImage`, `.deb` (Ubuntu, Debian) or `.rpm` (Fedora) |
 
-**macOS.** Builds may not be notarized by Apple yet. If macOS says the app can't be opened, right-click (or Control-click) Beatra in Applications and choose **Open**, then confirm. Alternatively, go to **System Settings → Privacy & Security** and click **Open Anyway**. You only need to do this once.
+**macOS.** Beatra is signed and notarized by Apple: open the `.dmg`, drag Beatra to Applications and start it like any other app.
 
 **Windows.** If SmartScreen shows "Windows protected your PC", click **More info**, then **Run anyway**.
 
@@ -55,18 +55,39 @@ To sign out, open **Settings → Account** and click **Sign out**. If you sign o
 ## Playing music
 
 - **Search** finds songs and artists. You can also type a mood, such as "rainy night drive".
-- **Playlists**, **Liked Songs** and **Recently Played** are in your **Library**. Playlists are created on beatra.app or in Discord.
-- **Queue**: use **Play next** or **Add to queue** on any song. **Shuffle** and **Repeat** are in the player bar.
+- **Playlists**, **Liked Songs** and **Recently Played** are in your **Library**. Create a playlist with **+** next to **Your playlists** in the sidebar (or on beatra.app and in Discord; they are the same playlists). In a playlist you can sort by clicking a column title, type in **Filter**, select several songs (Shift-click or Ctrl/⌘-click) and drag your own playlist's songs into a new order. Drag songs onto a playlist in the sidebar to add them.
+- **Queue**: use **Play next** or **Add to queue** on any song. Open the queue from the player bar: it shows **Next in queue** (what you added), **Next from** the list you started, **Autoplay** and this session's **History**. Drag songs to reorder them. **Shuffle** and **Repeat** are in the player bar.
+- **Playing from**: the queue and Now Playing show where the music comes from (a playlist, an artist, a mix or a search); click it to go back there.
 - **Radio**: when your queue runs out, the radio keeps going with recommendations. You can also start it from a song with **Start radio**. It prefers songs whose tempo and key follow on smoothly from the one before.
-- **Lyrics**: shown for songs that have them, time-synced where available.
+- **Lyrics**: shown for songs that have them, time-synced where available. Click a line to jump to it. If the lyrics run early or late, use **Timing** (−0.5 s / +0.5 s, or the **[** and **]** keys) to shift them for that song.
 - **Now playing**: open the full-window view from the player bar.
-- **Mini player**: a small window for when you want the music out of the way. Turn on **Keep the mini player on top** in **Settings → General** to keep it above other windows.
+- **Mini player**: a small window for when you want the music out of the way; it also shows the lyric line being sung. Turn on **Keep the mini player on top** in **Settings → General** to keep it above other windows.
+- **Sleep timer**: the moon button in the player bar stops the music after 15 to 90 minutes or at the end of the song, fading out gently.
+- **Keyboard shortcuts**: press ⌘/ (macOS) or Ctrl+/ (Windows, Linux) to see them all. **Global shortcuts** in **Settings → General** lets you play, pause and skip while another app is in front.
+- **Links from the website**: on beatra.app, **Open in Beatra Desktop** on a song, artist or playlist page opens it in the app.
 - **Media keys** on your keyboard work, and so do your system's now-playing controls (for example, Control Center on macOS or the media overlay on Windows).
 - **Tray / menu bar icon**: with **Keep playing when the window is closed** on, closing the window keeps the music playing and Beatra stays in the system tray or menu bar. Use **Show Beatra** or **Quit Beatra** from the icon.
 - **Notifications**: turn on **Show a notification when the song changes** if you want one for each new song.
 - **Open Beatra when you log in** starts the app with your computer.
 
 ![A playlist in Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+
+## Import playlists from other apps
+
+Click **Import playlist** (next to **+** under **Your playlists**, on the **Playlists** page or in **Search**), then paste a link or choose a file:
+
+- **YouTube and YouTube Music**: paste the playlist's link. Public and unlisted playlists work.
+- **Spotify**: export a playlist as CSV with **Exportify**, or use the `Playlist1.json` / `YourLibrary.json` files from your Spotify account data. The dialog has both links.
+- **Apple Music and iTunes**: export a playlist (as text or XML) from the Music app on a computer and choose that file.
+- **Other apps**: M3U/M3U8 files and plain text with one "Artist - Title" per line.
+
+Beatra finds each song on your computer and shows you the result. Check the songs under **To check**, pick the right version or remove it, then save everything as a new playlist, add it to one of yours, or just **Play now**. Nothing is saved until you choose to.
+
+## Your own music files
+
+Open **Local files** in the sidebar and choose **Add folder**, or go to **Settings → Local files**. Beatra plays MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, WAV and AIFF files with the same player, equalizer and crossfade, and shows them by song, album or artist. Opus files can't be played yet.
+
+Your files stay on your computer: their names, tags and covers are never sent anywhere. They can't be added to Beatra playlists or liked, because those live on your account.
 
 ## Sound
 
@@ -77,6 +98,24 @@ All of these are in **Settings → Audio**.
 - **Equalizer** has 10 bands. Pick a **Preset** (**Flat**, **Bass boost**, **Treble boost**, **Vocal**, **Electronic**, **Acoustic**) or move the bands yourself, which switches the preset to **Custom**. When you boost bands, Beatra lowers the overall level automatically so the sound doesn't distort.
 
 **Tempo (BPM) and key.** While a song plays, Beatra measures its tempo and musical key on your computer. It listens to about 30 seconds of audio, starting after the first 20 seconds. The result is shown in the now playing view (for example, "120 BPM · A minor"). Only these numbers are sent to Beatra, never any audio, and they help the radio and recommendations pick songs that fit together.
+
+Also in **Settings → Audio**: **Output device** chooses where the sound goes (speakers, headphones, an audio interface). If that device is unplugged, Beatra plays on the system's default and switches back when it returns.
+
+## Look and feel
+
+In **Settings → Appearance**:
+
+- **Theme**: **Dark**, **Light** or **System** (follows your computer).
+- **Accent colour**: eight colours, or **From artwork**, which takes the colour of the cover of the song playing.
+- **Compact lists**: shorter song rows, so more fit on the screen.
+
+## Integrations
+
+In **Settings → Integrations**:
+
+- **ListenBrainz**: paste your user token from listenbrainz.org to keep a record of what you listen to. The token is kept only in your system's secure credential store. Turn off **Send my listens** at any time, or disconnect.
+- **Now playing file**: for OBS and other streaming apps. Choose a folder and Beatra keeps `now-playing.txt` (in a format you set, such as `{artist} - {title}`), `now-playing.json` and the cover there up to date.
+- **Discord**: **Show on Discord** in **Settings → General** shows the song on your Discord profile, with a button for others to listen on Beatra too.
 
 ## Offline cache
 
@@ -111,7 +150,10 @@ What leaves your computer:
 - Update checks to GitHub.
 - Announcement checks, which include the app version, OS and language so the right notice is shown.
 
-There are no ads and no third-party analytics. Read the full [Privacy Policy](https://beatra.app/privacy) and the [Terms of Use](https://beatra.app/terms).
+- Only if you turn it on: the songs you listen to, to ListenBrainz.
+- When you import a playlist: its song titles and artists, to YouTube, to find the songs.
+
+Your own music files never leave your computer. There are no third-party analytics. Free accounts may hear a short voice announcement between songs; Premium has none. Read the full [Privacy Policy](https://beatra.app/privacy) and the [Terms of Use](https://beatra.app/terms).
 
 ## Premium
 
@@ -156,6 +198,6 @@ Your sign-in is stored in the system's secure credential store: Keychain on macO
 
 ### How do I report a bug?
 
-Open an issue on [GitHub Issues](https://github.com/umutxyp/beatra-player/issues). Include your system, the Beatra version (shown in **Settings → About**) and what you did before the problem appeared.
+Use **Settings → Troubleshooting → Report a problem**: it opens a GitHub issue with your system and Beatra version filled in. Or open an issue on [GitHub Issues](https://github.com/umutxyp/beatra-player/issues). Include your system, the Beatra version (shown in **Settings → About**) and what you did before the problem appeared.
 
 Security problems should not go into public issues. Report them privately as described in [SECURITY.md](https://github.com/umutxyp/beatra-player/blob/main/SECURITY.md).

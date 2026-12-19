@@ -23,11 +23,11 @@ Tải tệp phù hợp với hệ điều hành của bạn từ [trang Releases
 | Hệ điều hành | Tệp |
 |---|---|
 | Windows | Trình cài đặt `.exe` (hoặc `.msi` nếu bạn thích) |
-| macOS, Apple silicon (M1 trở về sau) | `.dmg` có chữ `aarch64` trong tên |
+| macOS, Apple silicon (M1 trở về sau) | `.dmg` có chữ `arm64` trong tên |
 | macOS, Intel | `.dmg` có chữ `x64` trong tên |
 | Linux | `.AppImage`, `.deb` (Ubuntu, Debian) hoặc `.rpm` (Fedora) |
 
-**macOS.** Các bản dựng có thể chưa được Apple công chứng (notarize). Nếu macOS báo không thể mở ứng dụng, hãy bấm chuột phải (hoặc Control-click) vào Beatra trong thư mục Ứng dụng, chọn **Mở**, rồi xác nhận. Hoặc vào **Cài đặt hệ thống → Quyền riêng tư & Bảo mật** và bấm **Vẫn mở**. Bạn chỉ cần làm việc này một lần.
+**macOS.** Beatra đã được Apple ký và công chứng (notarize): mở tệp `.dmg`, kéo Beatra vào thư mục Ứng dụng rồi mở như mọi ứng dụng khác.
 
 **Windows.** Nếu SmartScreen hiện "Windows đã bảo vệ PC của bạn", bấm **Thông tin thêm**, sau đó **Vẫn chạy**.
 
@@ -55,18 +55,39 @@ Nếu bạn đóng thẻ trình duyệt hoặc bấm Hủy trên trang web, Beat
 ## Nghe nhạc
 
 - **Tìm kiếm** bài hát và nghệ sĩ. Bạn cũng có thể gõ một tâm trạng, chẳng hạn "lái xe đêm mưa".
-- **Danh sách phát**, **Bài hát đã thích** và **Phát gần đây** nằm trong **Thư viện**. Danh sách phát được tạo trên beatra.app hoặc trong Discord.
-- **Hàng đợi**: dùng **Phát tiếp theo** hoặc **Thêm vào hàng đợi** trên bất kỳ bài nào. **Xáo trộn** và **Lặp lại** nằm trên thanh phát nhạc.
+- **Danh sách phát**, **Bài hát đã thích** và **Phát gần đây** nằm trong **Thư viện**. Tạo danh sách phát bằng nút **+** cạnh **Danh sách phát của bạn** ở thanh bên (hoặc trên beatra.app và trong Discord; tất cả đều là cùng một bộ danh sách phát). Trong một danh sách phát, bạn có thể sắp xếp bằng cách bấm vào tiêu đề cột, gõ vào ô **Lọc**, chọn nhiều bài cùng lúc (Shift-click hoặc Ctrl/⌘-click) và kéo các bài trong danh sách của chính bạn để đổi thứ tự. Kéo bài hát thả vào một danh sách phát ở thanh bên để thêm vào đó.
+- **Hàng đợi**: dùng **Phát tiếp theo** hoặc **Thêm vào hàng đợi** trên bất kỳ bài nào. Mở hàng đợi từ thanh phát nhạc: ở đó có **Tiếp theo trong hàng đợi** (những bài bạn đã thêm), **Tiếp theo từ** danh sách bạn bắt đầu phát, **Tự động phát** và **Lịch sử** của phiên này. Kéo bài hát để đổi thứ tự. **Xáo trộn** và **Lặp lại** nằm trên thanh phát nhạc.
+- **Đang phát từ**: hàng đợi và màn hình đang phát cho biết nhạc đang phát từ đâu (một danh sách phát, nghệ sĩ, bản mix hoặc kết quả tìm kiếm); bấm vào đó để quay lại.
 - **Radio**: khi hàng đợi hết bài, radio tiếp tục với các bài được gợi ý. Bạn cũng có thể bắt đầu từ một bài hát bằng **Bắt đầu radio**. Radio ưu tiên những bài có nhịp độ và giọng nối tiếp tự nhiên với bài trước.
-- **Lời bài hát**: hiển thị với những bài có lời, chạy theo thời gian nếu có sẵn.
+- **Lời bài hát**: hiển thị với những bài có lời, chạy theo thời gian nếu có sẵn. Bấm vào một dòng để nhảy đến đoạn đó. Nếu lời chạy sớm hoặc trễ, dùng **Đồng bộ lời** (−0,5 giây / +0,5 giây, hoặc phím **[** và **]**) để chỉnh lại cho riêng bài đó.
 - **Đang phát**: mở giao diện toàn cửa sổ từ thanh phát nhạc.
-- **Trình phát mini**: một cửa sổ nhỏ khi bạn muốn nhạc không chiếm chỗ. Bật **Luôn hiển thị trình phát mini trên cùng** trong **Cài đặt → Chung** để nó luôn nằm trên các cửa sổ khác.
+- **Trình phát mini**: một cửa sổ nhỏ khi bạn muốn nhạc không chiếm chỗ; cửa sổ này cũng hiện dòng lời đang được hát. Bật **Luôn hiển thị trình phát mini trên cùng** trong **Cài đặt → Chung** để nó luôn nằm trên các cửa sổ khác.
+- **Hẹn giờ ngủ**: nút hình mặt trăng trên thanh phát nhạc sẽ dừng nhạc sau 15 đến 90 phút hoặc khi hết bài, âm lượng nhỏ dần một cách nhẹ nhàng.
+- **Phím tắt**: nhấn ⌘/ (macOS) hoặc Ctrl+/ (Windows, Linux) để xem tất cả. **Phím tắt toàn cục** trong **Cài đặt → Chung** cho phép bạn phát, tạm dừng và chuyển bài ngay cả khi đang dùng ứng dụng khác.
+- **Liên kết từ trang web**: trên beatra.app, nút **Mở trong Beatra Desktop** ở trang bài hát, nghệ sĩ hoặc danh sách phát sẽ mở nội dung đó ngay trong ứng dụng.
 - **Phím đa phương tiện** trên bàn phím đều dùng được, cũng như các nút điều khiển phát nhạc của hệ thống (ví dụ Trung tâm điều khiển trên macOS hoặc bảng điều khiển media trên Windows).
 - **Biểu tượng khay hệ thống / thanh menu**: khi bật **Tiếp tục phát khi đóng cửa sổ**, đóng cửa sổ vẫn không dừng nhạc và Beatra nằm lại trong khay hệ thống hoặc thanh menu. Chọn **Hiện Beatra** hoặc **Thoát Beatra** từ biểu tượng đó.
 - **Thông báo**: bật **Hiện thông báo khi chuyển bài** nếu bạn muốn được báo mỗi khi có bài mới.
 - **Mở Beatra khi đăng nhập máy** sẽ khởi động ứng dụng cùng máy tính.
 
 ![Một danh sách phát trong Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+
+## Nhập danh sách phát từ ứng dụng khác
+
+Bấm **Nhập danh sách phát** (cạnh nút **+** dưới **Danh sách phát của bạn**, trên trang **Danh sách phát** hoặc trong **Tìm kiếm**), rồi dán liên kết hoặc chọn tệp:
+
+- **YouTube và YouTube Music**: dán liên kết của danh sách phát. Danh sách công khai và không công khai đều dùng được.
+- **Spotify**: xuất danh sách phát thành tệp CSV bằng **Exportify**, hoặc dùng tệp `Playlist1.json` / `YourLibrary.json` trong dữ liệu tài khoản Spotify của bạn. Hộp thoại có sẵn cả hai liên kết.
+- **Apple Music và iTunes**: xuất danh sách phát (dạng văn bản hoặc XML) từ ứng dụng Nhạc trên máy tính rồi chọn tệp đó.
+- **Ứng dụng khác**: tệp M3U/M3U8 và văn bản thuần ghi mỗi dòng một "Nghệ sĩ - Tên bài".
+
+Beatra tìm từng bài hát ngay từ máy tính của bạn và cho bạn xem kết quả. Kiểm tra các bài trong mục **Cần kiểm tra**, chọn đúng phiên bản hoặc bỏ bài đó đi, rồi lưu tất cả thành một danh sách phát mới, thêm vào một danh sách của bạn, hoặc chỉ cần **Phát ngay**. Không có gì được lưu cho đến khi bạn chọn.
+
+## Tệp nhạc của riêng bạn
+
+Mở **Tệp trên máy** ở thanh bên và chọn **Thêm thư mục**, hoặc vào **Cài đặt → Tệp trên máy**. Beatra phát các tệp MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, WAV và AIFF bằng cùng trình phát, bộ chỉnh âm và hiệu ứng chuyển tiếp mượt, đồng thời hiển thị chúng theo bài hát, album hoặc nghệ sĩ. Hiện chưa phát được tệp Opus.
+
+Tệp của bạn chỉ nằm trên máy tính: tên tệp, thẻ và ảnh bìa không bao giờ được gửi đi đâu cả. Không thể thêm các tệp này vào danh sách phát Beatra hay đánh dấu đã thích, vì những thứ đó được lưu trong tài khoản của bạn.
 
 ## Âm thanh
 
@@ -77,6 +98,24 @@ Tất cả các tùy chọn này nằm trong **Cài đặt → Âm thanh**.
 - **Bộ chỉnh âm** có 10 dải tần. Chọn một **Cài đặt sẵn** (**Phẳng**, **Tăng bass**, **Tăng treble**, **Giọng hát**, **Điện tử**, **Acoustic**) hoặc tự kéo các dải tần, khi đó cài đặt sẵn chuyển thành **Tùy chỉnh**. Khi bạn tăng các dải tần, Beatra tự hạ mức tổng để âm thanh không bị rè.
 
 **Nhịp độ (BPM) và giọng (key).** Khi một bài đang phát, Beatra đo nhịp độ và giọng của bài đó ngay trên máy bạn. Ứng dụng nghe khoảng 30 giây âm thanh, bắt đầu sau 20 giây đầu tiên. Kết quả hiển thị trong màn hình đang phát (ví dụ "120 BPM · A thứ"). Chỉ những con số này được gửi đến Beatra, không bao giờ gửi âm thanh, và chúng giúp radio và phần gợi ý chọn những bài hợp nhau.
+
+Cũng trong **Cài đặt → Âm thanh**: **Thiết bị đầu ra** cho phép chọn nơi phát ra âm thanh (loa, tai nghe, card âm thanh rời). Nếu thiết bị đó bị rút ra, Beatra sẽ phát qua thiết bị mặc định của hệ thống và tự chuyển lại khi thiết bị được cắm lại.
+
+## Giao diện
+
+Trong **Cài đặt → Giao diện**:
+
+- **Chủ đề**: **Tối**, **Sáng** hoặc **Hệ thống** (theo cài đặt của máy tính).
+- **Màu nhấn**: tám màu, hoặc **Theo ảnh bìa**, lấy màu từ ảnh bìa của bài đang phát.
+- **Danh sách gọn**: các hàng bài hát thấp hơn, để màn hình chứa được nhiều bài hơn.
+
+## Tích hợp
+
+Trong **Cài đặt → Tích hợp**:
+
+- **ListenBrainz**: dán mã người dùng (user token) của bạn từ listenbrainz.org để lưu lại lịch sử những gì bạn nghe. Mã này chỉ được giữ trong kho thông tin xác thực an toàn của hệ thống. Bạn có thể tắt **Gửi lượt nghe của tôi** bất cứ lúc nào, hoặc ngắt kết nối.
+- **Tệp bài đang phát**: dành cho OBS và các ứng dụng phát trực tiếp khác. Chọn một thư mục và Beatra sẽ luôn cập nhật `now-playing.txt` (theo định dạng bạn đặt, ví dụ `{artist} - {title}`), `now-playing.json` và ảnh bìa trong đó.
+- **Discord**: **Hiển thị trên Discord** trong **Cài đặt → Chung** sẽ hiện bài hát trên hồ sơ Discord của bạn, kèm một nút để người khác cùng nghe trên Beatra.
 
 ## Bộ nhớ đệm ngoại tuyến
 
@@ -111,7 +150,10 @@ Những gì rời khỏi máy tính của bạn:
 - Các lần kiểm tra cập nhật tới GitHub.
 - Các lần kiểm tra thông báo chung, kèm phiên bản ứng dụng, hệ điều hành và ngôn ngữ để hiển thị đúng thông báo.
 
-Không có quảng cáo và không có công cụ phân tích của bên thứ ba. Đọc đầy đủ [Chính sách quyền riêng tư](https://beatra.app/privacy) và [Điều khoản sử dụng](https://beatra.app/terms).
+- Chỉ khi bạn bật: những bài bạn nghe, gửi tới ListenBrainz.
+- Khi bạn nhập danh sách phát: tên bài và nghệ sĩ của các bài trong đó, gửi tới YouTube để tìm bài hát.
+
+Tệp nhạc của riêng bạn không bao giờ rời khỏi máy tính. Không có công cụ phân tích của bên thứ ba. Tài khoản miễn phí có thể nghe một thông báo ngắn bằng giọng nói giữa các bài; Premium thì không có. Đọc đầy đủ [Chính sách quyền riêng tư](https://beatra.app/privacy) và [Điều khoản sử dụng](https://beatra.app/terms).
 
 ## Premium
 
@@ -156,6 +198,6 @@ Thông tin đăng nhập được lưu trong kho thông tin xác thực an toàn
 
 ### Làm sao để báo lỗi?
 
-Tạo một issue trên [GitHub Issues](https://github.com/umutxyp/beatra-player/issues). Ghi rõ hệ điều hành, phiên bản Beatra (xem trong **Cài đặt → Giới thiệu**) và bạn đã làm gì trước khi lỗi xảy ra.
+Dùng **Cài đặt → Khắc phục sự cố → Báo cáo sự cố**: thao tác này mở một issue trên GitHub, điền sẵn hệ điều hành và phiên bản Beatra của bạn. Hoặc tạo một issue trên [GitHub Issues](https://github.com/umutxyp/beatra-player/issues). Ghi rõ hệ điều hành, phiên bản Beatra (xem trong **Cài đặt → Giới thiệu**) và bạn đã làm gì trước khi lỗi xảy ra.
 
 Đừng đăng lỗi bảo mật lên issue công khai. Hãy báo riêng theo hướng dẫn trong [SECURITY.md](https://github.com/umutxyp/beatra-player/blob/main/SECURITY.md).

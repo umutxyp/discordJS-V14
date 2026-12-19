@@ -23,11 +23,11 @@ Last ned filen for systemet ditt fra [Releases-siden](https://github.com/umutxyp
 | System | Fil |
 |---|---|
 | Windows | `.exe`-installasjonsprogram (eller `.msi` om du heller vil det) |
-| macOS, Apple silicon (M1 og nyere) | `.dmg` med `aarch64` i navnet |
+| macOS, Apple silicon (M1 og nyere) | `.dmg` med `arm64` i navnet |
 | macOS, Intel | `.dmg` med `x64` i navnet |
 | Linux | `.AppImage`, `.deb` (Ubuntu, Debian) eller `.rpm` (Fedora) |
 
-**macOS.** Det kan hende versjonene ikke er notarisert av Apple ennå. Hvis macOS sier at appen ikke kan åpnes, høyreklikker du (eller Ctrl-klikker) på Beatra i Programmer, velger «Åpne» og bekrefter. Du kan også gå til «Systeminnstillinger → Personvern og sikkerhet» og klikke på «Åpne likevel». Dette trenger du bare å gjøre én gang.
+**macOS.** Beatra er signert og notarisert av Apple: åpne `.dmg`-filen, dra Beatra til Programmer og start den som en hvilken som helst annen app.
 
 **Windows.** Hvis SmartScreen varsler at Windows har beskyttet PC-en, klikker du på «Mer informasjon» og deretter «Kjør likevel».
 
@@ -55,18 +55,39 @@ For å logge ut åpner du **Innstillinger → Konto** og klikker på **Logg ut**
 ## Spille musikk
 
 - **Søk** finner låter og artister. Du kan også skrive inn en stemning, for eksempel «nattkjøring i regnvær».
-- **Spillelister**, **Likte låter** og **Nylig spilt** ligger i **Bibliotek**. Spillelister lager du på beatra.app eller i Discord.
-- **Kø**: bruk **Spill neste** eller **Legg til i kø** på hvilken som helst låt. **Bland** og **Gjenta** finner du i spillerlinjen.
+- **Spillelister**, **Likte sanger** og **Nylig spilt** ligger i **Bibliotek**. Lag en spilleliste med **+** ved siden av **Spillelistene dine** i sidepanelet (eller på beatra.app og i Discord – det er de samme spillelistene). I en spilleliste kan du sortere ved å klikke på en kolonneoverskrift, skrive i **Filtrer**, merke flere låter (Shift-klikk eller Ctrl/⌘-klikk) og dra låtene i dine egne spillelister i en ny rekkefølge. Dra låter til en spilleliste i sidepanelet for å legge dem til der.
+- **Kø**: bruk **Spill neste** eller **Legg til i kø** på hvilken som helst låt. Åpne køen fra spillerlinjen: den viser **Neste i køen** (det du har lagt til), **Neste fra** listen du startet, **Autoavspilling** og **Historikk** for denne økten. Dra låtene for å endre rekkefølgen. **Bland** og **Gjenta** finner du i spillerlinjen.
+- **Spilles fra**: køen og Spilles nå viser hvor musikken kommer fra (en spilleliste, en artist, en miks eller et søk); klikk på det for å gå tilbake dit.
 - **Radio**: når køen er tom, fortsetter radioen med anbefalinger. Du kan også starte den fra en låt med **Start radio**. Den foretrekker låter der tempo og toneart glir naturlig videre fra forrige låt.
-- **Sangtekst**: vises for låter som har det, tidssynkronisert der det finnes.
+- **Sangtekst**: vises for låter som har det, tidssynkronisert der det finnes. Klikk på en linje for å hoppe dit i låten. Hvis teksten kommer for tidlig eller for sent, kan du forskyve den for akkurat den låten med **Synkronisering** (−0,5 s / +0,5 s, eller tastene **[** og **]**).
 - **Spilles nå**: åpne visningen i hele vinduet fra spillerlinjen.
-- **Minispiller**: et lite vindu for når du vil ha musikken ut av veien. Slå på **Hold minispilleren øverst** under **Innstillinger → Generelt** for å holde den over andre vinduer.
+- **Minispiller**: et lite vindu for når du vil ha musikken ut av veien; den viser også linjen som synges akkurat nå. Slå på **Hold minispilleren øverst** under **Innstillinger → Generelt** for å holde den over andre vinduer.
+- **Sovetimer**: måneknappen i spillerlinjen stopper musikken etter 15 til 90 minutter eller når låten er ferdig, og toner den mykt ut.
+- **Hurtigtaster**: trykk ⌘/ (macOS) eller Ctrl+/ (Windows, Linux) for å se alle. Med **Globale hurtigtaster** under **Innstillinger → Generelt** kan du spille av, pause og hoppe over låter mens en annen app ligger i forgrunnen.
+- **Lenker fra nettstedet**: på beatra.app åpner **Åpne i Beatra Desktop** på en låt-, artist- eller spillelisteside den i appen.
 - **Medietastene** på tastaturet fungerer, og det samme gjør systemets egne avspillingskontroller (for eksempel Kontrollsenter på macOS eller mediepanelet i Windows).
 - **Ikon i systemstatusfeltet / menylinjen**: når **Fortsett avspillingen når vinduet lukkes** er på, fortsetter musikken når du lukker vinduet, og Beatra blir liggende i systemstatusfeltet eller menylinjen. Bruk **Vis Beatra** eller **Avslutt Beatra** fra ikonet.
 - **Varsler**: slå på **Vis et varsel når sangen bytter** hvis du vil ha et varsel for hver nye låt.
 - **Åpne Beatra når du logger på** starter appen sammen med datamaskinen.
 
 ![En spilleliste i Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+
+## Importere spillelister fra andre apper
+
+Klikk på **Importer spilleliste** (ved siden av **+** under **Spillelistene dine**, på siden **Spillelister** eller i **Søk**), og lim deretter inn en lenke eller velg en fil:
+
+- **YouTube og YouTube Music**: lim inn lenken til spillelisten. Offentlige og ikke-oppførte spillelister fungerer.
+- **Spotify**: eksporter en spilleliste som CSV med **Exportify**, eller bruk filene `Playlist1.json` / `YourLibrary.json` fra Spotify-kontodataene dine. Begge lenkene finner du i dialogboksen.
+- **Apple Music og iTunes**: eksporter en spilleliste (som tekst eller XML) fra Musikk-appen på en datamaskin, og velg den filen.
+- **Andre apper**: M3U/M3U8-filer og ren tekst med én «Artist - Tittel» per linje.
+
+Beatra finner hver låt på datamaskinen din og viser deg resultatet. Gå gjennom låtene under **Må sjekkes**, velg riktig versjon eller fjern låten, og lagre deretter alt som en ny spilleliste, legg det til i en av dine egne, eller velg bare **Spill nå**. Ingenting lagres før du selv velger det.
+
+## Dine egne musikkfiler
+
+Åpne **Lokale filer** i sidepanelet og velg **Legg til mappe**, eller gå til **Innstillinger → Lokale filer**. Beatra spiller MP3-, AAC/ALAC- (M4A), FLAC-, Ogg Vorbis-, WAV- og AIFF-filer med den samme spilleren, equalizeren og krysstoningen, og viser dem etter låt, album eller artist. Opus-filer kan ikke spilles ennå.
+
+Filene dine blir på datamaskinen din: navn, tagger og omslag sendes aldri noe sted. De kan ikke legges til i Beatra-spillelister eller likes, fordi spillelister og likerklikk hører til kontoen din.
 
 ## Lyd
 
@@ -77,6 +98,24 @@ Alt dette finner du under **Innstillinger → Lyd**.
 - **Equalizer** har 10 bånd. Velg en **Forhåndsinnstilling** (**Flat**, **Bassforsterkning**, **Diskantforsterkning**, **Vokal**, **Elektronisk**, **Akustisk**) eller juster båndene selv, så bytter forhåndsinnstillingen til **Egendefinert**. Når du forsterker bånd, senker Beatra det samlede nivået automatisk slik at lyden ikke blir forvrengt.
 
 **Tempo (BPM) og toneart.** Mens en låt spilles, måler Beatra tempo og toneart på datamaskinen din. Analysen bruker omtrent 30 sekunder lyd, med start etter de første 20 sekundene. Resultatet vises i Spilles nå-visningen (for eksempel «120 BPM · A-moll»). Bare disse tallene sendes til Beatra, aldri selve lyden, og de hjelper radioen og anbefalingene med å velge låter som passer sammen.
+
+Også under **Innstillinger → Lyd**: **Lydutgang** velger hvor lyden skal komme ut (høyttalere, hodetelefoner, et lydkort). Hvis enheten kobles fra, spiller Beatra via systemets standardenhet og bytter tilbake når den er tilkoblet igjen.
+
+## Utseende
+
+Under **Innstillinger → Utseende**:
+
+- **Tema**: **Mørkt**, **Lyst** eller **System** (følger datamaskinen din).
+- **Aksentfarge**: åtte farger, eller **Fra omslaget**, som henter fargen fra omslaget til låten som spilles.
+- **Kompakte lister**: lavere låtrader, så flere får plass på skjermen.
+
+## Integrasjoner
+
+Under **Innstillinger → Integrasjoner**:
+
+- **ListenBrainz**: lim inn brukertokenet ditt fra listenbrainz.org for å føre en logg over det du lytter til. Tokenet lagres bare i systemets sikre lager for påloggingsinformasjon. Du kan når som helst slå av **Send lyttingene mine** eller koble fra.
+- **Fil for «Spilles nå»**: for OBS og andre strømmeapper. Velg en mappe, så holder Beatra `now-playing.txt` (i et format du bestemmer, for eksempel `{artist} - {title}`), `now-playing.json` og omslaget oppdatert der.
+- **Discord**: **Vis på Discord** under **Innstillinger → Generelt** viser låten på Discord-profilen din, med en knapp slik at andre også kan lytte på Beatra.
 
 ## Frakoblet hurtigbuffer
 
@@ -111,7 +150,10 @@ Dette forlater datamaskinen din:
 - Sjekk av oppdateringer mot GitHub.
 - Sjekk av kunngjøringer, som inneholder appversjon, operativsystem og språk slik at riktig melding vises.
 
-Det er ingen annonser og ingen analyse fra tredjeparter. Les hele [personvernerklæringen](https://beatra.app/privacy) og [vilkårene for bruk](https://beatra.app/terms).
+- Bare hvis du slår det på: låtene du lytter til, til ListenBrainz.
+- Når du importerer en spilleliste: låttitlene og artistene i den, til YouTube, for å finne låtene.
+
+Dine egne musikkfiler forlater aldri datamaskinen din. Det er ingen analyse fra tredjeparter. Med en gratiskonto kan du høre en kort talemelding mellom låtene; med Premium er det ingen. Les hele [personvernerklæringen](https://beatra.app/privacy) og [vilkårene for bruk](https://beatra.app/terms).
 
 ## Premium
 
@@ -156,6 +198,6 @@ Påloggingen lagres i systemets sikre lager for påloggingsinformasjon: Nøkkelr
 
 ### Hvordan rapporterer jeg en feil?
 
-Opprett en sak på [GitHub Issues](https://github.com/umutxyp/beatra-player/issues). Oppgi systemet ditt, Beatra-versjonen (vises under **Innstillinger → Om**) og hva du gjorde før problemet oppsto.
+Bruk **Innstillinger → Feilsøking → Rapporter et problem**: det åpner en sak på GitHub der systemet ditt og Beatra-versjonen allerede er fylt ut. Eller opprett en sak selv på [GitHub Issues](https://github.com/umutxyp/beatra-player/issues). Oppgi systemet ditt, Beatra-versjonen (vises under **Innstillinger → Om**) og hva du gjorde før problemet oppsto.
 
 Sikkerhetsproblemer skal ikke meldes i offentlige saker. Rapporter dem privat slik det er beskrevet i [SECURITY.md](https://github.com/umutxyp/beatra-player/blob/main/SECURITY.md).

@@ -23,11 +23,11 @@ Télécharge le fichier correspondant à ton système sur la [page des versions]
 | Système | Fichier |
 |---|---|
 | Windows | Programme d'installation `.exe` (ou `.msi` si tu préfères) |
-| macOS, Apple silicon (M1 et suivants) | `.dmg` avec `aarch64` dans le nom |
+| macOS, Apple silicon (M1 et suivants) | `.dmg` avec `arm64` dans le nom |
 | macOS, Intel | `.dmg` avec `x64` dans le nom |
 | Linux | `.AppImage`, `.deb` (Ubuntu, Debian) ou `.rpm` (Fedora) |
 
-**macOS.** Les versions ne sont peut-être pas encore notariées par Apple. Si macOS indique que l'application ne peut pas être ouverte, fais un clic droit (ou Contrôle-clic) sur Beatra dans Applications, choisis **Ouvrir**, puis confirme. Autre solution : va dans **Réglages Système → Confidentialité et sécurité** et clique sur **Ouvrir quand même**. Il suffit de le faire une fois.
+**macOS.** Beatra est signée et notariée par Apple : ouvre le `.dmg`, fais glisser Beatra dans Applications et lance-la comme n'importe quelle autre application.
 
 **Windows.** Si SmartScreen affiche « Windows a protégé votre ordinateur », clique sur **Informations complémentaires**, puis sur **Exécuter quand même**.
 
@@ -55,18 +55,39 @@ Pour te déconnecter, ouvre **Paramètres → Compte** et clique sur **Se décon
 ## Écouter de la musique
 
 - **Rechercher** trouve des titres et des artistes. Tu peux aussi taper une ambiance, par exemple « balade nocturne sous la pluie ».
-- **Playlists**, **Titres likés** et **Écoutés récemment** se trouvent dans ta **Bibliothèque**. Les playlists se créent sur beatra.app ou dans Discord.
-- **File d'attente** : sur n'importe quel titre, utilise **Lire ensuite** ou **Ajouter à la file d'attente**. **Lecture aléatoire** et **Répéter** sont dans la barre de lecture.
+- **Playlists**, **Titres likés** et **Écoutés récemment** se trouvent dans ta **Bibliothèque**. Pour créer une playlist, clique sur **+** à côté de **Tes playlists** dans la barre latérale (tu peux aussi le faire sur beatra.app et dans Discord : ce sont les mêmes playlists). Dans une playlist, tu peux trier en cliquant sur l'en-tête d'une colonne, taper du texte dans **Filtrer**, sélectionner plusieurs titres (Maj-clic ou Ctrl/⌘-clic) et faire glisser les titres de tes propres playlists pour changer leur ordre. Pour ajouter des titres à une playlist, fais-les glisser sur elle dans la barre latérale.
+- **File d'attente** : sur n'importe quel titre, utilise **Lire ensuite** ou **Ajouter à la file d'attente**. Ouvre la file d'attente depuis la barre de lecture : elle affiche **À suivre dans la file** (ce que tu as ajouté), **À suivre dans** (la liste que tu as lancée), **Lecture automatique** et l'**Historique** de cette session. Fais glisser les titres pour changer leur ordre. **Lecture aléatoire** et **Répéter** sont dans la barre de lecture.
+- **Lecture depuis** : la file d'attente et la vue En cours de lecture indiquent d'où vient la musique (une playlist, un artiste, un mix ou une recherche) ; clique dessus pour y revenir.
 - **Radio** : quand la file d'attente est vide, la radio prend le relais avec des recommandations. Tu peux aussi la lancer depuis un titre avec **Lancer la radio**. Elle privilégie les morceaux dont le tempo et la tonalité s'enchaînent bien avec le précédent.
-- **Paroles** : affichées pour les titres qui en ont, synchronisées avec la musique quand c'est possible.
+- **Paroles** : affichées pour les titres qui en ont, synchronisées avec la musique quand c'est possible. Clique sur une ligne pour aller directement à ce passage. Si les paroles sont en avance ou en retard, utilise **Synchro** (−0,5 s / +0,5 s, ou les touches **[** et **]**) pour les décaler sur ce titre.
 - **En cours de lecture** : ouvre la vue plein écran depuis la barre de lecture.
-- **Mini-lecteur** : une petite fenêtre quand tu veux garder la musique discrète. Active **Garder le mini-lecteur au premier plan** dans **Paramètres → Général** pour qu'il reste au-dessus des autres fenêtres.
+- **Mini-lecteur** : une petite fenêtre quand tu veux garder la musique discrète ; elle affiche aussi la ligne des paroles en train d'être chantée. Active **Garder le mini-lecteur au premier plan** dans **Paramètres → Général** pour qu'il reste au-dessus des autres fenêtres.
+- **Minuteur de mise en veille** : le bouton en forme de lune, dans la barre de lecture, arrête la musique au bout de 15 à 90 minutes ou à la fin du titre, avec un fondu en douceur.
+- **Raccourcis clavier** : appuie sur ⌘/ (macOS) ou Ctrl+/ (Windows, Linux) pour les voir tous. Avec **Raccourcis globaux**, dans **Paramètres → Général**, tu peux lancer la lecture, mettre en pause et passer au titre suivant même quand une autre application est au premier plan.
+- **Liens depuis le site** : sur beatra.app, le bouton **Ouvrir dans Beatra Desktop** de la page d'un titre, d'un artiste ou d'une playlist l'ouvre directement dans l'application.
 - Les **touches multimédias** du clavier fonctionnent, tout comme les commandes de lecture du système (par exemple le Centre de contrôle sur macOS ou l'overlay multimédia sur Windows).
 - **Icône dans la zone de notification / barre des menus** : si **Continuer la lecture quand la fenêtre est fermée** est activé, fermer la fenêtre n'arrête pas la musique et Beatra reste dans la zone de notification ou la barre des menus. Depuis l'icône, tu peux choisir **Afficher Beatra** ou **Quitter Beatra**.
 - **Notifications** : active **Afficher une notification à chaque changement de titre** si tu en veux une à chaque nouveau morceau.
 - **Ouvrir Beatra à l'ouverture de session** lance l'application au démarrage de ton ordinateur.
 
 ![Une playlist dans Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+
+## Importer des playlists depuis d'autres applications
+
+Clique sur **Importer une playlist** (à côté de **+** sous **Tes playlists**, sur la page **Playlists** ou dans **Rechercher**), puis colle un lien ou choisis un fichier :
+
+- **YouTube et YouTube Music** : colle le lien de la playlist. Les playlists publiques et non répertoriées fonctionnent.
+- **Spotify** : exporte une playlist en CSV avec **Exportify**, ou utilise les fichiers `Playlist1.json` / `YourLibrary.json` de tes données de compte Spotify. La fenêtre d'import contient les deux liens.
+- **Apple Music et iTunes** : exporte une playlist (en texte ou en XML) depuis l'app Musique sur un ordinateur, puis choisis ce fichier.
+- **Autres applis** : fichiers M3U/M3U8 et texte brut avec un « Artiste - Titre » par ligne.
+
+Beatra retrouve chaque titre directement depuis ton ordinateur et te montre le résultat. Vérifie les titres de la section **À vérifier**, choisis la bonne version ou retire le titre, puis enregistre le tout comme nouvelle playlist, ajoute-le à l'une des tiennes ou clique simplement sur **Écouter maintenant**. Rien n'est enregistré tant que tu ne l'as pas décidé.
+
+## Tes propres fichiers musicaux
+
+Ouvre **Fichiers locaux** dans la barre latérale et choisis **Ajouter un dossier**, ou va dans **Paramètres → Fichiers locaux**. Beatra lit les fichiers MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, WAV et AIFF avec le même lecteur, le même égaliseur et le même fondu enchaîné, et les classe par titre, album ou artiste. Les fichiers Opus ne peuvent pas encore être lus.
+
+Tes fichiers restent sur ton ordinateur : leurs noms, leurs tags et leurs pochettes ne sont jamais envoyés nulle part. Ils ne peuvent pas être ajoutés aux playlists Beatra ni likés, car playlists et likes sont enregistrés sur ton compte.
 
 ## Son
 
@@ -77,6 +98,24 @@ Tout se trouve dans **Paramètres → Audio**.
 - L'**Égaliseur** a 10 bandes. Choisis un **Préréglage** (**Neutre**, **Basses renforcées**, **Aigus renforcés**, **Voix**, **Électronique**, **Acoustique**) ou règle les bandes toi-même, ce qui fait passer le préréglage sur **Personnalisé**. Quand tu montes des bandes, Beatra baisse automatiquement le niveau général pour éviter la distorsion.
 
 **Tempo (BPM) et tonalité.** Pendant la lecture d'un titre, Beatra mesure son tempo et sa tonalité sur ton ordinateur. Il analyse environ 30 secondes d'audio, à partir de la 20e seconde. Le résultat s'affiche dans la vue En cours de lecture (par exemple « 120 BPM · A mineur »). Seuls ces chiffres sont envoyés à Beatra, jamais l'audio ; ils aident la radio et les recommandations à choisir des titres qui vont bien ensemble.
+
+Toujours dans **Paramètres → Audio** : **Sortie audio** choisit où va le son (haut-parleurs, casque, interface audio). Si cet appareil est débranché, Beatra passe sur la sortie par défaut du système et y revient dès qu'il est rebranché.
+
+## Apparence
+
+Dans **Paramètres → Apparence** :
+
+- **Thème** : **Sombre**, **Clair** ou **Système** (suit le réglage de ton ordinateur).
+- **Couleur d'accentuation** : huit couleurs, ou **Selon la pochette**, qui reprend la couleur de la pochette du titre en cours.
+- **Listes compactes** : des lignes de titres moins hautes, pour en afficher davantage à l'écran.
+
+## Intégrations
+
+Dans **Paramètres → Intégrations** :
+
+- **ListenBrainz** : colle ton jeton utilisateur de listenbrainz.org pour garder une trace de ce que tu écoutes. Le jeton est conservé uniquement dans le gestionnaire d'identifiants sécurisé du système. Tu peux désactiver **Envoyer mes écoutes** à tout moment, ou te déconnecter.
+- **Fichier « En cours de lecture »** : pour OBS et les autres logiciels de streaming. Choisis un dossier et Beatra y tient à jour `now-playing.txt` (dans un format que tu définis, par exemple `{artist} - {title}`), `now-playing.json` et la pochette.
+- **Discord** : avec **Afficher sur Discord**, dans **Paramètres → Général**, le titre en cours apparaît sur ton profil Discord, avec un bouton qui permet aux autres de l'écouter aussi sur Beatra.
 
 ## Cache hors ligne
 
@@ -111,7 +150,10 @@ Ce qui quitte ton ordinateur :
 - Les vérifications de mises à jour auprès de GitHub.
 - Les vérifications d'annonces, qui incluent la version de l'application, le système et la langue afin d'afficher le bon message.
 
-Pas de publicité, pas d'outil d'analyse tiers. Consulte la [politique de confidentialité](https://beatra.app/privacy) complète et les [conditions d'utilisation](https://beatra.app/terms).
+- Uniquement si tu l'actives : les titres que tu écoutes, transmis à ListenBrainz.
+- Quand tu importes une playlist : les titres et les artistes de ses morceaux, transmis à YouTube pour les retrouver.
+
+Tes propres fichiers musicaux ne quittent jamais ton ordinateur. Aucun outil d'analyse tiers. Les comptes gratuits peuvent entendre une courte annonce vocale entre deux titres ; avec Premium, il n'y en a aucune. Consulte la [politique de confidentialité](https://beatra.app/privacy) complète et les [conditions d'utilisation](https://beatra.app/terms).
 
 ## Premium
 
@@ -156,6 +198,6 @@ Ta connexion est enregistrée dans le gestionnaire d'identifiants sécurisé du 
 
 ### Comment signaler un bug ?
 
-Ouvre un ticket sur [GitHub Issues](https://github.com/umutxyp/beatra-player/issues). Indique ton système, la version de Beatra (affichée dans **Paramètres → À propos**) et ce que tu faisais juste avant le problème.
+Utilise **Paramètres → Dépannage → Signaler un problème** : un ticket GitHub s'ouvre avec ton système et ta version de Beatra déjà renseignés. Tu peux aussi ouvrir un ticket sur [GitHub Issues](https://github.com/umutxyp/beatra-player/issues). Indique ton système, la version de Beatra (affichée dans **Paramètres → À propos**) et ce que tu faisais juste avant le problème.
 
 Les problèmes de sécurité ne doivent pas être publiés dans les tickets publics. Signale-les en privé, comme expliqué dans [SECURITY.md](https://github.com/umutxyp/beatra-player/blob/main/SECURITY.md).
