@@ -373,8 +373,8 @@
   "playlistLinkUnsupported": "Chưa phát được liên kết danh sách phát. Hãy dán liên kết của một bài hát.",
   "discordPresence": "Hiển thị trên Discord",
   "discordPresenceHint": "Hiển thị bài hát bạn đang nghe trên hồ sơ Discord của bạn.",
-  "discordListen": "Nghe trên Beatra",
-  "discordGet": "Tải Beatra",
+  "discordListen": "Nghe bài này trên Beatra",
+  "discordGet": "Cùng nghe nhạc với Beatra",
   "discordConnected": "Đã kết nối với Discord.",
   "discordNotRunning": "Discord chưa mở. Beatra sẽ kết nối khi Discord khởi động."
 }

@@ -377,8 +377,8 @@
   "playlistLinkUnsupported": "Linkurile de playlist nu pot fi redate încă. Lipește linkul unei singure melodii.",
   "discordPresence": "Afișează pe Discord",
   "discordPresenceHint": "Afișează melodia pe care o asculți în profilul tău de Discord.",
-  "discordListen": "Ascultă pe Beatra",
-  "discordGet": "Descarcă Beatra",
+  "discordListen": "Ascultă piesa pe Beatra",
+  "discordGet": "Ascultă și tu muzică cu Beatra",
   "discordConnected": "Conectat la Discord.",
   "discordNotRunning": "Discord nu este deschis. Beatra se conectează când pornește."
 }

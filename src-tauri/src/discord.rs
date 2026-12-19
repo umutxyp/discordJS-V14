@@ -66,7 +66,7 @@ pub struct Song {
     pub playing: bool,
     /// The song's Beatra catalogue id, when it has one: its link is then the song.
     pub track_id: Option<String>,
-    /// The buttons' labels in the listener's language: "Listen on Beatra", "Get Beatra".
+    /// The buttons' labels in the listener's language: "Play this song on Beatra", "Listen with Beatra too".
     pub listen_label: Option<String>,
     pub get_label: Option<String>,
 }
@@ -75,8 +75,20 @@ pub struct Song {
 /// opens the song's page when it has one and the download page otherwise
 /// (the website decides, so the link never ends on a missing page).
 fn song_link(track_id: Option<&str>) -> Option<String> {
-    let id = track_id?;
-    (matches!(id.len(), 20..=24) && id.bytes().all(|b| b.is_ascii_hexdigit())).then(|| format!("{SITE}/go/song/{id}"))
+    catalogue_id(track_id).map(|id| format!("{SITE}/go/song/{id}"))
+}
+
+/// Where the artist's name goes: beatra.app/go/artist/<song id> opens the
+/// song's artist's page when that artist has one and the download page
+/// otherwise. Keyed by the song: the app knows the song's catalogue id, not
+/// the artist's.
+fn artist_link(track_id: Option<&str>) -> Option<String> {
+    catalogue_id(track_id).map(|id| format!("{SITE}/go/artist/{id}"))
+}
+
+/// A Beatra catalogue id (20 to 24 hex digits), safe to put in a link.
+fn catalogue_id(track_id: Option<&str>) -> Option<&str> {
+    track_id.filter(|id| matches!(id.len(), 20..=24) && id.bytes().all(|b| b.is_ascii_hexdigit()))
 }
 
 /// A button label: Discord allows 32 characters.
@@ -194,6 +206,8 @@ struct Shown {
     image: String,
     /// The song's link (see `song_link`); the download page without one.
     link: String,
+    /// The artist's link (see `artist_link`), when the song has an id and an artist.
+    artist_link: Option<String>,
     has_song: bool,
     listen_label: String,
     get_label: String,
@@ -215,8 +229,9 @@ impl Shown {
             image: song.artwork.as_deref().and_then(crate::images::cover_source).filter(|u| u.len() <= 256).unwrap_or_else(|| LOGO.into()),
             link: song_link(song.track_id.as_deref()).unwrap_or_else(|| DOWNLOAD.into()),
             has_song: song_link(song.track_id.as_deref()).is_some(),
-            listen_label: label(song.listen_label.as_deref(), "Listen on Beatra"),
-            get_label: label(song.get_label.as_deref(), "Get Beatra"),
+            artist_link: song.artist.as_deref().filter(|a| a.trim().chars().count() >= 2).and(artist_link(song.track_id.as_deref())),
+            listen_label: label(song.listen_label.as_deref(), "Play this song on Beatra"),
+            get_label: label(song.get_label.as_deref(), "Listen with Beatra too"),
             playing: song.playing,
             start_ms,
             end_ms,
@@ -230,6 +245,7 @@ impl Shown {
             || self.state != sent.state
             || self.image != sent.image
             || self.link != sent.link
+            || self.artist_link != sent.artist_link
             || self.listen_label != sent.listen_label
             || self.get_label != sent.get_label
             || self.playing != sent.playing
@@ -256,6 +272,10 @@ impl Shown {
             .state(self.state.as_str())
             .assets(assets)
             .buttons(buttons);
+        // The artist's name opens the artist (see `artist_link`).
+        if let Some(link) = &self.artist_link {
+            activity = activity.state_url(link.as_str());
+        }
         // Paused: no running clock.
         if self.playing {
             let mut ts = Timestamps::new().start(self.start_ms);
@@ -478,6 +498,25 @@ mod tests {
     }
 
     #[test]
+    fn song_and_artist_links() {
+        let s = Shown::from_song(&song(true, 0.0), 0);
+        assert_eq!(s.link, "https://beatra.app/go/song/d558f590f0fb6b4ac349acd7");
+        assert_eq!(s.artist_link.as_deref(), Some("https://beatra.app/go/artist/d558f590f0fb6b4ac349acd7"));
+        // Not in the catalogue: the download page for the song, nothing on the artist.
+        let mut other = song(true, 0.0);
+        other.track_id = None;
+        let s = Shown::from_song(&other, 0);
+        assert_eq!((s.link.as_str(), s.has_song, s.artist_link), (DOWNLOAD, false, None));
+        // An id that isn't one: no links built from it.
+        other.track_id = Some("../../evil?x=1".into());
+        assert_eq!(Shown::from_song(&other, 0).artist_link, None);
+        // No artist name to click: no artist link.
+        let mut nameless = song(true, 0.0);
+        nameless.artist = None;
+        assert_eq!(Shown::from_song(&nameless, 0).artist_link, None);
+    }
+
+    #[test]
     fn timestamps_and_changes() {
         let a = Shown::from_song(&song(true, 10.0), 100_000);
         assert_eq!(a.start_ms, 90_000);
@@ -558,10 +597,11 @@ mod tests {
         assert_eq!(activity["assets"]["large_image"], "https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg");
         assert_eq!(activity["assets"]["small_image"], LOGO);
         assert_eq!(activity["details_url"], "https://beatra.app/go/song/d558f590f0fb6b4ac349acd7");
+        assert_eq!(activity["state_url"], "https://beatra.app/go/artist/d558f590f0fb6b4ac349acd7");
         assert_eq!(activity["assets"]["large_url"], "https://beatra.app/go/song/d558f590f0fb6b4ac349acd7");
         assert_eq!(activity["buttons"][0]["label"], "Dinle");
         assert_eq!(activity["buttons"][0]["url"], "https://beatra.app/go/song/d558f590f0fb6b4ac349acd7");
-        assert_eq!(activity["buttons"][1]["label"], "Get Beatra");
+        assert_eq!(activity["buttons"][1]["label"], "Listen with Beatra too");
         assert_eq!(activity["buttons"][1]["url"], "https://beatra.app/desktop");
         assert!(frames[2].1["args"]["activity"].is_null(), "cleared");
 

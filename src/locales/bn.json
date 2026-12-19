@@ -375,8 +375,8 @@
   "playlistLinkUnsupported": "প্লেলিস্টের লিংক এখনো চালানো যায় না। একটি গানের লিংক পেস্ট করুন।",
   "discordPresence": "Discord-এ দেখান",
   "discordPresenceHint": "আপনি যে গান শুনছেন তা আপনার Discord প্রোফাইলে দেখায়।",
-  "discordListen": "Beatra-তে শুনুন",
-  "discordGet": "Beatra নিন",
+  "discordListen": "এই গানটি Beatra-তে শুনুন",
+  "discordGet": "আপনিও Beatra-তে গান শুনুন",
   "discordConnected": "Discord-এ সংযুক্ত।",
   "discordNotRunning": "Discord খোলা নেই। Discord চালু হলে Beatra সংযুক্ত হবে।"
 }

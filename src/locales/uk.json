@@ -379,8 +379,8 @@
   "playlistLinkUnsupported": "Посилання на плейлисти поки не відтворюються. Вставте посилання на один трек.",
   "discordPresence": "Показувати в Discord",
   "discordPresenceHint": "Показує трек, який ви слухаєте, у вашому профілі Discord.",
-  "discordListen": "Слухати в Beatra",
-  "discordGet": "Завантажити Beatra",
+  "discordListen": "Слухати пісню в Beatra",
+  "discordGet": "Слухай музику з Beatra",
   "discordConnected": "Під'єднано до Discord.",
   "discordNotRunning": "Discord не запущено. Beatra під'єднається, коли він відкриється."
 }

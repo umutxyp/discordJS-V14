@@ -375,8 +375,8 @@
   "playlistLinkUnsupported": "Playlistlinks kunnen nog niet worden afgespeeld. Plak een link naar één nummer.",
   "discordPresence": "Tonen op Discord",
   "discordPresenceHint": "Toont het nummer waar je naar luistert op je Discord-profiel.",
-  "discordListen": "Luister op Beatra",
-  "discordGet": "Download Beatra",
+  "discordListen": "Luister dit nummer op Beatra",
+  "discordGet": "Luister ook muziek met Beatra",
   "discordConnected": "Verbonden met Discord.",
   "discordNotRunning": "Discord is niet geopend. Beatra maakt verbinding zodra het start."
 }

@@ -373,8 +373,8 @@
   "playlistLinkUnsupported": "暫不支援播放播放清單連結。請貼上單首歌曲的連結。",
   "discordPresence": "在 Discord 上顯示",
   "discordPresenceHint": "在你的 Discord 個人檔案中顯示正在聽的歌曲。",
-  "discordListen": "在 Beatra 上收聽",
-  "discordGet": "取得 Beatra",
+  "discordListen": "在 Beatra 上聽這首歌",
+  "discordGet": "你也用 Beatra 聽音樂吧",
   "discordConnected": "已連線到 Discord。",
   "discordNotRunning": "Discord 未開啟。Discord 啟動後 Beatra 會自動連線。"
 }

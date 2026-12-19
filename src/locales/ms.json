@@ -373,8 +373,8 @@
   "playlistLinkUnsupported": "Pautan senarai main belum boleh dimainkan. Tampal pautan kepada satu lagu.",
   "discordPresence": "Tunjukkan di Discord",
   "discordPresenceHint": "Menunjukkan lagu yang anda dengar pada profil Discord anda.",
-  "discordListen": "Dengar di Beatra",
-  "discordGet": "Dapatkan Beatra",
+  "discordListen": "Dengar lagu ini di Beatra",
+  "discordGet": "Dengar muzik di Beatra juga",
   "discordConnected": "Disambungkan ke Discord.",
   "discordNotRunning": "Discord tidak dibuka. Beatra akan bersambung apabila ia dimulakan."
 }

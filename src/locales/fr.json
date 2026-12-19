@@ -377,8 +377,8 @@
   "playlistLinkUnsupported": "Les liens de playlist ne peuvent pas encore être lus. Collez le lien d'un seul titre.",
   "discordPresence": "Afficher sur Discord",
   "discordPresenceHint": "Affiche le titre que vous écoutez sur votre profil Discord.",
-  "discordListen": "Écouter sur Beatra",
-  "discordGet": "Obtenir Beatra",
+  "discordListen": "Écouter ce titre sur Beatra",
+  "discordGet": "Écoute aussi avec Beatra",
   "discordConnected": "Connecté à Discord.",
   "discordNotRunning": "Discord n'est pas ouvert. Beatra se connectera à son démarrage."
 }

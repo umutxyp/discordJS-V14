@@ -375,8 +375,8 @@
   "playlistLinkUnsupported": "Playlist-Links können noch nicht abgespielt werden. Füge den Link zu einem einzelnen Song ein.",
   "discordPresence": "Auf Discord anzeigen",
   "discordPresenceHint": "Zeigt den Song, den du hörst, in deinem Discord-Profil.",
-  "discordListen": "Auf Beatra anhören",
-  "discordGet": "Beatra holen",
+  "discordListen": "Diesen Song auf Beatra hören",
+  "discordGet": "Hör auch Musik mit Beatra",
   "discordConnected": "Mit Discord verbunden.",
   "discordNotRunning": "Discord ist nicht geöffnet. Beatra verbindet sich, sobald es startet."
 }

@@ -373,8 +373,8 @@
   "playlistLinkUnsupported": "ยังเล่นลิงก์เพลย์ลิสต์ไม่ได้ วางลิงก์ของเพลงเดียวแทน",
   "discordPresence": "แสดงบน Discord",
   "discordPresenceHint": "แสดงเพลงที่คุณกำลังฟังบนโปรไฟล์ Discord ของคุณ",
-  "discordListen": "ฟังบน Beatra",
-  "discordGet": "รับ Beatra",
+  "discordListen": "ฟังเพลงนี้บน Beatra",
+  "discordGet": "มาฟังเพลงกับ Beatra กัน",
   "discordConnected": "เชื่อมต่อกับ Discord แล้ว",
   "discordNotRunning": "Discord ไม่ได้เปิดอยู่ Beatra จะเชื่อมต่อเมื่อ Discord เริ่มทำงาน"
 }
