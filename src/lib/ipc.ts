@@ -57,11 +57,17 @@ export const ipc = {
   mediaPrepare: (videoId: string, prefer: "opus" | "aac") => invoke<Prepared>("media_prepare", { videoId, prefer }),
   /** The songs still wanted downloaded: every other download stops. */
   mediaKeep: (videoIds: string[]) => invoke<void>("media_keep", { videoIds }),
+  /**
+   * SponsorBlock's "not music" parts of a song ([start, end] seconds): looked
+   * up in Rust by a 4-character hash prefix only, cached there for a week.
+   */
+  sponsorSegments: (videoId: string, durationSec: number | null) =>
+    invoke<[number, number][]>("sponsor_segments", { videoId, durationSec }),
   /** The last-resort player (YouTube's embed in a hidden window); see src/player/remote.ts. */
   fallback: (command: FallbackCommand) => invoke<FallbackState>("fallback_command", { command }),
   /** The native audio engine (src/player/native.ts drives it). */
   audioStatus: () => invoke<AudioStatus>("audio_status"),
-  audioLoad: (args: { videoId: string; gainDb: number; fadeSec: number; startAt: number | null; autoplay: boolean; durationSec: number | null }) =>
+  audioLoad: (args: { videoId: string; gainDb: number; fadeSec: number; startAt: number | null; autoplay: boolean; durationSec: number | null; trimLead: boolean }) =>
     invoke<AudioLoadResult>("audio_load", args),
   audioPlay: () => invoke<void>("audio_play"),
   audioPause: () => invoke<void>("audio_pause"),

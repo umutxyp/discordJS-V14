@@ -63,17 +63,18 @@ struct Song {
     start_at: f64,
     autoplay: bool,
     length: Option<f64>,
+    trim_lead: bool,
 }
 
 fn song(source: impl PcmSource + 'static) -> Song {
-    Song { source: Box::new(source), gain_db: 0.0, fade_sec: 0.0, start_at: 0.0, autoplay: true, length: None }
+    Song { source: Box::new(source), gain_db: 0.0, fade_sec: 0.0, start_at: 0.0, autoplay: true, length: None, trim_lead: false }
 }
 
 impl Harness {
     fn load(&mut self, s: Song) {
         self.token += 1;
         let limit = end_limit(s.source.duration(), s.length);
-        let deck = Deck::start(s.source, None, RATE, s.start_at, limit, Arc::new(AtomicBool::new(false)));
+        let deck = Deck::start(s.source, None, RATE, s.start_at, limit, Arc::new(AtomicBool::new(false)), s.trim_lead);
         let info = LoadInfo {
             token: self.token,
             video_id: "aaaaaaaaaaa".into(),
@@ -429,4 +430,165 @@ fn a_new_output_keeps_the_place() {
     let heard = buf[1600] as f64 * 1000.0;
     assert!((heard - before).abs() < 0.05, "{heard} vs {before}");
     assert!(h.shared.playing.load(Ordering::Acquire));
+}
+
+// ── smart transitions (smart.rs) ─────────────────────────────────────────────
+
+/// A song made of parts of a constant level: (seconds, level).
+struct Shaped {
+    parts: Vec<(u64, f32)>,
+    frames: u64,
+    pos: u64,
+}
+
+impl Shaped {
+    fn new(parts: &[(f64, f32)]) -> Self {
+        let mut at = 0u64;
+        let parts: Vec<(u64, f32)> = parts
+            .iter()
+            .map(|(sec, level)| {
+                at += (sec * RATE as f64) as u64;
+                (at, *level)
+            })
+            .collect();
+        Self { parts, frames: at, pos: 0 }
+    }
+
+    fn level(&self, frame: u64) -> f32 {
+        self.parts.iter().find(|(end, _)| frame < *end).map(|(_, l)| *l).unwrap_or(0.0)
+    }
+}
+
+impl PcmSource for Shaped {
+    fn rate(&self) -> u32 {
+        RATE
+    }
+    fn duration(&self) -> Option<f64> {
+        Some(self.frames as f64 / RATE as f64)
+    }
+    fn describe(&self) -> String {
+        "shaped".into()
+    }
+    fn seek(&mut self, sec: f64) -> Result<(), SourceError> {
+        self.pos = ((sec * RATE as f64).round() as u64).min(self.frames);
+        Ok(())
+    }
+    fn next(&mut self, out: &mut Vec<f32>) -> Result<bool, SourceError> {
+        out.clear();
+        let n = 1024u64.min(self.frames - self.pos);
+        if n == 0 {
+            return Ok(false);
+        }
+        for i in 0..n {
+            let l = self.level(self.pos + i);
+            out.push(l);
+            out.push(l);
+        }
+        self.pos += n;
+        Ok(true)
+    }
+}
+
+/// The effective end, once the deck has decoded to the end (the test runs
+/// faster than real time: the deck is given the time it would have had).
+fn effective_end(h: &mut Harness) -> Option<f64> {
+    let until = Instant::now() + Duration::from_secs(3);
+    loop {
+        let end = h.mixer.snapshot_event().effective_end;
+        if end.is_some() || Instant::now() > until {
+            return end;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+}
+
+fn sounding(out: &[f32], above: f32) -> usize {
+    out.iter().step_by(2).filter(|v| v.abs() > above).count()
+}
+
+#[test]
+fn a_silent_end_is_cut_and_known_ahead() {
+    let mut h = harness();
+    // 62 s of music, then 8 s of silence.
+    h.load(Song { start_at: 50.0, ..song(Shaped::new(&[(62.0, 0.25), (8.0, 0.0)])) });
+    h.run(RATE);
+    // Known 11 s before the end of the music (the deck decoded the rest).
+    let end = effective_end(&mut h).expect("an effective end");
+    assert!((end - 62.15).abs() < 0.01, "{end}");
+    assert!(h.position() < 51.1);
+    let out = h.run(RATE * 15);
+    // The song ended where the sound did, not 8 s later.
+    assert!(h.last().ended && h.edges().contains(&"ended"));
+    assert!((h.position() - 62.15).abs() < 0.02, "{}", h.position());
+    let heard = sounding(&out, 0.2);
+    assert!((heard as i64 - (11 * RATE) as i64).abs() < 600, "{heard}");
+    // After the end: nothing more of it (no 8 s of silence played out).
+    let total = out.len() / 2;
+    let last_sound = out.iter().step_by(2).rposition(|v| v.abs() > 0.2).unwrap();
+    assert!(total - last_sound > 3 * RATE as usize);
+}
+
+#[test]
+fn a_seek_back_measures_the_end_again() {
+    let mut h = harness();
+    h.load(Song { start_at: 50.0, ..song(Shaped::new(&[(62.0, 0.25), (8.0, 0.0)])) });
+    h.run(RATE);
+    assert!(effective_end(&mut h).is_some());
+    // Back to the middle: far from the end, nothing is known yet.
+    h.cmd(Cmd::Seek(10.0));
+    h.run(RATE / 2);
+    assert_eq!(effective_end(&mut h), None);
+    // A seek into the silence itself plays it out.
+    h.cmd(Cmd::Seek(65.0));
+    h.run(RATE);
+    assert_eq!(effective_end(&mut h), None);
+}
+
+#[test]
+fn quiet_music_and_short_songs_are_not_cut() {
+    // A quiet outro (-40 dBFS) is music: the song plays to its end.
+    let mut h = harness();
+    h.load(Song { start_at: 50.0, ..song(Shaped::new(&[(60.0, 0.25), (10.0, 0.01)])) });
+    let out = h.run(RATE * 22);
+    assert!(h.rec.states.lock().unwrap().iter().all(|s| s.effective_end.is_none()));
+    assert!(h.last().ended);
+    assert!((h.position() - 70.0).abs() < 0.02, "{}", h.position());
+    let quiet = sounding(&out, 0.005);
+    assert!((quiet as i64 - (20 * RATE) as i64).abs() < 600, "{quiet}");
+
+    // Under a minute: left as it is, silence and all.
+    let mut h = harness();
+    h.load(Song { trim_lead: true, ..song(Shaped::new(&[(2.0, 0.0), (23.0, 0.25), (5.0, 0.0)])) });
+    let out = h.run(RATE * 32);
+    assert!(h.rec.states.lock().unwrap().iter().all(|s| s.effective_end.is_none()));
+    assert!((h.position() - 30.0).abs() < 0.02, "{}", h.position());
+    // The 2 s of silence at its start were played.
+    let first = out.iter().step_by(2).position(|v| v.abs() > 0.2).unwrap();
+    assert!((first as i64 - 2 * RATE as i64).abs() < 600, "{first}");
+}
+
+#[test]
+fn a_silent_start_is_skipped_when_the_song_starts_by_itself() {
+    let first_sound = |parts: &[(f64, f32)], trim_lead: bool, above: f32| {
+        let mut h = harness();
+        h.load(Song { trim_lead, ..song(Shaped::new(parts)) });
+        let out = h.run(RATE * 5);
+        (out.iter().step_by(2).position(|v| v.abs() > above).unwrap(), h.position())
+    };
+    // 2 s of silence: skipped (but for the 20 ms before the sound, and the
+    // limiter's 5 ms look-ahead).
+    let (at, pos) = first_sound(&[(2.0, 0.0), (68.0, 0.25)], true, 0.2);
+    assert!(at < 1500, "{at}");
+    assert!((pos - 7.0).abs() < 0.05, "the clock tells the song's time: {pos}");
+    // Not asked (the listener started it, or a seek): played as it is.
+    let (at, _) = first_sound(&[(2.0, 0.0), (68.0, 0.25)], false, 0.2);
+    assert!((at as i64 - 2 * RATE as i64).abs() < 600, "{at}");
+    // At most 3 s are skipped.
+    let (at, _) = first_sound(&[(5.0, 0.0), (65.0, 0.25)], true, 0.2);
+    assert!((at as i64 - 2 * RATE as i64).abs() < 600, "{at}");
+    // A quiet intro is music.
+    let (at, _) = first_sound(&[(2.0, 0.01), (68.0, 0.25)], true, 0.005);
+    assert!(at < 1500, "{at}");
+    let (at, _) = first_sound(&[(2.0, 0.01), (68.0, 0.25)], true, 0.2);
+    assert!((at as i64 - 2 * RATE as i64).abs() < 600, "{at}");
 }

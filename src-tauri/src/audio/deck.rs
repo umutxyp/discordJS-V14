@@ -1,6 +1,10 @@
 //! One deck: a thread that decodes a song ahead (about two seconds) at the
 //! device's rate, so reading and decoding never hold up the mixer. A read
 //! that waits for the download only stops this deck.
+//!
+//! Near the end of a song it decodes the rest at once (up to the last 30 s),
+//! to measure the silence the song ends with before the playhead gets there;
+//! a song that starts by itself can skip the silence it starts with (smart.rs).
 
 use std::collections::VecDeque;
 use std::panic::AssertUnwindSafe;
@@ -11,6 +15,7 @@ use std::time::{Duration, Instant};
 
 use super::decode::{PcmSource, Reopen, SourceError};
 use super::resample::Resampler;
+use super::smart::{LeadTrim, TailScan, MIN_SONG_SEC, TAIL_WINDOW_SEC};
 
 /// Decoded audio kept ahead of the mixer.
 const AHEAD_SEC: f64 = 2.0;
@@ -38,6 +43,24 @@ struct Buf {
     eof: bool,
     error: Option<SourceError>,
     stop: bool,
+    /// Where the song now ends: its silent end is cut off (smart.rs).
+    cut: Option<f64>,
+}
+
+impl Buf {
+    /// The song ends at `cut`: what was decoded past it goes.
+    fn cut_at(&mut self, cut: f64) {
+        let rate = self.rate.max(1) as f64;
+        let mut frames = 0;
+        self.chunks.retain_mut(|c| {
+            let keep = (((cut - c.start) * rate).round().max(0.0) as usize * 2).max(c.read).min(c.data.len());
+            c.data.truncate(keep);
+            frames += (c.data.len() - c.read) / 2;
+            c.data.len() > c.read
+        });
+        self.frames = frames;
+        self.cut = Some(cut);
+    }
 }
 
 struct Shared {
@@ -69,6 +92,8 @@ pub struct Deck {
 impl Deck {
     /// Starts decoding `source` from `start_at`, resampled to `rate`, ending
     /// at `limit` seconds if given. `abort` is the flag its reader gives up on.
+    /// `trim_lead`: the song starts by itself, from 0, and may skip the
+    /// silence it starts with (only on this first start, never after a seek).
     pub fn start(
         source: Box<dyn PcmSource>,
         reopen: Option<Reopen>,
@@ -76,6 +101,7 @@ impl Deck {
         start_at: f64,
         limit: Option<f64>,
         abort: Arc<AtomicBool>,
+        trim_lead: bool,
     ) -> Deck {
         let declared = source.duration();
         let describe = source.describe();
@@ -89,6 +115,7 @@ impl Deck {
                 eof: false,
                 error: None,
                 stop: false,
+                cut: None,
             }),
             cv: Condvar::new(),
             abort,
@@ -98,7 +125,7 @@ impl Deck {
             std::thread::Builder::new()
                 .name("audio-deck".into())
                 .spawn(move || {
-                    let run = std::panic::catch_unwind(AssertUnwindSafe(|| decode_loop(&shared, source, reopen, limit)));
+                    let run = std::panic::catch_unwind(AssertUnwindSafe(|| decode_loop(&shared, source, reopen, limit, trim_lead)));
                     if run.is_err() {
                         log::error!("audio: the decoding thread failed (see the panic above)");
                         if let Ok(mut b) = shared.buf.lock() {
@@ -125,6 +152,7 @@ impl Deck {
             b.frames = 0;
             b.eof = false;
             b.error = None;
+            b.cut = None;
             b.rate = rate;
             b.request = Some(Request { pos: pos.max(0.0), rate });
             self.shared.abort.store(true, Ordering::Release);
@@ -170,6 +198,12 @@ impl Deck {
     pub fn ahead(&self) -> f64 {
         self.shared.buf.lock().map(|b| b.frames as f64 / b.rate.max(1) as f64).unwrap_or(0.0)
     }
+
+    /// Where the song ends once its silent end is cut off, when it has one
+    /// (known some 30 s ahead, once the deck has decoded to the end).
+    pub fn effective_end(&self) -> Option<f64> {
+        self.shared.buf.lock().ok().and_then(|b| b.cut)
+    }
 }
 
 impl Drop for Deck {
@@ -193,7 +227,11 @@ impl Drop for Deck {
     }
 }
 
-fn decode_loop(shared: &Shared, mut source: Box<dyn PcmSource>, mut reopen: Option<Reopen>, limit: Option<f64>) {
+fn decode_loop(shared: &Shared, mut source: Box<dyn PcmSource>, mut reopen: Option<Reopen>, limit: Option<f64>, trim_lead: bool) {
+    // Smart transitions only for songs of a known length, a minute or longer.
+    let song_end = limit.or(source.duration()).filter(|e| e.is_finite() && *e >= MIN_SONG_SEC);
+    let mut lead: Option<LeadTrim> = None;
+    let mut tail: Option<TailScan> = None;
     let mut gen = 0u64;
     let mut rate = 48000u32;
     let mut resampler = Resampler::new(source.rate(), rate);
@@ -214,7 +252,13 @@ fn decode_loop(shared: &Shared, mut source: Box<dyn PcmSource>, mut reopen: Opti
                 if b.request.is_some() {
                     break;
                 }
-                let room = (b.frames as f64) < AHEAD_SEC * b.rate.max(1) as f64;
+                // Near the end: the rest at once, to measure the silence it ends with.
+                let at = origin + emitted as f64 / rate.max(1) as f64;
+                let ahead = match song_end {
+                    Some(end) if at >= end - TAIL_WINDOW_SEC => TAIL_WINDOW_SEC + AHEAD_SEC,
+                    _ => AHEAD_SEC,
+                };
+                let room = (b.frames as f64) < ahead * b.rate.max(1) as f64;
                 if !finished && b.error.is_none() && room {
                     break;
                 }
@@ -253,6 +297,8 @@ fn decode_loop(shared: &Shared, mut source: Box<dyn PcmSource>, mut reopen: Opti
             emitted = 0;
             finished = false;
             let at_start = req.pos <= 0.0 && gen == 1;
+            lead = (trim_lead && at_start && song_end.is_some()).then(|| LeadTrim::new(rate));
+            tail = song_end.map(TailScan::new);
             if !at_start {
                 if let Err(e) = source.seek(req.pos) {
                     if e == SourceError::Aborted || shared.abort.load(Ordering::Acquire) {
@@ -305,8 +351,25 @@ fn decode_loop(shared: &Shared, mut source: Box<dyn PcmSource>, mut reopen: Opti
                 ended = true;
             }
         }
+        // The silence it starts with (a song that starts by itself).
+        if let Some(trim) = lead.as_mut() {
+            let drop = trim.feed(&out);
+            if drop > 0 {
+                out.drain(..drop * 2);
+                emitted += drop as u64;
+            }
+            if trim.done() || ended {
+                if trim.skipped > 0 {
+                    log::info!("audio: skipped {:.2} s of silence at the start", trim.skipped as f64 / rate as f64);
+                }
+                lead = None;
+            }
+        }
         let start = origin + emitted as f64 / rate as f64;
         emitted += (out.len() / 2) as u64;
+        if let Some(scan) = tail.as_mut() {
+            scan.feed(start, &out, rate);
+        }
         if ended {
             finished = true;
         }
@@ -320,6 +383,12 @@ fn decode_loop(shared: &Shared, mut source: Box<dyn PcmSource>, mut reopen: Opti
         }
         if ended {
             b.eof = true;
+            // The silence it ends with: the song ends where the sound does.
+            let end = origin + emitted as f64 / rate as f64;
+            if let Some(cut) = tail.as_ref().and_then(|t| t.cut(end)) {
+                log::info!("audio: {:.1} s of silence at the end: the song ends at {:.1} s of {:.1} s", end - cut, cut, end);
+                b.cut_at(cut);
+            }
         }
     }
 }
@@ -373,7 +442,7 @@ mod tests {
     #[test]
     fn decodes_seeks_and_ends_at_the_limit() {
         let abort = abort_flag();
-        let deck = Deck::start(Box::new(Synth::new(48000, 10.0, 0.25, true)), None, 48000, 1.0, Some(4.0), abort);
+        let deck = Deck::start(Box::new(Synth::new(48000, 10.0, 0.25, true)), None, 48000, 1.0, Some(4.0), abort, false);
         let (all, last) = pull_all(&deck, f64::MAX);
         assert!(last.ended);
         // From 1 s to the 4 s limit, exactly.
@@ -389,7 +458,7 @@ mod tests {
     #[test]
     fn resamples_to_the_device_rate() {
         let abort = abort_flag();
-        let deck = Deck::start(Box::new(Synth::new(44100, 2.0, 0.25, false)), None, 48000, 0.0, None, abort);
+        let deck = Deck::start(Box::new(Synth::new(44100, 2.0, 0.25, false)), None, 48000, 0.0, None, abort, false);
         let (all, last) = pull_all(&deck, f64::MAX);
         assert!(last.ended);
         assert_eq!(all.len() / 2, 96000);

@@ -16,6 +16,8 @@ fn main() {
             "media_prepare",
             "media_status",
             "media_keep",
+            // SponsorBlock's "not music" parts of a song (sponsor.rs)
+            "sponsor_segments",
             "cache_info",
             "cache_clear",
             // the native audio engine (src/audio)

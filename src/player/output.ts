@@ -24,6 +24,11 @@ export interface LoadOptions {
   durationSec?: number | null
   /** The song (the native engine reads its file from the cache by id; the web engine uses the URL). */
   videoId?: string
+  /**
+   * The song starts by itself (the queue moved on), from the start: the
+   * native engine may skip the silence it starts with. Never for a seek.
+   */
+  trimLead?: boolean
 }
 
 export interface CaptureMessage {
@@ -63,6 +68,11 @@ export interface PlaybackEngine {
   readonly fading: boolean
   /** Seconds of the song buffered ahead of the playhead. */
   readonly bufferedAhead: number
+  /**
+   * Where the song really ends when it ends with seconds of silence (the
+   * native engine ends it there; known some 30 s ahead). Null: at its duration.
+   */
+  readonly effectiveEnd?: number | null
   readonly errorDetail: string
   readonly debugState: string
 }

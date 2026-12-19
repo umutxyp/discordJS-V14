@@ -50,6 +50,9 @@ pub struct StateEvent {
     /// Peak of the mix just rendered (both decks, before EQ and volume); -1 when unknown.
     pub level: f64,
     pub buffered_ahead: f64,
+    /// Where the song ends once its silent end is cut off (smart.rs), when it
+    /// has one: the player starts the crossfade from here.
+    pub effective_end: Option<f64>,
     pub error: Option<String>,
     /// What happened since the last report: playing, pause, waiting, loaded, ended, error.
     pub edges: Vec<&'static str>,
@@ -981,6 +984,7 @@ impl Mixer {
             ended: slot.is_some_and(|s| s.ended),
             level: if self.level < 0.0 { -1.0 } else { self.level as f64 },
             buffered_ahead: self.buffered_ahead(position),
+            effective_end: slot.and_then(|s| s.deck.effective_end()),
             error: self.error.clone(),
             edges: std::mem::take(&mut self.edges),
             underruns: self.link.as_ref().map(|l| l.shared.underruns.load(Ordering::Relaxed)).unwrap_or(0),

@@ -19,6 +19,7 @@ pub mod dsp;
 pub mod mixer;
 pub mod output;
 pub mod resample;
+pub mod smart;
 pub mod source;
 #[cfg(test)]
 mod tests;
@@ -256,6 +257,7 @@ fn open_deck(
     length: Option<f64>,
     rate: u32,
     abort: Arc<AtomicBool>,
+    trim_lead: bool,
 ) -> Result<(Deck, source::Media), SourceError> {
     let found = media.open_reader(video_id).ok_or_else(|| SourceError::Io("not prepared".into()))?;
     let waiting = Arc::new(AtomicBool::new(false));
@@ -268,7 +270,7 @@ fn open_deck(
             SymphoniaSource::open(&again, abort.clone(), waiting.clone()).map(|s| Box::new(s) as Box<dyn PcmSource>)
         })
     };
-    Ok((Deck::start(Box::new(src), Some(reopen), rate, start_at, limit, abort), found))
+    Ok((Deck::start(Box::new(src), Some(reopen), rate, start_at, limit, abort, trim_lead), found))
 }
 
 // ── validation ───────────────────────────────────────────────────────────────
@@ -349,6 +351,7 @@ pub async fn audio_load(
     start_at: Option<f64>,
     autoplay: bool,
     duration_sec: Option<f64>,
+    trim_lead: Option<bool>,
 ) -> AppResult<LoadResult> {
     if !is_video_id(&video_id) {
         return Err(AppError::InvalidInput);
@@ -357,13 +360,15 @@ pub async fn audio_load(
     let fade_sec = finite_in(fade_sec, 0.0, 30.0)?;
     let start_at = opt_in(start_at, 0.0, MAX_SEC)?.unwrap_or(0.0);
     let length = opt_in(duration_sec, 0.0, MAX_SEC)?.filter(|d| *d > 0.0);
+    // Only a song that starts by itself, from the start (see smart.rs).
+    let trim_lead = trim_lead.unwrap_or(false) && start_at <= 0.0;
     let tx = engine.sender()?;
     let (seq, abort) = engine.begin_load();
     let rate = engine.device_status(Duration::ZERO).rate.max(8000);
     let media = app_state.media.clone();
     let started = Instant::now();
     let id = video_id.clone();
-    let opened = tauri::async_runtime::spawn_blocking(move || open_deck(media, &id, start_at, length, rate, abort))
+    let opened = tauri::async_runtime::spawn_blocking(move || open_deck(media, &id, start_at, length, rate, abort, trim_lead))
         .await
         .map_err(|_| AppError::Internal)?;
     engine.end_load(seq);
@@ -471,7 +476,7 @@ pub async fn audio_reload(engine: State<'_, AudioEngine>, app_state: State<'_, A
     let abort = Arc::new(AtomicBool::new(false));
     let (id, at, length, rate) = (video_id.clone(), snap.position, snap.length, snap.rate);
     let started = Instant::now();
-    let opened = tauri::async_runtime::spawn_blocking(move || open_deck(media, &id, at, length, rate, abort))
+    let opened = tauri::async_runtime::spawn_blocking(move || open_deck(media, &id, at, length, rate, abort, false))
         .await
         .map_err(|_| AppError::Internal)?;
     match opened {

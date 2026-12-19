@@ -22,6 +22,7 @@ mod instance;
 mod media;
 mod presence;
 mod settings;
+mod sponsor;
 mod updater;
 mod watchdog;
 mod windows;
@@ -144,6 +145,7 @@ pub fn run() {
             });
 
             app.manage(audio::AudioEngine::new(&handle));
+            app.manage(sponsor::Sponsor::default());
 
             windows::create_main(&handle)?;
             windows::build_tray(&handle)?;
@@ -233,6 +235,7 @@ pub fn run() {
             media::media_prepare,
             media::media_status,
             media::media_keep,
+            sponsor::sponsor_segments,
             media::cache_info,
             media::cache_clear,
             audio::audio_status,

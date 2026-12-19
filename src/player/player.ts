@@ -160,7 +160,11 @@ export function cancelWarm() {
   window.clearTimeout(warmTimer)
 }
 
-async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boolean } = {}) {
+/**
+ * `auto`: the queue moved on by itself (the song before ended), `fade`: by a
+ * crossfade. Either way the song may skip the silence it starts with.
+ */
+async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boolean; auto?: boolean } = {}) {
   const { queue } = playerStore.get()
   const track = queue[index]
   if (!track) return
@@ -173,6 +177,8 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
   switching = token
   wantPlay = opts.autoplay ?? true
   seekOnLoad = null
+  window.clearTimeout(offtopicTimer)
+  seekedTo = null
   // A song the listener asked for: the one playing goes quiet now, not once the
   // new one is ready. A crossfade keeps it: it fades out under the new song.
   if (!opts.fade) out().hush()
@@ -206,7 +212,16 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     played.add(videoId)
     listen_ = { track, seconds: 0, lastTick: 0 }
     // From here on the deck holds this song: its reports count again.
-    const at = seekOnLoad ?? startAt
+    let at = seekOnLoad ?? startAt
+    // A part that is not music at its start, already known (looked up as the
+    // song was fetched ahead): the song starts after it.
+    const intro = seekOnLoad === null && at === 0 && offtopicOn() ? (offtopic.get(videoId) ?? []).find((s) => s[0] <= 1 && !toEnd(s, prepared?.durationSec || track.duration || 0)) : undefined
+    if (intro) {
+      at = intro[1]
+      devlog.info("sponsorblock:", videoId, `starts at ${at.toFixed(1)} s: the first ${at.toFixed(1)} s are not music`)
+    }
+    // Only a song that starts by itself from its start skips its leading silence.
+    const trimLead = !!(opts.auto || opts.fade) && seekOnLoad === null && at === 0
     const autoplay = wantPlay
     seekOnLoad = null
     switching = 0
@@ -227,7 +242,7 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
       // YouTube's own length of this very file: macOS misreads some files' headers.
       // (Not the catalog's song length: a video can run longer than the song.)
       stage = "engine"
-      await engine.load(mediaUrl(videoId), { gainDb, fadeSec, autoplay, startAt: at, durationSec: prepared.durationSec, videoId })
+      await engine.load(mediaUrl(videoId), { gainDb, fadeSec, autoplay, startAt: at, durationSec: prepared.durationSec, videoId, trimLead })
     } else {
       // The last resort: YouTube's own player, so the song plays all the same.
       engine.stop()
@@ -240,6 +255,10 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     failures = 0
     set({ loading: false, waiting: false, playing: autoplay && !out().paused })
     void maybeRefill()
+    // The parts of it that are not music, unless the listener moves on at once.
+    const length = prepared?.durationSec ?? null
+    if (offtopic.has(videoId)) logOfftopic(videoId)
+    else offtopicTimer = window.setTimeout(() => token === loadToken && void lookUpOfftopic(videoId, length).then(() => token === loadToken && logOfftopic(videoId)), OFFTOPIC_DELAY_MS)
   } catch (err) {
     loadingBehindAd = false
     if (token !== loadToken) return
@@ -265,15 +284,46 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
 }
 
 // ── The last resort ─────────────────────────────────────────────────────────
-// A song the app cannot fetch itself (this network is being refused, say)
-// plays in YouTube's embedded player instead. After a failure, songs go
-// straight there for a while, and each is still tried the normal way in the
-// background: the first that works brings the normal way back for the next.
+// A song the app cannot fetch itself plays in YouTube's embedded player
+// instead. That says nothing about the next song: it is tried the normal way
+// again. A song that failed goes straight to the embed when it comes round
+// again for a while (it is still tried in the background, and once that works
+// it plays the normal way). Only when the download itself broke off (the
+// network went down) do all songs go to the embed, for a short while.
 
 /** How long a song may take to start the normal way before the embed takes over. */
 const NATIVE_WAIT_MS = 12_000
+/** A song that failed the normal way goes to the embed for this long. */
 const NATIVE_RETRY_MS = 5 * 60_000
-let nativeDownUntil = 0
+/** The network went down: every song goes to the embed for this long. */
+const NETWORK_BACKOFF_MS = 60_000
+/** Songs that failed the normal way, and until when they go to the embed. */
+const nativeFailed = new Map<string, number>()
+let networkDownUntil = 0
+
+/** Why `videoId` goes to the embed without trying the normal way, if it does. */
+function embedOnly(videoId: string | null | undefined): string | null {
+  const now = Date.now()
+  if (now < networkDownUntil) return `the network went down, every song to the embed for ${Math.ceil((networkDownUntil - now) / 1000)} s more`
+  const until = videoId ? nativeFailed.get(videoId) : undefined
+  if (until && now < until) return `this song failed natively, embed for it for ${Math.ceil((until - now) / 1000)} s more`
+  if (until) nativeFailed.delete(videoId!)
+  return null
+}
+
+/** The normal way works (again) for this song. */
+function nativeWorks(videoId: string) {
+  if (nativeFailed.delete(videoId)) devlog.info("prepare", videoId, "works natively again")
+  if (networkDownUntil) devlog.info("prepare", videoId, "works: the network is back, songs play natively again")
+  networkDownUntil = 0
+}
+
+/** The download broke off: the network is down (or was). */
+function markNetworkDown(why: string) {
+  const already = Date.now() < networkDownUntil
+  networkDownUntil = Date.now() + NETWORK_BACKOFF_MS
+  if (!already) devlog.warn(`network down (${why}): songs go to the embed for ${NETWORK_BACKOFF_MS / 1000} s`)
+}
 /** A song whose download broke off: when its buffer runs out, the embed carries on. */
 let broken = ""
 let rescuing = false
@@ -308,9 +358,10 @@ function prepareOnce(videoId: string): Promise<Prepared> {
 
 async function prepareNative(videoId: string): Promise<Prepared | null> {
   const attempt = prepareOnce(videoId)
-  attempt.then(() => (nativeDownUntil = 0), () => undefined)
-  if (Date.now() < nativeDownUntil) devlog.info("prepare", videoId, "skipped: native playback failed recently, embed for now")
-  if (Date.now() < nativeDownUntil) return null
+  attempt.then(() => nativeWorks(videoId), () => undefined)
+  const skip = embedOnly(videoId)
+  if (skip) devlog.info("prepare", videoId, "skipped:", skip)
+  if (skip) return null
   let timer = 0
   const timeout = new Promise<null>((resolve) => (timer = window.setTimeout(() => resolve(null), NATIVE_WAIT_MS)))
   const prepared = await Promise.race([attempt.catch((e) => {
@@ -319,8 +370,11 @@ async function prepareNative(videoId: string): Promise<Prepared | null> {
     return null
   }), timeout])
   clearTimeout(timer)
-  if (!prepared) devlog.warn("prepare", videoId, `no usable answer within ${NATIVE_WAIT_MS / 1000} s; embed for the next ${NATIVE_RETRY_MS / 60_000} min`)
-  if (!prepared) nativeDownUntil = Date.now() + NATIVE_RETRY_MS
+  if (!prepared) {
+    devlog.warn("prepare", videoId, `no usable answer within ${NATIVE_WAIT_MS / 1000} s: this song plays in the embed (for ${NATIVE_RETRY_MS / 60_000} min); the next song tries natively again`)
+    nativeFailed.set(videoId, Date.now() + NATIVE_RETRY_MS)
+    if (nativeFailed.size > 200) nativeFailed.delete(nativeFailed.keys().next().value!)
+  }
   return prepared
 }
 
@@ -334,7 +388,7 @@ async function rescue(networkDown: boolean) {
   const id = track?.videoId
   if (!id || usingRemote || rescuing) return
   rescuing = true
-  if (networkDown) nativeDownUntil = Date.now() + NATIVE_RETRY_MS
+  if (networkDown) markNetworkDown(`the download of ${id} broke off`)
   const token = loadToken
   const at = engine.position
   const autoplay = !engine.paused || playerStore.get().playing
@@ -436,6 +490,7 @@ function onOutput(type: EngineEvent) {
         listen_.lastTick = now
       }
       broadcast()
+      skipOfftopic(position, duration)
       watchEnding(position, duration)
       maybeAnalyze(position, duration)
       break
@@ -492,10 +547,25 @@ function maybeAnalyze(position: number, duration: number) {
 }
 const analyzed = new Set<string>()
 
+/**
+ * Where the music of the song playing ends: before the silence it ends with
+ * (the native engine measures it, and ends the song there), or where a part
+ * that is not music runs to the end (SponsorBlock), whichever comes first.
+ */
+function musicEnd(position: number, duration: number): { at: number; outro: boolean } {
+  let at = duration
+  const silent = usingRemote ? null : engine.effectiveEnd
+  if (silent && silent < at) at = silent
+  const outro = outroStart(position, duration)
+  if (outro !== null && outro < at) return { at: outro, outro: true }
+  return { at, outro: false }
+}
+
 /** Near the end: download the next song, and start the crossfade on time. */
 function watchEnding(position: number, duration: number) {
   if (!duration) return
-  const remaining = duration - position
+  const end = musicEnd(position, duration)
+  const remaining = end.at - position
   const next = upcomingIndex()
   const nextTrack = next != null ? playerStore.get().queue[next] : null
   if (nextTrack && remaining < 40) {
@@ -505,15 +575,121 @@ function watchEnding(position: number, duration: number) {
       void ensureVideoId(nextTrack).then((id) => {
         if (!id) return
         keepDownloads(id)
-        void prepareOnce(id).then(() => (nativeDownUntil = 0), () => {})
+        void prepareOnce(id).then((p) => {
+          nativeWorks(id)
+          void lookUpOfftopic(id, p.durationSec ?? null)
+        }, () => {})
       })
     }
   }
+  if (crossfadeArmed || out().paused || playerStore.get().loading) return
   const fade = crossfadeSec()
-  if (fade > 0 && !usingRemote && Date.now() >= nativeDownUntil && nextTrack && !crossfadeArmed && remaining <= fade && remaining > 0.5 && playerStore.get().repeat !== "one") {
+  if (fade > 0 && !usingRemote && !embedOnly(nextTrack?.videoId) && nextTrack && remaining <= fade && remaining > 0.5 && playerStore.get().repeat !== "one") {
     crossfadeArmed = true
+    if (end.at < duration - 0.5) devlog.info("crossfade from", end.at.toFixed(1), "s of", duration.toFixed(1), "s:", end.outro ? "the rest is not music (SponsorBlock)" : "the rest is silence")
     reportListen(true)
     void loadIndex(next!, { fade: true })
+    return
+  }
+  // No crossfade: a song whose last part is not music moves on where it starts.
+  // (A silent end is the engine's: the song ends there by itself.)
+  if (end.outro && remaining <= 0) {
+    crossfadeArmed = true
+    devlog.info("sponsorblock:", currentTrack()?.videoId ?? "-", "skips the end from", end.at.toFixed(1), "s: not music")
+    reportListen(true)
+    void advance(true)
+  }
+}
+
+// ── Parts that are not music ────────────────────────────────────────────────
+// SponsorBlock's "music_offtopic" segments: a music video's intro, skit or
+// outro. Looked up in Rust (sponsor.rs: a 4-character hash prefix leaves the
+// machine, nothing else), a moment after a song starts (a song skipped at once
+// is never asked about) or as the next song is fetched ahead. During normal
+// playback the playhead jumps over them; one the listener moved into
+// themselves plays. Internal switch: localStorage "beatra.sponsorblock" = "off".
+
+const OFFTOPIC_KEY = "beatra.sponsorblock"
+const OFFTOPIC_DELAY_MS = 1500
+/** Segments of songs looked up this session ([] when none). */
+const offtopic = new Map<string, [number, number][]>()
+/** Lookups under way, and songs whose lookup failed (and when: asked again after a while). */
+const offtopicAsking = new Map<string, Promise<void>>()
+const offtopicFailed = new Map<string, number>()
+const OFFTOPIC_RETRY_MS = 10 * 60_000
+let offtopicTimer = 0
+/** Where the listener last moved the playhead in this song (null: they did not). */
+let seekedTo: number | null = null
+let lastJump = { at: 0, to: -1 }
+
+function offtopicOn(): boolean {
+  try {
+    return localStorage.getItem(OFFTOPIC_KEY) !== "off"
+  } catch {
+    return true
+  }
+}
+
+function lookUpOfftopic(videoId: string, durationSec: number | null): Promise<void> {
+  const failed = offtopicFailed.get(videoId)
+  if (!offtopicOn() || offtopic.has(videoId) || (failed && Date.now() - failed < OFFTOPIC_RETRY_MS)) return Promise.resolve()
+  const running = offtopicAsking.get(videoId)
+  if (running) return running
+  const length = durationSec && Number.isFinite(durationSec) && durationSec > 0 ? durationSec : null
+  const p = ipc
+    .sponsorSegments(videoId, length)
+    .then((segments) => {
+      if (offtopic.size > 500) offtopic.clear()
+      offtopic.set(videoId, segments.filter((s) => Array.isArray(s) && s.length === 2 && s.every(Number.isFinite) && s[1] > s[0]))
+    })
+    .catch((e) => {
+      if (offtopicFailed.size > 200) offtopicFailed.clear()
+      offtopicFailed.set(videoId, Date.now())
+      devlog.info("sponsorblock:", videoId, "no answer:", errorCode(e))
+    })
+    .finally(() => offtopicAsking.delete(videoId))
+  offtopicAsking.set(videoId, p)
+  return p
+}
+
+function logOfftopic(videoId: string) {
+  const segments = offtopic.get(videoId)
+  if (segments?.length) devlog.info("sponsorblock:", videoId, "not music:", segments.map(([a, b]) => `${a.toFixed(1)}-${b.toFixed(1)} s`).join(", "))
+}
+
+/** The current song's segments, when they are to be skipped. */
+function currentOfftopic(): [number, number][] {
+  if (!offtopicOn() || adPlaying()) return []
+  const id = currentTrack()?.videoId
+  return (id && offtopic.get(id)) || []
+}
+
+/** The listener moved into this segment themselves: it plays. */
+const chosen = (s: [number, number]) => seekedTo !== null && seekedTo >= s[0] && seekedTo < s[1]
+/** The segment runs to the song's end. */
+const toEnd = (s: [number, number], duration: number) => duration > 0 && s[1] >= duration - 2
+
+/** Where a part that is not music starts and runs to the end, if one does. */
+function outroStart(position: number, duration: number): number | null {
+  for (const s of currentOfftopic()) {
+    if (toEnd(s, duration) && !chosen(s) && position < s[1] && s[0] > 1) return s[0]
+  }
+  return null
+}
+
+/** During normal playback, the playhead entering a part that is not music jumps over it. */
+function skipOfftopic(position: number, duration: number) {
+  // Not in the middle of a crossfade (it would cut it short): right after it.
+  if (switching || rescuing || out().paused || playerStore.get().loading || (!usingRemote && engine.fading)) return
+  for (const s of currentOfftopic()) {
+    if (position < s[0] || position >= s[1] - 0.25 || chosen(s) || toEnd(s, duration)) continue
+    // Once: the playhead may report the old spot for a moment after the jump.
+    const now = performance.now()
+    if (lastJump.to === s[1] && now - lastJump.at < 2000) return
+    lastJump = { at: now, to: s[1] }
+    devlog.info("sponsorblock:", currentTrack()?.videoId ?? "-", `skips ${s[0].toFixed(1)}-${s[1].toFixed(1)} s (at ${position.toFixed(1)} s): not music`)
+    jump(s[1])
+    return
   }
 }
 
@@ -620,7 +796,7 @@ listen<{ videoId: string }>("media:error", ({ payload }) => {
   if (payload.videoId !== currentTrack()?.videoId || usingRemote) return
   // The download broke off: play what is here, then let the embed carry on.
   broken = payload.videoId
-  nativeDownUntil = Date.now() + NATIVE_RETRY_MS
+  markNetworkDown(`the download of ${payload.videoId} broke off`)
   if (engine.bufferedAhead < 3 && !playerStore.get().loading) void rescue(true)
 })
 
@@ -814,6 +990,8 @@ async function advance(auto: boolean) {
   const nextIndex = upcomingIndex()
   // Repeat one, or repeat all with a single song: the same song again, from the start.
   if (auto && nextIndex === index) {
+    crossfadeArmed = false
+    seekedTo = null
     void out().seek(0)
     listen_ = { track: currentTrack(), seconds: 0, lastTick: 0 }
     await out().play().catch(() => {})
@@ -822,7 +1000,7 @@ async function advance(auto: boolean) {
   if (nextIndex == null) {
     await maybeRefill(true)
     const after = playerStore.get()
-    if (after.index + 1 < after.queue.length) return loadIndex(after.index + 1)
+    if (after.index + 1 < after.queue.length) return loadIndex(after.index + 1, { auto })
     engine.stop()
     remote.stop()
     usingRemote = false
@@ -831,7 +1009,7 @@ async function advance(auto: boolean) {
     broadcast(true)
     return
   }
-  await loadIndex(nextIndex)
+  await loadIndex(nextIndex, { auto })
 }
 
 /** Ask the radio for more when two or fewer songs are left. */
@@ -1019,12 +1197,20 @@ export function seek(sec: number) {
   const track = currentTrack()
   if (track && (switching || (!usingRemote && !engine.hasSource && !playerStore.get().loading))) {
     const position = Math.max(0, sec)
+    seekedTo = position
     if (switching) seekOnLoad = position
     else resumeAt = position ? { track, position } : null
     set({ position })
     timeStore.set({ position, duration: timeStore.get().duration })
     return
   }
+  // The listener's own spot: a part that is not music they moved into plays.
+  seekedTo = Math.max(0, sec)
+  jump(sec)
+}
+
+/** Moves the playhead (the listener's seek, or a part that is not music skipped). */
+function jump(sec: number) {
   // A jump in the middle of a tempo/key measurement would spoil it: drop it,
   // it is tried again from the next quiet stretch past the 20 s mark.
   if (capturing) {

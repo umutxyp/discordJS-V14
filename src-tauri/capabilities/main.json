@@ -18,6 +18,7 @@
     "allow-set-quality-cap",
     "allow-media-prepare",
     "allow-media-keep",
+    "allow-sponsor-segments",
     "allow-fallback-command",
     "allow-cache-info",
     "allow-cache-clear",

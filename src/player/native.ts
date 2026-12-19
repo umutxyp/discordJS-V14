@@ -24,6 +24,8 @@ interface NativeState {
   ended: boolean
   level: number
   bufferedAhead: number
+  /** Where the song ends once its silent end is cut off (src-tauri/src/audio/smart.rs). */
+  effectiveEnd: number | null
   error: string | null
   /** What happened since the last report. */
   edges: EngineEvent[]
@@ -56,6 +58,7 @@ export class NativeEngine implements PlaybackEngine {
     ended: false,
     level: -1,
     bufferedAhead: 0,
+    effectiveEnd: null,
     error: null,
     edges: [],
     underruns: 0,
@@ -147,6 +150,11 @@ export class NativeEngine implements PlaybackEngine {
     return this.s.bufferedAhead
   }
 
+  get effectiveEnd() {
+    const e = this.s.effectiveEnd
+    return typeof e === "number" && Number.isFinite(e) && e > 0 ? e : null
+  }
+
   get errorDetail() {
     return this.lastError
   }
@@ -169,6 +177,7 @@ export class NativeEngine implements PlaybackEngine {
         startAt: opts.startAt ?? null,
         autoplay: opts.autoplay,
         durationSec: opts.durationSec && Number.isFinite(opts.durationSec) && opts.durationSec > 0 ? opts.durationSec : null,
+        trimLead: !!opts.trimLead && !opts.startAt,
       })
     } catch (e) {
       this.want = null
@@ -180,7 +189,7 @@ export class NativeEngine implements PlaybackEngine {
     this.want = { paused: r.paused, until: performance.now() + 1500 }
     // Until the engine's first report on it, what the load said.
     if (this.s.token < r.token) {
-      this.s = { ...this.s, token: r.token, position: opts.startAt ?? 0, duration: r.duration, paused: r.paused, hasSource: true, ended: false, error: null, waiting: false, edges: [] }
+      this.s = { ...this.s, token: r.token, position: opts.startAt ?? 0, duration: r.duration, paused: r.paused, hasSource: true, ended: false, error: null, waiting: false, effectiveEnd: null, edges: [] }
     }
   }
 
@@ -213,7 +222,7 @@ export class NativeEngine implements PlaybackEngine {
 
   stop() {
     this.want = null
-    this.s = { ...this.s, hasSource: false, paused: true, position: 0, duration: 0, ended: false, waiting: false, fading: false, edges: [] }
+    this.s = { ...this.s, hasSource: false, paused: true, position: 0, duration: 0, ended: false, waiting: false, fading: false, effectiveEnd: null, edges: [] }
     void ipc.audioStop().catch(() => undefined)
   }
 
@@ -221,7 +230,8 @@ export class NativeEngine implements PlaybackEngine {
     if (!Number.isFinite(sec)) return
     const d = this.s.duration
     const to = Math.max(0, d ? Math.min(sec, d - 0.25) : sec)
-    this.s = { ...this.s, position: to, ended: this.s.ended && to >= d - 0.25 }
+    // The engine measures the end again from the new spot.
+    this.s = { ...this.s, position: to, ended: this.s.ended && to >= d - 0.25, effectiveEnd: null }
     this.emit("time")
     void ipc.audioSeek(to).catch(() => undefined)
   }
@@ -460,6 +470,10 @@ export class HybridEngine implements PlaybackEngine {
   }
   get bufferedAhead() {
     return this.current.bufferedAhead
+  }
+  /** Only the native engine measures it; the web engine plays songs to their end. */
+  get effectiveEnd() {
+    return this.current === this.native && this.native ? this.native.effectiveEnd : null
   }
   get errorDetail() {
     return this.current.errorDetail
