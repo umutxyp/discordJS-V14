@@ -480,6 +480,32 @@ export const api = {
       markStale(`playlist:${playlistId}`)
     }),
 
+  /**
+   * "Import playlist" (src/lib/import/run.ts): the same request as
+   * addToPlaylist, for one song of many, without marking the lists stale each
+   * time: every stale mark reloads the sidebar's playlists, which for an
+   * import of hundreds of songs would double the requests to the server. The
+   * import calls `playlistsChanged` once when it is done.
+   */
+  addToPlaylistQuietly: (playlistId: string, t: Track) =>
+    call("POST", `/api/playlists/${encodeURIComponent(playlistId)}/tracks`, {
+      body: {
+        title: t.title,
+        artist: t.artist,
+        url: t.videoId ? `https://www.youtube.com/watch?v=${t.videoId}` : undefined,
+        query: t.videoId ? undefined : [t.artist, t.title].filter(Boolean).join(" "),
+        duration: t.duration,
+        thumbnail: t.artwork,
+        platform: "youtube",
+      },
+    }),
+
+  /** After addToPlaylistQuietly: the lists (and that playlist) are read again once. */
+  playlistsChanged(playlistId: string) {
+    markStale("playlists")
+    markStale(`playlist:${playlistId}`)
+  },
+
   /** A new playlist of the listener's; returns its summary. 403 "limit" when the plan allows no more. */
   async createPlaylist(name: string, isPublic = false, description = ""): Promise<PlaylistSummary> {
     try {

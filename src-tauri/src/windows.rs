@@ -112,6 +112,9 @@ pub fn create_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     let theme = window_theme(&app.state::<AppState>().settings.get().theme);
     let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
         .title("Beatra")
+        // Files dropped on the window go to the page (Import playlist's drop
+        // area); the app's own song dragging uses pointer events (src/ui/drag.ts).
+        .disable_drag_drop_handler()
         .inner_size(width, height)
         .min_inner_size(720.0, 520.0)
         .center()
@@ -620,7 +623,8 @@ pub fn notify_track(app: AppHandle, title: String, artist: Option<String>) {
 /// Open a link in the system browser — https only, and only to places the app links to.
 #[tauri::command]
 pub async fn open_external(app: AppHandle, url: String) -> AppResult<()> {
-    const HOSTS: &[&str] = &["beatra.app", "www.beatra.app", "github.com", "discord.com", "www.youtube.com", "music.youtube.com"];
+    // exportify.net and www.spotify.com: Import playlist's help on getting a Spotify export.
+    const HOSTS: &[&str] = &["beatra.app", "www.beatra.app", "github.com", "discord.com", "www.youtube.com", "music.youtube.com", "exportify.net", "www.spotify.com"];
     let parsed = url::Url::parse(&url).map_err(|_| AppError::InvalidInput)?;
     let host_ok = parsed.host_str().map(|h| HOSTS.contains(&h)).unwrap_or(false);
     if parsed.scheme() != "https" || !host_ok || !parsed.username().is_empty() || parsed.password().is_some() {

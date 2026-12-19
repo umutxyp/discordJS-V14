@@ -16,6 +16,7 @@ import { Page } from "../ui/Shell"
 import { OutputDevicePicker } from "../ui/OutputDevicePicker"
 import { GlobalShortcutsSetting } from "../ui/GlobalShortcutsSetting"
 import { AppearanceSetting } from "../ui/AppearanceSetting"
+import { ImportSetting } from "../ui/ImportDialog"
 import { LocalFoldersSetting } from "../ui/LocalFoldersSetting"
 import { ListenBrainzSetting } from "../ui/ListenBrainzSetting"
 import { NowPlayingFileSetting } from "../ui/NowPlayingFileSetting"
@@ -135,6 +136,7 @@ export function Settings() {
                   {t.managePrivacy}
                 </button>
               </div>
+              <ImportSetting />
               <div className="setting">
                 <div className="s-text">{t.signOutHint}</div>
                 <button className="btn danger" onClick={() => void ipc.signOut()}>

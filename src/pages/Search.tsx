@@ -15,6 +15,7 @@ import { Page } from "../ui/Shell"
 import { Art, Shelf } from "../ui/common"
 import { TrackList } from "../ui/TrackList"
 import { Clock, Close, Play, Search as SearchIcon } from "../ui/icons"
+import { openImport } from "../lib/import/store"
 import { EmptyState, RowSkeleton } from "../ui/states"
 import { myPlaylistsStore } from "../ui/ui"
 
@@ -190,7 +191,7 @@ export function Search({ q = "" }: { q?: string }) {
       {idle && <BrowseMoods onPick={runSearch} />}
 
       {link?.kind === "video" && <LinkResult videoId={link.videoId} playRef={linkPlayer} />}
-      {link?.kind === "playlist" && <EmptyState title={t.playlistLinkUnsupported} />}
+      {link?.kind === "playlist" && <EmptyState title={t.importPlaylist} body={t.importIntro} action={{ label: t.importContinue, run: () => openImport({ url: input }), primary: true }} />}
       {!link && !idle && !searching && <div className="empty">{t.searchHint}</div>}
 
       {searching && filter === "library" && <LibraryResults query={query} />}
@@ -346,6 +347,9 @@ function BrowseMoods({ onPick }: { onPick: (query: string) => void }) {
     <section className="section">
       <div className="section-head">
         <h2>{t.browseAll}</h2>
+        <button type="button" className="link-btn" onClick={() => openImport()}>
+          {t.importPlaylist}
+        </button>
       </div>
       <div className="mood-grid">
         {MOODS.map((m) => (

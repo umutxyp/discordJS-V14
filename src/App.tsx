@@ -28,6 +28,7 @@ import { ErrorBoundary, SomethingWrong } from "./ui/common"
 import { ShortcutsSheet, shortcutsStore, toggleShortcuts } from "./ui/Shortcuts"
 import { WhatsNew } from "./ui/WhatsNew"
 import { LocalFiles } from "./pages/LocalFiles"
+import { ImportDialog } from "./ui/ImportDialog"
 import { AlertCircle, CheckCircle } from "./ui/states"
 
 export function App() {
@@ -145,6 +146,7 @@ function Main() {
       <SidePanel />
       <PlaylistDialog />
       <ConfirmDialog />
+      <ImportDialog />
       <NowPlaying />
       <WindowControls />
       <PlayerBar />

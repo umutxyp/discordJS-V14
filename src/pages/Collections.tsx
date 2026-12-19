@@ -15,6 +15,7 @@ import { openCreatePlaylist, openEditPlaylist } from "../ui/Dialog"
 import { confirmDeletePlaylist, copyLink } from "../ui/PlaylistMenu"
 import { authStore, navigate, toast } from "../lib/app"
 import { Check, Clock, Close, Heart, LinkIcon, ListMusic, Play, Plus, Search, Shuffle } from "../ui/icons"
+import { openImport } from "../lib/import/store"
 import { EmptyState, RowSkeleton } from "../ui/states"
 
 // ── Sorting, remembered per list ─────────────────────────────────────────────
@@ -526,6 +527,9 @@ export function Playlists() {
     <Page title={t.playlists}>
       <div className="page-head">
         <h1 className="page-title">{t.playlists}</h1>
+        <button className="btn" onClick={() => openImport()}>
+          {t.importPlaylist}
+        </button>
         <button className="btn primary" onClick={() => openCreatePlaylist()}>
           + {t.newPlaylist}
         </button>
@@ -547,6 +551,9 @@ export function Playlists() {
           <p>{t.playlistsEmptyNew}</p>
           <button className="btn primary" onClick={() => openCreatePlaylist()}>
             {t.newPlaylist}
+          </button>
+          <button className="btn" onClick={() => openImport()}>
+            {t.importPlaylist}
           </button>
         </div>
       ) : (

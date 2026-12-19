@@ -10,8 +10,9 @@ import type { PlaylistSummary } from "../lib/types"
 import { Art } from "./common"
 import { planStore, showPremium } from "../lib/plan"
 import { openCreatePlaylist, openEditPlaylist } from "./Dialog"
-import { ChevronLeft, ChevronRight, Clock, Gear, Heart, Home, ListMusic, Search } from "./icons"
+import { ChevronLeft, ChevronRight, Clock, Download, Gear, Heart, Home, ListMusic, Search } from "./icons"
 import { FolderIcon } from "../pages/LocalFiles"
+import { openImport } from "../lib/import/store"
 
 const platform = detectPlatform()
 
@@ -93,6 +94,9 @@ export function Sidebar({ inert }: { inert?: boolean }) {
           <span>{t.yourPlaylists}</span>
           <button className="nav-add" aria-label={t.newPlaylist} title={t.newPlaylist} onClick={() => openCreatePlaylist()}>
             +
+          </button>
+          <button className="nav-add" aria-label={t.importPlaylist} title={t.importPlaylist} onClick={() => openImport()}>
+            <Download size={13} />
           </button>
         </div>
         {playlists?.map((p) =>

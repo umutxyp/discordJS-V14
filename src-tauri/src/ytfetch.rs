@@ -1,4 +1,7 @@
 //! The extractor window's only network access: HTTPS requests to YouTube's API.
+//! The main window uses it too, for "Import playlist" (src/lib/import/client.ts):
+//! a playlist's pages and a search per song on YouTube Music, made from this
+//! device rather than through Beatra's server. Same rules for both.
 //!
 //! youtubei.js needs `fetch`, but the hidden window must not reach anything
 //! else. A general HTTP plugin would also take a proxy or follow a redirect
@@ -63,6 +66,12 @@ pub struct YtResponse {
     body: String,
 }
 
+/// The windows that may call yt_fetch: the stream resolver, and the main
+/// window for the playlist import. Never the mini player or YouTube's own pages.
+fn may_fetch(label: &str) -> bool {
+    matches!(label, "extractor" | "main")
+}
+
 pub fn allowed(url: &Url) -> bool {
     url.scheme() == "https"
         && url.port().is_none()
@@ -117,10 +126,10 @@ fn headers(list: &[(String, String)]) -> AppResult<HeaderMap> {
     Ok(map)
 }
 
-/// The extractor window's fetch.
+/// The extractor window's fetch (and the main window's, for the playlist import).
 #[tauri::command]
 pub async fn yt_fetch(window: tauri::Window, state: State<'_, AppState>, request: YtRequest) -> AppResult<YtResponse> {
-    if window.label() != "extractor" {
+    if !may_fetch(window.label()) {
         return Err(AppError::Forbidden);
     }
     if request.url.len() > MAX_URL {
@@ -185,6 +194,15 @@ mod tests {
         assert!(!ok("https://youtube.com.evil.example/"));
         assert!(!ok("https://127.0.0.1/"));
         assert!(!ok("https://m.youtube.com/"));
+    }
+
+    #[test]
+    fn only_the_resolver_and_main_windows() {
+        assert!(may_fetch("extractor"));
+        assert!(may_fetch("main"));
+        assert!(!may_fetch("mini"));
+        assert!(!may_fetch("attest"));
+        assert!(!may_fetch(""));
     }
 
     #[test]
