@@ -609,8 +609,12 @@ mod tests {
 
     #[test]
     fn follows_the_chosen_device_or_the_default() {
-        let id = |s: &str| s.parse::<DeviceId>().ok();
-        let (a, b) = (id("coreaudio:A"), id("coreaudio:B"));
+        // Ids of this system's own audio host: another system's ("coreaudio:" on
+        // Windows or Linux) would not parse, and every id would be None.
+        let host = cpal::default_host().id().name().to_string();
+        let id = |s: &str| format!("{host}:{s}").parse::<DeviceId>().ok();
+        let (a, b) = (id("A"), id("B"));
+        assert!(a.is_some() && a != b);
         // Nothing chosen: the default is followed as it changes; gone with no other: try again.
         assert_eq!(check(false, None, a.as_ref(), Some(a.clone())), Check::Keep);
         assert_eq!(check(false, None, a.as_ref(), Some(b.clone())), Check::Reopen);
