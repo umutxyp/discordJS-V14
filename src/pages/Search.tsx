@@ -8,8 +8,8 @@ import { artworkAt, trackKey } from "../lib/format"
 import { parseYouTubeLink } from "../lib/links"
 import { clearRecentSearches, forgetSearch, recentSearchesStore, rememberSearch } from "../lib/recent"
 import type { SearchResults, TopResult, Track } from "../lib/types"
-import { playTracks, startRadio } from "../player/player"
-import { ArtistCard, PlaylistCard, openArtist } from "../ui/Cards"
+import { playTracks } from "../player/player"
+import { ArtistCard, PlaylistCard, openArtist, playArtist } from "../ui/Cards"
 import { Page } from "../ui/Shell"
 import { Art, Shelf } from "../ui/common"
 import { TrackList } from "../ui/TrackList"
@@ -214,7 +214,7 @@ export function Search({ q = "" }: { q?: string }) {
                       picked("artist", a.id, i)
                       openArtist(a)
                     }}
-                    onRadio={() => picked("artist", a.id, i)}
+                    onPlay={() => picked("artist", a.id, i)}
                   />
                 ))}
               </Shelf>
@@ -271,7 +271,7 @@ function TopCard({ top, songs, onPicked }: { top: TopResult; songs: Track[]; onP
             e.stopPropagation()
             onPicked("artist", a.id, 0)
             if (own.length) playTracks(own, 0)
-            else startRadio({ videoId: null, trackId: null, songId: null, title: a.name, artist: a.name, duration: 0, artwork: a.image })
+            else void playArtist(a)
           }}
         >
           <Play size={20} />

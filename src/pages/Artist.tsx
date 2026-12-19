@@ -17,7 +17,9 @@ export function ArtistPage({ id, title, image }: { id: string; title?: string; i
   const name = data?.name ?? title ?? ""
   const top = data?.topSongs ?? []
   const all = data ? [...top, ...data.songs.filter((s) => !top.some((x) => x.videoId && x.videoId === s.videoId))] : []
-  const radio = () => startRadio({ videoId: top[0]?.videoId ?? null, trackId: null, songId: null, title: top[0]?.title ?? name, artist: name, duration: 0, artwork: data?.image || image || null })
+  // From the artist's most played song, as it is: the player shows that song
+  // (its own title, cover and length), not the artist's name and photo.
+  const radio = () => top[0] && startRadio(top[0])
 
   return (
     <Page title={name} flush>
@@ -34,7 +36,7 @@ export function ArtistPage({ id, title, image }: { id: string; title?: string; i
             <button className="btn wide" disabled={!all.length} onClick={() => playTracks(shuffle(all), 0)}>
               <Shuffle size={13} /> {t.shuffle}
             </button>
-            <button className="btn" disabled={!name} onClick={radio}>
+            <button className="btn" disabled={!top.length} onClick={radio}>
               <Radio size={14} /> {t.startRadio}
             </button>
           </div>

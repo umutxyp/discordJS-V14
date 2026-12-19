@@ -714,6 +714,20 @@ html[dir="rtl"] .shelf-nav svg {
 .card.artist .label {
   text-align: center;
 }
+/* An artist's photo is round: in the corner the circle cut the button off. In
+   the middle it shows whole, and plainly plays the artist. */
+.card.artist .play-fab {
+  left: 50%;
+  top: 50%;
+  bottom: auto;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+.card.artist .play-fab svg {
+  width: 17px;
+  height: 17px;
+}
 
 
 /* ── Song lists (zebra rows, as in Apple's lists) ──────────────────────── */

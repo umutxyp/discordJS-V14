@@ -1,10 +1,12 @@
 import type { ArtistSummary, Mix, PlaylistSummary, Track } from "../lib/types"
 import { fill, plural, useT } from "../lib/i18n"
-import { navigate } from "../lib/app"
-import { cancelWarm, playTracks, startRadio, warm } from "../player/player"
+import { navigate, toast } from "../lib/app"
+import { t as dict } from "../lib/i18n"
+import { api } from "../lib/api"
+import { cancelWarm, playTracks, warm } from "../player/player"
 import { openTrackMenu } from "./ui"
 import { Art } from "./common"
-import { Play, Radio } from "./icons"
+import { Play } from "./icons"
 
 export function TrackCard({ track, list, index, context }: { track: Track; list: Track[]; index: number; context: string }) {
   const t = useT()
@@ -105,8 +107,24 @@ export function ArtistLink({ line, className }: { line: string | null | undefine
   )
 }
 
-/** A click opens the artist; the round button starts their radio. */
-export function ArtistCard({ artist, onOpen, onRadio }: { artist: ArtistSummary; onOpen: () => void; onRadio?: () => void }) {
+/**
+ * Plays an artist: their popular songs, and the radio carries on with similar
+ * music after them. Real songs from the artist's page, so the player shows the
+ * song that plays (not the artist's name and photo in place of a song).
+ */
+export async function playArtist(artist: ArtistSummary) {
+  try {
+    const page = await api.artistPage(artist.id, artist.name, artist.image)
+    const songs = page.topSongs.length ? page.topSongs : page.songs
+    if (songs.length) return playTracks(songs.slice(0, 20), 0, { radio: true })
+  } catch {
+    // Offline or no such artist: said below.
+  }
+  toast(dict().somethingWrong)
+}
+
+/** A click opens the artist; the button in the middle of the photo plays them. */
+export function ArtistCard({ artist, onOpen, onPlay }: { artist: ArtistSummary; onOpen: () => void; onPlay?: () => void }) {
   const t = useT()
   return (
     <div
@@ -127,14 +145,14 @@ export function ArtistCard({ artist, onOpen, onRadio }: { artist: ArtistSummary;
         <Art src={artist.image} round name={artist.name} />
         <button
           className="play-fab"
-          aria-label={t.startRadio}
+          aria-label={`${t.play}: ${artist.name}`}
           onClick={(e) => {
             e.stopPropagation()
-            onRadio?.()
-            startRadio({ videoId: null, trackId: null, songId: null, title: artist.name, artist: artist.name, duration: 0, artwork: artist.image })
+            onPlay?.()
+            void playArtist(artist)
           }}
         >
-          <Radio size={18} />
+          <Play size={18} />
         </button>
       </div>
       <div className="label">{artist.name}</div>
