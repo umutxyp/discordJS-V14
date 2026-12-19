@@ -14,7 +14,6 @@ use std::sync::{Mutex, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use log::{Level, LevelFilter, Log, Metadata, Record};
-use tauri::State;
 
 use crate::AppState;
 
@@ -405,7 +404,7 @@ fn redact_words(text: &str) -> String {
 // ── commands ─────────────────────────────────────────────────────────────────
 
 /// A line from the web view (player events, uncaught errors, console warnings).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn dev_log(level: String, message: String) {
     let level = match level.as_str() {
         "error" => Level::Error,
@@ -450,6 +449,11 @@ fn os_version() -> String {
     String::new()
 }
 
+/// The last `n` lines of the log (for the watchdog's report).
+pub fn recent(n: usize) -> Vec<String> {
+    store().lines.lock().map(|l| l.iter().rev().take(n).rev().cloned().collect()).unwrap_or_default()
+}
+
 /// The one line about this computer written at start-up.
 pub fn log_environment() {
     log::info!(
@@ -463,8 +467,9 @@ pub fn log_environment() {
 }
 
 /// The whole log as text, with what matters for playback first.
-#[tauri::command]
-pub fn dev_logs(state: State<'_, AppState>) -> String {
+#[tauri::command(async)]
+pub fn dev_logs(app: tauri::AppHandle) -> String {
+    let state = tauri::Manager::state::<AppState>(&app);
     let s = state.settings.get();
     let cap = state.extractor.quality_cap();
     let lines = store().lines.lock().map(|l| l.iter().cloned().collect::<Vec<_>>()).unwrap_or_default();
@@ -499,7 +504,7 @@ pub fn dev_logs(state: State<'_, AppState>) -> String {
     text
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn dev_logs_clear() {
     if let Ok(mut lines) = store().lines.lock() {
         lines.clear();

@@ -438,12 +438,12 @@ pub async fn auth_sign_in(app: AppHandle, state: State<'_, AppState>) -> AppResu
     Ok(AuthStatus { signed_in: true, offline: false, user })
 }
 
-#[tauri::command]
-pub fn auth_cancel_sign_in(state: State<'_, AppState>) {
-    if let Ok(mut slot) = state.auth.cancel.lock() {
-        if let Some(tx) = slot.take() {
-            let _ = tx.send(());
-        }
+#[tauri::command(async)]
+pub fn auth_cancel_sign_in(app: AppHandle) {
+    let state = app.state::<AppState>();
+    let tx = state.auth.cancel.lock().ok().and_then(|mut slot| slot.take());
+    if let Some(tx) = tx {
+        let _ = tx.send(());
     }
 }
 

@@ -134,13 +134,14 @@ impl SettingsStore {
     }
 }
 
-#[tauri::command]
-pub fn settings_get(state: State<'_, AppState>) -> Settings {
+#[tauri::command(async)]
+pub fn settings_get(app: AppHandle) -> Settings {
+    let state = app.state::<AppState>();
     state.settings.get()
 }
 
 /// Merge a partial update (only known keys), validate, persist, apply.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn settings_set(app: AppHandle, state: State<'_, AppState>, patch: Value) -> AppResult<Settings> {
     let Value::Object(patch) = patch else { return Err(AppError::InvalidInput) };
     let before = state.settings.get();

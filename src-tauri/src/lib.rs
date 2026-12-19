@@ -20,6 +20,7 @@ mod media;
 mod presence;
 mod settings;
 mod updater;
+mod watchdog;
 mod windows;
 mod ytfetch;
 mod ytpage;
@@ -135,6 +136,7 @@ pub fn run() {
             windows::build_tray(&handle)?;
             controls::init(&handle);
             presence::start(&handle);
+            watchdog::start(&handle);
             updater::start(&handle);
 
             // The resolver mints its token while the app opens, not on the first play.
@@ -202,7 +204,8 @@ pub fn run() {
                 }
             }
         })
-        .invoke_handler(tauri::generate_handler![
+        .invoke_handler({
+            let handler: Box<dyn Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync> = Box::new(tauri::generate_handler![
             auth::auth_status,
             auth::auth_sign_in,
             auth::auth_cancel_sign_in,
@@ -237,7 +240,13 @@ pub fn run() {
             devlog::dev_log,
             devlog::dev_logs,
             devlog::dev_logs_clear,
-        ])
+            ]);
+            // Each call is taken in on the main thread: noted for the watchdog.
+            move |invoke: tauri::ipc::Invoke<tauri::Wry>| {
+                let _busy = watchdog::busy(&format!("taking in the call {}", invoke.message.command()));
+                handler(invoke)
+            }
+        })
         .build(tauri::generate_context!())
         .expect("error while building Beatra")
         .run(|app, event| {

@@ -272,7 +272,7 @@ pub fn build_tray(app: &AppHandle) -> tauri::Result<()> {
 
 // ── commands ─────────────────────────────────────────────────────────────────
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn window_action(app: AppHandle, window: tauri::Window, state: State<'_, AppState>, action: String) -> AppResult<()> {
     match (window.label(), action.as_str()) {
         ("main", "minimize") => window.minimize()?,
@@ -297,13 +297,13 @@ pub fn window_action(app: AppHandle, window: tauri::Window, state: State<'_, App
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn mini_toggle(app: AppHandle) -> AppResult<()> {
     toggle_mini(&app)
 }
 
 /// Main window → mini player: what is playing (only while the mini player exists).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn player_broadcast(app: AppHandle, window: tauri::Window, state: Value) -> AppResult<()> {
     if window.label() != "main" {
         return Err(AppError::Forbidden);
@@ -315,7 +315,7 @@ pub fn player_broadcast(app: AppHandle, window: tauri::Window, state: Value) -> 
 }
 
 /// Mini player → main window: a control press.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn player_command(app: AppHandle, window: tauri::Window, action: String, value: Option<f64>) -> AppResult<()> {
     if window.label() != "mini" {
         return Err(AppError::Forbidden);
@@ -329,8 +329,9 @@ pub fn player_command(app: AppHandle, window: tauri::Window, action: String, val
     Ok(())
 }
 
-#[tauri::command]
-pub fn notify_track(app: AppHandle, state: State<'_, AppState>, title: String, artist: Option<String>) {
+#[tauri::command(async)]
+pub fn notify_track(app: AppHandle, title: String, artist: Option<String>) {
+    let state = app.state::<AppState>();
     if !state.settings.get().notifications {
         return;
     }
@@ -347,7 +348,7 @@ pub fn notify_track(app: AppHandle, state: State<'_, AppState>, title: String, a
 }
 
 /// Open a link in the system browser — https only, and only to places the app links to.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn open_external(app: AppHandle, url: String) -> AppResult<()> {
     const HOSTS: &[&str] = &["beatra.app", "www.beatra.app", "github.com", "discord.com", "www.youtube.com", "music.youtube.com"];
     let parsed = url::Url::parse(&url).map_err(|_| AppError::InvalidInput)?;
@@ -362,7 +363,7 @@ pub fn open_external(app: AppHandle, url: String) -> AppResult<()> {
 pub struct TrayItems(std::sync::Mutex<Vec<MenuItem<tauri::Wry>>>);
 
 /// The tray menu in the app's language (the web view sends its own strings).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn tray_labels(app: AppHandle, labels: std::collections::HashMap<String, String>) -> AppResult<()> {
     let Some(items) = app.try_state::<TrayItems>() else { return Ok(()) };
     let items = items.0.lock().map_err(|_| AppError::Internal)?;
@@ -381,7 +382,7 @@ pub fn tray_labels(app: AppHandle, labels: std::collections::HashMap<String, Str
 /// The languages the operating system is set to, most preferred first. The web
 /// view's own navigator.languages can't be relied on for this (WKWebView reports
 /// the app bundle's languages, WebKitGTK the process locale).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn system_locales() -> Vec<String> {
     sys_locale::get_locales().take(8).filter(|l| l.len() <= 35).collect()
 }

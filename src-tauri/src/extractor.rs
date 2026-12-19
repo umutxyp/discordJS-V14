@@ -252,7 +252,7 @@ pub async fn resolve_stream(app: AppHandle, state: State<'_, AppState>, video_id
 
 /// The audio quality the plan allows: `None` for the best, otherwise a cap
 /// between 32 and 512 kbps.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_quality_cap(state: State<'_, AppState>, kbps: Option<u32>) -> AppResult<()> {
     let value = match kbps {
         None => 0,
@@ -266,7 +266,7 @@ pub fn set_quality_cap(state: State<'_, AppState>, kbps: Option<u32>) -> AppResu
 }
 
 /// The extractor window's only way to talk back.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn extract_reply(window: tauri::Window, state: State<'_, AppState>, reply: ExtractReply) -> AppResult<()> {
     if window.label() != "extractor" {
         return Err(AppError::Forbidden);

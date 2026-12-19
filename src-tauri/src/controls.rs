@@ -86,7 +86,7 @@ pub struct NowPlaying {
     stopped: bool,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn controls_update(app: AppHandle, now: NowPlaying) {
     if now.title.len() > 500 || now.key.len() > 200 || now.artwork.as_ref().is_some_and(|a| a.len() > 2048) {
         return;
@@ -95,6 +95,7 @@ pub fn controls_update(app: AppHandle, now: NowPlaying) {
     let duration = (now.duration > 0.0).then(|| Duration::try_from_secs_f64(now.duration).ok()).flatten();
     let handle = app.clone();
     let _ = app.run_on_main_thread(move || {
+        let _busy = crate::watchdog::busy("updating the system's media controls");
         CONTROLS.with(|cell| {
             let mut guard = cell.borrow_mut();
             let Some(controls) = guard.as_mut() else { return };
@@ -148,6 +149,7 @@ fn spawn_cover(app: AppHandle, key: String, title: String, artist: Option<String
             if LAST_KEY.with(|k| *k.borrow() != key) {
                 return;
             }
+            let _busy = crate::watchdog::busy("giving the system's media controls the cover");
             CONTROLS.with(|cell| {
                 if let Some(controls) = cell.borrow_mut().as_mut() {
                     let _ = controls.set_metadata(MediaMetadata {
@@ -170,6 +172,7 @@ fn spawn_cover(app: AppHandle, key: String, title: String, artist: Option<String
             if LAST_KEY.with(|k| *k.borrow() != key) {
                 return;
             }
+            let _busy = crate::watchdog::busy("giving the system's media controls the cover");
             CONTROLS.with(|cell| {
                 if let Some(controls) = cell.borrow_mut().as_mut() {
                     let _ = controls.set_metadata(MediaMetadata {

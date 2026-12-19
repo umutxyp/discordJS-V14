@@ -847,7 +847,7 @@ pub async fn media_prepare(app: AppHandle, state: State<'_, AppState>, video_id:
 
 /// The songs the player still wants downloaded (the one before, the current
 /// one and the next): every other download stops.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn media_keep(state: State<'_, AppState>, video_ids: Vec<String>) -> AppResult<()> {
     if video_ids.len() > 8 || !video_ids.iter().all(|id| is_video_id(id)) {
         return Err(AppError::InvalidInput);
@@ -865,7 +865,7 @@ pub struct MediaStatus {
     total: u64,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn media_status(state: State<'_, AppState>, video_id: String) -> AppResult<MediaStatus> {
     if !is_video_id(&video_id) {
         return Err(AppError::InvalidInput);
@@ -886,13 +886,15 @@ pub fn media_status(state: State<'_, AppState>, video_id: String) -> AppResult<M
     })
 }
 
-#[tauri::command]
-pub fn cache_info(state: State<'_, AppState>) -> CacheInfo {
+#[tauri::command(async)]
+pub fn cache_info(app: AppHandle) -> CacheInfo {
+    let state = app.state::<AppState>();
     state.media.info()
 }
 
-#[tauri::command]
-pub fn cache_clear(state: State<'_, AppState>) -> CacheInfo {
+#[tauri::command(async)]
+pub fn cache_clear(app: AppHandle) -> CacheInfo {
+    let state = app.state::<AppState>();
     state.media.clear();
     state.images.clear();
     state.media.info()
