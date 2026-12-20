@@ -39,6 +39,8 @@ const ALLOWED_PATHS: &[&str] = &[
     // "Play on Discord" and "Listen along" (the Beatra bot in the listener's voice channel)
     "/api/desktop/v1/discord/handoff",
     "/api/desktop/v1/discord/session",
+    // Last.fm through the server: status, connect, now-playing, scrobble (lastfm.rs)
+    "/api/desktop/v1/lastfm",
     "/api/web-player/search",
     "/api/web-player/resolve",
     "/api/web-player/lyrics",
@@ -204,6 +206,9 @@ mod tests {
         assert!(path_allowed("/api/desktop/v1/discord/session"));
         assert!(!path_allowed("/api/desktop/v1/discord"));
         assert!(!path_allowed("/api/desktop/v1/discord/handoffX"));
+        assert!(path_allowed("/api/desktop/v1/lastfm"));
+        assert!(path_allowed("/api/desktop/v1/lastfm/scrobble"));
+        assert!(!path_allowed("/api/lastfm/callback"));
         assert!(!path_allowed("/api/desktop/v1/ad"));
         assert!(!path_allowed("/api/admin/desktop/settings"));
         assert!(!path_allowed("/api/playlists/../admin"));

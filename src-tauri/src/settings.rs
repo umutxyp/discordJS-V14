@@ -64,6 +64,9 @@ pub struct Settings {
     /// Send listens to ListenBrainz (listenbrainz.rs); off by default. The
     /// token is in the OS keychain, never in this file.
     pub listenbrainz_enabled: bool,
+    /// Scrobble to Last.fm through Beatra's server (lastfm.rs) once the account
+    /// is connected there; on by default, as connecting is asking for it.
+    pub lastfm_enabled: bool,
     /// Write the song playing to files for streaming software (nowplaying_file.rs); off by default.
     pub now_playing_file_enabled: bool,
     /// The folder for those files, chosen with the system's folder picker
@@ -122,6 +125,7 @@ impl Default for Settings {
             accent: "beatra".into(),
             compact_lists: false,
             listenbrainz_enabled: false,
+            lastfm_enabled: true,
             now_playing_file_enabled: false,
             now_playing_dir: None,
             now_playing_format: crate::nowplaying_file::DEFAULT_FORMAT.into(),
@@ -318,6 +322,9 @@ pub fn settings_set(app: AppHandle, state: State<'_, AppState>, patch: Value) ->
     if next.listenbrainz_enabled != before.listenbrainz_enabled {
         crate::listenbrainz::enabled_changed(&app, next.listenbrainz_enabled);
     }
+    if next.lastfm_enabled != before.lastfm_enabled {
+        crate::lastfm::enabled_changed(&app, next.lastfm_enabled);
+    }
     if next.mini_on_top != before.mini_on_top {
         if let Some(mini) = app.get_webview_window("mini") {
             let _ = mini.set_always_on_top(next.mini_on_top);
@@ -351,6 +358,8 @@ mod integrations {
         let old: Settings = serde_json::from_str(r#"{"volume":0.5,"settingsVersion":3}"#).unwrap();
         let old = old.sanitized();
         assert!(!old.listenbrainz_enabled && !old.now_playing_file_enabled);
+        // Last.fm sends only once connected (on the server), so its switch starts on.
+        assert!(old.lastfm_enabled);
         assert_eq!((old.now_playing_dir, old.now_playing_format.as_str()), (None, "{artist} - {title}"));
         let bad: Settings = serde_json::from_str(r#"{"nowPlayingFormat":"a\nb","nowPlayingDir":"relative"}"#).unwrap();
         let bad = bad.sanitized();

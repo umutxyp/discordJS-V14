@@ -19,6 +19,7 @@ import { AppearanceSetting } from "../ui/AppearanceSetting"
 import { ImportSetting } from "../ui/ImportDialog"
 import { LocalFoldersSetting } from "../ui/LocalFoldersSetting"
 import { ListenBrainzSetting } from "../ui/ListenBrainzSetting"
+import { LastfmSetting } from "../ui/LastfmSetting"
 import { NowPlayingFileSetting } from "../ui/NowPlayingFileSetting"
 import { Art, Segmented, Switch, VSlider } from "../ui/common"
 import { RELEASES_URL, checkForUpdates, restartToUpdate, updateStore, type UpdateStatus } from "../lib/update"
@@ -318,6 +319,7 @@ export function Settings() {
 
           <Section id="integrations" title={t.integrations}>
             <ListenBrainzSetting />
+            <LastfmSetting />
             <NowPlayingFileSetting />
           </Section>
 

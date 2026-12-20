@@ -95,9 +95,11 @@ export interface Settings {
   /** Shorter song rows. */
   compactLists: boolean
 
-  // ── Integrations: ListenBrainz and the now playing file ──
+  // ── Integrations: ListenBrainz, Last.fm and the now playing file ──
   /** Send listens to ListenBrainz (src-tauri/src/listenbrainz.rs); the token is in the keychain. */
   listenbrainzEnabled: boolean
+  /** Scrobble to Last.fm through Beatra's server (src-tauri/src/lastfm.rs), once connected. On by default. */
+  lastfmEnabled: boolean
   /** Write the song playing to files for streaming software (src-tauri/src/nowplaying_file.rs). */
   nowPlayingFileEnabled: boolean
   /** The folder for those files (set only by Rust's folder picker). */

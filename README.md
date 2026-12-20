@@ -137,6 +137,7 @@ What the app sends, and to whom:
 | The song you are playing (title, artist, cover) | The Discord app on your computer | Settings → Show on Discord (on by default; turn it off there) |
 | The first 4 characters of a hash of the video id | SponsorBlock (sponsor.ajay.app) | Skipping the parts of a music video that are not music |
 | The songs you listen to (title, artist, length) | ListenBrainz (api.listenbrainz.org) | Only after you connect it in Settings → Integrations and while it is on |
+| The songs you listen to (title, artist, length, when they started) | beatra.app, which passes them on to Last.fm | Only when Last.fm is offered, after you connect it in Settings → Integrations and while it is on. beatra.app keeps your Last.fm user name and an encrypted session key (never your Last.fm password) and does not keep the songs |
 | Song titles and artists from a playlist you import | YouTube | Finding each song; done by the app on your computer |
 | The playlist or album id of a link you import | Spotify, Deezer or Apple Music (the one the link is from) | Reading its songs; done by the app on your computer, no account needed |
 
@@ -216,6 +217,12 @@ API paths. Each window is granted only the commands it uses
 - The ListenBrainz token is kept only in the operating system's credential
   store; the interface can save one but never read it back, and the requests
   can only go to api.listenbrainz.org.
+- Last.fm needs an application secret that an open-source app can't keep, so
+  it goes through beatra.app: you allow Beatra on last.fm itself, and the
+  server keeps the secret and your session key (encrypted with a key that
+  exists only on the server). The app never sees either, and the only page it
+  opens for this is last.fm's own
+  ([src-tauri/src/lastfm.rs](src-tauri/src/lastfm.rs)).
 
 Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 

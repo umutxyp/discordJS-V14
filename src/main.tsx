@@ -80,7 +80,7 @@ async function start() {
     installAppearance(settingsStore, { get: cover, subscribe: playerStore.subscribe })
     createRoot(document.getElementById("root")!).render(<App />)
     void import("./lib/deeplink").then((d) => d.installDeepLinks())
-    // ListenBrainz and the now playing file: they report only while turned on.
+    // ListenBrainz, Last.fm and the now playing file: they report only while turned on.
     void import("./lib/integrations").then((m) => m.startIntegrations())
   })
 }

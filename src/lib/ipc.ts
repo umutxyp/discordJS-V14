@@ -208,6 +208,26 @@ export interface ListenBrainzTrack {
   videoId: string | null
 }
 
+/** What the page knows of Last.fm (through Beatra's server): never a key. */
+export interface LastfmStatus {
+  /** The server offers Last.fm; when false the option is not shown at all. */
+  available: boolean
+  connected: boolean
+  username: string | null
+  /** Last.fm no longer accepts the connection: connect again. */
+  invalid: boolean
+  /** Scrobbles waiting to be sent. */
+  pending: number
+}
+
+/** A song as Last.fm is told of it. */
+export interface LastfmTrack {
+  title: string
+  artist: string | null
+  album: string | null
+  duration: number
+}
+
 export interface NowPlayingFileReport {
   title: string
   artist: string | null
@@ -230,6 +250,17 @@ export const integrationsIpc = {
   listenbrainzListen: (track: ListenBrainzTrack, listenedAt: number) => invoke<void>("listenbrainz_listen", { track, listenedAt }),
   /** listenbrainz.org/settings, where the token is. */
   listenbrainzOpenSettings: () => invoke<void>("listenbrainz_open_settings"),
+
+  /** Last.fm (src-tauri/src/lastfm.rs), through Beatra's server; `refresh` asks the server, else what is known. */
+  lastfmStatus: (refresh: boolean) => invoke<LastfmStatus>("lastfm_status", { refresh }),
+  /** Opens Last.fm's page to allow Beatra in the browser. Errors: unavailable, no_browser, not_signed_in. */
+  lastfmConnect: () => invoke<void>("lastfm_connect"),
+  lastfmDisconnect: () => invoke<LastfmStatus>("lastfm_disconnect"),
+  lastfmNowPlaying: (track: LastfmTrack) => invoke<void>("lastfm_now_playing", { track }),
+  /** `startedAt`: unix seconds when the song started. */
+  lastfmScrobble: (track: LastfmTrack, startedAt: number) => invoke<void>("lastfm_scrobble", { track, startedAt }),
+  /** last.fm/settings/applications, where Beatra's access can be removed on Last.fm's side too. */
+  lastfmOpenApps: () => invoke<void>("lastfm_open_apps"),
 
   /** The now playing files (src-tauri/src/nowplaying_file.rs). */
   nowPlayingFileUpdate: (now: NowPlayingFileReport) => invoke<void>("now_playing_file_update", { now }),

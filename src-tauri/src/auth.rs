@@ -228,6 +228,12 @@ impl AuthState {
         self.inner.lock().await.user = Some(user);
     }
 
+    /// The signed-in account's id, once /me has answered this session.
+    pub async fn user_id(&self) -> Option<String> {
+        let inner = self.inner.lock().await;
+        inner.user.as_ref()?.get("id").and_then(Value::as_str).filter(|id| !id.is_empty()).map(str::to_string)
+    }
+
     async fn cached_user(&self) -> Option<Value> {
         self.inner.lock().await.user.clone()
     }
@@ -477,6 +483,8 @@ pub async fn auth_sign_out(app: AppHandle, state: State<'_, AppState>) -> AppRes
         token
     };
     keyring_delete().await;
+    // The Last.fm connection and its waiting scrobbles belong to this account.
+    crate::lastfm::signed_out(&app);
     if let Some(token) = refresh {
         // Best effort: the server forgets this sign-in too.
         let _ = state

@@ -115,6 +115,7 @@ In **Settings → Appearance**:
 In **Settings → Integrations**:
 
 - **ListenBrainz**: paste your user token from listenbrainz.org to keep a record of what you listen to. The token is kept only in your system's secure credential store. Turn off **Send my listens** at any time, or disconnect.
+- **Last.fm** (when offered): press **Connect**, allow Beatra on last.fm in your browser, and Beatra scrobbles what you listen to (tracks longer than 30 seconds, once you've heard half or four minutes). Your Last.fm password is never asked for; Beatra's server keeps only your user name and an encrypted session key. Turn off **Scrobble my listens** at any time, or disconnect.
 - **Now playing file**: for OBS and other streaming apps. Choose a folder and Beatra keeps `now-playing.txt` (in a format you set, such as `{artist} - {title}`), `now-playing.json` and the cover there up to date.
 - **Discord**: **Show on Discord** in **Settings → General** shows the song on your Discord profile, with a button for others to listen on Beatra too.
 
@@ -152,6 +153,7 @@ What leaves your computer:
 - Announcement checks, which include the app version, OS and language so the right notice is shown.
 
 - Only if you turn it on: the songs you listen to, to ListenBrainz.
+- Only if you connect Last.fm: the songs you listen to, through beatra.app to Last.fm.
 - When you import a playlist: its song titles and artists, to YouTube, to find the songs. When you import from a Spotify, Deezer or Apple Music link, the app reads the list from that service directly, without an account.
 
 Your own music files never leave your computer. There are no third-party analytics. Free accounts may hear a short voice announcement between songs; Premium has none. Read the full [Privacy Policy](https://beatra.app/privacy) and the [Terms of Use](https://beatra.app/terms).

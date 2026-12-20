@@ -2,8 +2,8 @@
 //! connects an account).
 //!
 //! ListenBrainz is the open, MetaBrainz-run record of what people listen to.
-//! Last.fm is not offered: its API needs an application secret, which cannot
-//! be kept secret in an open-source app.
+//! (Last.fm's API needs an application secret, which cannot be kept secret in
+//! an open-source app, so Last.fm goes through Beatra's server: lastfm.rs.)
 //!
 //! The listener pastes their ListenBrainz user token once. It is checked with
 //! ListenBrainz, then kept only in the OS keychain (a separate entry from the
@@ -15,11 +15,10 @@
 //! here. Every request goes from this file to api.listenbrainz.org only (a
 //! client of its own that follows no redirects), with a timeout. A listen that
 //! cannot be sent (offline, ListenBrainz busy or rate limiting) waits in a
-//! small queue on disk (at most 500, the oldest go first) and is sent later,
+//! small queue on disk (retry_queue.rs: at most 500, the oldest go first) and is sent later,
 //! with growing pauses between tries; the X-RateLimit headers and 429 answers
 //! are respected.
 
-use std::collections::VecDeque;
 use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -45,6 +44,8 @@ const KEYRING_ACCOUNT: &str = "listenbrainz-token";
 
 /// Listens kept for later at most; past this the oldest are dropped.
 pub const QUEUE_MAX: usize = 500;
+/// The queue's file in the app's data folder.
+const QUEUE_FILE: &str = "listenbrainz-queue.json";
 /// Listens sent together when the queue is emptied.
 const BATCH: usize = 50;
 /// Each request gives up after this long.
@@ -175,56 +176,14 @@ fn endpoint(path: &str) -> Option<url::Url> {
 
 // ── The queue and the pauses ─────────────────────────────────────────────────
 
-/// Listens waiting to be sent, oldest first.
-#[derive(Debug, Default, Serialize, Deserialize)]
-pub struct RetryQueue {
-    items: VecDeque<Listen>,
-}
+/// Listens waiting to be sent, oldest first (retry_queue.rs).
+pub type RetryQueue = crate::retry_queue::RetryQueue<Listen, QUEUE_MAX>;
+pub use crate::retry_queue::backoff_delay;
 
-impl RetryQueue {
-    pub fn len(&self) -> usize {
-        self.items.len()
+impl crate::retry_queue::QueueItem for Listen {
+    fn same(&self, other: &Self) -> bool {
+        Listen::same(self, other)
     }
-
-    /// Adds a listen (once); past `QUEUE_MAX` the oldest go.
-    pub fn push(&mut self, listen: Listen) {
-        if self.items.iter().any(|l| l.same(&listen)) {
-            return;
-        }
-        self.items.push_back(listen);
-        while self.items.len() > QUEUE_MAX {
-            self.items.pop_front();
-        }
-    }
-
-    /// The oldest `n`, to send.
-    pub fn batch(&self, n: usize) -> Vec<Listen> {
-        self.items.iter().take(n).cloned().collect()
-    }
-
-    /// Removes the listens that were sent (whatever was added or dropped meanwhile).
-    pub fn ack(&mut self, sent: &[Listen]) {
-        self.items.retain(|l| !sent.iter().any(|s| s.same(l)));
-    }
-
-    pub fn clear(&mut self) {
-        self.items.clear();
-    }
-
-    /// From the file; a broken file is an empty queue, and only the newest `QUEUE_MAX` are kept.
-    pub fn parse(bytes: &[u8]) -> Self {
-        let mut queue: Self = serde_json::from_slice(bytes).unwrap_or_default();
-        while queue.items.len() > QUEUE_MAX {
-            queue.items.pop_front();
-        }
-        queue
-    }
-}
-
-/// The pause after `failures` failed tries in a row: 30 s, doubling, at most 30 minutes.
-pub fn backoff_delay(failures: u32) -> Duration {
-    let secs = 30u64.saturating_mul(1u64 << failures.saturating_sub(1).min(10));
-    Duration::from_secs(secs.min(30 * 60))
 }
 
 /// How long to wait before the next request, from an answer's status and its
@@ -312,11 +271,7 @@ impl ListenBrainz {
             .map_err(|e| log::warn!("listenbrainz: no client: {e}"))
             .ok();
         let dir = app.path().app_data_dir().ok();
-        let queue = dir
-            .as_ref()
-            .and_then(|d| std::fs::read(d.join("listenbrainz-queue.json")).ok())
-            .map(|b| RetryQueue::parse(&b))
-            .unwrap_or_default();
+        let queue = RetryQueue::load(dir.as_deref(), QUEUE_FILE);
         Self { http, account: Default::default(), queue: Mutex::new(queue), blocked_until: Mutex::new(None), wake: Notify::new(), dir }
     }
 
@@ -326,11 +281,8 @@ impl ListenBrainz {
 
     fn save_queue(&self) {
         let Some(dir) = &self.dir else { return };
-        let Ok(bytes) = self.queue.lock().map(|q| serde_json::to_vec(&*q).unwrap_or_default()) else { return };
-        let _ = std::fs::create_dir_all(dir);
-        let path = dir.join("listenbrainz-queue.json");
-        let tmp = dir.join("listenbrainz-queue.json.tmp");
-        if let Err(e) = std::fs::write(&tmp, bytes).and_then(|()| std::fs::rename(&tmp, &path)) {
+        let Ok(bytes) = self.queue.lock().map(|q| q.to_bytes()) else { return };
+        if let Err(e) = crate::retry_queue::write_file(dir, QUEUE_FILE, &bytes) {
             log::warn!("listenbrainz: queue not kept: {e}");
         }
     }

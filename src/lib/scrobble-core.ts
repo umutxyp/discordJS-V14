@@ -1,12 +1,15 @@
 /**
- * When a song counts as listened, for ListenBrainz (src-tauri/src/listenbrainz.rs):
- * after half its length or four minutes of actual listening, whichever comes
- * first, the usual scrobbling rule. Seeking does not count as listening;
- * playing the song again from the start (repeat one, or the same song next)
- * is a new listen.
+ * When a song counts as listened, for ListenBrainz (src-tauri/src/listenbrainz.rs)
+ * and Last.fm (src-tauri/src/lastfm.rs): after half its length or four minutes
+ * of actual listening, whichever comes first, the usual scrobbling rule.
+ * Seeking does not count as listening; playing the song again from the start
+ * (repeat one, or the same song next) is a new listen. Last.fm also takes
+ * only tracks longer than 30 seconds (`minDuration`).
  */
 
 export const SCROBBLE_MAX_SEC = 240
+/** Last.fm counts only tracks longer than this. */
+export const LASTFM_MIN_SEC = 30
 
 /** Seconds of listening a song needs (four minutes when its length is unknown). */
 export function scrobbleThreshold(duration: number): number {
@@ -32,13 +35,23 @@ export interface PlayReport {
 /** A position step longer than this between two reports is a seek, not listening. */
 const MAX_STEP_SEC = 3
 
+export interface TrackerOptions {
+  /** A song of a known length at or under this many seconds never counts (Last.fm: 30). */
+  minDuration?: number
+}
+
 export class ListenTracker {
+  private readonly minDuration: number
   private key: string | null = null
   private listened = 0
   private last = 0
   private startedAt = 0
   private announced = false
   private sent = false
+
+  constructor(options: TrackerOptions = {}) {
+    this.minDuration = options.minDuration ?? 0
+  }
 
   private begin(key: string, position: number) {
     this.key = key
@@ -49,7 +62,7 @@ export class ListenTracker {
     this.sent = false
   }
 
-  /** Takes a report of the player; what to tell ListenBrainz now. */
+  /** Takes a report of the player; what to tell the scrobbling service now. */
   update(r: PlayReport): ScrobbleEvent[] {
     if (!r.key) {
       this.key = null
@@ -68,7 +81,8 @@ export class ListenTracker {
         this.startedAt = r.now
         events.push({ type: "playingNow", startedAt: this.startedAt })
       }
-      if (!this.sent && this.listened >= scrobbleThreshold(r.duration)) {
+      const tooShort = Number.isFinite(r.duration) && r.duration > 0 && r.duration <= this.minDuration
+      if (!this.sent && !tooShort && this.listened >= scrobbleThreshold(r.duration)) {
         this.sent = true
         events.push({ type: "listen", startedAt: this.startedAt })
       }

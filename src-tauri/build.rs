@@ -94,6 +94,13 @@ fn main() {
             "listenbrainz_playing_now",
             "listenbrainz_listen",
             "listenbrainz_open_settings",
+            // Settings → Integrations: Last.fm, through Beatra's server (lastfm.rs)
+            "lastfm_status",
+            "lastfm_connect",
+            "lastfm_disconnect",
+            "lastfm_now_playing",
+            "lastfm_scrobble",
+            "lastfm_open_apps",
             // Settings → Integrations: now playing file (nowplaying_file.rs)
             "now_playing_file_update",
             "now_playing_file_clear",

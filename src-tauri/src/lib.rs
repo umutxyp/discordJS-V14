@@ -23,12 +23,14 @@ mod fallback;
 mod images;
 mod importlink;
 mod instance;
+mod lastfm;
 mod links;
 mod listenbrainz;
 mod local;
 mod media;
 mod nowplaying_file;
 mod presence;
+mod retry_queue;
 mod settings;
 mod shortcuts;
 mod sponsor;
@@ -209,6 +211,12 @@ pub fn run() {
             listenbrainz::listenbrainz_playing_now,
             listenbrainz::listenbrainz_listen,
             listenbrainz::listenbrainz_open_settings,
+            lastfm::lastfm_status,
+            lastfm::lastfm_connect,
+            lastfm::lastfm_disconnect,
+            lastfm::lastfm_now_playing,
+            lastfm::lastfm_scrobble,
+            lastfm::lastfm_open_apps,
             nowplaying_file::now_playing_file_update,
             nowplaying_file::now_playing_file_clear,
             nowplaying_file::now_playing_file_pick_folder,
@@ -320,6 +328,7 @@ fn setup(app: &mut tauri::App, repair: bool) -> Result<(), Box<dyn std::error::E
     presence::start(&handle);
     discord::init(&handle);
     listenbrainz::init(&handle);
+    lastfm::init(&handle);
     watchdog::start(&handle);
     local::start(&handle);
     updater::start(&handle);

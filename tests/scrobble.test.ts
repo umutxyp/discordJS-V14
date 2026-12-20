@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { ListenTracker, scrobbleThreshold } from "../src/lib/scrobble-core.ts"
+import { LASTFM_MIN_SEC, ListenTracker, scrobbleThreshold } from "../src/lib/scrobble-core.ts"
 
 test("half the song or four minutes, whichever comes first", () => {
   assert.equal(scrobbleThreshold(180), 90)
@@ -57,4 +57,13 @@ test("a long song counts after four minutes", () => {
   const tr = new ListenTracker()
   const events = play(tr, "long", 0, 241, 900)
   assert.deepEqual(events.map((e) => e.type), ["playingNow", "listen"])
+})
+
+test("Last.fm: a track of 30 seconds or less never counts; an unknown length still does", () => {
+  const lf = new ListenTracker({ minDuration: LASTFM_MIN_SEC })
+  assert.deepEqual(play(lf, "jingle", 0, 30, 30).map((e) => e.type), ["playingNow"])
+  assert.deepEqual(play(lf, "short", 0, 20, 31).map((e) => e.type), ["playingNow", "listen"])
+  assert.deepEqual(play(lf, "live", 0, 241, 0).map((e) => e.type), ["playingNow", "listen"])
+  // ListenBrainz has no such floor.
+  assert.deepEqual(play(new ListenTracker(), "jingle", 0, 30, 30).map((e) => e.type), ["playingNow", "listen"])
 })
