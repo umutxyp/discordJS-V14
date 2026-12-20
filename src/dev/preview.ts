@@ -74,8 +74,34 @@ function plan(): unknown {
   return { monetized: false }
 }
 
+/** Followed artists and their releases (Following, Home's shelf, a release, an artist's Follow button). */
+const artistHex = (i: number) => `a${String(i).padStart(23, "0")}`.replace(/[^a-f0-9]/g, "a")
+const followed = artists.slice(0, 8).map((name, i) => ({ id: artistHex(i), name, image: cover(i + 6), followedAt: new Date(Date.now() - i * 86400_000).toISOString() }))
+const releases = ["Neon Hours", "Afterglow (Deluxe)", "Low Tide", "Paper Moon", "Satellites", "First Light"].map((title, i) => ({
+  deezerAlbumId: String(1001 + i),
+  title,
+  type: (["album", "single", "ep"] as const)[i % 3],
+  artistId: artistHex(i),
+  artistName: artists[i],
+  releaseDate: new Date(Date.UTC(2026, 11, 18 - i * 4)).toISOString(),
+  artwork: cover(i + 2),
+}))
+
 function api(path: string): unknown {
   if (path === "/api/desktop/v1/plan") return plan()
+  if (path === "/api/desktop/v1/follows") return { items: followed }
+  if (path === "/api/desktop/v1/releases") return { items: releases, newSince: new Date().toISOString() }
+  const release = path.match(/^\/api\/desktop\/v1\/releases\/(\d+)\/tracks$/)
+  if (release) {
+    const r = releases.find((x) => x.deezerAlbumId === release[1]) ?? releases[0]
+    return { album: r, tracks: tracks(r.type === "single" ? 2 : 9, Number(r.deezerAlbumId) % 7).map((x) => ({ ...x, artist: r.artistName, thumbnail: r.artwork })) }
+  }
+  if (/^\/api\/desktop\/v1\/artist\/[a-f0-9]{24}\/follow$/.test(path)) return { following: path.includes(artistHex(0)), count: followed.length }
+  const artist = path.match(/^\/api\/desktop\/v1\/artist\/([a-f0-9]{24})$/)
+  if (artist) {
+    const a = followed.find((x) => x.id === artist[1]) ?? followed[1]
+    return { artist: { id: a.id, name: a.name, image: a.image, bio: null, listeners: 48210 }, topSongs: tracks(8, 2).map((x) => ({ ...x, artist: a.name })), songs: tracks(6, 9), similar: followed.slice(2, 8), playlists }
+  }
   if (path === "/api/desktop/v1/home")
     return {
       sections: {
@@ -100,6 +126,7 @@ const settings = {
   language: "auto",
   closeToTray: true,
   notifications: true,
+  releaseNotifications: true,
   launchAtLogin: false,
   crossfadeSec: 5,
   normalize: true,

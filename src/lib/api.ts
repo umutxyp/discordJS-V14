@@ -3,7 +3,8 @@ import { adRequired } from "../player/ads"
 import { imageUrl, normalizeTrack, normalizeTracks, trackKey } from "./format"
 import { LIKED_MAX_PAGES, LIKED_PAGE, nextLikedPage, type PageCursor } from "./collection-core"
 import { createStore } from "./store"
-import type { UserProfile, ArtistDetail, ArtistSummary, HomeData, Lyrics, Mix, MixKind, PlaylistDetail, PlaylistSummary, SearchResults, Track, User } from "./types"
+import type { UserProfile, ArtistDetail, ArtistSummary, FollowedArtist, HomeData, Lyrics, Mix, MixKind, PlaylistDetail, PlaylistSummary, Release, ReleaseDetail, SearchResults, Track, User } from "./types"
+import { FOLLOWABLE_ID, RELEASE_ID, isoTime, parseRelease, parseReleases } from "./releases-core"
 import { langStore } from "./i18n"
 import { ageOf, cached, invalidate, markStale, onStale, peek, DAY, HOUR, MINUTE } from "./cache"
 import { parseHandoff, parseSession, type DiscordSession, type HandoffResult, type HandoffTrack } from "./discord-core"
@@ -18,7 +19,7 @@ export class ApiError extends Error {
   }
 }
 
-async function call<T = any>(method: "GET" | "POST" | "PATCH" | "DELETE", path: string, opts: { query?: Record<string, string>; body?: unknown } = {}): Promise<T> {
+async function call<T = any>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, opts: { query?: Record<string, string>; body?: unknown } = {}): Promise<T> {
   let res = await ipc.api<T>(method, path, opts)
   // Ads were missed: the server wants one heard first. Play it, then ask once more.
   if (res.status === 402 && (res.data as any)?.error === "ad_required") {
@@ -255,6 +256,23 @@ export const cacheKeys = {
   liked: () => "liked",
   playlists: () => "playlists",
   playlist: (id: string) => `playlist:${id}`,
+  follows: () => "follows",
+  followState: (artistId: string) => `follow:${artistId}`,
+  releases: () => "releases",
+  release: (id: string) => `release:${id}`,
+}
+
+/** Whether the listener follows an artist, and how many artists they follow. */
+export interface FollowState {
+  following: boolean
+  count: number
+}
+
+const FOLLOW_STATE = { fresh: 5 * MINUTE, keep: DAY, persist: true }
+
+function followState(d: any): FollowState {
+  const count = Number(d?.count)
+  return { following: d?.following === true, count: Number.isInteger(count) && count >= 0 ? count : 0 }
 }
 
 export const api = {
@@ -427,6 +445,72 @@ export const api = {
       const mix = parseMix(d?.mix)
       if (!mix) throw new ApiError(404, { error: "not_found" })
       return mix
+    })
+  },
+
+  // ── Followed artists and their new releases ──
+
+  /** Whether the listener follows this artist (a catalogue id). Kept 5 minutes. */
+  followState: (artistId: string): Promise<FollowState> => {
+    if (!FOLLOWABLE_ID.test(artistId)) return Promise.reject(new ApiError(404, { error: "not_found" }))
+    return cached(cacheKeys.followState(artistId), FOLLOW_STATE, async () => followState(await call("GET", `/api/desktop/v1/artist/${artistId}/follow`)))
+  },
+
+  /**
+   * Follows (or unfollows) an artist. 403 follow_limit past the server's
+   * limit. The saved state becomes the answer, and the lists that show
+   * follows are asked again.
+   */
+  async setFollow(artistId: string, on: boolean): Promise<FollowState> {
+    if (!FOLLOWABLE_ID.test(artistId)) throw new ApiError(404, { error: "not_found" })
+    try {
+      const state = followState(await call(on ? "PUT" : "DELETE", `/api/desktop/v1/artist/${artistId}/follow`))
+      // Saved as is: the next look at this artist needs no request.
+      invalidate(cacheKeys.followState(artistId))
+      void cached(cacheKeys.followState(artistId), FOLLOW_STATE, async () => state)
+      return state
+    } finally {
+      markStale(cacheKeys.follows())
+      markStale(cacheKeys.releases())
+    }
+  },
+
+  /** The artists the listener follows, the latest followed first. */
+  follows: (): Promise<FollowedArtist[]> =>
+    cached(cacheKeys.follows(), { fresh: MINUTE, keep: 7 * DAY, persist: true }, async () => {
+      const d = await call("GET", "/api/desktop/v1/follows")
+      const out: FollowedArtist[] = []
+      for (const raw of Array.isArray(d?.items) ? d.items : []) {
+        const a = artistSummary(raw)
+        const at = isoTime(raw?.followedAt)
+        if (a && FOLLOWABLE_ID.test(a.id) && at) out.push({ ...a, followedAt: at })
+      }
+      return out.slice(0, 500)
+    }),
+
+  /** "New from artists you follow": the last 30 days, newest first. Kept 15 minutes (the server keeps it 30). */
+  releases: (): Promise<Release[]> =>
+    cached(cacheKeys.releases(), { fresh: 15 * MINUTE, keep: 7 * DAY, persist: true }, async () => parseReleases((await call("GET", "/api/desktop/v1/releases"))?.items, imageUrl)),
+
+  /**
+   * The same list, each release saying whether it is new since `since` (the
+   * `newSince` of the last look), for the notification. Never cached.
+   */
+  async releasesSince(since: string | null): Promise<{ items: Release[]; newSince: string | null }> {
+    const d = await call("GET", "/api/desktop/v1/releases", since ? { query: { since } } : {})
+    return { items: parseReleases(d?.items, imageUrl), newSince: isoTime(d?.newSince) }
+  },
+
+  /** A release with its songs. Kept 6 hours, shown from the saved copy for a week. */
+  release: (id: string): Promise<ReleaseDetail> => {
+    if (!RELEASE_ID.test(id)) return Promise.reject(new ApiError(404, { error: "not_found" }))
+    return cached(cacheKeys.release(id), { fresh: 6 * HOUR, keep: 7 * DAY, persist: true }, async () => {
+      const d = await call("GET", `/api/desktop/v1/releases/${id}/tracks`)
+      const album = parseRelease(d?.album, imageUrl)
+      if (!album) throw new ApiError(404, { error: "not_found" })
+      // Songs without a cover of their own show the release's.
+      const tracks = normalizeTracks(d?.tracks).slice(0, 100).map((t) => (t.artwork ? t : { ...t, artwork: album.artwork }))
+      return { ...album, tracks }
     })
   },
 

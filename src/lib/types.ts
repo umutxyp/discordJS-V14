@@ -55,6 +55,34 @@ export interface ArtistSummary {
   image: string | null
 }
 
+/** An artist the listener follows (GET /api/desktop/v1/follows). */
+export interface FollowedArtist extends ArtistSummary {
+  /** ISO time. */
+  followedAt: string
+}
+
+export type ReleaseType = "album" | "single" | "ep"
+
+/** An album, single or EP of an artist the listener follows (GET /api/desktop/v1/releases). */
+export interface Release {
+  /** Deezer's album id. */
+  id: string
+  title: string
+  type: ReleaseType
+  artistId: string
+  artistName: string
+  /** ISO time: the day it came out, at 00:00 UTC. */
+  releaseDate: string
+  artwork: string | null
+  /** New since the app last looked (only when it asked with `since`). */
+  isNew?: boolean
+}
+
+/** A release with its songs, ready to play. */
+export interface ReleaseDetail extends Release {
+  tracks: Track[]
+}
+
 export interface HomeData {
   forYou: Track[]
   recent: Track[]
@@ -68,6 +96,8 @@ export interface Settings {
   language: string
   closeToTray: boolean
   notifications: boolean
+  /** A notification when followed artists put out something new (src/lib/releases.ts). */
+  releaseNotifications: boolean
   launchAtLogin: boolean
   crossfadeSec: number
   normalize: boolean

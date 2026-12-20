@@ -1,4 +1,4 @@
-import type { ArtistSummary, Mix, PlaylistSummary, Track } from "../lib/types"
+import type { ArtistSummary, Mix, PlaylistSummary, Release, Track } from "../lib/types"
 import { fill, plural, useT } from "../lib/i18n"
 import { navigate, toast } from "../lib/app"
 import { t as dict } from "../lib/i18n"
@@ -183,6 +183,82 @@ export function ArtistCard({ artist, onOpen, onPlay }: { artist: ArtistSummary; 
         </button>
       </div>
       <div className="label">{artist.name}</div>
+    </div>
+  )
+}
+
+/** "Album", "Single" or "EP". */
+export function releaseTypeLabel(type: Release["type"], t: Dict): string {
+  return type === "single" ? t.releaseSingle : type === "ep" ? t.releaseEp : t.releaseAlbum
+}
+
+/** A release's day in the language's own way ("18 Dec 2026"); the server gives it in UTC. */
+export function releaseDay(iso: string, lang: string): string {
+  try {
+    return new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(iso))
+  } catch {
+    return iso.slice(0, 10)
+  }
+}
+
+/** Loads a release's songs and plays them. */
+export async function playRelease(r: Release) {
+  try {
+    const d = await api.release(r.id)
+    if (d.tracks.length) return playTracks(d.tracks, 0, { context: { type: "album", id: r.id, name: d.title } })
+  } catch {
+    // Said below.
+  }
+  toast(dict().somethingWrong)
+}
+
+/** A release of a followed artist: a click opens it, the button on the cover plays it. */
+export function ReleaseCard({ release }: { release: Release }) {
+  const t = useT()
+  const open = () => navigate({ name: "release", id: release.id, title: release.title })
+  return (
+    <div
+      className="card"
+      role="button"
+      tabIndex={0}
+      aria-label={`${release.title} · ${release.artistName}`}
+      onClick={open}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault()
+          open()
+        }
+      }}
+    >
+      <div className="art">
+        <Art src={release.artwork} />
+        <button
+          className="play-fab"
+          aria-label={`${t.play}: ${release.title}`}
+          onClick={(e) => {
+            e.stopPropagation()
+            void playRelease(release)
+          }}
+        >
+          <Play size={18} />
+        </button>
+      </div>
+      <div className="label" title={release.title}>
+        {release.title}
+      </div>
+      <div className="sub">
+        <button
+          className="artist-link"
+          onClick={(e) => {
+            e.stopPropagation()
+            navigate({ name: "artist", id: release.artistId, title: release.artistName })
+          }}
+        >
+          {release.artistName}
+        </button>
+        {` · ${releaseTypeLabel(release.type, t)}`}
+      </div>
     </div>
   )
 }

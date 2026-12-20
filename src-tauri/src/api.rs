@@ -27,6 +27,9 @@ const ALLOWED_PATHS: &[&str] = &[
     "/api/desktop/v1/search",
     "/api/desktop/v1/search/click",
     "/api/desktop/v1/artist",
+    // followed artists and their new releases (an artist's own follow is under /artist)
+    "/api/desktop/v1/follows",
+    "/api/desktop/v1/releases",
     // one song by its catalogue id, for a beatra://song link (deeplink.rs)
     "/api/desktop/v1/song",
     "/api/desktop/v1/mixes",
@@ -163,6 +166,7 @@ pub async fn api_request(
     let method = match method.as_str() {
         "GET" => Method::GET,
         "POST" => Method::POST,
+        "PUT" => Method::PUT,
         "PATCH" => Method::PATCH,
         "DELETE" => Method::DELETE,
         _ => return Err(AppError::InvalidInput),
@@ -209,6 +213,11 @@ mod tests {
         assert!(path_allowed("/api/desktop/v1/lastfm"));
         assert!(path_allowed("/api/desktop/v1/lastfm/scrobble"));
         assert!(!path_allowed("/api/lastfm/callback"));
+        assert!(path_allowed("/api/desktop/v1/artist/0123456789abcdef01234567/follow"));
+        assert!(path_allowed("/api/desktop/v1/follows"));
+        assert!(path_allowed("/api/desktop/v1/releases"));
+        assert!(path_allowed("/api/desktop/v1/releases/302127/tracks"));
+        assert!(!path_allowed("/api/desktop/v1/releasesX"));
         assert!(!path_allowed("/api/desktop/v1/ad"));
         assert!(!path_allowed("/api/admin/desktop/settings"));
         assert!(!path_allowed("/api/playlists/../admin"));

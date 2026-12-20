@@ -46,6 +46,7 @@
     "allow-update-restart",
     "allow-controls-update",
     "allow-notify-track",
+    "allow-notify-releases",
     "allow-open-external",
     "allow-window-action",
     "allow-mini-toggle",

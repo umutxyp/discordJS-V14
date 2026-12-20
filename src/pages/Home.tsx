@@ -8,7 +8,7 @@ import type { Mix, PlaylistSummary, Track } from "../lib/types"
 import { playTracks, type PlayContext } from "../player/player"
 import { Page } from "../ui/Shell"
 import { Art, useAsync, Shelf } from "../ui/common"
-import { ArtistCard, MixCard, MixCover, PlaylistCard, ShelfSkeleton, TrackCard, mixTitle, openArtist } from "../ui/Cards"
+import { ArtistCard, MixCard, MixCover, PlaylistCard, ReleaseCard, ShelfSkeleton, TrackCard, mixTitle, openArtist } from "../ui/Cards"
 import { myPlaylistsStore } from "../ui/ui"
 import { EmptyState } from "../ui/states"
 import { Heart, Play } from "../ui/icons"
@@ -32,6 +32,7 @@ export function Home() {
         <>
           <QuickAccess mixes={mixes.data} loading={mixes.loading} />
           <MixShelf mixes={mixes.data} loading={mixes.loading} />
+          <ReleaseShelf />
           <TrackShelf title={t.madeForYou} tracks={data?.forYou} loading={loading} context="foryou" />
           <TrackShelf title={t.jumpBackIn} tracks={data?.recent} loading={loading} context="recent" playContext={{ type: "recent", name: t.recentlyPlayed }} onAll={() => navigate({ name: "recent" })} />
           <TrackShelf title={t.topInYourLanguage} tracks={data?.topSongs} loading={loading} context="top" />
@@ -258,6 +259,32 @@ function MixShelf({ mixes, loading }: { mixes: Mix[] | null; loading: boolean })
           ))}
         </Shelf>
       )}
+    </section>
+  )
+}
+
+/**
+ * "New from artists you follow": the last 30 days. Nothing at all for someone
+ * who follows nobody, or whose artists put out nothing lately (no skeleton
+ * either: most listeners would only ever see it vanish).
+ */
+function ReleaseShelf() {
+  const t = useT()
+  const { data } = useAsync(() => api.releases(), [], cacheKeys.releases())
+  if (!data?.length) return null
+  return (
+    <section className="section">
+      <div className="section-head">
+        <h2>{t.newFromFollowed}</h2>
+        <button className="link-btn" onClick={() => navigate({ name: "following" })}>
+          {t.seeAll}
+        </button>
+      </div>
+      <Shelf>
+        {data.map((r) => (
+          <ReleaseCard key={r.id} release={r} />
+        ))}
+      </Shelf>
     </section>
   )
 }

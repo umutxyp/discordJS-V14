@@ -61,6 +61,8 @@ fn main() {
             "update_restart",
             "controls_update",
             "notify_track",
+            // one notification for new releases of followed artists
+            "notify_releases",
             "open_external",
             "window_action",
             "mini_toggle",

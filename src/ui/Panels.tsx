@@ -107,6 +107,9 @@ export function contextRoute(ctx: PlayContext | null): Route | null {
       return ctx.id ? { name: "artist", id: ctx.id, title: ctx.name } : null
     case "mix":
       return ctx.id ? { name: "mix", id: ctx.id } : null
+    // A release of a followed artist (its Deezer id).
+    case "album":
+      return ctx.id && /^\d{1,12}$/.test(ctx.id) ? { name: "release", id: ctx.id, title: ctx.name } : null
     case "liked":
       return { name: "liked" }
     case "recent":

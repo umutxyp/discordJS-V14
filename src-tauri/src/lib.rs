@@ -187,6 +187,7 @@ pub fn run() {
             updater::update_restart,
             controls::controls_update,
             windows::notify_track,
+            windows::notify_releases,
             windows::open_external,
             windows::window_action,
             windows::mini_toggle,

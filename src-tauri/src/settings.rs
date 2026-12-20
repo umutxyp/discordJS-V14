@@ -18,6 +18,9 @@ pub struct Settings {
     pub language: String,
     pub close_to_tray: bool,
     pub notifications: bool,
+    /// A notification when artists the listener follows put out something new
+    /// (src/lib/releases.ts); on by default.
+    pub release_notifications: bool,
     pub launch_at_login: bool,
     /// 0 = off (gapless); 1..=12 seconds of crossfade.
     pub crossfade_sec: u8,
@@ -106,6 +109,7 @@ impl Default for Settings {
             // to the tray would leave no way back to the window.
             close_to_tray: !cfg!(target_os = "linux"),
             notifications: true,
+            release_notifications: true,
             launch_at_login: false,
             crossfade_sec: 5,
             normalize: true,
@@ -422,6 +426,15 @@ mod crossfade_default {
         }
         let long = Settings { output_device: Some(format!("alsa:{}", "x".repeat(MAX_DEVICE_ID))), ..Settings::default() };
         assert_eq!(long.sanitized().output_device, None);
+    }
+
+    #[test]
+    fn release_notifications_are_on_unless_turned_off() {
+        // Files from before the option: on.
+        let old: Settings = serde_json::from_str(r#"{"volume":0.5,"settingsVersion":3}"#).unwrap();
+        assert!(old.sanitized().release_notifications);
+        let off: Settings = serde_json::from_str(r#"{"releaseNotifications":false,"settingsVersion":3}"#).unwrap();
+        assert!(!off.sanitized().release_notifications);
     }
 
     #[test]

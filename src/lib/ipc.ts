@@ -49,7 +49,7 @@ export const ipc = {
   cancelSignIn: () => invoke<void>("auth_cancel_sign_in"),
   signOut: () => invoke<void>("auth_sign_out"),
 
-  api: <T = any>(method: "GET" | "POST" | "PATCH" | "DELETE", path: string, opts: { query?: Record<string, string>; body?: unknown } = {}) =>
+  api: <T = any>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, opts: { query?: Record<string, string>; body?: unknown } = {}) =>
     invoke<ApiResponse<T>>("api_request", { method, path, query: opts.query ?? null, body: opts.body ?? null }),
 
   /** Find a song's stream without downloading it (cached in Rust until the URL expires). */
@@ -107,6 +107,8 @@ export const ipc = {
     repeat?: "off" | "all" | "one"
   }) => invoke<void>("controls_update", { now }),
   notifyTrack: (title: string, artist: string | null) => invoke<void>("notify_track", { title, artist }),
+  /** New releases of followed artists: one notification, words in the app's language (shown unless turned off in Settings). */
+  notifyReleases: (title: string, body: string) => invoke<void>("notify_releases", { title, body }),
   openExternal: (url: string) => invoke<void>("open_external", { url }),
   windowAction: (action: "minimize" | "toggle_maximize" | "close" | "quit" | "show_main") => invoke<void>("window_action", { action }),
   miniToggle: () => invoke<void>("mini_toggle"),

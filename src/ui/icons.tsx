@@ -140,6 +140,13 @@ export const Radio = (p: P) => (
     <path d="M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14" />
   </Svg>
 )
+/** Artists (the ones the listener follows). */
+export const Mic = (p: P) => (
+  <Svg {...p}>
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" />
+  </Svg>
+)
 export const Plus = (p: P) => (
   <Svg {...p}>
     <path d="M12 5v14M5 12h14" />

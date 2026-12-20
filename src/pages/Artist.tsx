@@ -1,12 +1,14 @@
 import { useRef, useState } from "react"
-import { plural, useT } from "../lib/i18n"
+import { fill, plural, useT } from "../lib/i18n"
 import { api, ApiError, cacheKeys } from "../lib/api"
+import { toast } from "../lib/app"
+import { FOLLOWABLE_ID } from "../lib/releases-core"
 import { playTracks, startRadio } from "../player/player"
 import { Page } from "../ui/Shell"
 import { Art, useAsync, useEaseHeight, Shelf } from "../ui/common"
 import { TrackList } from "../ui/TrackList"
 import { ArtistCard, PlaylistCard, openArtist } from "../ui/Cards"
-import { LinkIcon, Play, Radio, Shuffle } from "../ui/icons"
+import { Check, LinkIcon, Play, Plus, Radio, Shuffle } from "../ui/icons"
 import { copyLink } from "../ui/PlaylistMenu"
 import { artistLink } from "../lib/collection-core"
 import { shuffle } from "../lib/format"
@@ -30,6 +32,8 @@ export function ArtistPage({ id, title, image }: { id: string; title?: string; i
   // The website's page for the artist, when they have one (a catalogue id).
   const link = artistLink(data?.id || id)
   useEaseHeight(topBox, topList, top.length > 5)
+  // Only catalogue artists can be followed (their new releases come from there).
+  const followId = FOLLOWABLE_ID.test(data?.id || id) ? data?.id || id : null
 
   return (
     <Page title={name} flush>
@@ -46,6 +50,7 @@ export function ArtistPage({ id, title, image }: { id: string; title?: string; i
             <button className="btn wide" disabled={!all.length} onClick={() => playTracks(shuffle(all), 0, { context: ctx })}>
               <Shuffle size={13} /> {t.shuffle}
             </button>
+            {followId && <FollowButton artistId={followId} name={name} />}
             <button className="btn" disabled={!top.length} onClick={radio}>
               <Radio size={14} /> {t.startRadio}
             </button>
@@ -125,5 +130,41 @@ export function ArtistPage({ id, title, image }: { id: string; title?: string; i
         ) : null}
       </div>
     </Page>
+  )
+}
+
+/**
+ * Follow / Following. Shown at once, it turns as soon as it is pressed and
+ * back if the server says no. Absent on a server without follows.
+ */
+function FollowButton({ artistId, name }: { artistId: string; name: string }) {
+  const t = useT()
+  const state = useAsync(() => api.followState(artistId), [artistId], cacheKeys.followState(artistId))
+  // What was just pressed, until the saved state catches up.
+  const [pressed, setPressed] = useState<boolean | null>(null)
+  const [busy, setBusy] = useState(false)
+  if (state.error && !state.data) return null
+  const following = pressed ?? state.data?.following ?? false
+  const toggle = async () => {
+    if (busy) return
+    const next = !following
+    setPressed(next)
+    setBusy(true)
+    try {
+      await api.setFollow(artistId, next)
+      if (next) toast(fill(t.followedToast, { name }), { kind: "success" })
+    } catch (e) {
+      setPressed(!next)
+      const limit = e instanceof ApiError && e.data?.error === "follow_limit"
+      toast(limit ? fill(t.followLimit, { count: Number(e.data?.limit) || 500 }) : t.somethingWrong, { kind: "error" })
+    } finally {
+      setBusy(false)
+    }
+  }
+  const label = fill(following ? t.unfollowArtist : t.followArtist, { name })
+  return (
+    <button className={`btn follow-btn ${following ? "on" : ""}`} aria-pressed={following} aria-label={label} title={label} disabled={!state.data && pressed == null} onClick={() => void toggle()}>
+      {following ? <Check size={14} /> : <Plus size={14} />} {following ? t.following : t.follow}
+    </button>
   )
 }

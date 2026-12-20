@@ -598,6 +598,24 @@ pub fn notify_track(app: AppHandle, title: String, artist: Option<String>) {
     let _ = app.notification().builder().title(title).body(body).show();
 }
 
+/// One notification for new releases of followed artists (src/lib/releases.ts),
+/// in the app's language: the page sends the words. Shown even while the window
+/// is in front: it says something the page does not, and comes at most every few hours.
+#[tauri::command(async)]
+pub fn notify_releases(app: AppHandle, title: String, body: String) -> AppResult<()> {
+    let state = app.state::<AppState>();
+    if !state.settings.get().release_notifications {
+        return Ok(());
+    }
+    let clean = |s: &str, max: usize| -> String { s.chars().filter(|c| !c.is_control()).take(max).collect::<String>().trim().to_string() };
+    let (title, body) = (clean(&title, 120), clean(&body, 300));
+    if title.is_empty() {
+        return Err(AppError::InvalidInput);
+    }
+    let _ = app.notification().builder().title(title).body(body).show();
+    Ok(())
+}
+
 /// Open a link in the system browser — https only, and only to places the app links to.
 #[tauri::command]
 pub async fn open_external(app: AppHandle, url: String) -> AppResult<()> {

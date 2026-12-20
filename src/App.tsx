@@ -22,6 +22,9 @@ import { ArtistPage } from "./pages/Artist"
 import { PrivacyPage } from "./pages/Privacy"
 import { UserPage } from "./pages/User"
 import { MixPage } from "./pages/MixPage"
+import { FollowingPage } from "./pages/Following"
+import { ReleasePage } from "./pages/Release"
+import { startReleaseChecks } from "./lib/releases"
 import { ConfirmDialog, PlaylistDialog } from "./ui/Dialog"
 import { refreshPlan } from "./lib/plan"
 import { ErrorBoundary, SomethingWrong } from "./ui/common"
@@ -80,6 +83,8 @@ function Main() {
       window.removeEventListener("focus", onFocus)
     }
   }, [])
+  // New releases of followed artists: one notification when there are some (lib/releases.ts).
+  useEffect(startReleaseChecks, [])
   const offline = useStore(authStore, (s) => s.offline)
   const route = nav.stack[nav.index]
   // Now Playing covers the sidebar and the page: Tab does not wander into them unseen.
@@ -131,6 +136,12 @@ function Main() {
       break
     case "mix":
       page = <MixPage id={route.id} />
+      break
+    case "following":
+      page = <FollowingPage />
+      break
+    case "release":
+      page = <ReleasePage key={route.id} id={route.id} title={route.title} />
       break
   }
 

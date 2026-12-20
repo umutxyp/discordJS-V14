@@ -284,6 +284,10 @@ export function Settings() {
               <Switch label={t.notifications} on={s.notifications} onChange={(v) => void updateSettings({ notifications: v })} />
             </div>
             <div className="setting">
+              <div className="s-text">{t.releaseNotifications}</div>
+              <Switch label={t.releaseNotifications} on={s.releaseNotifications !== false} onChange={(v) => void updateSettings({ releaseNotifications: v })} />
+            </div>
+            <div className="setting">
               <div className="s-text">{t.miniOnTop}</div>
               <Switch label={t.miniOnTop} on={s.miniOnTop} onChange={(v) => void updateSettings({ miniOnTop: v })} />
             </div>

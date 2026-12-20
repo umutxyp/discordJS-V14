@@ -236,6 +236,8 @@ export type Route =
   | { name: "user"; id: string }
   | { name: "artist"; id: string; title?: string; image?: string | null }
   | { name: "mix"; id: string }
+  | { name: "following" }
+  | { name: "release"; id: string; title?: string }
 
 interface NavState {
   stack: Route[]
