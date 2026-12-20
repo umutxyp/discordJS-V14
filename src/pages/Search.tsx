@@ -9,6 +9,7 @@ import { artworkAt, trackKey } from "../lib/format"
 import { parseYouTubeLink } from "../lib/links"
 import { linkService } from "../lib/import/services"
 import { clearRecentSearches, forgetSearch, recentSearchesStore, rememberSearch } from "../lib/recent"
+import { mergeSuggestions, popularFor, suggestKey, type Suggestion } from "../lib/suggest-core"
 import type { SearchResults, TopResult, Track } from "../lib/types"
 import { playTracks } from "../player/player"
 import { ArtistCard, PlaylistCard, openArtist, playArtist } from "../ui/Cards"
@@ -31,6 +32,8 @@ export function Search({ q = "" }: { q?: string }) {
   const [attempt, setAttempt] = useState(0)
   const [filter, setFilter] = useState<Filter>("all")
   const recent = useStore(recentSearchesStore)
+  /** Popular searches completing what is typed, and the text they were asked for. */
+  const [popular, setPopular] = useState<{ key: string; list: string[] }>({ key: "", list: [] })
   const inputRef = useRef<HTMLInputElement>(null)
   /** Plays the pasted link (Enter in the field). */
   const linkPlayer = useRef<(() => void) | null>(null)
@@ -88,6 +91,23 @@ export function Search({ q = "" }: { q?: string }) {
     }
   }, [input, t, attempt])
 
+  // Popular searches while typing: asked after a short pause (one request per
+  // typed text, kept ten minutes), shown only for the text they were asked for.
+  useEffect(() => {
+    const key = parseYouTubeLink(input) ? "" : suggestKey(input)
+    if (!key) return
+    let alive = true
+    const timer = setTimeout(() => {
+      api.searchSuggest(key).then((list) => {
+        if (alive) setPopular({ key, list })
+      })
+    }, 150)
+    return () => {
+      alive = false
+      clearTimeout(timer)
+    }
+  }, [input])
+
   // What is opened or played from the results teaches the search (counted on the server, once a day per result).
   const picked = (type: "artist" | "song" | "playlist" | "video", id: string | null | undefined, position: number) => {
     if (!results) return
@@ -104,6 +124,12 @@ export function Search({ q = "" }: { q?: string }) {
   // Nothing typed: recent searches and moods to start from.
   const idle = !query
   const searching = !link && query.length >= 2
+  const typedKey = suggestKey(input)
+  const suggestions = searching ? mergeSuggestions(input, recent, popularFor(popular, typedKey)) : []
+  // While the row closes, it keeps showing what it showed (a smooth fold, not a blink).
+  const lastSuggestions = useRef<Suggestion[]>([])
+  if (suggestions.length) lastSuggestions.current = suggestions
+  const shownSuggestions = suggestions.length ? suggestions : lastSuggestions.current
   const songPicked = (track: Track, position: number) => (track.songId ? picked("song", track.songId, position) : picked("video", track.videoId, position))
 
   const empty = results && !results.top && !results.songs.length && !results.artists.length && !results.playlists.length
@@ -146,12 +172,31 @@ export function Search({ q = "" }: { q?: string }) {
         </div>
 
         {searching && (
-          <div className="filter-chips" role="group" aria-label={t.searchFilters}>
-            {filters.map((f) => (
-              <button key={f.value} type="button" className={`chip ${filter === f.value ? "on" : ""}`} aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}>
-                {f.label}
-              </button>
-            ))}
+          // The filters, and next to them popular searches completing what is
+          // typed: they fade in and out on the same line, so nothing below
+          // moves. Clicks on them keep the focus in the field.
+          <div className="search-tools">
+            <div className="filter-chips" role="group" aria-label={t.searchFilters}>
+              {filters.map((f) => (
+                <button key={f.value} type="button" className={`chip ${filter === f.value ? "on" : ""}`} aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}>
+                  {f.label}
+                </button>
+              ))}
+            </div>
+            <div
+              className={`search-suggest ${suggestions.length ? "open" : ""}`}
+              role="group"
+              aria-label={t.suggestedSearches}
+              aria-hidden={!suggestions.length}
+              onMouseDown={(e) => e.preventDefault()}
+            >
+              {shownSuggestions.map((s) => (
+                <button key={s.query} type="button" className="chip suggest-chip" tabIndex={suggestions.length ? 0 : -1} title={s.query} onClick={() => runSearch(s.query)}>
+                  {s.recent ? <Clock size={14} /> : <SearchIcon size={14} />}
+                  <span>{s.query}</span>
+                </button>
+              ))}
+            </div>
           </div>
         )}
 

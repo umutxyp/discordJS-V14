@@ -772,6 +772,7 @@
   "sleepStopsAtEnd": "Stopper når denne sangen er ferdig",
   "recentSearches": "Nylige søk",
   "clearRecentSearches": "Tøm",
+  "suggestedSearches": "Søkeforslag",
   "removeRecentSearch": "Fjern «{query}» fra nylige søk",
   "youtubeLink": "YouTube-lenke",
   "playThis": "Spill av",

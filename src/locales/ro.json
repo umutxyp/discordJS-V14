@@ -774,6 +774,7 @@
   "sleepStopsAtEnd": "Se oprește când se termină melodia",
   "recentSearches": "Căutări recente",
   "clearRecentSearches": "Șterge",
+  "suggestedSearches": "Căutări sugerate",
   "removeRecentSearch": "Elimină „{query}” din căutările recente",
   "youtubeLink": "Link YouTube",
   "playThis": "Redă",

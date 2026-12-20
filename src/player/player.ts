@@ -1569,7 +1569,10 @@ export function toggleRadio() {
   void maybeRefill()
 }
 
-/** Like toggles: liking again does nothing on the server, and "not for me" takes a like back. */
+/**
+ * Like toggles. Taking a like back is "unlike": the song leaves Liked Songs and
+ * nothing else (it is not "not for me", which keeps it out of mixes and radio).
+ */
 export async function like(track: Track | null = currentTrack()) {
   // A local song has no place in the account's Liked Songs.
   if (!track || isLocal(track)) return
@@ -1580,7 +1583,14 @@ export async function like(track: Track | null = currentTrack()) {
   broadcast(true)
   pushControls(playerStore.get().playing)
   try {
-    await api.feedback(id, was ? "dislike" : "like", Math.round(out().position))
+    const listen = Math.round(out().position)
+    if (!was) await api.feedback(id, "like", listen)
+    else
+      await api.feedback(id, "unlike", listen).catch((e) => {
+        // A server from before "unlike" knew only this way to take a like back.
+        if (e instanceof ApiError && e.status === 400) return api.feedback(id, "dislike", listen)
+        throw e
+      })
     if (!was) toast(t().likedToast)
   } catch {
     playerStore.set((s) => ({ ...s, liked: { ...s.liked, [id]: was } }))

@@ -770,6 +770,7 @@
   "sleepStopsAtEnd": "หยุดเมื่อเพลงนี้จบ",
   "recentSearches": "การค้นหาล่าสุด",
   "clearRecentSearches": "ล้าง",
+  "suggestedSearches": "คำค้นหาที่แนะนำ",
   "removeRecentSearch": "ลบ “{query}” ออกจากการค้นหาล่าสุด",
   "youtubeLink": "ลิงก์ YouTube",
   "playThis": "เล่นรายการนี้",

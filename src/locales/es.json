@@ -774,6 +774,7 @@
   "sleepStopsAtEnd": "Se detiene al terminar esta canción",
   "recentSearches": "Búsquedas recientes",
   "clearRecentSearches": "Borrar",
+  "suggestedSearches": "Búsquedas sugeridas",
   "removeRecentSearch": "Quitar «{query}» de las búsquedas recientes",
   "youtubeLink": "Enlace de YouTube",
   "playThis": "Reproducir",

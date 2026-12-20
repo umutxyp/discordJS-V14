@@ -772,6 +772,7 @@
   "sleepStopsAtEnd": "با پایان این آهنگ متوقف می‌شود",
   "recentSearches": "جست‌وجوهای اخیر",
   "clearRecentSearches": "پاک کردن",
+  "suggestedSearches": "جست‌وجوهای پیشنهادی",
   "removeRecentSearch": "حذف «{query}» از جست‌وجوهای اخیر",
   "youtubeLink": "پیوند YouTube",
   "playThis": "پخش این",

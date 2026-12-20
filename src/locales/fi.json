@@ -772,6 +772,7 @@
   "sleepStopsAtEnd": "Pysähtyy, kun tämä kappale loppuu",
   "recentSearches": "Viimeisimmät haut",
   "clearRecentSearches": "Tyhjennä",
+  "suggestedSearches": "Hakuehdotukset",
   "removeRecentSearch": "Poista ”{query}” viimeisimmistä hauista",
   "youtubeLink": "YouTube-linkki",
   "playThis": "Toista",

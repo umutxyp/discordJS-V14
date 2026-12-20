@@ -26,6 +26,7 @@ const ALLOWED_PATHS: &[&str] = &[
     "/api/desktop/v1/plan",
     "/api/desktop/v1/search",
     "/api/desktop/v1/search/click",
+    "/api/desktop/v1/search/suggest",
     "/api/desktop/v1/artist",
     // followed artists and their new releases (an artist's own follow is under /artist)
     "/api/desktop/v1/follows",
@@ -222,6 +223,7 @@ mod tests {
         assert!(path_allowed("/api/desktop/v1/releases"));
         assert!(path_allowed("/api/desktop/v1/releases/302127/tracks"));
         assert!(!path_allowed("/api/desktop/v1/releasesX"));
+        assert!(path_allowed("/api/desktop/v1/search/suggest"));
         assert!(!path_allowed("/api/desktop/v1/ad"));
         assert!(!path_allowed("/api/admin/desktop/settings"));
         assert!(!path_allowed("/api/playlists/../admin"));

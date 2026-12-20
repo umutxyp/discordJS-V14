@@ -772,6 +772,7 @@
   "sleepStopsAtEnd": "Stoppar när den här låten är slut",
   "recentSearches": "Senaste sökningar",
   "clearRecentSearches": "Rensa",
+  "suggestedSearches": "Sökförslag",
   "removeRecentSearch": "Ta bort ”{query}” från senaste sökningar",
   "youtubeLink": "YouTube-länk",
   "playThis": "Spela",

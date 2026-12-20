@@ -770,6 +770,7 @@
   "sleepStopsAtEnd": "この曲が終わると停止",
   "recentSearches": "最近の検索",
   "clearRecentSearches": "消去",
+  "suggestedSearches": "検索候補",
   "removeRecentSearch": "「{query}」を最近の検索から削除",
   "youtubeLink": "YouTube リンク",
   "playThis": "これを再生",

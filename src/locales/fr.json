@@ -774,6 +774,7 @@
   "sleepStopsAtEnd": "S'arrête à la fin de ce titre",
   "recentSearches": "Recherches récentes",
   "clearRecentSearches": "Effacer",
+  "suggestedSearches": "Recherches suggérées",
   "removeRecentSearch": "Retirer « {query} » des recherches récentes",
   "youtubeLink": "Lien YouTube",
   "playThis": "Lire",

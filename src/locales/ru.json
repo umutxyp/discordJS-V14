@@ -776,6 +776,7 @@
   "sleepStopsAtEnd": "Остановится в конце этого трека",
   "recentSearches": "Недавние запросы",
   "clearRecentSearches": "Очистить",
+  "suggestedSearches": "Поисковые подсказки",
   "removeRecentSearch": "Удалить «{query}» из недавних запросов",
   "youtubeLink": "Ссылка YouTube",
   "playThis": "Воспроизвести",

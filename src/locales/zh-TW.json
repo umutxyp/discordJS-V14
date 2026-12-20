@@ -770,6 +770,7 @@
   "sleepStopsAtEnd": "本曲結束時停止",
   "recentSearches": "最近搜尋",
   "clearRecentSearches": "清除",
+  "suggestedSearches": "搜尋建議",
   "removeRecentSearch": "從最近搜尋中移除「{query}」",
   "youtubeLink": "YouTube 連結",
   "playThis": "播放此項",

@@ -772,6 +772,7 @@
   "sleepStopsAtEnd": "Stopper, når denne sang slutter",
   "recentSearches": "Seneste søgninger",
   "clearRecentSearches": "Ryd",
+  "suggestedSearches": "Foreslåede søgninger",
   "removeRecentSearch": "Fjern »{query}« fra seneste søgninger",
   "youtubeLink": "YouTube-link",
   "playThis": "Afspil",

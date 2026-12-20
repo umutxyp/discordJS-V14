@@ -9,6 +9,7 @@ import { langStore } from "./i18n"
 import { ageOf, cached, invalidate, markStale, onStale, peek, DAY, HOUR, MINUTE } from "./cache"
 import { parseHandoff, parseSession, type DiscordSession, type HandoffResult, type HandoffTrack } from "./discord-core"
 import { parseRecap, parseReferral, parseSummaryItem, parseSummaryList, parseUsage, tzOffsetMinutes, type RecapData, type RecapWindow, type ReferralInfo, type SummaryItem, type SummaryList, type SummaryUsage } from "./recap-core"
+import { createSuggestCache, parseSuggestions, suggestKey } from "./suggest-core"
 
 /** A non-2xx answer from Beatra, with what the server said. */
 export class ApiError extends Error {
@@ -45,6 +46,9 @@ function playlistSummary(p: any): PlaylistSummary | null {
 // The characters the app lets into an API path (src-tauri/src/api.rs), which
 // every server id (artists, mixes, users, playlists) is made of.
 const ID = /^[A-Za-z0-9_-]{1,80}$/
+// Search suggestions: their own small cache (lib/suggest-core.ts), one request per typed text at a time.
+const suggestCache = createSuggestCache<string[]>()
+const suggestPending = new Map<string, Promise<string[]>>()
 const MIX_KINDS: MixKind[] = ["daily", "discover", "repeat", "throwback", "energy", "chill", "artist"]
 
 function artistSummary(a: any): ArtistSummary | null {
@@ -338,6 +342,36 @@ export const api = {
     void ipc
       .api("POST", "/api/desktop/v1/search/click", { body: { q: query.slice(0, 80), type: pick.type, id: pick.id, position: Math.max(0, Math.min(99, Math.round(pick.position))) } })
       .catch(() => {})
+  },
+
+  /**
+   * Popular searches that start with what is typed (at most three), for the
+   * field on Search. Kept ten minutes; asked once per pause in typing. Never
+   * fails: a server that does not know it yet, or any trouble, means none.
+   */
+  searchSuggest: (q: string): Promise<string[]> => {
+    const key = suggestKey(q)
+    if (!key) return Promise.resolve([])
+    const hit = suggestCache.get(key)
+    if (hit) return Promise.resolve(hit)
+    const pending = suggestPending.get(key)
+    if (pending) return pending
+    const load = call("GET", "/api/desktop/v1/search/suggest", { query: { q: key } })
+      .then(
+        (d) => {
+          const list = parseSuggestions(d, key)
+          suggestCache.set(key, list)
+          return list
+        },
+        () => {
+          // Asked again a minute later, not on every keystroke.
+          suggestCache.set(key, [], MINUTE)
+          return [] as string[]
+        },
+      )
+      .finally(() => suggestPending.delete(key))
+    suggestPending.set(key, load)
+    return load
   },
 
   /** An artist's page. Kept an hour; shown from the saved copy for a week. */
@@ -681,7 +715,11 @@ export const api = {
   movePlaylistTrack: (id: string, from: number, to: number) =>
     call("PATCH", `/api/playlists/${encodeURIComponent(id)}/tracks`, { body: { from, to } }).finally(() => markStale(`playlist:${id}`)),
 
-  feedback: (videoId: string, kind: "like" | "dislike", listen = 0) =>
+  /**
+   * "like", "unlike" (the like taken back: no signal either way) or "dislike"
+   * ("not for me": kept out of mixes and radio).
+   */
+  feedback: (videoId: string, kind: "like" | "unlike" | "dislike", listen = 0) =>
     call("POST", "/api/web-player/feedback", { body: { videoId, kind, listen } }).finally(() => markStale("liked")),
 
   /** Lyrics rarely change: kept for 30 days (a song without lyrics is asked again after a day). */
@@ -731,6 +769,8 @@ export const api = {
         skipped,
         skipPosition: Math.round(position),
         sessionId,
+        // Picked by the radio, not by the listener: weighs less as taste.
+        radio: t.radio === true,
       },
     }).then((r) => {
       // "Recently played" and the picks on Home follow every play.

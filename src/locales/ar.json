@@ -780,6 +780,7 @@
   "sleepStopsAtEnd": "يتوقف عند انتهاء هذه الأغنية",
   "recentSearches": "عمليات البحث الأخيرة",
   "clearRecentSearches": "مسح",
+  "suggestedSearches": "عمليات بحث مقترحة",
   "removeRecentSearch": "إزالة «{query}» من عمليات البحث الأخيرة",
   "youtubeLink": "رابط YouTube",
   "playThis": "تشغيل هذا",

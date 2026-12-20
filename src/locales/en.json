@@ -772,6 +772,7 @@
   "sleepStopsAtEnd": "Stops when this song ends",
   "recentSearches": "Recent searches",
   "clearRecentSearches": "Clear",
+  "suggestedSearches": "Suggested searches",
   "removeRecentSearch": "Remove “{query}” from recent searches",
   "youtubeLink": "YouTube link",
   "playThis": "Play this",

@@ -770,6 +770,7 @@
   "sleepStopsAtEnd": "이 곡이 끝나면 정지",
   "recentSearches": "최근 검색",
   "clearRecentSearches": "지우기",
+  "suggestedSearches": "추천 검색어",
   "removeRecentSearch": "최근 검색에서 “{query}” 삭제",
   "youtubeLink": "YouTube 링크",
   "playThis": "이 곡 재생",
