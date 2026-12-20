@@ -64,6 +64,8 @@ Para mag-log out, buksan ang **Mga Setting → Account** at i-click ang **Mag-lo
 - **Mini player**: maliit na window para hindi nakaharang ang musika; ipinapakita rin nito ang linya ng liriko na kinakanta. I-on ang **Panatilihing nasa ibabaw ang mini player** sa **Mga Setting → Pangkalahatan** para manatili ito sa ibabaw ng ibang window.
 - **Sleep timer**: gamit ang buton na hugis-buwan sa player bar, mapapahinto ang musika pagkalipas ng 15 hanggang 90 minuto o pagkatapos ng kanta, habang dahan-dahang humihina ang tunog.
 - **Mga keyboard shortcut**: pindutin ang ⌘/ (macOS) o Ctrl+/ (Windows, Linux) para makita ang lahat. Sa **Mga global shortcut** sa **Mga Setting → Pangkalahatan**, puwede kang mag-play, mag-pause at mag-skip kahit ibang app ang nasa harap.
+- **Pag-follow ng mga artist**: pindutin ang **I-follow** sa page ng isang artist. Nakalista sila sa **Sinusundan** sa sidebar kasama ang mga bago nilang album, single at EP, lumalabas sa Home ang **Bago mula sa mga artist na sinusundan mo**, at isang notification ang ipinapakita ng Beatra kapag may bagong labas (i-off ito sa **Mga Setting → Pangkalahatan**: **Magpakita ng notification kapag may bagong labas ang mga artist na sinusundan mo**).
+- **I-play sa Discord**: sa menu ng isang kanta o sa itaas ng queue, ipinapasa ng **I-play sa Discord** ang kanta at ang mga kasunod nito sa Beatra sa voice channel kung nasaan ka, para marinig ito ng lahat doon (ilalagay ito pagkatapos ng kasalukuyang kanta kung tumutugtog na roon ang Beatra). Kabaligtaran naman ang **Makinig kasabay**: pine-play nito ang tinutugtog ng Beatra sa channel mo, sa parehong bahagi. Kailangang nasa voice channel ka ng server na may Beatra; nananatili sa computer mo ang sarili mong mga music file.
 - **Mga link mula sa website**: sa beatra.app, ang buton na **Buksan sa Beatra Desktop** sa page ng kanta, artist o playlist ay magbubukas nito sa app.
 - Gumagana ang **media keys** sa keyboard mo, pati ang now-playing controls ng system (halimbawa, ang Control Center sa macOS o ang media overlay sa Windows).
 - **Icon sa tray / menu bar**: kapag naka-on ang **Patuloy na tumugtog kapag isinara ang window**, tuloy ang musika kahit isara mo ang window at mananatili ang Beatra sa system tray o menu bar. Gamitin ang **Ipakita ang Beatra** o **Isara ang Beatra** mula sa icon.
@@ -72,11 +74,22 @@ Para mag-log out, buksan ang **Mga Setting → Account** at i-click ang **Mag-lo
 
 ![Isang playlist sa Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
 
+## Ang recap mo
+
+Buksan ang **Ang recap mo** sa sidebar para makita ang mga pinakinggan mo sa **Huling 30 araw** o sa **Huling 12 buwan**: mga minutong napakinggan, ilang beses pinatugtog, ilang iba't ibang kanta, ang paborito mong oras (ayon sa time zone ng computer mo), ang mga top artist mo at ang mga top na kanta mo. Mag-click ng artist para buksan ang page niya, mag-play ng isang kanta, o **I-play** silang lahat. Isang taon ng listening history ang itinatago ng Beatra, kaya sa unang araw nagsisimula ang mga numero ng mas bagong account, at sinasabi ito ng page.
+
+Sa ilalim ng **Mga summary**, puwede kang gumawa ng summary: isang story ng huling 90 araw mo, may ilang linya tungkol sa panlasa mo na isinulat ng AI, gaya ng sa beatra.app. Ipinapakita ito ng **Buksan** sa website at kinokopya ng **Kopyahin ang link** ang address nito para i-share. Mga public link ang mga summary: makikita ito ng kahit sinong may link. Sa Premium, puwede mo itong gawing pribado (**Gawing pribado**, o **Pribado** bago gumawa ng isa). Binubura ng **I-delete** ang isang summary, at hindi na gagana ang link nito. Nakadepende sa plan mo kung ilan ang puwede mong gawin.
+
+## Mag-imbita ng mga kaibigan
+
+Sa **Mga Setting → Account → Mag-imbita ng mga kaibigan** makikita mo ang sarili mong invite link (beatra.app/desktop?invite=…). Pindutin ang **Kopyahin ang link** at ipadala ito sa isang kaibigan. Kapag may nag-sign in sa Beatra sa computer niya sa unang pagkakataon matapos buksan ang link mo, mabibilang siya sa **Mga kaibigang sumali**; binibilang naman ng **Nakikinig pa rin** ang mga gumagamit pa rin ng app makalipas ang isang linggo. Ang mga numerong ito lang ang ipinapakita: hindi mo makikita kung sino ang sumali, at walang reward sa pag-imbita.
+
 ## Mag-import ng mga playlist mula sa ibang app
 
 I-click ang **Mag-import ng playlist** (katabi ng **+** sa ilalim ng **Mga playlist mo**, sa page na **Mga Playlist** o sa **Maghanap**), saka mag-paste ng link o pumili ng file:
 
 - **YouTube at YouTube Music**: i-paste ang link ng playlist. Gumagana ang mga public at unlisted na playlist.
+- **Spotify, Deezer at Apple Music**: i-paste ang link ng isang playlist o album (Share → Copy link). Dapat public ang playlist. Sa pamamagitan ng link, ang unang 100 kanta lang ng playlist ang ibinibigay ng Spotify: para sa mas mahaba, gumamit ng file (nasa ibaba).
 - **Spotify**: i-export ang playlist bilang CSV gamit ang **Exportify**, o gamitin ang mga file na `Playlist1.json` / `YourLibrary.json` mula sa account data mo sa Spotify. Nasa dialog ang dalawang link.
 - **Apple Music at iTunes**: i-export ang playlist (bilang text o XML) mula sa Music app sa computer at piliin ang file na iyon.
 - **Ibang app**: mga M3U/M3U8 file at plain text na may isang "Artist - Pamagat" bawat linya.
@@ -114,6 +127,7 @@ Sa **Mga Setting → Itsura**:
 Sa **Mga Setting → Mga integration**:
 
 - **ListenBrainz**: i-paste ang user token mo mula sa listenbrainz.org para maitala ang mga pinakikinggan mo. Sa secure credential store lang ng system mo itinatago ang token. Puwede mong i-off ang **Ipadala ang mga pinakinggan ko** anumang oras, o mag-disconnect.
+- **Last.fm** (kapag available): pindutin ang **Ikonekta**, payagan ang Beatra sa last.fm sa browser mo, at isi-scrobble ng Beatra ang mga pinakikinggan mo (mga track na mas mahaba sa 30 segundo, kapag napakinggan mo na ang kalahati nito o apat na minuto). Hindi kailanman hihingin ang Last.fm password mo; ang user name mo at isang naka-encrypt na session key lang ang itinatago ng server ng Beatra. Puwede mong i-off ang **I-scrobble ang mga pinakinggan ko** anumang oras, o mag-disconnect.
 - **File ng tumutugtog na kanta**: para sa OBS at iba pang streaming app. Pumili ng folder at laging ia-update doon ng Beatra ang `now-playing.txt` (sa format na itinakda mo, gaya ng `{artist} - {title}`), ang `now-playing.json` at ang cover.
 - **Discord**: ipinapakita ng **Ipakita sa Discord** sa **Mga Setting → Pangkalahatan** ang kanta sa Discord profile mo, may kasamang buton para makinig din ang iba sa Beatra.
 
@@ -146,12 +160,16 @@ Ang mga lumalabas mula sa computer mo:
 - Ang pag-sign in, na dumadaan sa beatra.app.
 - Ang mga ginagawa mo sa library at ang mga pinapatugtog mo (likes, pagbabago sa playlist, listening history), gaya ng sa web player.
 - Ang mga numero ng tempo at key ng mga kantang pinatugtog mo.
+- Kapag binuksan mo ang **Ang recap mo**: ang offset ng time zone mo mula sa UTC, para nasa sarili mong oras ang paborito mong oras.
 - Isang beses kada minuto: isang anonymous install ID (random na value na hindi naka-link sa account mo), ang bersyon ng app at ang uri ng OS mo (Windows, macOS o Linux). Ginagamit lang ito para bilangin ang mga install at kung ilang app ang online.
 - Mga update check papunta sa GitHub.
 - Mga announcement check, na may kasamang bersyon ng app, OS at wika para tamang abiso ang maipakita.
 
 - Kung i-on mo lang: ang mga kantang pinakikinggan mo, papunta sa ListenBrainz.
-- Kapag nag-import ka ng playlist: ang mga pamagat at artist ng mga kanta nito, papunta sa YouTube, para mahanap ang mga kanta.
+- Kapag nag-follow ka ng mga artist: kung sino-sino sila, papunta sa beatra.app, para maipakita ang mga bago nilang labas.
+- Kapag pinindot mo lang ang **I-play sa Discord**: ang mga kantang iyon, sa pamamagitan ng beatra.app papunta sa Beatra bot sa voice channel mo.
+- Kung ikonekta mo lang ang Last.fm: ang mga kantang pinakikinggan mo, sa pamamagitan ng beatra.app papunta sa Last.fm.
+- Kapag nag-import ka ng playlist: ang mga pamagat at artist ng mga kanta nito, papunta sa YouTube, para mahanap ang mga kanta. Kapag nag-import ka mula sa link ng Spotify, Deezer o Apple Music, direktang binabasa ng app ang listahan mula sa serbisyong iyon, nang walang account.
 
 Hindi kailanman lumalabas sa computer mo ang sarili mong mga music file. Walang third-party analytics. Sa mga libreng account, maaaring may maikling voice announcement sa pagitan ng mga kanta; wala nito sa Premium. Basahin ang buong [Privacy Policy](https://beatra.app/privacy) at ang [Terms of Use](https://beatra.app/terms).
 

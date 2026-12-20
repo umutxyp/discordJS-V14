@@ -5,7 +5,7 @@ import { openLink } from "../lib/app"
 import { RELEASES_URL } from "../lib/update"
 import { versionsToShow } from "../lib/versions"
 import { Dialog } from "./Dialog"
-import { Download, ListMusic, Palette } from "./icons"
+import { Chart, Discord, Download, LinkIcon, ListMusic, Mic, Palette, Sparkle } from "./icons"
 import { Keyboard } from "./states"
 import { FolderIcon } from "../pages/LocalFiles"
 import { shortcutsKeys } from "./Shortcuts"
@@ -27,6 +27,16 @@ interface Highlight {
 }
 
 const RELEASES: { version: string; highlights: (t: Dict) => Highlight[] }[] = [
+  {
+    version: "0.3.9",
+    highlights: (t) => [
+      { icon: <Mic size={22} />, title: t.news.followTitle, text: t.news.followText },
+      { icon: <Discord size={22} />, title: t.news.discordTitle, text: t.news.discordText },
+      { icon: <Chart size={22} />, title: t.news.recapNewsTitle, text: t.news.recapNewsText },
+      { icon: <LinkIcon size={22} />, title: t.news.linksTitle, text: t.news.linksText },
+      { icon: <Sparkle size={22} />, title: t.news.smoothTitle, text: t.news.smoothText },
+    ],
+  },
   {
     version: "0.3.8",
     highlights: (t) => [

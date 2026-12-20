@@ -388,7 +388,17 @@
     "queueTitle": "Antrean dan playlist, sesuai urutanmu",
     "queueText": "Antrean menampilkan lagu yang kamu tambahkan dan yang dipilih radio. Seret lagu untuk mengubah urutannya, serta urutkan atau filter playlist mana pun.",
     "moreTitle": "Dan masih banyak lagi",
-    "moreText": "ListenBrainz, file lagu yang sedang diputar untuk OBS, lirik yang bisa diklik dan disinkronkan ulang, pilihan perangkat output, hitung mundur timer tidur, dan pintasan keyboard (tekan {keys})."
+    "moreText": "ListenBrainz, file lagu yang sedang diputar untuk OBS, lirik yang bisa diklik dan disinkronkan ulang, pilihan perangkat output, hitung mundur timer tidur, dan pintasan keyboard (tekan {keys}).",
+    "followTitle": "Ikuti artis favoritmu",
+    "followText": "Ikuti artis dari halamannya dan lihat album, single, serta EP baru mereka di Beranda, dengan notifikasi saat ada rilisan baru.",
+    "discordTitle": "Bawa musiknya ke Discord",
+    "discordText": "Putar di Discord menyerahkan lagu dan antreanmu ke Beatra di saluran suaramu, jadi teman-teman ikut mendengarnya. Dengarkan bersama membawa apa yang diputar Beatra di sana ke sini.",
+    "recapNewsTitle": "Rekap dengarmu",
+    "recapNewsText": "30 hari atau 12 bulan terakhirmu dalam angka: artis teratas, lagu teratas, dan jam favoritmu, semuanya siap diputar. Buat ringkasan untuk dibagikan.",
+    "linksTitle": "Impor dari tautan",
+    "linksText": "Tempel tautan playlist atau album Spotify, Deezer, atau Apple Music, dan Beatra akan membawa lagu-lagunya ke sini.",
+    "smoothTitle": "Lebih mulus di mana-mana",
+    "smoothText": "Panel, menu, dan dialog terbuka dan tertutup dengan mulus, layar lebar dimanfaatkan lebih baik, dan kamu bisa mengundang teman dengan tautanmu sendiri di Pengaturan."
   },
   "welcomeExisting": "Sudah pakai bot atau pemutar web Beatra? Playlist kamu sudah menunggu.",
   "offline": "Kamu sedang offline. Lagu yang pernah diputar tetap bisa didengarkan.",

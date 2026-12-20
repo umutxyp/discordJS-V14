@@ -64,6 +64,8 @@ Pour te déconnecter, ouvre **Paramètres → Compte** et clique sur **Se décon
 - **Mini-lecteur** : une petite fenêtre quand tu veux garder la musique discrète ; elle affiche aussi la ligne des paroles en train d'être chantée. Active **Garder le mini-lecteur au premier plan** dans **Paramètres → Général** pour qu'il reste au-dessus des autres fenêtres.
 - **Minuteur de mise en veille** : le bouton en forme de lune, dans la barre de lecture, arrête la musique au bout de 15 à 90 minutes ou à la fin du titre, avec un fondu en douceur.
 - **Raccourcis clavier** : appuie sur ⌘/ (macOS) ou Ctrl+/ (Windows, Linux) pour les voir tous. Avec **Raccourcis globaux**, dans **Paramètres → Général**, tu peux lancer la lecture, mettre en pause et passer au titre suivant même quand une autre application est au premier plan.
+- **Suivre des artistes** : appuie sur **Suivre** sur la page d'un artiste. **Artistes suivis**, dans la barre latérale, les liste avec leurs nouveaux albums, singles et EP, **Nouveautés des artistes que tu suis** apparaît sur l'Accueil, et Beatra affiche une seule notification quand quelque chose de nouveau sort (tu peux la désactiver dans **Paramètres → Général** : **Afficher une notification quand un artiste que tu suis sort quelque chose de nouveau**).
+- **Lire sur Discord** : dans le menu d'un titre ou en haut de la file d'attente, **Lire sur Discord** confie le titre et ce qui suit à Beatra dans le salon vocal où tu te trouves, pour que tout le monde l'entende (il passe après le titre en cours si Beatra joue déjà dans ce salon). **Écouter en même temps** fait l'inverse : il reprend ce que Beatra joue dans ton salon, au même moment. Tu dois être dans un salon vocal d'un serveur où se trouve Beatra ; tes propres fichiers musicaux restent sur ton ordinateur.
 - **Liens depuis le site** : sur beatra.app, le bouton **Ouvrir dans Beatra Desktop** de la page d'un titre, d'un artiste ou d'une playlist l'ouvre directement dans l'application.
 - Les **touches multimédias** du clavier fonctionnent, tout comme les commandes de lecture du système (par exemple le Centre de contrôle sur macOS ou l'overlay multimédia sur Windows).
 - **Icône dans la zone de notification / barre des menus** : si **Continuer la lecture quand la fenêtre est fermée** est activé, fermer la fenêtre n'arrête pas la musique et Beatra reste dans la zone de notification ou la barre des menus. Depuis l'icône, tu peux choisir **Afficher Beatra** ou **Quitter Beatra**.
@@ -72,11 +74,22 @@ Pour te déconnecter, ouvre **Paramètres → Compte** et clique sur **Se décon
 
 ![Une playlist dans Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
 
+## Ton bilan d'écoute
+
+Ouvre **Ton bilan d'écoute** dans la barre latérale pour voir tes écoutes sur les **30 derniers jours** ou les **12 derniers mois** : minutes écoutées, lectures, titres différents, ton heure préférée (dans le fuseau horaire de ton ordinateur), tes artistes et tes titres les plus écoutés. Clique sur un artiste pour ouvrir sa page, lance un titre, ou écoute-les tous avec **Lecture**. Beatra conserve un an d'historique d'écoute : pour un compte plus récent, les chiffres commencent à son premier jour, ce que la page t'indique.
+
+Sous **Résumés**, tu peux créer un résumé : une story de tes 90 derniers jours avec quelques lignes sur tes goûts écrites par une IA, comme sur beatra.app. **Ouvrir** l'affiche sur le site et **Copier le lien** copie son adresse pour le partager. Les résumés sont des liens publics : toute personne qui a le lien peut les voir. Avec Premium, tu peux les rendre privés (**Rendre privé**, ou **Privé** avant d'en créer un). **Supprimer** en efface un, et son lien cesse de fonctionner. Le nombre de résumés que tu peux créer dépend de ton abonnement.
+
+## Inviter des amis
+
+Dans **Paramètres → Compte → Inviter des amis**, tu trouves ton propre lien d'invitation (beatra.app/desktop?invite=…). Utilise **Copier le lien** et envoie-le à un ami. Quand quelqu'un se connecte à Beatra sur son ordinateur pour la première fois après avoir ouvert ton lien, il est compté dans **Amis inscrits** ; **Écoutent toujours** compte ceux qui utilisent encore l'application une semaine plus tard. Seuls ces chiffres sont affichés : tu ne vois pas qui s'est inscrit, et inviter ne rapporte aucune récompense.
+
 ## Importer des playlists depuis d'autres applications
 
 Clique sur **Importer une playlist** (à côté de **+** sous **Tes playlists**, sur la page **Playlists** ou dans **Rechercher**), puis colle un lien ou choisis un fichier :
 
 - **YouTube et YouTube Music** : colle le lien de la playlist. Les playlists publiques et non répertoriées fonctionnent.
+- **Spotify, Deezer et Apple Music** : colle le lien d'une playlist ou d'un album (« Partager → Copier le lien »). La playlist doit être publique. Par lien, Spotify ne donne que les 100 premiers titres d'une playlist : pour une playlist plus longue, utilise un fichier (voir ci-dessous).
 - **Spotify** : exporte une playlist en CSV avec **Exportify**, ou utilise les fichiers `Playlist1.json` / `YourLibrary.json` de tes données de compte Spotify. La fenêtre d'import contient les deux liens.
 - **Apple Music et iTunes** : exporte une playlist (en texte ou en XML) depuis l'app Musique sur un ordinateur, puis choisis ce fichier.
 - **Autres applis** : fichiers M3U/M3U8 et texte brut avec un « Artiste - Titre » par ligne.
@@ -114,6 +127,7 @@ Dans **Paramètres → Apparence** :
 Dans **Paramètres → Intégrations** :
 
 - **ListenBrainz** : colle ton jeton utilisateur de listenbrainz.org pour garder une trace de ce que tu écoutes. Le jeton est conservé uniquement dans le gestionnaire d'identifiants sécurisé du système. Tu peux désactiver **Envoyer mes écoutes** à tout moment, ou te déconnecter.
+- **Last.fm** (quand c'est proposé) : appuie sur **Connecter**, autorise Beatra sur last.fm dans ton navigateur, et Beatra scrobble ce que tu écoutes (les morceaux de plus de 30 secondes, une fois que tu en as écouté la moitié ou quatre minutes). Ton mot de passe Last.fm n'est jamais demandé ; le serveur de Beatra ne garde que ton nom d'utilisateur et une clé de session chiffrée. Tu peux désactiver **Scrobbler mes écoutes** à tout moment, ou te déconnecter.
 - **Fichier « En cours de lecture »** : pour OBS et les autres logiciels de streaming. Choisis un dossier et Beatra y tient à jour `now-playing.txt` (dans un format que tu définis, par exemple `{artist} - {title}`), `now-playing.json` et la pochette.
 - **Discord** : avec **Afficher sur Discord**, dans **Paramètres → Général**, le titre en cours apparaît sur ton profil Discord, avec un bouton qui permet aux autres de l'écouter aussi sur Beatra.
 
@@ -146,12 +160,16 @@ Ce qui quitte ton ordinateur :
 - La connexion, qui passe par beatra.app.
 - Tes actions dans la bibliothèque et tes écoutes (likes, modifications de playlists, historique d'écoute), comme sur le lecteur web.
 - Les valeurs de tempo et de tonalité des titres que tu écoutes.
+- Quand tu ouvres **Ton bilan d'écoute** : le décalage de ton fuseau horaire par rapport à UTC, pour que ton heure préférée soit à ton heure.
 - Une fois par minute : un identifiant d'installation anonyme (une valeur aléatoire, non liée à ton compte), la version de l'application et la famille de ton système (Windows, macOS ou Linux). Cela sert uniquement à compter les installations et le nombre d'applications en ligne.
 - Les vérifications de mises à jour auprès de GitHub.
 - Les vérifications d'annonces, qui incluent la version de l'application, le système et la langue afin d'afficher le bon message.
 
 - Uniquement si tu l'actives : les titres que tu écoutes, transmis à ListenBrainz.
-- Quand tu importes une playlist : les titres et les artistes de ses morceaux, transmis à YouTube pour les retrouver.
+- Quand tu suis des artistes : lesquels, transmis à beatra.app, pour afficher leurs nouveautés.
+- Uniquement quand tu appuies sur **Lire sur Discord** : ces titres, transmis via beatra.app au bot Beatra de ton salon vocal.
+- Uniquement si tu connectes Last.fm : les titres que tu écoutes, transmis à Last.fm via beatra.app.
+- Quand tu importes une playlist : les titres et les artistes de ses morceaux, transmis à YouTube pour les retrouver. Quand tu importes depuis un lien Spotify, Deezer ou Apple Music, l'application lit la liste directement auprès de ce service, sans compte.
 
 Tes propres fichiers musicaux ne quittent jamais ton ordinateur. Aucun outil d'analyse tiers. Les comptes gratuits peuvent entendre une courte annonce vocale entre deux titres ; avec Premium, il n'y en a aucune. Consulte la [politique de confidentialité](https://beatra.app/privacy) complète et les [conditions d'utilisation](https://beatra.app/terms).
 

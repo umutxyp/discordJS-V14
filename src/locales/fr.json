@@ -388,7 +388,17 @@
     "queueTitle": "Ta file d'attente et tes playlists, dans ton ordre",
     "queueText": "La file d'attente montre ce que tu as ajouté et ce que la radio a choisi. Fais glisser les titres pour les réorganiser, et trie ou filtre n'importe quelle playlist.",
     "moreTitle": "Et bien plus encore",
-    "moreText": "ListenBrainz, un fichier « En cours de lecture » pour OBS, des paroles cliquables et resynchronisables, le choix des haut-parleurs, un compte à rebours pour le minuteur de mise en veille et des raccourcis clavier (appuie sur {keys})."
+    "moreText": "ListenBrainz, un fichier « En cours de lecture » pour OBS, des paroles cliquables et resynchronisables, le choix des haut-parleurs, un compte à rebours pour le minuteur de mise en veille et des raccourcis clavier (appuie sur {keys}).",
+    "followTitle": "Suis tes artistes",
+    "followText": "Suis des artistes depuis leur page et retrouve leurs nouveaux albums, singles et EP sur l'Accueil, avec une notification dès qu'une sortie arrive.",
+    "discordTitle": "Emmène ta musique sur Discord",
+    "discordText": "« Lire sur Discord » confie ton titre et ta file d'attente à Beatra dans ton salon vocal, pour que tes amis l'entendent aussi. « Écouter en même temps » ramène ici ce que Beatra y joue.",
+    "recapNewsTitle": "Ton bilan d'écoute",
+    "recapNewsText": "Tes 30 derniers jours ou tes 12 derniers mois en chiffres : tes artistes et tes titres les plus écoutés et ton heure préférée, prêts à être lancés. Crée un résumé à partager.",
+    "linksTitle": "Importer depuis un lien",
+    "linksText": "Colle le lien d'une playlist ou d'un album Spotify, Deezer ou Apple Music, et Beatra récupère les titres.",
+    "smoothTitle": "Plus fluide partout",
+    "smoothText": "Les panneaux, menus et boîtes de dialogue s'ouvrent et se ferment en douceur, les grands écrans sont mieux exploités, et tu peux inviter des amis avec ton propre lien dans les Paramètres."
   },
   "welcomeExisting": "Tu utilises déjà le bot Beatra ou le lecteur web ? Tes playlists t'attendent.",
   "offline": "Tu es hors ligne. Les titres déjà écoutés restent disponibles.",

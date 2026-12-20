@@ -388,7 +388,17 @@
     "queueTitle": "Din kö och dina spellistor, i din ordning",
     "queueText": "Kön visar vad du har lagt till och vad radion har valt. Dra låtar för att ändra ordningen, och sortera eller filtrera vilken spellista som helst.",
     "moreTitle": "Och mycket mer",
-    "moreText": "ListenBrainz, en ”Spelas nu”-fil för OBS, låttexter du kan klicka på och synka om, val av högtalare, nedräkning på insomningstimern och kortkommandon (tryck på {keys})."
+    "moreText": "ListenBrainz, en ”Spelas nu”-fil för OBS, låttexter du kan klicka på och synka om, val av högtalare, nedräkning på insomningstimern och kortkommandon (tryck på {keys}).",
+    "followTitle": "Följ dina artister",
+    "followText": "Följ artister från deras sida och se deras nya album, singlar och EP-skivor på Hem, med en notis när något kommer ut.",
+    "discordTitle": "Ta med musiken till Discord",
+    "discordText": "Med Spela på Discord tar Beatra i din röstkanal över din låt och din kö, så att vännerna också hör. Lyssna med hämtar i stället hit det Beatra spelar där.",
+    "recapNewsTitle": "Din sammanställning",
+    "recapNewsText": "Dina senaste 30 dagar eller 12 månader i siffror: toppartister, topplåtar och din favorittimme, redo att spelas. Skapa en sammanfattning att dela.",
+    "linksTitle": "Importera från en länk",
+    "linksText": "Klistra in en länk till en spellista eller ett album från Spotify, Deezer eller Apple Music så hämtar Beatra låtarna.",
+    "smoothTitle": "Mjukare rakt igenom",
+    "smoothText": "Paneler, menyer och dialogrutor öppnas och stängs mjukt, breda skärmar utnyttjas bättre och under Inställningar kan du bjuda in vänner med din egen länk."
   },
   "welcomeExisting": "Använder du redan Beatra-boten eller webbspelaren? Dina spellistor väntar.",
   "offline": "Du är offline. Låtar du har spelat tidigare fungerar fortfarande.",

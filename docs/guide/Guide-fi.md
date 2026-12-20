@@ -64,6 +64,8 @@ Kirjaudu ulos avaamalla **Asetukset → Tili** ja valitsemalla **Kirjaudu ulos**
 - **Minisoitin**: pieni ikkuna silloin, kun haluat musiikin pois tieltä; se näyttää myös parhaillaan laulettavan rivin. Ota **Asetukset → Yleiset** -kohdasta käyttöön **Pidä minisoitin muiden ikkunoiden päällä**, niin se pysyy muiden ikkunoiden yläpuolella.
 - **Uniajastin**: soitinpalkin kuupainikkeella musiikki pysähtyy 15–90 minuutin kuluttua tai kappaleen lopussa, ja ääni hiljenee pehmeästi.
 - **Pikanäppäimet**: paina ⌘/ (macOS) tai Ctrl+/ (Windows, Linux), niin näet ne kaikki. **Asetukset → Yleiset** -kohdan **Yleiset pikanäppäimet** -asetuksella voit toistaa, keskeyttää ja ohittaa kappaleita, vaikka toinen sovellus olisi edessä.
+- **Artistien seuraaminen**: paina artistin sivulla **Seuraa**. Sivupalkin **Seuratut** näyttää seuraamasi artistit ja heidän uudet albuminsa, singlensä ja EP:nsä, etusivulle ilmestyy **Uutta seuraamiltasi artisteilta**, ja Beatra näyttää yhden ilmoituksen, kun jotain uutta julkaistaan (voit poistaa sen käytöstä kohdassa **Asetukset → Yleiset**: **Näytä ilmoitus, kun seuraamasi artistit julkaisevat jotain uutta**).
+- **Soita Discordissa**: kappaleen valikossa tai jonon yläosassa oleva **Soita Discordissa** antaa kappaleen ja sitä seuraavat kappaleet Beatralle puhekanavalla, jolla olet, joten kaikki siellä kuulevat sen (jos Beatra soittaa siellä jo, kappale tulee nykyisen kappaleen jälkeen). **Kuuntele mukana** toimii toisin päin: se poimii sen, mitä Beatra soittaa kanavallasi, samasta kohdasta. Sinun on oltava puhekanavalla palvelimella, jolla Beatra on; omat musiikkitiedostosi pysyvät tietokoneellasi.
 - **Linkit verkkosivustolta**: beatra.appin kappale-, artisti- tai soittolistasivulla **Avaa Beatra Desktopissa** avaa kyseisen sivun sovelluksessa.
 - **Näppäimistön mediapainikkeet** toimivat, samoin järjestelmän omat toistosäätimet (esimerkiksi Ohjauskeskus macOS:ssä tai Windowsin mediapaneeli).
 - **Ilmaisinalueen / valikkorivin kuvake**: kun **Jatka toistoa, kun ikkuna suljetaan** on päällä, musiikki jatkuu ikkunan sulkemisen jälkeen ja Beatra jää ilmaisinalueelle tai valikkoriville. Kuvakkeesta voit valita **Näytä Beatra** tai **Lopeta Beatra**.
@@ -72,11 +74,22 @@ Kirjaudu ulos avaamalla **Asetukset → Tili** ja valitsemalla **Kirjaudu ulos**
 
 ![Soittolista Beatrassa](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
 
+## Kuuntelukoosteesi
+
+Avaa sivupalkista **Kuuntelukoosteesi** ja valitse **Viimeiset 30 päivää** tai **Viimeiset 12 kuukautta**, niin näet, mitä olet kuunnellut: kuunnellut minuutit, toistokerrat, eri kappaleet, lempituntisi (tietokoneesi aikavyöhykkeellä), kuunnelluimmat artistisi ja kappaleesi. Avaa artistin sivu napsauttamalla artistia, soita kappale tai soita kaikki **Toista**-painikkeella. Beatra säilyttää vuoden kuunteluhistorian, joten uudemmalla tilillä luvut alkavat tilin ensimmäisestä päivästä, minkä sivu myös kertoo.
+
+**Yhteenvedot**-kohdassa voit luoda yhteenvedon: tarinan viimeisistä 90 päivästäsi ja muutaman tekoälyn kirjoittaman rivin musiikkimaustasi, samoin kuin beatra.appissa. **Avaa** näyttää sen verkkosivustolla, ja **Kopioi linkki** kopioi sen osoitteen jaettavaksi. Yhteenvedot ovat julkisia linkkejä: kuka tahansa, jolla on linkki, voi nähdä ne. Premiumilla voit tehdä niistä yksityisiä (**Tee yksityiseksi** tai ennen luomista **Yksityinen**). **Poista** poistaa yhteenvedon, ja sen linkki lakkaa toimimasta. Se, kuinka monta yhteenvetoa voit luoda, riippuu tilauksestasi.
+
+## Kutsu ystäviä
+
+Kohdasta **Asetukset → Tili → Kutsu ystäviä** löydät oman kutsulinkkisi (beatra.app/desktop?invite=…). Valitse **Kopioi linkki** ja lähetä linkki ystävälle. Kun joku kirjautuu Beatraan tietokoneellaan ensimmäistä kertaa avattuaan linkkisi, hänet lasketaan kohtaan **Liittyneet ystävät**; **Kuuntelee yhä** laskee ne, jotka käyttävät sovellusta vielä viikon kuluttua. Vain nämä luvut näytetään: et näe, kuka liittyi, eikä kutsumisesta saa palkkiota.
+
 ## Soittolistojen tuominen muista sovelluksista
 
 Valitse **Tuo soittolista** (**Soittolistasi**-otsikon alla olevan **+**-painikkeen vieressä, **Soittolistat**-sivulla tai **Haku**-näkymässä) ja liitä sitten linkki tai valitse tiedosto:
 
 - **YouTube ja YouTube Music**: liitä soittolistan linkki. Julkiset ja listaamattomat soittolistat toimivat.
+- **Spotify, Deezer ja Apple Music**: liitä soittolistan tai albumin linkki (**Jaa → Kopioi linkki**). Soittolistan on oltava julkinen. Linkin kautta Spotify näyttää soittolistasta vain 100 ensimmäistä kappaletta; käytä pidemmälle listalle tiedostoa (katso alta).
 - **Spotify**: vie soittolista CSV-muodossa **Exportify**-palvelulla tai käytä Spotify-tilisi tiedoista saatavia `Playlist1.json`- / `YourLibrary.json`-tiedostoja. Molemmat linkit löytyvät ikkunasta.
 - **Apple Music ja iTunes**: vie soittolista (tekstinä tai XML-muodossa) tietokoneen Musiikki-apista ja valitse se tiedosto.
 - **Muut sovellukset**: M3U/M3U8-tiedostot ja tavallinen teksti, jossa on yksi ”Artisti - Kappale” riviä kohden.
@@ -114,6 +127,7 @@ Kohdassa **Asetukset → Ulkoasu**:
 Kohdassa **Asetukset → Integraatiot**:
 
 - **ListenBrainz**: liitä listenbrainz.orgista saamasi käyttäjätunniste (token), niin kuuntelemasi musiikki kirjataan talteen. Tunniste säilytetään vain järjestelmäsi suojatussa tunnistetietojen säilössä. Voit milloin tahansa poistaa **Lähetä kuunteluni** -asetuksen käytöstä tai katkaista yhteyden.
+- **Last.fm** (kun se on tarjolla): paina **Yhdistä** ja hyväksy Beatra last.fm:ssä selaimessasi, niin Beatra scrobblaa kuuntelemasi musiikin (yli 30 sekunnin kappaleet, kun olet kuullut puolet tai neljä minuuttia). Last.fm-salasanaasi ei koskaan kysytä; Beatran palvelin säilyttää vain käyttäjänimesi ja salatun istuntoavaimen. Voit milloin tahansa poistaa **Scrobblaa kuunteluni** -asetuksen käytöstä tai katkaista yhteyden.
 - **Nyt soi -tiedosto**: OBS:ää ja muita striimaussovelluksia varten. Valitse kansio, niin Beatra pitää siellä ajan tasalla tiedostot `now-playing.txt` (itse valitsemassasi muodossa, esimerkiksi `{artist} - {title}`), `now-playing.json` ja kansikuvan.
 - **Discord**: **Asetukset → Yleiset** -kohdan **Näytä Discordissa** näyttää kappaleen Discord-profiilissasi, ja painikkeella muutkin voivat kuunnella sitä Beatrassa.
 
@@ -146,12 +160,16 @@ Tietokoneeltasi lähtee:
 - Kirjautuminen, joka kulkee beatra.appin kautta.
 - Kirjastossa tekemäsi toiminnot ja kuuntelukerrat (tykkäykset, soittolistojen muutokset, kuunteluhistoria), samoin kuin verkkosoittimessa.
 - Kuuntelemiesi kappaleiden tempo- ja sävellajiluvut.
+- Kun avaat **Kuuntelukoosteesi**-näkymän: aikavyöhykkeesi ero UTC-aikaan, jotta lempituntisi näkyy omassa ajassasi.
 - Kerran minuutissa: nimetön asennustunniste (satunnainen arvo, jota ei ole liitetty tiliisi), sovelluksen versio ja käyttöjärjestelmän tyyppi (Windows, macOS tai Linux). Niitä käytetään vain asennusten ja kerrallaan verkossa olevien sovellusten laskemiseen.
 - Päivitysten tarkistukset GitHubista.
 - Tiedotteiden tarkistukset, joissa mukana ovat sovelluksen versio, käyttöjärjestelmä ja kieli, jotta näytetään oikea tiedote.
 
 - Vain jos otat sen käyttöön: kuuntelemasi kappaleet ListenBrainziin.
-- Kun tuot soittolistan: sen kappaleiden nimet ja artistit YouTubeen kappaleiden löytämiseksi.
+- Kun seuraat artisteja: tieto siitä, keitä seuraat, beatra.appiin heidän uusien julkaisujensa näyttämiseksi.
+- Vain kun painat **Soita Discordissa**: ne kappaleet beatra.appin kautta puhekanavasi Beatra-botille.
+- Vain jos yhdistät Last.fm:n: kuuntelemasi kappaleet beatra.appin kautta Last.fm:ään.
+- Kun tuot soittolistan: sen kappaleiden nimet ja artistit YouTubeen kappaleiden löytämiseksi. Kun tuot Spotifyn, Deezerin tai Apple Musicin linkistä, sovellus lukee listan suoraan kyseisestä palvelusta ilman tiliä.
 
 Omat musiikkitiedostosi eivät koskaan lähde tietokoneeltasi. Kolmansien osapuolten analytiikkaa ei käytetä. Ilmaisilla tileillä kappaleiden välissä voi kuulua lyhyt puhuttu ilmoitus; Premiumissa niitä ei ole. Lue koko [tietosuojakäytäntö](https://beatra.app/privacy) ja [käyttöehdot](https://beatra.app/terms).
 

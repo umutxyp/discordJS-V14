@@ -388,7 +388,17 @@
     "queueTitle": "Hàng đợi và danh sách phát theo thứ tự của bạn",
     "queueText": "Hàng đợi cho biết bài nào do bạn thêm và bài nào do radio chọn. Kéo bài hát để sắp xếp lại, và sắp xếp hoặc lọc bất kỳ danh sách phát nào.",
     "moreTitle": "Và còn nhiều hơn nữa",
-    "moreText": "ListenBrainz, tệp bài đang phát cho OBS, lời bài hát có thể bấm để chuyển đến và chỉnh lại thời gian, chọn thiết bị đầu ra, đếm ngược hẹn giờ ngủ và phím tắt (nhấn {keys})."
+    "moreText": "ListenBrainz, tệp bài đang phát cho OBS, lời bài hát có thể bấm để chuyển đến và chỉnh lại thời gian, chọn thiết bị đầu ra, đếm ngược hẹn giờ ngủ và phím tắt (nhấn {keys}).",
+    "followTitle": "Theo dõi nghệ sĩ bạn yêu thích",
+    "followText": "Theo dõi nghệ sĩ ngay trên trang của họ và xem album, đĩa đơn, EP mới của họ ở Trang chủ, kèm thông báo khi có bài mới phát hành.",
+    "discordTitle": "Mang âm nhạc lên Discord",
+    "discordText": "Phát trên Discord chuyển bài hát và hàng đợi của bạn cho Beatra trong kênh thoại, để bạn bè cùng nghe. Còn Nghe cùng thì mang những gì Beatra đang phát ở đó về đây.",
+    "recapNewsTitle": "Tổng kết nghe nhạc của bạn",
+    "recapNewsText": "30 ngày hoặc 12 tháng qua của bạn qua những con số: nghệ sĩ và bài hát bạn nghe nhiều nhất, giờ yêu thích, tất cả đều phát được ngay. Tạo bản tóm tắt để chia sẻ.",
+    "linksTitle": "Nhập từ liên kết",
+    "linksText": "Dán liên kết danh sách phát hoặc album từ Spotify, Deezer hay Apple Music, Beatra sẽ mang các bài hát sang đây.",
+    "smoothTitle": "Mượt mà hơn ở mọi nơi",
+    "smoothText": "Bảng, menu và hộp thoại mở ra, đóng lại mượt mà, màn hình rộng được tận dụng tốt hơn, và bạn có thể mời bạn bè bằng liên kết của riêng mình trong Cài đặt."
   },
   "welcomeExisting": "Đã dùng bot Beatra hoặc trình phát web? Danh sách phát của bạn đang chờ.",
   "offline": "Bạn đang ngoại tuyến. Những bài đã từng phát vẫn nghe được.",

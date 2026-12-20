@@ -388,7 +388,17 @@
     "queueTitle": "Sua fila e suas playlists, na sua ordem",
     "queueText": "A fila mostra o que você adicionou e o que o rádio escolheu. Arraste músicas para reordenar e ordene ou filtre qualquer playlist.",
     "moreTitle": "E muito mais",
-    "moreText": "ListenBrainz, um arquivo “Tocando agora” para o OBS, letras em que você clica para pular e ajusta a sincronia, escolha de caixas de som, contagem regressiva no timer de sono e atalhos de teclado (pressione {keys})."
+    "moreText": "ListenBrainz, um arquivo “Tocando agora” para o OBS, letras em que você clica para pular e ajusta a sincronia, escolha de caixas de som, contagem regressiva no timer de sono e atalhos de teclado (pressione {keys}).",
+    "followTitle": "Siga seus artistas",
+    "followText": "Siga artistas pela página deles e veja os novos álbuns, singles e EPs no Início, com uma notificação quando sair algo novo.",
+    "discordTitle": "Leve a música para o Discord",
+    "discordText": "“Tocar no Discord” passa a sua música e a sua fila para o Beatra no seu canal de voz, para seus amigos ouvirem também. “Ouvir junto” traz para cá o que o Beatra está tocando lá.",
+    "recapNewsTitle": "Sua retrospectiva",
+    "recapNewsText": "Seus últimos 30 dias ou 12 meses em números: seus artistas e músicas mais ouvidos e seu horário favorito, tudo pronto para tocar. Crie um resumo para compartilhar.",
+    "linksTitle": "Importe por um link",
+    "linksText": "Cole o link de uma playlist ou de um álbum do Spotify, Deezer ou Apple Music e o Beatra traz as músicas.",
+    "smoothTitle": "Mais fluido em tudo",
+    "smoothText": "Painéis, menus e caixas de diálogo abrem e fecham com suavidade, telas largas são mais bem aproveitadas e você pode convidar amigos com seu próprio link nas Configurações."
   },
   "welcomeExisting": "Já usa o bot ou o player web do Beatra? Suas playlists estão esperando.",
   "offline": "Você está offline. As músicas que você já ouviu continuam tocando.",

@@ -388,7 +388,17 @@
     "queueTitle": "播放队列和歌单，按你的顺序来",
     "queueText": "播放队列会区分你添加的歌曲和电台挑选的歌曲。拖动歌曲即可调整顺序，任意歌单都能排序或筛选。",
     "moreTitle": "还有更多",
-    "moreText": "ListenBrainz、供 OBS 使用的“正在播放”文件、可点击跳转并调整同步的歌词、输出设备选择、睡眠定时倒计时，以及键盘快捷键（按 {keys} 查看）。"
+    "moreText": "ListenBrainz、供 OBS 使用的“正在播放”文件、可点击跳转并调整同步的歌词、输出设备选择、睡眠定时倒计时，以及键盘快捷键（按 {keys} 查看）。",
+    "followTitle": "关注你喜欢的艺人",
+    "followText": "在艺人页面点关注，他们的新专辑、单曲和 EP 就会出现在首页，有新作发布时还会通知你。",
+    "discordTitle": "把音乐带到 Discord",
+    "discordText": "“在 Discord 上播放”会把当前歌曲和播放队列交给你所在语音频道里的 Beatra，好友也能一起听。“一起听”则把 Beatra 在那里播放的内容带回这里。",
+    "recapNewsTitle": "你的听歌回顾",
+    "recapNewsText": "用数字回顾你最近 30 天或 12 个月的听歌：最常听的艺人、最常听的歌曲和最爱时段，都能直接播放。还可以生成一份总结来分享。",
+    "linksTitle": "通过链接导入",
+    "linksText": "粘贴 Spotify、Deezer 或 Apple Music 的歌单或专辑链接，Beatra 就会把歌曲搬过来。",
+    "smoothTitle": "处处更流畅",
+    "smoothText": "面板、菜单和对话框的打开与关闭更加顺滑，宽屏空间也得到更好利用；你还可以在设置中用专属链接邀请好友。"
   },
   "welcomeExisting": "已经在用 Beatra 机器人或网页播放器？你的歌单都在这里等你。",
   "offline": "你已离线。之前播放过的歌曲仍可播放。",

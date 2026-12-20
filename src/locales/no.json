@@ -388,7 +388,17 @@
     "queueTitle": "Køen og spillelistene dine, i din rekkefølge",
     "queueText": "Køen viser hva du har lagt til og hva radioen har valgt. Dra sanger for å endre rekkefølgen, og sorter eller filtrer hvilken som helst spilleliste.",
     "moreTitle": "Og mye mer",
-    "moreText": "ListenBrainz, en «Spilles nå»-fil for OBS, sangtekster du kan klikke på og synkronisere på nytt, valg av høyttalere, nedtelling på sovetimeren og hurtigtaster (trykk på {keys})."
+    "moreText": "ListenBrainz, en «Spilles nå»-fil for OBS, sangtekster du kan klikke på og synkronisere på nytt, valg av høyttalere, nedtelling på sovetimeren og hurtigtaster (trykk på {keys}).",
+    "followTitle": "Følg artistene dine",
+    "followText": "Følg artister fra siden deres og se nye album, singler og EP-er fra dem på Hjem, med et varsel når noe kommer ut.",
+    "discordTitle": "Ta med musikken til Discord",
+    "discordText": "Med Spill på Discord tar Beatra i talekanalen din over sangen og køen din, så vennene dine også hører den. Lytt med henter i stedet hit det Beatra spiller der.",
+    "recapNewsTitle": "Din oppsummering",
+    "recapNewsText": "De siste 30 dagene eller 12 månedene dine i tall: toppartister, toppsanger og favorittimen din, klare til å spilles. Lag et sammendrag du kan dele.",
+    "linksTitle": "Importer fra en lenke",
+    "linksText": "Lim inn en lenke til en spilleliste eller et album fra Spotify, Deezer eller Apple Music, så henter Beatra sangene.",
+    "smoothTitle": "Mykere hele veien",
+    "smoothText": "Paneler, menyer og dialogbokser åpnes og lukkes mykt, brede skjermer utnyttes bedre, og under Innstillinger kan du invitere venner med din egen lenke."
   },
   "welcomeExisting": "Bruker du allerede Beatra-boten eller nettspilleren? Spillelistene dine venter.",
   "offline": "Du er frakoblet. Sanger du har spilt før, kan fortsatt spilles.",

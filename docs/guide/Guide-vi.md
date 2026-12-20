@@ -64,6 +64,8 @@ Nếu bạn đóng thẻ trình duyệt hoặc bấm Hủy trên trang web, Beat
 - **Trình phát mini**: một cửa sổ nhỏ khi bạn muốn nhạc không chiếm chỗ; cửa sổ này cũng hiện dòng lời đang được hát. Bật **Luôn hiển thị trình phát mini trên cùng** trong **Cài đặt → Chung** để nó luôn nằm trên các cửa sổ khác.
 - **Hẹn giờ ngủ**: nút hình mặt trăng trên thanh phát nhạc sẽ dừng nhạc sau 15 đến 90 phút hoặc khi hết bài, âm lượng nhỏ dần một cách nhẹ nhàng.
 - **Phím tắt**: nhấn ⌘/ (macOS) hoặc Ctrl+/ (Windows, Linux) để xem tất cả. **Phím tắt toàn cục** trong **Cài đặt → Chung** cho phép bạn phát, tạm dừng và chuyển bài ngay cả khi đang dùng ứng dụng khác.
+- **Theo dõi nghệ sĩ**: nhấn **Theo dõi** trên trang của nghệ sĩ. **Đang theo dõi** ở thanh bên liệt kê các nghệ sĩ đó cùng album, đĩa đơn và EP mới của họ, **Mới từ nghệ sĩ bạn theo dõi** xuất hiện ở Trang chủ, và Beatra hiện một thông báo khi có bài mới phát hành (tắt trong **Cài đặt → Chung**: **Hiện thông báo khi nghệ sĩ bạn theo dõi phát hành bài mới**).
+- **Phát trên Discord**: trong menu của bài hát hoặc ở đầu hàng đợi, **Phát trên Discord** chuyển bài đó cùng các bài tiếp theo cho Beatra trong kênh thoại bạn đang ở, để mọi người trong đó cùng nghe (nếu Beatra đang phát ở đó, bài sẽ được xếp sau bài hiện tại). **Nghe cùng** làm điều ngược lại: phát những gì Beatra đang phát trong kênh của bạn, từ đúng đoạn đang phát. Bạn cần ở trong kênh thoại của một máy chủ có Beatra; tệp nhạc của riêng bạn vẫn ở trên máy tính của bạn.
 - **Liên kết từ trang web**: trên beatra.app, nút **Mở trong Beatra Desktop** ở trang bài hát, nghệ sĩ hoặc danh sách phát sẽ mở nội dung đó ngay trong ứng dụng.
 - **Phím đa phương tiện** trên bàn phím đều dùng được, cũng như các nút điều khiển phát nhạc của hệ thống (ví dụ Trung tâm điều khiển trên macOS hoặc bảng điều khiển media trên Windows).
 - **Biểu tượng khay hệ thống / thanh menu**: khi bật **Tiếp tục phát khi đóng cửa sổ**, đóng cửa sổ vẫn không dừng nhạc và Beatra nằm lại trong khay hệ thống hoặc thanh menu. Chọn **Hiện Beatra** hoặc **Thoát Beatra** từ biểu tượng đó.
@@ -72,11 +74,22 @@ Nếu bạn đóng thẻ trình duyệt hoặc bấm Hủy trên trang web, Beat
 
 ![Một danh sách phát trong Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
 
+## Tổng kết nghe nhạc của bạn
+
+Mở **Tổng kết nghe nhạc của bạn** ở thanh bên để xem bạn đã nghe những gì trong **30 ngày qua** hoặc **12 tháng qua**: số phút đã nghe, lượt phát, số bài hát khác nhau, giờ yêu thích của bạn (theo múi giờ của máy tính), nghệ sĩ và bài hát bạn nghe nhiều nhất. Bấm vào một nghệ sĩ để mở trang của họ, phát một bài, hoặc **Phát** tất cả. Beatra giữ lịch sử nghe trong một năm, nên số liệu của tài khoản mới hơn bắt đầu từ ngày đầu tiên của tài khoản, và trang sẽ cho bạn biết điều đó.
+
+Trong mục **Bản tóm tắt**, bạn có thể tạo một bản tóm tắt: câu chuyện về 90 ngày qua của bạn, kèm vài dòng về gu âm nhạc do AI viết, giống như trên beatra.app. **Mở** sẽ hiện bản tóm tắt trên trang web, còn **Sao chép liên kết** sao chép địa chỉ để chia sẻ. Bản tóm tắt là liên kết công khai: ai có liên kết cũng xem được. Với Premium, bạn có thể đặt chúng ở chế độ riêng tư (**Đặt riêng tư**, hoặc bật **Riêng tư** trước khi tạo). **Xóa** sẽ xóa một bản tóm tắt và liên kết của nó sẽ không còn hoạt động. Số bản tóm tắt bạn tạo được tùy thuộc vào gói của bạn.
+
+## Mời bạn bè
+
+Trong **Cài đặt → Tài khoản → Mời bạn bè**, bạn sẽ thấy liên kết mời của riêng mình (beatra.app/desktop?invite=…). Nhấn **Sao chép liên kết** rồi gửi cho bạn bè. Khi ai đó đăng nhập Beatra trên máy tính của họ lần đầu sau khi mở liên kết của bạn, họ được tính vào **Bạn bè đã tham gia**; **Vẫn đang nghe** đếm những người vẫn dùng ứng dụng sau một tuần. Chỉ những con số này được hiển thị: bạn không thấy ai đã tham gia, và việc mời bạn bè không có phần thưởng.
+
 ## Nhập danh sách phát từ ứng dụng khác
 
 Bấm **Nhập danh sách phát** (cạnh nút **+** dưới **Danh sách phát của bạn**, trên trang **Danh sách phát** hoặc trong **Tìm kiếm**), rồi dán liên kết hoặc chọn tệp:
 
 - **YouTube và YouTube Music**: dán liên kết của danh sách phát. Danh sách công khai và không công khai đều dùng được.
+- **Spotify, Deezer và Apple Music**: dán liên kết của một danh sách phát hoặc album (Chia sẻ → Sao chép liên kết). Danh sách phát phải ở chế độ công khai. Qua liên kết, Spotify chỉ cung cấp 100 bài đầu tiên của danh sách phát: với danh sách dài hơn, hãy dùng tệp (xem bên dưới).
 - **Spotify**: xuất danh sách phát thành tệp CSV bằng **Exportify**, hoặc dùng tệp `Playlist1.json` / `YourLibrary.json` trong dữ liệu tài khoản Spotify của bạn. Hộp thoại có sẵn cả hai liên kết.
 - **Apple Music và iTunes**: xuất danh sách phát (dạng văn bản hoặc XML) từ ứng dụng Nhạc trên máy tính rồi chọn tệp đó.
 - **Ứng dụng khác**: tệp M3U/M3U8 và văn bản thuần ghi mỗi dòng một "Nghệ sĩ - Tên bài".
@@ -114,6 +127,7 @@ Trong **Cài đặt → Giao diện**:
 Trong **Cài đặt → Tích hợp**:
 
 - **ListenBrainz**: dán mã người dùng (user token) của bạn từ listenbrainz.org để lưu lại lịch sử những gì bạn nghe. Mã này chỉ được giữ trong kho thông tin xác thực an toàn của hệ thống. Bạn có thể tắt **Gửi lượt nghe của tôi** bất cứ lúc nào, hoặc ngắt kết nối.
+- **Last.fm** (khi có): nhấn **Kết nối**, cho phép Beatra trên last.fm trong trình duyệt, và Beatra sẽ scrobble những gì bạn nghe (các bài dài hơn 30 giây, khi bạn đã nghe được một nửa hoặc bốn phút). Beatra không bao giờ hỏi mật khẩu Last.fm của bạn; máy chủ của Beatra chỉ giữ tên người dùng và một khóa phiên đã mã hóa. Bạn có thể tắt **Scrobble lượt nghe của tôi** bất cứ lúc nào, hoặc ngắt kết nối.
 - **Tệp bài đang phát**: dành cho OBS và các ứng dụng phát trực tiếp khác. Chọn một thư mục và Beatra sẽ luôn cập nhật `now-playing.txt` (theo định dạng bạn đặt, ví dụ `{artist} - {title}`), `now-playing.json` và ảnh bìa trong đó.
 - **Discord**: **Hiển thị trên Discord** trong **Cài đặt → Chung** sẽ hiện bài hát trên hồ sơ Discord của bạn, kèm một nút để người khác cùng nghe trên Beatra.
 
@@ -146,12 +160,16 @@ Những gì rời khỏi máy tính của bạn:
 - Việc đăng nhập, thực hiện qua beatra.app.
 - Các thao tác trong thư viện và lượt phát (bài đã thích, thay đổi danh sách phát, lịch sử nghe), giống như trên trình phát web.
 - Các con số nhịp độ và giọng của những bài bạn phát.
+- Khi bạn mở **Tổng kết nghe nhạc của bạn**: độ lệch múi giờ của bạn so với UTC, để giờ yêu thích hiển thị theo giờ địa phương của bạn.
 - Mỗi phút một lần: một mã cài đặt ẩn danh (giá trị ngẫu nhiên, không liên kết với tài khoản của bạn), phiên bản ứng dụng và loại hệ điều hành (Windows, macOS hoặc Linux). Dữ liệu này chỉ dùng để đếm số lượt cài đặt và số ứng dụng đang trực tuyến.
 - Các lần kiểm tra cập nhật tới GitHub.
 - Các lần kiểm tra thông báo chung, kèm phiên bản ứng dụng, hệ điều hành và ngôn ngữ để hiển thị đúng thông báo.
 
 - Chỉ khi bạn bật: những bài bạn nghe, gửi tới ListenBrainz.
-- Khi bạn nhập danh sách phát: tên bài và nghệ sĩ của các bài trong đó, gửi tới YouTube để tìm bài hát.
+- Khi bạn theo dõi nghệ sĩ: những nghệ sĩ nào, gửi tới beatra.app, để hiện các bản phát hành mới của họ.
+- Chỉ khi bạn nhấn **Phát trên Discord**: những bài hát đó, qua beatra.app tới bot Beatra trong kênh thoại của bạn.
+- Chỉ khi bạn kết nối Last.fm: những bài bạn nghe, qua beatra.app tới Last.fm.
+- Khi bạn nhập danh sách phát: tên bài và nghệ sĩ của các bài trong đó, gửi tới YouTube để tìm bài hát. Khi bạn nhập từ liên kết Spotify, Deezer hoặc Apple Music, ứng dụng đọc danh sách trực tiếp từ dịch vụ đó, không cần tài khoản.
 
 Tệp nhạc của riêng bạn không bao giờ rời khỏi máy tính. Không có công cụ phân tích của bên thứ ba. Tài khoản miễn phí có thể nghe một thông báo ngắn bằng giọng nói giữa các bài; Premium thì không có. Đọc đầy đủ [Chính sách quyền riêng tư](https://beatra.app/privacy) và [Điều khoản sử dụng](https://beatra.app/terms).
 

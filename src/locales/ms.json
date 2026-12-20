@@ -388,7 +388,17 @@
     "queueTitle": "Baris gilir dan senarai main anda, mengikut susunan anda",
     "queueText": "Baris gilir menunjukkan lagu yang anda tambah dan lagu yang dipilih oleh radio. Seret lagu untuk menyusunnya semula, dan isih atau tapis mana-mana senarai main.",
     "moreTitle": "Dan banyak lagi",
-    "moreText": "ListenBrainz, fail lagu yang sedang dimainkan untuk OBS, lirik yang boleh diklik dan dilaraskan pemasaannya, pilihan peranti output, kiraan detik pemasa tidur dan pintasan papan kekunci (tekan {keys})."
+    "moreText": "ListenBrainz, fail lagu yang sedang dimainkan untuk OBS, lirik yang boleh diklik dan dilaraskan pemasaannya, pilihan peranti output, kiraan detik pemasa tidur dan pintasan papan kekunci (tekan {keys}).",
+    "followTitle": "Ikuti artis kegemaran anda",
+    "followText": "Ikuti artis dari halaman mereka dan lihat album, single dan EP baharu mereka di Utama, dengan pemberitahuan apabila ada keluaran baharu.",
+    "discordTitle": "Bawa muzik ke Discord",
+    "discordText": "Main di Discord menyerahkan lagu dan baris gilir anda kepada Beatra dalam saluran suara anda, supaya rakan-rakan turut mendengarnya. Dengar bersama pula membawa apa yang Beatra mainkan di sana ke sini.",
+    "recapNewsTitle": "Imbasan pendengaran anda",
+    "recapNewsText": "30 hari atau 12 bulan lepas anda dalam angka: artis teratas, lagu teratas dan waktu kegemaran anda, semuanya sedia untuk dimainkan. Cipta ringkasan untuk dikongsi.",
+    "linksTitle": "Import daripada pautan",
+    "linksText": "Tampal pautan senarai main atau album Spotify, Deezer atau Apple Music dan Beatra akan membawa lagu-lagunya ke sini.",
+    "smoothTitle": "Lebih lancar di mana-mana",
+    "smoothText": "Panel, menu dan dialog dibuka dan ditutup dengan lancar, skrin lebar digunakan dengan lebih baik, dan anda boleh menjemput rakan dengan pautan anda sendiri dalam Tetapan."
   },
   "welcomeExisting": "Sudah menggunakan bot atau pemain web Beatra? Senarai main anda sedang menunggu.",
   "offline": "Anda di luar talian. Lagu yang pernah dimainkan masih boleh dimainkan.",

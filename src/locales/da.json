@@ -388,7 +388,17 @@
     "queueTitle": "Din kø og dine playlister i din rækkefølge",
     "queueText": "Køen viser, hvad du har tilføjet, og hvad radioen har valgt. Træk sange for at ændre rækkefølgen, og sortér eller filtrer enhver playliste.",
     "moreTitle": "Og meget mere",
-    "moreText": "ListenBrainz, en »Afspilles nu«-fil til OBS, sangtekster, du kan klikke i og synkronisere, valg af højttalere, nedtælling på sleep-timeren og tastaturgenveje (tryk på {keys})."
+    "moreText": "ListenBrainz, en »Afspilles nu«-fil til OBS, sangtekster, du kan klikke i og synkronisere, valg af højttalere, nedtælling på sleep-timeren og tastaturgenveje (tryk på {keys}).",
+    "followTitle": "Følg dine kunstnere",
+    "followText": "Følg kunstnere fra deres side, og se deres nye album, singler og EP'er på Hjem, med en notifikation, når der kommer noget ud.",
+    "discordTitle": "Tag musikken med på Discord",
+    "discordText": "Med Afspil på Discord overtager Beatra din sang og din kø i talekanalen, så dine venner også kan høre med. Lyt med henter omvendt det, Beatra spiller der, hertil.",
+    "recapNewsTitle": "Dit overblik",
+    "recapNewsText": "Dine seneste 30 dage eller 12 måneder i tal: topkunstnere, topsange og din yndlingstime, klar til at blive afspillet. Opret en opsummering, du kan dele.",
+    "linksTitle": "Importér fra et link",
+    "linksText": "Indsæt et link til en playliste eller et album fra Spotify, Deezer eller Apple Music, så henter Beatra sangene.",
+    "smoothTitle": "Mere flydende overalt",
+    "smoothText": "Paneler, menuer og dialogbokse åbner og lukker blødt, brede skærme udnyttes bedre, og under Indstillinger kan du invitere venner med dit eget link."
   },
   "welcomeExisting": "Bruger du allerede Beatra-botten eller webafspilleren? Dine playlister venter.",
   "offline": "Du er offline. Sange, du har afspillet før, kan stadig afspilles.",

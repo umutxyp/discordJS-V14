@@ -388,7 +388,17 @@
     "queueTitle": "Tu cola y tus playlists, en tu orden",
     "queueText": "La cola muestra lo que añadiste y lo que eligió la radio. Arrastra canciones para cambiar su orden y ordena o filtra cualquier playlist.",
     "moreTitle": "Y mucho más",
-    "moreText": "ListenBrainz, un archivo de reproducción actual para OBS, letras en las que puedes hacer clic y ajustar la sincronización, elección de altavoces, cuenta atrás del temporizador de apagado y atajos de teclado (pulsa {keys})."
+    "moreText": "ListenBrainz, un archivo de reproducción actual para OBS, letras en las que puedes hacer clic y ajustar la sincronización, elección de altavoces, cuenta atrás del temporizador de apagado y atajos de teclado (pulsa {keys}).",
+    "followTitle": "Sigue a tus artistas",
+    "followText": "Sigue a artistas desde su página y ve sus nuevos álbumes, sencillos y EP en Inicio, con una notificación cuando salga algo.",
+    "discordTitle": "Lleva la música a Discord",
+    "discordText": "«Reproducir en Discord» pasa tu canción y tu cola a Beatra en tu canal de voz para que tus amigos también la oigan. «Escuchar juntos» trae aquí lo que Beatra está sonando allí.",
+    "recapNewsTitle": "Tus escuchas",
+    "recapNewsText": "Tus últimos 30 días o 12 meses en cifras: tus artistas y canciones más escuchados y tu hora favorita, todo listo para reproducir. Crea un resumen para compartir.",
+    "linksTitle": "Importa desde un enlace",
+    "linksText": "Pega el enlace de una playlist o un álbum de Spotify, Deezer o Apple Music y Beatra trae las canciones.",
+    "smoothTitle": "Todo más fluido",
+    "smoothText": "Los paneles, menús y cuadros de diálogo se abren y se cierran con suavidad, las pantallas anchas se aprovechan mejor y puedes invitar a amigos con tu propio enlace en Ajustes."
   },
   "welcomeExisting": "¿Ya usas el bot o el reproductor web de Beatra? Tus playlists te están esperando.",
   "offline": "Estás sin conexión. Las canciones que ya escuchaste siguen sonando.",

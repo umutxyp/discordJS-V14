@@ -388,7 +388,17 @@
     "queueTitle": "Your queue and playlists, your order",
     "queueText": "The queue shows what you added and what the radio picked. Drag songs to reorder them, and sort or filter any playlist.",
     "moreTitle": "And a lot more",
-    "moreText": "ListenBrainz, a now playing file for OBS, lyrics you can tap and retime, a choice of speakers, sleep timer countdown and keyboard shortcuts (press {keys})."
+    "moreText": "ListenBrainz, a now playing file for OBS, lyrics you can tap and retime, a choice of speakers, sleep timer countdown and keyboard shortcuts (press {keys}).",
+    "followTitle": "Follow your artists",
+    "followText": "Follow artists from their page and see their new albums, singles and EPs on Home, with a notification when something comes out.",
+    "discordTitle": "Take the music to Discord",
+    "discordText": "Play on Discord hands your song and queue to Beatra in your voice channel, so friends hear it too. Listen along brings what Beatra plays there back here.",
+    "recapNewsTitle": "Your recap",
+    "recapNewsText": "Your last 30 days or 12 months in numbers: top artists, top songs and your favourite hour, all ready to play. Create a summary to share.",
+    "linksTitle": "Import from a link",
+    "linksText": "Paste a Spotify, Deezer or Apple Music playlist or album link and Beatra brings the songs over.",
+    "smoothTitle": "Smoother all round",
+    "smoothText": "Panels, menus and dialogs open and close smoothly, wide screens are put to better use, and you can invite friends with your own link in Settings."
   },
   "welcomeExisting": "Already use the Beatra bot or web player? Your playlists are waiting.",
   "offline": "You're offline. Songs you've played before still play.",

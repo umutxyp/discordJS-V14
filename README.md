@@ -51,6 +51,12 @@ idles at a fraction of the memory of an Electron app.
 - **Your own files** – add music folders and play your MP3, AAC/ALAC, FLAC,
   Ogg Vorbis, WAV and AIFF files with the same player, by song, album or
   artist. Nothing about them leaves your computer.
+- **Follow artists** – follow from an artist's page; their new albums, singles
+  and EPs show on Home and on the Following page, with one grouped notification
+  when something comes out (can be turned off).
+- **Play on Discord** – hand the song playing and what follows to Beatra in your
+  voice channel, so everyone there hears it; **Listen along** picks up what
+  Beatra plays in your channel.
 - **Your recap** – your minutes, plays, different songs, favourite hour, top
   artists and top songs over the last 30 days or 12 months, all playable; and
   the website's Summaries (a 90-day story with an AI-written note) to create,
@@ -148,6 +154,8 @@ What the app sends, and to whom:
 | The songs you listen to (title, artist, length, when they started) | beatra.app, which passes them on to Last.fm | Only when Last.fm is offered, after you connect it in Settings → Integrations and while it is on. beatra.app keeps your Last.fm user name and an encrypted session key (never your Last.fm password) and does not keep the songs |
 | Song titles and artists from a playlist you import | YouTube | Finding each song; done by the app on your computer |
 | The playlist or album id of a link you import | Spotify, Deezer or Apple Music (the one the link is from) | Reading its songs; done by the app on your computer, no account needed |
+| The artists you follow | beatra.app | Showing their new releases and notifying you; removed when you unfollow or delete your account |
+| The songs you hand to Discord (their YouTube ids, titles and artists) | beatra.app, then the Beatra bot | Only when you press Play on Discord: playing them in your voice channel |
 
 Your own music files are read only on your computer: their names, tags and
 covers are never sent anywhere. The now playing file is written only to the

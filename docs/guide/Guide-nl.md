@@ -64,6 +64,8 @@ Om uit te loggen open je **Instellingen → Account** en klik je op **Uitloggen*
 - **Minispeler**: een klein venster als je de muziek uit de weg wilt hebben; hij toont ook de regel die op dat moment gezongen wordt. Zet **Minispeler altijd bovenop** aan in **Instellingen → Algemeen** om hem boven andere vensters te houden.
 - **Slaaptimer**: met de maanknop in de spelerbalk stopt de muziek na 15 tot 90 minuten of aan het einde van het nummer, met een rustige fade-out.
 - **Sneltoetsen**: druk op ⌘/ (macOS) of Ctrl+/ (Windows, Linux) om ze allemaal te zien. Met **Globale sneltoetsen** in **Instellingen → Algemeen** kun je afspelen, pauzeren en nummers overslaan terwijl een andere app op de voorgrond staat.
+- **Artiesten volgen**: druk op **Volgen** op de pagina van een artiest. **Gevolgd** in de zijbalk toont ze met hun nieuwe albums, singles en ep's, op Home verschijnt **Nieuw van artiesten die je volgt**, en Beatra toont één melding zodra er iets nieuws uitkomt (zet dat uit in **Instellingen → Algemeen**: **Melding tonen als artiesten die je volgt iets nieuws uitbrengen**).
+- **Afspelen op Discord**: in het menu van een nummer of bovenaan de wachtrij geeft **Afspelen op Discord** het nummer en wat erna komt door aan Beatra in het spraakkanaal waar je in zit, zodat iedereen daar het hoort (speelt Beatra daar al, dan komt het na het huidige nummer). **Meeluisteren** doet het omgekeerde: het neemt over wat Beatra in je kanaal draait, op precies hetzelfde punt. Je moet in een spraakkanaal zitten van een server waarop Beatra staat; je eigen muziekbestanden blijven op je computer.
 - **Links vanaf de website**: op beatra.app opent **Openen in Beatra Desktop** op de pagina van een nummer, artiest of afspeellijst die pagina in de app.
 - De **mediatoetsen** op je toetsenbord werken, net als de afspeelbediening van je systeem (bijvoorbeeld het Bedieningspaneel op macOS of de media-overlay op Windows).
 - **Pictogram in systeemvak / menubalk**: met **Blijven afspelen als het venster gesloten is** aan blijft de muziek spelen als je het venster sluit, en blijft Beatra in het systeemvak of de menubalk staan. Via het pictogram kies je **Beatra tonen** of **Beatra afsluiten**.
@@ -72,11 +74,22 @@ Om uit te loggen open je **Instellingen → Account** en klik je op **Uitloggen*
 
 ![Een afspeellijst in Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
 
+## Jouw overzicht
+
+Open **Jouw overzicht** in de zijbalk en kies **Afgelopen 30 dagen** of **Afgelopen 12 maanden** om te zien wat je hebt geluisterd: geluisterde minuten, keren afgespeeld, verschillende nummers, je favoriete uur (in de tijdzone van je computer), je topartiesten en je topnummers. Klik op een artiest om diens pagina te openen, speel een nummer af of speel ze allemaal af met **Afspelen**. Beatra bewaart een jaar luistergeschiedenis, dus bij een nieuwer account beginnen de cijfers op de eerste dag ervan; dat staat ook op de pagina.
+
+Onder **Samenvattingen** kun je een samenvatting maken: een verhaal over je laatste 90 dagen met een paar regels over je smaak, geschreven door AI, net als op beatra.app. **Openen** toont hem op de website en **Link kopiëren** kopieert het adres om te delen. Samenvattingen zijn openbare links: iedereen met de link kan ze zien. Met Premium kun je ze privé maken (**Privé maken**, of **Privé** voordat je er een maakt). **Verwijderen** haalt er een weg, en de link werkt dan niet meer. Hoeveel je er kunt maken, hangt af van je abonnement.
+
+## Vrienden uitnodigen
+
+In **Instellingen → Account → Vrienden uitnodigen** vind je je eigen uitnodigingslink (beatra.app/desktop?invite=…). Kies **Link kopiëren** en stuur hem naar een vriend. Als iemand na het openen van je link voor het eerst op zijn computer inlogt bij Beatra, telt die mee bij **Vrienden die meedoen**; **Luisteren nog** telt wie de app een week later nog gebruikt. Alleen deze aantallen worden getoond: je ziet niet wie er meedoet, en je krijgt geen beloning voor uitnodigen.
+
 ## Afspeellijsten importeren uit andere apps
 
 Klik op **Afspeellijst importeren** (naast de **+** onder **Jouw afspeellijsten**, op de pagina **Afspeellijsten** of in **Zoeken**) en plak dan een link of kies een bestand:
 
 - **YouTube en YouTube Music**: plak de link van de afspeellijst. Openbare en niet-vermelde afspeellijsten werken.
+- **Spotify, Deezer en Apple Music**: plak de link van een afspeellijst of album (**Delen → Link kopiëren**). De afspeellijst moet openbaar zijn. Via een link toont Spotify alleen de eerste 100 nummers van een afspeellijst; gebruik voor een langere lijst een bestand (zie hieronder).
 - **Spotify**: exporteer een afspeellijst als CSV met **Exportify**, of gebruik de bestanden `Playlist1.json` / `YourLibrary.json` uit je Spotify-accountgegevens. Beide links staan in het venster.
 - **Apple Music en iTunes**: exporteer een afspeellijst (als tekst of XML) vanuit de Muziek-app op een computer en kies dat bestand.
 - **Andere apps**: M3U/M3U8-bestanden en platte tekst met één "Artiest - Titel" per regel.
@@ -114,6 +127,7 @@ In **Instellingen → Weergave**:
 In **Instellingen → Integraties**:
 
 - **ListenBrainz**: plak je gebruikerstoken van listenbrainz.org om bij te houden wat je luistert. Het token wordt alleen bewaard in de beveiligde opslag voor inloggegevens van je systeem. Je kunt **Mijn geluisterde nummers versturen** altijd uitzetten of de koppeling verbreken.
+- **Last.fm** (als het wordt aangeboden): druk op **Verbinden**, geef Beatra in je browser toestemming op last.fm, en Beatra scrobbelt wat je luistert (nummers langer dan 30 seconden, zodra je de helft of vier minuten hebt gehoord). Er wordt nooit naar je Last.fm-wachtwoord gevraagd; de server van Beatra bewaart alleen je gebruikersnaam en een versleutelde sessiesleutel. Je kunt **Mijn geluisterde nummers scrobbelen** altijd uitzetten of de koppeling verbreken.
 - **Bestand ‘Speelt nu’**: voor OBS en andere streamingapps. Kies een map en Beatra houdt daar `now-playing.txt` (in een opmaak die je zelf instelt, zoals `{artist} - {title}`), `now-playing.json` en de hoes up-to-date.
 - **Discord**: **Tonen op Discord** in **Instellingen → Algemeen** toont het nummer op je Discord-profiel, met een knop waarmee anderen ook op Beatra kunnen meeluisteren.
 
@@ -146,12 +160,16 @@ Wat je computer verlaat:
 - Het inloggen, dat via beatra.app loopt.
 - Je acties in de bibliotheek en wat je afspeelt (likes, wijzigingen in afspeellijsten, luistergeschiedenis), net als bij de webspeler.
 - De tempo- en toonsoortgetallen van nummers die je afspeelt.
+- Als je **Jouw overzicht** opent: het verschil tussen je tijdzone en UTC, zodat je favoriete uur in je eigen tijd staat.
 - Eén keer per minuut: een anonieme installatie-ID (een willekeurige waarde, niet gekoppeld aan je account), de app-versie en je type besturingssysteem (Windows, macOS of Linux). Dit dient alleen om installaties te tellen en te zien hoeveel apps online zijn.
 - Controles op updates bij GitHub.
 - Controles op mededelingen, met app-versie, besturingssysteem en taal, zodat de juiste mededeling wordt getoond.
 
 - Alleen als je het aanzet: de nummers die je beluistert, naar ListenBrainz.
-- Als je een afspeellijst importeert: de titels en artiesten van de nummers, naar YouTube, om de nummers te vinden.
+- Als je artiesten volgt: welke, naar beatra.app, om hun nieuwe releases te tonen.
+- Alleen als je op **Afspelen op Discord** drukt: die nummers, via beatra.app naar de Beatra-bot in je spraakkanaal.
+- Alleen als je Last.fm koppelt: de nummers die je beluistert, via beatra.app naar Last.fm.
+- Als je een afspeellijst importeert: de titels en artiesten van de nummers, naar YouTube, om de nummers te vinden. Importeer je via een link van Spotify, Deezer of Apple Music, dan leest de app de lijst rechtstreeks bij die dienst, zonder account.
 
 Je eigen muziekbestanden verlaten je computer nooit. Er zijn geen analysediensten van derden. Met een gratis account hoor je soms een korte gesproken mededeling tussen nummers; met Premium nooit. Lees het volledige [privacybeleid](https://beatra.app/privacy) en de [gebruiksvoorwaarden](https://beatra.app/terms).
 

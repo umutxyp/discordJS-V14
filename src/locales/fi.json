@@ -388,7 +388,17 @@
     "queueTitle": "Jonosi ja soittolistasi, sinun järjestyksessäsi",
     "queueText": "Jono näyttää, mitä lisäsit ja mitä radio valitsi. Järjestä kappaleita vetämällä, ja lajittele tai suodata mitä tahansa soittolistaa.",
     "moreTitle": "Ja paljon muuta",
-    "moreText": "ListenBrainz, Nyt soi -tiedosto OBS:lle, sanoitukset, joita voi napsauttaa ja ajoittaa uudelleen, kaiuttimien valinta, uniajastimen lähtölaskenta ja pikanäppäimet (paina {keys})."
+    "moreText": "ListenBrainz, Nyt soi -tiedosto OBS:lle, sanoitukset, joita voi napsauttaa ja ajoittaa uudelleen, kaiuttimien valinta, uniajastimen lähtölaskenta ja pikanäppäimet (paina {keys}).",
+    "followTitle": "Seuraa artistejasi",
+    "followText": "Seuraa artisteja heidän sivultaan ja näe heidän uudet albuminsa, singlensä ja EP:nsä etusivulla. Saat ilmoituksen, kun jotain ilmestyy.",
+    "discordTitle": "Vie musiikki Discordiin",
+    "discordText": "Soita Discordissa siirtää kappaleesi ja jonosi puhekanavasi Beatralle, jotta ystäväsikin kuulevat sen. Kuuntele mukana tuo puolestaan tänne sen, mitä Beatra siellä soittaa.",
+    "recapNewsTitle": "Kuuntelukoosteesi",
+    "recapNewsText": "Viimeiset 30 päivääsi tai 12 kuukauttasi lukuina: kuunnelluimmat artistit ja kappaleet sekä lempituntisi, kaikki valmiina soitettaviksi. Luo jaettava yhteenveto.",
+    "linksTitle": "Tuo linkistä",
+    "linksText": "Liitä Spotifyn, Deezerin tai Apple Musicin soittolistan tai albumin linkki, niin Beatra tuo kappaleet tänne.",
+    "smoothTitle": "Kaikin puolin sulavampi",
+    "smoothText": "Paneelit, valikot ja valintaikkunat avautuvat ja sulkeutuvat pehmeästi, leveät näytöt ovat paremmassa käytössä, ja Asetuksista voit kutsua ystäviä omalla linkilläsi."
   },
   "welcomeExisting": "Käytätkö jo Beatra-bottia tai verkkosoitinta? Soittolistasi odottavat.",
   "offline": "Olet offline-tilassa. Aiemmin soittamasi kappaleet soivat silti.",

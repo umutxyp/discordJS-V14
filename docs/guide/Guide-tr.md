@@ -64,6 +64,8 @@ Tarayıcı sekmesini kapatırsan ya da web sitesinde İptal'e basarsan Beatra be
 - **Mini oynatıcı**: müziğin göz önünde durmasını istemediğinde küçük bir pencere; o an söylenen söz satırını da gösterir. Diğer pencerelerin üstünde kalması için **Ayarlar → Genel** altında **Mini oynatıcıyı her zaman üstte tut**'u aç.
 - **Uyku zamanlayıcısı**: oynatıcı çubuğundaki ay düğmesi, müziği 15 ila 90 dakika sonra ya da şarkı bitince sesi yavaşça kısarak durdurur.
 - **Klavye kısayolları**: hepsini görmek için ⌘/ (macOS) ya da Ctrl+/ (Windows, Linux) tuşlarına bas. **Ayarlar → Genel** altındaki **Sistem genelinde kısayollar**, önde başka bir uygulama varken de müziği çalıp duraklatmanı ve şarkı atlamanı sağlar.
+- **Sanatçı takibi**: bir sanatçının sayfasında **Takip et**'e bas. Kenar çubuğundaki **Takip ettiklerin**, takip ettiğin sanatçıları yeni albümleri, single'ları ve EP'leriyle listeler; ana sayfada **Takip ettiklerinden yeni çıkanlar** görünür. Yeni bir şey çıktığında Beatra tek bir bildirim gösterir (kapatmak için **Ayarlar → Genel** altında **Takip ettiğin sanatçılar yeni bir şey yayınladığında bildirim göster**'i kapat).
+- **Discord'da çal**: bir şarkının menüsünde ya da sıranın üstünde bulunan **Discord'da çal**, şarkıyı ve ardından gelenleri bulunduğun ses kanalındaki Beatra'ya devreder; böylece kanaldaki herkes dinler (Beatra orada zaten çalıyorsa şarkılar çalan şarkının ardından gelir). **Birlikte dinle** bunun tersini yapar: Beatra'nın kanalında çaldığı şarkıyı aynı noktadan burada çalar. Bunun için Beatra'nın bulunduğu bir sunucunun ses kanalında olman gerekir; kendi müzik dosyaların bilgisayarında kalır.
 - **Web sitesinden bağlantılar**: beatra.app'te bir şarkı, sanatçı ya da çalma listesi sayfasındaki **Beatra Desktop'ta aç**, o sayfayı uygulamada açar.
 - Klavyendeki **medya tuşları** çalışır; sistemin "şu an çalıyor" denetimleri de (örneğin macOS'ta Denetim Merkezi, Windows'ta medya katmanı) çalışır.
 - **Sistem tepsisi / menü çubuğu simgesi**: **Pencere kapatıldığında çalmaya devam et** açıksa pencereyi kapattığında müzik çalmaya devam eder ve Beatra sistem tepsisinde ya da menü çubuğunda kalır. Simgeden **Beatra'yı göster** veya **Beatra'dan çık**'ı seçebilirsin.
@@ -72,11 +74,22 @@ Tarayıcı sekmesini kapatırsan ya da web sitesinde İptal'e basarsan Beatra be
 
 ![Beatra'da bir çalma listesi](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
 
+## Dinleme özetin
+
+Kenar çubuğundaki **Dinleme özetin** bölümünde **Son 30 gün** ya da **Son 12 ay** içinde neler dinlediğini görürsün: dinlediğin dakikalar, çalma sayısı, farklı şarkılar, en sevdiğin saat (bilgisayarının saat dilimine göre), en çok dinlediğin sanatçılar ve şarkılar. Bir sanatçıya tıklayarak sayfasını açabilir, bir şarkıyı çalabilir ya da **Çal** ile hepsini çalabilirsin. Beatra bir yıllık dinleme geçmişini saklar; bu yüzden yeni bir hesabın rakamları hesabın ilk gününden başlar, sayfa da bunu belirtir.
+
+**Paylaşılabilir özetler** altında bir özet oluşturabilirsin: son 90 gününün hikâyesi ve zevkine dair yapay zekânın yazdığı birkaç satır; beatra.app'tekiyle aynı. **Aç** özeti web sitesinde gösterir, **Bağlantıyı kopyala** ise paylaşman için adresini kopyalar. Özetler herkese açık bağlantılardır: bağlantıya sahip olan herkes görebilir. Premium ile gizli yapabilirsin (**Gizli yap** ya da oluşturmadan önce **Gizli**). **Sil** özeti kaldırır ve bağlantısı artık çalışmaz. Kaç özet oluşturabileceğin planına bağlıdır.
+
+## Arkadaşlarını davet et
+
+**Ayarlar → Hesap → Arkadaşlarını davet et** bölümünde sana özel davet bağlantını bulursun (beatra.app/desktop?invite=…). **Bağlantıyı kopyala** ile kopyalayıp bir arkadaşına gönder. Biri bağlantını açtıktan sonra bilgisayarında Beatra'ya ilk kez giriş yaptığında **Katılan arkadaşlar** altında sayılır; **Hâlâ dinleyenler** ise bir hafta sonra uygulamayı hâlâ kullananları sayar. Yalnızca bu sayılar gösterilir: kimin katıldığını görmezsin, davet etmenin de bir ödülü yoktur.
+
 ## Başka uygulamalardan çalma listesi aktarma
 
 **Çalma listesi aktar**'a tıkla (**Çalma listelerin** altındaki **+** düğmesinin yanında, **Çalma listeleri** sayfasında ya da **Ara** sayfasında bulunur), ardından bir bağlantı yapıştır ya da bir dosya seç:
 
 - **YouTube ve YouTube Music**: çalma listesinin bağlantısını yapıştır. Herkese açık ve liste dışı çalma listeleri desteklenir.
+- **Spotify, Deezer ve Apple Music**: bir çalma listesinin ya da albümün bağlantısını yapıştır (**Paylaş → Bağlantıyı kopyala**). Çalma listesinin herkese açık olması gerekir. Spotify, bağlantıyla bir çalma listesinin yalnızca ilk 100 şarkısını gösterir; daha uzun bir liste için dosya kullan (aşağıya bak).
 - **Spotify**: bir çalma listesini **Exportify** ile CSV olarak dışa aktar ya da Spotify hesap verilerindeki `Playlist1.json` / `YourLibrary.json` dosyalarını kullan. İki bağlantı da aktarma penceresinde var.
 - **Apple Music ve iTunes**: bir bilgisayardaki Müzik uygulamasından çalma listesini (metin ya da XML olarak) dışa aktar ve o dosyayı seç.
 - **Diğer uygulamalar**: M3U/M3U8 dosyaları ve her satırında bir "Sanatçı - Şarkı" olan düz metin.
@@ -114,6 +127,7 @@ Yine **Ayarlar → Ses** altında: **Çıkış aygıtı**, sesin nereden çıkac
 **Ayarlar → Entegrasyonlar** altında:
 
 - **ListenBrainz**: dinlediklerinin kaydını tutmak için listenbrainz.org'daki kullanıcı token'ını yapıştır. Token yalnızca sisteminin güvenli kimlik bilgisi deposunda saklanır. **Dinlediklerimi gönder**'i istediğin an kapatabilir ya da bağlantıyı kesebilirsin.
+- **Last.fm** (sunulduğunda): **Bağlan**'a bas, tarayıcında last.fm'de Beatra'ya izin ver; Beatra da dinlediklerini scrobble'lar (30 saniyeden uzun parçaları, yarısını ya da dört dakikasını dinlediğinde). Last.fm şifren asla sorulmaz; Beatra'nın sunucusu yalnızca kullanıcı adını ve şifrelenmiş bir oturum anahtarını saklar. **Dinlediklerimi scrobble'la** ayarını istediğin an kapatabilir ya da bağlantıyı kesebilirsin.
 - **Çalan şarkı dosyası**: OBS ve diğer yayın uygulamaları için. Bir klasör seç; Beatra oradaki `now-playing.txt` (belirlediğin biçimde, örneğin `{artist} - {title}`), `now-playing.json` ve kapak dosyalarını sürekli güncel tutar.
 - **Discord**: **Ayarlar → Genel** altındaki **Discord'da göster**, çalan şarkıyı Discord profilinde gösterir; profiline bakanlar bir düğmeyle Beatra'da birlikte dinleyebilir.
 
@@ -146,12 +160,16 @@ Bilgisayarından dışarı çıkanlar:
 - beatra.app üzerinden yapılan giriş.
 - Kitaplık işlemlerin ve dinlemelerin (beğeniler, çalma listesi değişiklikleri, dinleme geçmişi), web oynatıcıda olduğu gibi.
 - Çaldığın şarkıların tempo ve ton sayıları.
+- **Dinleme özetin** bölümünü açtığında: en sevdiğin saat kendi saatine göre gösterilsin diye saat diliminin UTC'ye göre farkı.
 - Dakikada bir: anonim bir kurulum kimliği (hesabınla ilişkilendirilmeyen rastgele bir değer), uygulama sürümü ve işletim sistemi ailesi (Windows, macOS veya Linux). Bu yalnızca kurulum sayısını ve kaç uygulamanın çevrimiçi olduğunu saymak için kullanılır.
 - GitHub'a yapılan güncelleme denetimleri.
 - Doğru duyurunun gösterilmesi için uygulama sürümü, işletim sistemi ve dil bilgisini içeren duyuru denetimleri.
 
 - Yalnızca sen açarsan: ListenBrainz'e gönderilen, dinlediğin şarkılar.
-- Bir çalma listesi aktardığında: şarkıları bulmak için YouTube'a gönderilen şarkı adları ve sanatçılar.
+- Sanatçı takip ettiğinde: yeni çıkanlarını göstermek için beatra.app'e gönderilen, takip ettiğin sanatçılar.
+- Yalnızca **Discord'da çal**'a bastığında: beatra.app üzerinden ses kanalındaki Beatra botuna gönderilen o şarkılar.
+- Yalnızca Last.fm'i bağlarsan: beatra.app üzerinden Last.fm'e gönderilen, dinlediğin şarkılar.
+- Bir çalma listesi aktardığında: şarkıları bulmak için YouTube'a gönderilen şarkı adları ve sanatçılar. Spotify, Deezer ya da Apple Music bağlantısından aktardığında uygulama listeyi hesap gerektirmeden doğrudan o servisten okur.
 
 Kendi müzik dosyaların bilgisayarından hiç çıkmaz. Üçüncü taraf analiz aracı yok. Ücretsiz hesaplarda şarkı aralarında kısa bir sesli duyuru çıkabilir; Premium'da hiç çıkmaz. [Gizlilik Politikası](https://beatra.app/privacy)'nın ve [Kullanım Koşulları](https://beatra.app/terms)'nın tamamını okuyabilirsin.
 

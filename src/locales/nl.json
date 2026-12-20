@@ -388,7 +388,17 @@
     "queueTitle": "Je wachtrij en afspeellijsten, in jouw volgorde",
     "queueText": "De wachtrij toont wat jij hebt toegevoegd en wat de radio heeft gekozen. Sleep nummers om de volgorde te wijzigen, en sorteer of filter elke afspeellijst.",
     "moreTitle": "En nog veel meer",
-    "moreText": "ListenBrainz, een ‘Speelt nu’-bestand voor OBS, songteksten die je kunt aanklikken en bijstellen, keuze uit speakers, een aftelling op de slaaptimer en sneltoetsen (druk op {keys})."
+    "moreText": "ListenBrainz, een ‘Speelt nu’-bestand voor OBS, songteksten die je kunt aanklikken en bijstellen, keuze uit speakers, een aftelling op de slaaptimer en sneltoetsen (druk op {keys}).",
+    "followTitle": "Volg je artiesten",
+    "followText": "Volg artiesten vanaf hun pagina en zie hun nieuwe albums, singles en ep's op Home, met een melding zodra er iets uitkomt.",
+    "discordTitle": "Neem de muziek mee naar Discord",
+    "discordText": "Met Afspelen op Discord neemt Beatra in je spraakkanaal je nummer en wachtrij over, zodat je vrienden meeluisteren. Meeluisteren haalt juist hierheen wat Beatra daar draait.",
+    "recapNewsTitle": "Jouw overzicht",
+    "recapNewsText": "Je afgelopen 30 dagen of 12 maanden in cijfers: je topartiesten, topnummers en favoriete uur, klaar om af te spelen. Maak een samenvatting om te delen.",
+    "linksTitle": "Importeren via een link",
+    "linksText": "Plak een link naar een afspeellijst of album van Spotify, Deezer of Apple Music, en Beatra haalt de nummers op.",
+    "smoothTitle": "Overal soepeler",
+    "smoothText": "Panelen, menu's en dialoogvensters openen en sluiten soepel, brede schermen worden beter benut, en in Instellingen nodig je vrienden uit met je eigen link."
   },
   "welcomeExisting": "Gebruik je de Beatra-bot of webplayer al? Je afspeellijsten staan klaar.",
   "offline": "Je bent offline. Nummers die je eerder hebt afgespeeld, blijven gewoon spelen.",

@@ -388,7 +388,17 @@
     "queueTitle": "待播清單和播放清單，照你的順序",
     "queueText": "待播清單會區分你加入的歌曲和電台挑選的歌曲。拖曳歌曲即可調整順序，任何播放清單都能排序或篩選。",
     "moreTitle": "還有更多",
-    "moreText": "ListenBrainz、供 OBS 使用的「正在播放」檔案、可點選跳轉並調整同步的歌詞、輸出裝置選擇、睡眠定時器倒數，以及鍵盤快速鍵（按 {keys} 查看）。"
+    "moreText": "ListenBrainz、供 OBS 使用的「正在播放」檔案、可點選跳轉並調整同步的歌詞、輸出裝置選擇、睡眠定時器倒數，以及鍵盤快速鍵（按 {keys} 查看）。",
+    "followTitle": "追蹤你喜歡的藝人",
+    "followText": "在藝人頁面按下追蹤，他們的新專輯、單曲和 EP 就會出現在首頁，有新作發行時也會通知你。",
+    "discordTitle": "把音樂帶到 Discord",
+    "discordText": "「在 Discord 上播放」會把目前的歌曲和待播清單交給你所在語音頻道中的 Beatra，讓朋友也能一起聽。「一起聽」則會把 Beatra 在那裡播放的內容帶回這裡。",
+    "recapNewsTitle": "你的聆聽回顧",
+    "recapNewsText": "用數字回顧你最近 30 天或 12 個月的聆聽：最常聽的藝人、最常聽的歌曲和最愛時段，都能直接播放。還能建立一份總結來分享。",
+    "linksTitle": "從連結匯入",
+    "linksText": "貼上 Spotify、Deezer 或 Apple Music 的播放清單或專輯連結，Beatra 就會把歌曲搬過來。",
+    "smoothTitle": "處處更流暢",
+    "smoothText": "面板、選單和對話框開關起來更加順暢，寬螢幕的空間也運用得更好；你還可以在設定中用專屬連結邀請好友。"
   },
   "welcomeExisting": "已經在用 Beatra 機器人或網頁播放器？你的播放清單都在這裡等你。",
   "offline": "你目前離線。之前播放過的歌曲仍可播放。",

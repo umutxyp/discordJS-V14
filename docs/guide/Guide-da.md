@@ -64,6 +64,8 @@ For at logge ud åbner du **Indstillinger → Konto** og klikker på **Log ud**.
 - **Miniafspiller**: et lille vindue, når du vil have musikken af vejen; den viser også den tekstlinje, der synges lige nu. Slå **Hold miniafspilleren øverst** til under **Indstillinger → Generelt** for at holde den over andre vinduer.
 - **Sleep-timer**: måneknappen i afspillerlinjen stopper musikken efter 15 til 90 minutter eller når sangen slutter, og toner den blødt ud.
 - **Tastaturgenveje**: tryk på ⌘/ (macOS) eller Ctrl+/ (Windows, Linux) for at se dem alle. Med **Globale genveje** under **Indstillinger → Generelt** kan du afspille, sætte på pause og springe over, mens en anden app er i forgrunden.
+- **Følg kunstnere**: tryk på **Følg** på en kunstners side. **Følger** i sidepanelet viser dem med deres nye album, singler og EP'er, **Nyt fra kunstnere, du følger** vises på Hjem, og Beatra viser én samlet notifikation, når der kommer noget nyt (slå den fra under **Indstillinger → Generelt**: **Vis en notifikation, når kunstnere, du følger, udgiver noget nyt**).
+- **Afspil på Discord**: i en sangs menu eller øverst i køen giver **Afspil på Discord** sangen og det, der kommer efter, videre til Beatra i den talekanal, du er i, så alle der kan høre den (spiller Beatra allerede der, kommer den efter den aktuelle sang). **Lyt med** gør det modsatte: den samler op, hvad Beatra spiller i din kanal, samme sted i sangen. Du skal være i en talekanal på en server, hvor Beatra er; dine egne musikfiler bliver på din computer.
 - **Links fra hjemmesiden**: på beatra.app åbner **Åbn i Beatra Desktop** på en sang-, kunstner- eller playlisteside den pågældende side i appen.
 - **Medietasterne** på dit tastatur virker, og det samme gør systemets egne afspilningskontroller (f.eks. Kontrolcenter på macOS eller mediepanelet i Windows).
 - **Ikon i proceslinjens meddelelsesområde / menulinjen**: når **Fortsæt afspilningen, når vinduet lukkes** er slået til, fortsætter musikken, når du lukker vinduet, og Beatra bliver i meddelelsesområdet eller menulinjen. Brug **Vis Beatra** eller **Afslut Beatra** fra ikonet.
@@ -72,11 +74,22 @@ For at logge ud åbner du **Indstillinger → Konto** og klikker på **Log ud**.
 
 ![En playliste i Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
 
+## Dit overblik
+
+Åbn **Dit overblik** i sidepanelet, og vælg **Seneste 30 dage** eller **Seneste 12 måneder** for at se, hvad du har lyttet til: minutter lyttet, afspilninger, forskellige sange, din yndlingstime (i din computers tidszone), dine topkunstnere og dine topsange. Klik på en kunstner for at åbne kunstnerens side, afspil en sang, eller afspil dem alle med **Afspil**. Beatra gemmer et års lyttehistorik, så på en nyere konto starter tallene på kontoens første dag, og det fortæller siden dig.
+
+Under **Opsummeringer** kan du oprette en opsummering: en story om dine seneste 90 dage med et par linjer om din smag skrevet af AI, ligesom på beatra.app. **Åbn** viser den på websitet, og **Kopiér link** kopierer adressen, så du kan dele den. Opsummeringer er offentlige links: Alle med linket kan se dem. Med Premium kan du gøre dem private (**Gør privat**, eller **Privat**, før du opretter en). **Slet** fjerner en, og linket holder op med at virke. Hvor mange du kan oprette, afhænger af din plan.
+
+## Inviter venner
+
+Under **Indstillinger → Konto → Inviter venner** finder du dit eget invitationslink (beatra.app/desktop?invite=…). Tryk på **Kopiér link**, og send det til en ven. Når nogen logger ind på Beatra på sin computer for første gang efter at have åbnet dit link, tælles vedkommende med under **Venner, der er kommet med**; **Lytter stadig** tæller dem, der stadig bruger appen en uge senere. Kun disse tal vises: Du kan ikke se, hvem der er kommet med, og der er ingen belønning for at invitere.
+
 ## Importér playlister fra andre apps
 
 Klik på **Importér playliste** (ud for **+** under **Dine playlister**, på siden **Playlister** eller i **Søg**), og indsæt et link eller vælg en fil:
 
 - **YouTube og YouTube Music**: indsæt linket til playlisten. Offentlige og skjulte playlister virker.
+- **Spotify, Deezer og Apple Music**: indsæt linket til en playliste eller et album (**Del → Kopiér link**). Playlisten skal være offentlig. Via et link viser Spotify kun de første 100 sange på en playliste; brug en fil til en længere (se nedenfor).
 - **Spotify**: eksportér en playliste som CSV med **Exportify**, eller brug filerne `Playlist1.json` / `YourLibrary.json` fra dine Spotify-kontodata. Du finder begge links i dialogboksen.
 - **Apple Music og iTunes**: eksportér en playliste (som tekst eller XML) fra Musik-appen på en computer, og vælg den fil.
 - **Andre apps**: M3U/M3U8-filer og almindelig tekst med én »Kunstner - Titel« pr. linje.
@@ -114,6 +127,7 @@ Under **Indstillinger → Udseende**:
 Under **Indstillinger → Integrationer**:
 
 - **ListenBrainz**: indsæt dit brugertoken fra listenbrainz.org for at føre en log over det, du lytter til. Tokenet gemmes kun i systemets sikre lager til loginoplysninger. Du kan når som helst slå **Send mine lytninger** fra eller afbryde forbindelsen.
+- **Last.fm** (når det tilbydes): tryk på **Forbind**, og giv Beatra lov på last.fm i din browser, så scrobbler Beatra det, du lytter til (numre på over 30 sekunder, når du har hørt halvdelen eller fire minutter). Du bliver aldrig bedt om din Last.fm-adgangskode; Beatras server gemmer kun dit brugernavn og en krypteret sessionsnøgle. Du kan når som helst slå **Scrobble mine lytninger** fra eller afbryde forbindelsen.
 - **Fil til »Afspilles nu«**: til OBS og andre streamingapps. Vælg en mappe, så holder Beatra `now-playing.txt` (i et format, du selv bestemmer, f.eks. `{artist} - {title}`), `now-playing.json` og coveret opdateret der.
 - **Discord**: **Vis på Discord** under **Indstillinger → Generelt** viser sangen på din Discord-profil med en knap, så andre også kan lytte med på Beatra.
 
@@ -146,12 +160,16 @@ Det her forlader din computer:
 - Login, som går via beatra.app.
 - Det, du gør i dit bibliotek, og det, du afspiller (synes godt om, ændringer i playlister, lyttehistorik), ligesom i webafspilleren.
 - Tempo- og tonearttal for de sange, du afspiller.
+- Når du åbner **Dit overblik**: din tidszones forskel fra UTC, så din yndlingstime vises i din egen tid.
 - Én gang i minuttet: et anonymt installations-id (en tilfældig værdi, der ikke er knyttet til din konto), appversionen og typen af styresystem (Windows, macOS eller Linux). Det bruges kun til at tælle installationer, og hvor mange apps der er online.
 - Opdateringstjek mod GitHub.
 - Tjek for meddelelser, som indeholder appversion, styresystem og sprog, så den rigtige meddelelse vises.
 
 - Kun hvis du slår det til: de sange, du lytter til, til ListenBrainz.
-- Når du importerer en playliste: sangtitler og kunstnere fra den til YouTube, så sangene kan findes.
+- Når du følger kunstnere: hvilke, til beatra.app, så deres nye udgivelser kan vises.
+- Kun når du trykker på **Afspil på Discord**: de sange, via beatra.app til Beatra-botten i din talekanal.
+- Kun hvis du forbinder Last.fm: de sange, du lytter til, via beatra.app til Last.fm.
+- Når du importerer en playliste: sangtitler og kunstnere fra den til YouTube, så sangene kan findes. Når du importerer fra et Spotify-, Deezer- eller Apple Music-link, læser appen listen direkte fra tjenesten uden en konto.
 
 Dine egne musikfiler forlader aldrig din computer. Der er ingen analyse fra tredjeparter. Med en gratis konto kan du høre en kort talt meddelelse mellem sangene; med Premium er der ingen. Læs hele [privatlivspolitikken](https://beatra.app/privacy) og [vilkårene for brug](https://beatra.app/terms).
 

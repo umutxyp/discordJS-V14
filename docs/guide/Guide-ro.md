@@ -64,6 +64,8 @@ Pentru deconectare, deschide **Setări → Cont** și apasă **Deconectare**. Da
 - **Miniplayer**: o fereastră mică, pentru când vrei ca muzica să nu-ți stea în cale; afișează și versul care se cântă în acel moment. Activează **Miniplayerul mereu deasupra** în **Setări → General** ca să rămână peste celelalte ferestre.
 - **Temporizator de somn**: butonul cu lună din bara playerului oprește muzica după un interval între 15 și 90 de minute sau la finalul melodiei, reducând treptat volumul.
 - **Comenzi rapide de la tastatură**: apasă ⌘/ (macOS) sau Ctrl+/ (Windows, Linux) ca să le vezi pe toate. Cu **Comenzi rapide globale** din **Setări → General** poți reda, pune pauză și sări peste melodii chiar dacă altă aplicație e în prim-plan.
+- **Urmărirea artiștilor**: apasă **Urmărește** pe pagina unui artist. **Urmăriți**, din bara laterală, îi arată împreună cu albumele, single-urile și EP-urile lor noi, **Noutăți de la artiștii pe care îi urmărești** apare pe Acasă, iar Beatra afișează o singură notificare când apare ceva nou (o poți dezactiva din **Setări → General**: **Afișează o notificare când artiștii pe care îi urmărești lansează ceva nou**).
+- **Redă pe Discord**: din meniul unei melodii sau din partea de sus a cozii, **Redă pe Discord** îi dă lui Beatra melodia și ce urmează după ea pe canalul vocal în care ești, ca să o audă toți cei de acolo (intră după melodia curentă dacă Beatra cântă deja acolo). **Ascultă împreună** face invers: preia ce cântă Beatra pe canalul tău, din același punct. Trebuie să fii pe un canal vocal de pe un server care are Beatra; fișierele tale de muzică rămân pe calculatorul tău.
 - **Linkuri de pe site**: pe beatra.app, butonul **Deschide în Beatra Desktop** de pe pagina unei melodii, a unui artist sau a unui playlist deschide conținutul respectiv în aplicație.
 - **Tastele media** de pe tastatură funcționează, la fel și controalele de redare ale sistemului (de exemplu, Centrul de control pe macOS sau panoul media din Windows).
 - **Pictograma din bara de sistem / bara de meniu**: cu **Continuă redarea când fereastra e închisă** activat, muzica merge mai departe după ce închizi fereastra, iar Beatra rămâne în bara de sistem sau în bara de meniu. Din pictogramă folosește **Afișează Beatra** sau **Ieși din Beatra**.
@@ -72,11 +74,22 @@ Pentru deconectare, deschide **Setări → Cont** și apasă **Deconectare**. Da
 
 ![Un playlist în Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
 
+## Recapitularea ta
+
+Deschide **Recapitularea ta** din bara laterală ca să vezi ce ai ascultat în **Ultimele 30 de zile** sau în **Ultimele 12 luni**: minute ascultate, redări, melodii diferite, ora ta preferată (în fusul orar al calculatorului), artiștii și melodiile pe care le asculți cel mai mult. Dă clic pe un artist ca să-i deschizi pagina, redă o melodie sau folosește **Redă** ca să le asculți pe toate. Beatra păstrează un an de istoric al ascultărilor, așa că la un cont mai nou cifrele încep din prima lui zi, lucru pe care pagina ți-l spune.
+
+La **Rezumate** poți crea un rezumat: o poveste a ultimelor tale 90 de zile, cu câteva rânduri despre gusturile tale scrise de AI, la fel ca pe beatra.app. **Deschide** îl afișează pe site, iar **Copiază linkul** îi copiază adresa ca să-l distribui. Rezumatele sunt linkuri publice: oricine are linkul le poate vedea. Cu Premium le poți face private (**Fă-l privat** sau **Privat** înainte de a crea unul). **Șterge** elimină un rezumat, iar linkul lui nu mai funcționează. Câte poți crea depinde de planul tău.
+
+## Invită prieteni
+
+În **Setări → Cont → Invită prieteni** găsești linkul tău de invitație (beatra.app/desktop?invite=…). Folosește **Copiază linkul** și trimite-l unui prieten. Când cineva se conectează pentru prima dată la Beatra pe calculatorul lui după ce ți-a deschis linkul, este numărat la **Prieteni care s-au alăturat**; **Încă ascultă** îi numără pe cei care folosesc în continuare aplicația după o săptămână. Sunt afișate doar aceste cifre: nu vezi cine s-a alăturat și nu există nicio recompensă pentru invitații.
+
 ## Importul de playlisturi din alte aplicații
 
 Fă clic pe **Importă un playlist** (lângă **+** de sub **Playlisturile tale**, pe pagina **Playlisturi** sau în **Caută**), apoi lipește un link sau alege un fișier:
 
 - **YouTube și YouTube Music**: lipește linkul playlistului. Funcționează playlisturile publice și cele nelistate.
+- **Spotify, Deezer și Apple Music**: lipește linkul unui playlist sau al unui album („Distribuie → Copiază linkul”). Playlistul trebuie să fie public. Printr-un link, Spotify arată doar primele 100 de melodii dintr-un playlist: pentru unul mai lung, folosește un fișier (mai jos).
 - **Spotify**: exportă un playlist ca CSV cu **Exportify** sau folosește fișierele `Playlist1.json` / `YourLibrary.json` din datele contului tău Spotify. Fereastra conține ambele linkuri.
 - **Apple Music și iTunes**: exportă un playlist (ca text sau XML) din aplicația Muzică de pe un calculator și alege fișierul respectiv.
 - **Alte aplicații**: fișiere M3U/M3U8 și text simplu, cu câte un „Artist - Titlu” pe linie.
@@ -114,6 +127,7 @@ Tot în **Setări → Audio**: **Dispozitiv de ieșire** alege pe unde se aude s
 În **Setări → Integrări**:
 
 - **ListenBrainz**: lipește tokenul de utilizator de pe listenbrainz.org ca să păstrezi o evidență a ceea ce asculți. Tokenul este păstrat doar în depozitul securizat de credențiale al sistemului. Poți dezactiva oricând **Trimite ascultările mele** sau poți deconecta contul.
+- **Last.fm** (când este disponibil): apasă **Conectează**, permite accesul lui Beatra pe last.fm în browser, iar Beatra face scrobbling pentru ce asculți (piese mai lungi de 30 de secunde, după ce ai ascultat jumătate din ele sau patru minute). Parola ta Last.fm nu îți este cerută niciodată; serverul Beatra păstrează doar numele tău de utilizator și o cheie de sesiune criptată. Poți dezactiva oricând **Fă scrobbling ascultărilor mele** sau poți deconecta contul.
 - **Fișier „Se redă acum”**: pentru OBS și alte aplicații de streaming. Alege un folder, iar Beatra ține actualizate acolo `now-playing.txt` (într-un format pe care îl stabilești tu, de exemplu `{artist} - {title}`), `now-playing.json` și coperta.
 - **Discord**: cu **Afișează pe Discord** din **Setări → General**, melodia apare pe profilul tău de Discord, cu un buton prin care și ceilalți o pot asculta în Beatra.
 
@@ -146,12 +160,16 @@ Ce pleacă de pe calculatorul tău:
 - Conectarea, care trece prin beatra.app.
 - Acțiunile din bibliotecă și redările (aprecieri, modificări ale playlisturilor, istoricul ascultărilor), la fel ca în playerul web.
 - Valorile de tempo și tonalitate pentru melodiile pe care le asculți.
+- Când deschizi **Recapitularea ta**: diferența fusului tău orar față de UTC, ca ora ta preferată să fie afișată după ora ta.
 - O dată pe minut: un ID de instalare anonim (o valoare aleatorie, nelegată de contul tău), versiunea aplicației și familia sistemului de operare (Windows, macOS sau Linux). Acestea servesc doar la numărarea instalărilor și a aplicațiilor conectate în acel moment.
 - Verificarea actualizărilor pe GitHub.
 - Verificarea anunțurilor, care include versiunea aplicației, sistemul de operare și limba, ca să fie afișat anunțul potrivit.
 
 - Doar dacă activezi opțiunea: melodiile pe care le asculți, către ListenBrainz.
-- Când imporți un playlist: titlurile și artiștii melodiilor, către YouTube, ca să fie găsite melodiile.
+- Când urmărești artiști: care sunt aceștia, către beatra.app, ca să fie afișate lansările lor noi.
+- Doar când apeși **Redă pe Discord**: melodiile respective, prin beatra.app, către botul Beatra de pe canalul tău vocal.
+- Doar dacă conectezi Last.fm: melodiile pe care le asculți, prin beatra.app, către Last.fm.
+- Când imporți un playlist: titlurile și artiștii melodiilor, către YouTube, ca să fie găsite melodiile. Când imporți dintr-un link Spotify, Deezer sau Apple Music, aplicația citește lista direct de la serviciul respectiv, fără cont.
 
 Fișierele tale muzicale nu pleacă niciodată de pe calculator. Nu există instrumente de analiză de la terți. Conturile gratuite pot auzi un scurt anunț vocal între melodii; cu Premium nu există niciunul. Citește [Politica de confidențialitate](https://beatra.app/privacy) completă și [Termenii de utilizare](https://beatra.app/terms).
 

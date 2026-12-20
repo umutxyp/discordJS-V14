@@ -388,7 +388,17 @@
     "queueTitle": "Deine Warteschlange und Playlists, deine Reihenfolge",
     "queueText": "Die Warteschlange zeigt, was du hinzugefügt hast und was das Radio ausgewählt hat. Zieh Songs, um sie neu anzuordnen, und sortiere oder filtere jede Playlist.",
     "moreTitle": "Und noch viel mehr",
-    "moreText": "ListenBrainz, eine „Läuft gerade“-Datei für OBS, Liedtexte zum Anklicken und Nachjustieren, freie Wahl der Lautsprecher, ein Countdown für den Sleep-Timer und Tastenkürzel (drück {keys})."
+    "moreText": "ListenBrainz, eine „Läuft gerade“-Datei für OBS, Liedtexte zum Anklicken und Nachjustieren, freie Wahl der Lautsprecher, ein Countdown für den Sleep-Timer und Tastenkürzel (drück {keys}).",
+    "followTitle": "Folge deinen Künstlern",
+    "followText": "Folge Künstlern direkt auf ihrer Seite und sieh ihre neuen Alben, Singles und EPs auf der Startseite – mit einer Benachrichtigung, sobald etwas erscheint.",
+    "discordTitle": "Nimm die Musik mit auf Discord",
+    "discordText": "Mit „Auf Discord abspielen“ übernimmt Beatra in deinem Sprachkanal deinen Song und deine Warteschlange, damit deine Freunde mithören. „Mithören“ holt umgekehrt hierher, was Beatra dort spielt.",
+    "recapNewsTitle": "Dein Rückblick",
+    "recapNewsText": "Deine letzten 30 Tage oder 12 Monate in Zahlen: Top-Künstler, Top-Songs und deine Lieblingsstunde, alles bereit zum Abspielen. Erstelle eine Zusammenfassung zum Teilen.",
+    "linksTitle": "Per Link importieren",
+    "linksText": "Füge den Link einer Playlist oder eines Albums von Spotify, Deezer oder Apple Music ein, und Beatra holt die Songs rüber.",
+    "smoothTitle": "Rundum flüssiger",
+    "smoothText": "Seitenbereiche, Menüs und Dialoge öffnen und schließen sich sanft, große Bildschirme werden besser genutzt, und in den Einstellungen kannst du Freunde mit deinem eigenen Link einladen."
   },
   "welcomeExisting": "Du nutzt schon den Beatra-Bot oder den Web-Player? Deine Playlists warten auf dich.",
   "offline": "Du bist offline. Songs, die du schon gehört hast, laufen trotzdem.",

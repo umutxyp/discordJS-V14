@@ -388,7 +388,17 @@
     "queueTitle": "Twoja kolejka i playlisty, w Twojej kolejności",
     "queueText": "W kolejce widać, co pochodzi od Ciebie, a co wybrało radio. Przeciągaj utwory, aby zmienić kolejność, i sortuj lub filtruj dowolną playlistę.",
     "moreTitle": "I wiele więcej",
-    "moreText": "ListenBrainz, plik „Teraz odtwarzane” dla OBS, tekst z przechodzeniem do wybranej linijki i korektą synchronizacji, wybór głośników, odliczanie wyłącznika czasowego i skróty klawiszowe (naciśnij {keys})."
+    "moreText": "ListenBrainz, plik „Teraz odtwarzane” dla OBS, tekst z przechodzeniem do wybranej linijki i korektą synchronizacji, wybór głośników, odliczanie wyłącznika czasowego i skróty klawiszowe (naciśnij {keys}).",
+    "followTitle": "Obserwuj swoich wykonawców",
+    "followText": "Obserwuj wykonawców z poziomu ich strony i oglądaj ich nowe albumy, single i EP-ki na stronie głównej, z powiadomieniem, gdy coś się ukaże.",
+    "discordTitle": "Zabierz muzykę na Discorda",
+    "discordText": "„Odtwórz na Discordzie” przekazuje Twój utwór i kolejkę Beatrze na Twoim kanale głosowym, żeby znajomi też słyszeli. „Słuchaj razem” włącza tutaj to, co Beatra tam gra.",
+    "recapNewsTitle": "Twoje podsumowanie słuchania",
+    "recapNewsText": "Ostatnie 30 dni lub 12 miesięcy w liczbach: najczęściej słuchani wykonawcy i utwory oraz Twoja ulubiona godzina, wszystko gotowe do odtworzenia. Utwórz podsumowanie do udostępnienia.",
+    "linksTitle": "Import z linku",
+    "linksText": "Wklej link do playlisty lub albumu ze Spotify, Deezera albo Apple Music, a Beatra przeniesie utwory.",
+    "smoothTitle": "Płynniej pod każdym względem",
+    "smoothText": "Panele, menu i okna dialogowe otwierają się i zamykają płynnie, szerokie ekrany są lepiej wykorzystane, a w Ustawieniach możesz zapraszać znajomych własnym linkiem."
   },
   "welcomeExisting": "Korzystasz już z bota lub odtwarzacza internetowego Beatra? Twoje playlisty czekają.",
   "offline": "Jesteś offline. Wcześniej odtwarzane utwory nadal będą grać.",

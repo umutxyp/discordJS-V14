@@ -388,7 +388,17 @@
     "queueTitle": "Ang queue at mga playlist mo, sa ayos na gusto mo",
     "queueText": "Ipinapakita ng queue ang mga idinagdag mo at ang mga pinili ng radio. I-drag ang mga kanta para ayusin ang pagkakasunod-sunod, at i-sort o i-filter ang kahit anong playlist.",
     "moreTitle": "At marami pang iba",
-    "moreText": "ListenBrainz, file ng tumutugtog na kanta para sa OBS, liriko na puwedeng i-click at i-adjust ang timing, pagpili ng output device, countdown ng sleep timer at mga keyboard shortcut (pindutin ang {keys})."
+    "moreText": "ListenBrainz, file ng tumutugtog na kanta para sa OBS, liriko na puwedeng i-click at i-adjust ang timing, pagpili ng output device, countdown ng sleep timer at mga keyboard shortcut (pindutin ang {keys}).",
+    "followTitle": "I-follow ang mga paborito mong artist",
+    "followText": "I-follow ang mga artist mula sa page nila at makita sa Home ang mga bago nilang album, single at EP, may notification pa kapag may bagong labas.",
+    "discordTitle": "Dalhin ang musika sa Discord",
+    "discordText": "Ipinapasa ng I-play sa Discord ang kanta at queue mo sa Beatra sa voice channel mo, para marinig din ng mga kaibigan mo. Ibinabalik naman dito ng Makinig kasabay ang pine-play ng Beatra doon.",
+    "recapNewsTitle": "Ang recap mo",
+    "recapNewsText": "Ang huling 30 araw o 12 buwan mo sa mga numero: mga top artist, top na kanta at paborito mong oras, handang i-play lahat. Gumawa ng summary na puwedeng i-share.",
+    "linksTitle": "Mag-import mula sa link",
+    "linksText": "Mag-paste ng link ng playlist o album mula sa Spotify, Deezer o Apple Music at dadalhin dito ng Beatra ang mga kanta.",
+    "smoothTitle": "Mas smooth ang lahat",
+    "smoothText": "Smooth nang bumubukas at nagsasara ang mga panel, menu at dialog, mas nagagamit nang husto ang malalapad na screen, at puwede ka nang mag-imbita ng mga kaibigan gamit ang sarili mong link sa Mga Setting."
   },
   "welcomeExisting": "Gumagamit ka na ba ng Beatra bot o web player? Naghihintay na ang mga playlist mo.",
   "offline": "Offline ka. Mapapatugtog pa rin ang mga kantang na-play mo na dati.",

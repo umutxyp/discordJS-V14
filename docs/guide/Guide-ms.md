@@ -64,6 +64,8 @@ Untuk log keluar, buka **Tetapan → Akaun** dan klik **Log keluar**. Jika anda 
 - **Pemain mini**: tetingkap kecil apabila anda mahu muzik tidak mengganggu kerja; ia juga menunjukkan baris lirik yang sedang dinyanyikan. Hidupkan **Kekalkan pemain mini di atas** dalam **Tetapan → Umum** supaya ia sentiasa berada di atas tetingkap lain.
 - **Pemasa tidur**: butang bulan pada bar pemain menghentikan muzik selepas 15 hingga 90 minit atau pada hujung lagu, dengan bunyi yang beransur-ansur perlahan.
 - **Pintasan papan kekunci**: tekan ⌘/ (macOS) atau Ctrl+/ (Windows, Linux) untuk melihat semuanya. **Pintasan global** dalam **Tetapan → Umum** membolehkan anda memainkan, menjeda dan melangkau lagu walaupun aplikasi lain berada di hadapan.
+- **Ikuti artis**: tekan **Ikut** pada halaman artis. **Diikuti** dalam bar sisi menyenaraikan mereka bersama album, single dan EP baharu mereka, **Baharu daripada artis yang anda ikuti** muncul di Utama, dan Beatra menunjukkan satu pemberitahuan apabila ada keluaran baharu (matikannya dalam **Tetapan → Umum**: **Tunjukkan pemberitahuan apabila artis yang anda ikuti mengeluarkan sesuatu yang baharu**).
+- **Main di Discord**: dalam menu lagu atau di bahagian atas baris gilir, **Main di Discord** menyerahkan lagu itu dan lagu-lagu seterusnya kepada Beatra dalam saluran suara yang anda sertai, supaya semua orang di situ dapat mendengarnya (lagu itu dimainkan selepas lagu semasa jika Beatra sudah bermain di situ). **Dengar bersama** melakukan sebaliknya: ia memainkan apa yang sedang dimainkan oleh Beatra dalam saluran anda, pada titik yang sama. Anda perlu berada dalam saluran suara pelayan yang ada Beatra; fail muzik anda sendiri kekal pada komputer anda.
 - **Pautan dari laman web**: di beatra.app, butang **Buka dalam Beatra Desktop** pada halaman lagu, artis atau senarai main akan membukanya dalam aplikasi.
 - **Kekunci media** pada papan kekunci berfungsi, begitu juga kawalan main semasa sistem anda (contohnya Control Center pada macOS atau paparan media pada Windows).
 - **Ikon dulang sistem / bar menu**: jika **Terus bermain apabila tetingkap ditutup** dihidupkan, menutup tetingkap tidak menghentikan muzik dan Beatra kekal dalam dulang sistem atau bar menu. Pilih **Tunjukkan Beatra** atau **Keluar Beatra** daripada ikon itu.
@@ -72,11 +74,22 @@ Untuk log keluar, buka **Tetapan → Akaun** dan klik **Log keluar**. Jika anda 
 
 ![Senarai main dalam Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
 
+## Imbasan pendengaran anda
+
+Buka **Imbasan pendengaran anda** dalam bar sisi untuk melihat pendengaran anda bagi **30 hari lepas** atau **12 bulan lepas**: minit didengar, kali dimainkan, bilangan lagu berbeza, waktu kegemaran anda (mengikut zon waktu komputer anda), artis teratas dan lagu teratas anda. Klik artis untuk membuka halamannya, mainkan satu lagu, atau **Main** kesemuanya. Beatra menyimpan sejarah pendengaran selama setahun, jadi angka bagi akaun yang lebih baharu bermula pada hari pertamanya, dan halaman itu akan memberitahu anda.
+
+Di bawah **Ringkasan**, anda boleh mencipta ringkasan: cerita tentang 90 hari lepas anda dengan beberapa baris tentang cita rasa muzik anda yang ditulis oleh AI, sama seperti di beatra.app. **Buka** memaparkannya di laman web dan **Salin pautan** menyalin alamatnya untuk dikongsi. Ringkasan ialah pautan awam: sesiapa yang mempunyai pautan itu boleh melihatnya. Dengan Premium, anda boleh menjadikannya peribadi (**Jadikan peribadi**, atau **Peribadi** sebelum menciptanya). **Padam** membuang ringkasan itu, dan pautannya tidak lagi berfungsi. Bilangan ringkasan yang boleh anda cipta bergantung pada pelan anda.
+
+## Jemput rakan
+
+Dalam **Tetapan → Akaun → Jemput rakan**, anda akan menemui pautan jemputan anda sendiri (beatra.app/desktop?invite=…). Tekan **Salin pautan** dan hantarkannya kepada rakan. Apabila seseorang log masuk ke Beatra pada komputernya buat kali pertama selepas membuka pautan anda, mereka dikira dalam **Rakan yang menyertai**; **Masih mendengar** mengira mereka yang masih menggunakan aplikasi seminggu kemudian. Hanya angka ini yang dipaparkan: anda tidak dapat melihat siapa yang menyertai, dan tiada ganjaran untuk menjemput.
+
 ## Import senarai main dari aplikasi lain
 
 Klik **Import senarai main** (di sebelah **+** di bawah **Senarai main anda**, pada halaman **Senarai Main** atau dalam **Cari**), kemudian tampal pautan atau pilih fail:
 
 - **YouTube dan YouTube Music**: tampal pautan senarai main. Senarai main awam dan tidak tersenarai boleh diimport.
+- **Spotify, Deezer dan Apple Music**: tampal pautan senarai main atau album (Kongsi → Salin pautan). Senarai main itu mestilah awam. Melalui pautan, Spotify hanya memberikan 100 lagu pertama dalam senarai main: untuk senarai main yang lebih panjang, gunakan fail (lihat di bawah).
 - **Spotify**: eksport senarai main sebagai CSV dengan **Exportify**, atau gunakan fail `Playlist1.json` / `YourLibrary.json` daripada data akaun Spotify anda. Kedua-dua pautan ada dalam tetingkap import.
 - **Apple Music dan iTunes**: eksport senarai main (sebagai teks atau XML) daripada aplikasi Muzik pada komputer dan pilih fail itu.
 - **Apl lain**: fail M3U/M3U8 dan teks biasa dengan satu "Artis - Tajuk" bagi setiap baris.
@@ -114,6 +127,7 @@ Dalam **Tetapan → Penampilan**:
 Dalam **Tetapan → Integrasi**:
 
 - **ListenBrainz**: tampal token pengguna anda dari listenbrainz.org untuk menyimpan rekod lagu yang anda dengar. Token itu hanya disimpan dalam stor kelayakan selamat sistem anda. Matikan **Hantar rekod pendengaran saya** pada bila-bila masa, atau putuskan sambungan.
+- **Last.fm** (apabila ditawarkan): tekan **Sambung**, benarkan Beatra di last.fm dalam pelayar anda, dan Beatra akan membuat scrobble bagi lagu yang anda dengar (lagu yang lebih panjang daripada 30 saat, setelah anda mendengar separuh atau empat minit daripadanya). Kata laluan Last.fm anda tidak pernah diminta; pelayan Beatra hanya menyimpan nama pengguna anda dan kunci sesi yang disulitkan. Matikan **Scrobble rekod pendengaran saya** pada bila-bila masa, atau putuskan sambungan.
 - **Fail lagu yang sedang dimainkan**: untuk OBS dan apl penstriman lain. Pilih folder dan Beatra akan sentiasa mengemas kini `now-playing.txt` (dalam format yang anda tetapkan, contohnya `{artist} - {title}`), `now-playing.json` dan kulit album di situ.
 - **Discord**: **Tunjukkan di Discord** dalam **Tetapan → Umum** memaparkan lagu pada profil Discord anda, dengan butang supaya orang lain boleh turut mendengar di Beatra.
 
@@ -146,12 +160,16 @@ Apa yang keluar dari komputer anda:
 - Log masuk, yang dibuat melalui beatra.app.
 - Tindakan pustaka dan main balik anda (lagu yang disukai, perubahan senarai main, sejarah pendengaran), sama seperti dalam pemain web.
 - Nombor tempo dan kunci muzik bagi lagu yang anda mainkan.
+- Apabila anda membuka **Imbasan pendengaran anda**: beza zon waktu anda daripada UTC, supaya waktu kegemaran anda mengikut waktu tempatan anda.
 - Sekali seminit: ID pemasangan tanpa nama (nilai rawak yang tidak dikaitkan dengan akaun anda), versi aplikasi dan jenis sistem pengendalian (Windows, macOS atau Linux). Ini hanya digunakan untuk mengira jumlah pemasangan dan berapa banyak aplikasi yang sedang dalam talian.
 - Semakan kemas kini ke GitHub.
 - Semakan pengumuman, yang menyertakan versi aplikasi, sistem pengendalian dan bahasa supaya notis yang betul dipaparkan.
 
 - Hanya jika anda menghidupkannya: lagu yang anda dengar, kepada ListenBrainz.
-- Apabila anda mengimport senarai main: tajuk lagu dan nama artisnya, kepada YouTube, untuk mencari lagu-lagu itu.
+- Apabila anda mengikuti artis: artis yang mana, kepada beatra.app, untuk menunjukkan keluaran baharu mereka.
+- Hanya apabila anda menekan **Main di Discord**: lagu-lagu itu, melalui beatra.app kepada bot Beatra dalam saluran suara anda.
+- Hanya jika anda menyambungkan Last.fm: lagu yang anda dengar, melalui beatra.app kepada Last.fm.
+- Apabila anda mengimport senarai main: tajuk lagu dan nama artisnya, kepada YouTube, untuk mencari lagu-lagu itu. Apabila anda mengimport daripada pautan Spotify, Deezer atau Apple Music, aplikasi membaca senarai itu terus daripada perkhidmatan tersebut, tanpa akaun.
 
 Fail muzik anda sendiri tidak pernah keluar dari komputer anda. Tiada analitik pihak ketiga. Pengguna akaun percuma mungkin mendengar pengumuman suara yang ringkas antara lagu; Premium tiada pengumuman ini. Baca [Dasar Privasi](https://beatra.app/privacy) penuh dan [Terma Penggunaan](https://beatra.app/terms).
 

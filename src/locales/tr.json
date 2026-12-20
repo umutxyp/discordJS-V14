@@ -388,7 +388,17 @@
     "queueTitle": "Sıran ve listelerin, senin düzeninle",
     "queueText": "Sıra, senin eklediklerinle radyonun seçtiklerini ayrı gösterir. Şarkıları sürükleyerek yerlerini değiştir, her çalma listesini sırala veya filtrele.",
     "moreTitle": "Ve çok daha fazlası",
-    "moreText": "ListenBrainz, OBS için çalan şarkı dosyası, tıklayıp zamanlamasını ayarlayabildiğin şarkı sözleri, hoparlör seçimi, geri sayımlı uyku zamanlayıcısı ve klavye kısayolları (hepsini görmek için {keys} tuşlarına bas)."
+    "moreText": "ListenBrainz, OBS için çalan şarkı dosyası, tıklayıp zamanlamasını ayarlayabildiğin şarkı sözleri, hoparlör seçimi, geri sayımlı uyku zamanlayıcısı ve klavye kısayolları (hepsini görmek için {keys} tuşlarına bas).",
+    "followTitle": "Sanatçılarını takip et",
+    "followText": "Sanatçıları kendi sayfalarından takip et; yeni albümlerini, single'larını ve EP'lerini ana sayfada gör, yeni bir şey çıktığında bildirim al.",
+    "discordTitle": "Müziği Discord'a taşı",
+    "discordText": "Discord'da çal'a bastığında şarkın ve sıran ses kanalındaki Beatra'ya geçer, arkadaşların da dinler. Birlikte dinle ise Beatra'nın orada çaldığını buraya getirir.",
+    "recapNewsTitle": "Dinleme özetin",
+    "recapNewsText": "Son 30 günün ya da 12 ayın rakamlarla: en çok dinlediğin sanatçılar, şarkılar ve en sevdiğin saat, hepsi çalmaya hazır. İstersen paylaşmak için bir özet de oluştur.",
+    "linksTitle": "Bağlantıdan aktar",
+    "linksText": "Spotify, Deezer ya da Apple Music'ten bir çalma listesi veya albüm bağlantısı yapıştır, şarkıları Beatra getirsin.",
+    "smoothTitle": "Her yerde daha akıcı",
+    "smoothText": "Paneller, menüler ve pencereler yumuşacık açılıp kapanıyor, geniş ekranlar daha iyi kullanılıyor. Ayarlar'dan kendi bağlantınla arkadaşlarını da davet edebilirsin."
   },
   "welcomeExisting": "Beatra botunu ya da web oynatıcısını zaten kullanıyor musun? Çalma listelerin seni bekliyor.",
   "offline": "Çevrimdışısın. Daha önce çaldığın şarkılar yine de çalar.",

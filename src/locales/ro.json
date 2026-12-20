@@ -388,7 +388,17 @@
     "queueTitle": "Coada și playlisturile tale, în ordinea ta",
     "queueText": "Coada arată ce ai adăugat tu și ce a ales radioul. Trage piesele ca să le reordonezi și sortează sau filtrează orice playlist.",
     "moreTitle": "Și multe altele",
-    "moreText": "ListenBrainz, un fișier „Se redă acum” pentru OBS, versuri cu salt la orice rând și sincronizare reglabilă, alegerea boxelor, numărătoare inversă pentru temporizatorul de somn și comenzi rapide de la tastatură (apasă {keys})."
+    "moreText": "ListenBrainz, un fișier „Se redă acum” pentru OBS, versuri cu salt la orice rând și sincronizare reglabilă, alegerea boxelor, numărătoare inversă pentru temporizatorul de somn și comenzi rapide de la tastatură (apasă {keys}).",
+    "followTitle": "Urmărește-ți artiștii",
+    "followText": "Urmărește artiști de pe pagina lor și vezi albumele, single-urile și EP-urile lor noi pe Acasă, cu o notificare când apare ceva.",
+    "discordTitle": "Du muzica pe Discord",
+    "discordText": "„Redă pe Discord” îi dă lui Beatra melodia și coada ta pe canalul tău vocal, ca să le audă și prietenii. „Ascultă împreună” aduce aici ce cântă Beatra acolo.",
+    "recapNewsTitle": "Recapitularea ta",
+    "recapNewsText": "Ultimele tale 30 de zile sau 12 luni în cifre: artiștii și piesele pe care le asculți cel mai mult și ora ta preferată, toate gata de redat. Creează un rezumat pe care să-l distribui.",
+    "linksTitle": "Importă dintr-un link",
+    "linksText": "Lipește linkul unui playlist sau al unui album de pe Spotify, Deezer sau Apple Music, iar Beatra aduce melodiile.",
+    "smoothTitle": "Mai fluid peste tot",
+    "smoothText": "Panourile, meniurile și ferestrele de dialog se deschid și se închid lin, ecranele late sunt folosite mai bine, iar din Setări poți invita prieteni cu propriul tău link."
   },
   "welcomeExisting": "Folosești deja botul sau playerul web Beatra? Playlisturile tale te așteaptă.",
   "offline": "Ești offline. Piesele redate anterior merg în continuare.",
