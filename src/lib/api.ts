@@ -6,6 +6,7 @@ import { createStore } from "./store"
 import type { UserProfile, ArtistDetail, ArtistSummary, HomeData, Lyrics, Mix, MixKind, PlaylistDetail, PlaylistSummary, SearchResults, Track, User } from "./types"
 import { langStore } from "./i18n"
 import { ageOf, cached, invalidate, markStale, onStale, peek, DAY, HOUR, MINUTE } from "./cache"
+import { parseHandoff, parseSession, type DiscordSession, type HandoffResult, type HandoffTrack } from "./discord-core"
 
 /** A non-2xx answer from Beatra, with what the server said. */
 export class ApiError extends Error {
@@ -570,6 +571,17 @@ export const api = {
 
   /** A song's lyrics only if they were looked up before (no request: the mini player's line). */
   cachedLyrics: (t: Track): Lyrics | null | undefined => peek<Lyrics | null>(lyricsKey(t), 30 * DAY),
+
+  /**
+   * "Play on Discord": the Beatra bot plays these songs in the voice channel
+   * the listener is in (after its current song, when it already plays there).
+   * Never cached; a refusal comes back as { ok: false, code }.
+   */
+  discordHandoff: async (tracks: HandoffTrack[]): Promise<HandoffResult> =>
+    parseHandoff(await call("POST", "/api/desktop/v1/discord/handoff", { body: { tracks } })),
+
+  /** "Listen along": what the bot is playing in the listener's voice channel, or null. Asked once per press. */
+  discordSession: async (): Promise<DiscordSession | null> => parseSession(await call("GET", "/api/desktop/v1/discord/session"), normalizeTrack),
 
   /** One play, reported when it ends (single-shot client). */
   trackPlayed: (t: Track, listenSec: number, skipped: boolean, position: number, sessionId: string) =>
