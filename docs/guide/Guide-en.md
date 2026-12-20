@@ -72,6 +72,16 @@ To sign out, open **Settings → Account** and click **Sign out**. If you sign o
 
 ![A playlist in Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
 
+## Your recap
+
+Open **Your recap** in the sidebar to see your listening over the **Last 30 days** or the **Last 12 months**: minutes listened, plays, different songs, your favourite hour (in your computer's time zone), your top artists and your top songs. Click an artist to open their page, play a song, or **Play** them all. Beatra keeps a year of listening history, so a newer account's numbers start on its first day, which the page tells you.
+
+Under **Summaries** you can create a summary: a story of your last 90 days with a few lines about your taste written by AI, the same as on beatra.app. **Open** shows it on the website and **Copy link** copies its address to share. Summaries are public links: anyone with the link can see them. With Premium you can make them private (**Make private**, or **Private** before creating one). **Delete** removes one, and its link stops working. How many you can create depends on your plan.
+
+## Invite friends
+
+In **Settings → Account → Invite friends** you'll find your own invite link (beatra.app/desktop?invite=…). **Copy link** and send it to a friend. When someone signs in to Beatra on their computer for the first time after opening your link, they are counted under **Friends who joined**; **Still listening** counts those who kept using the app a week later. Only these numbers are shown: you don't see who joined, and there is no reward for inviting.
+
 ## Import playlists from other apps
 
 Click **Import playlist** (next to **+** under **Your playlists**, on the **Playlists** page or in **Search**), then paste a link or choose a file:
@@ -148,6 +158,7 @@ What leaves your computer:
 - Sign-in, which goes through beatra.app.
 - Your library actions and plays (likes, playlist changes, listening history), the same as on the web player.
 - Tempo and key numbers for songs you play.
+- When you open **Your recap**: your time zone's offset from UTC, so your favourite hour is in your own time.
 - Once a minute: an anonymous install ID (a random value, not linked to your account), the app version and your OS family (Windows, macOS or Linux). This is used only to count installs and how many apps are online.
 - Update checks to GitHub.
 - Announcement checks, which include the app version, OS and language so the right notice is shown.

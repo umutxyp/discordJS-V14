@@ -21,6 +21,7 @@ import { LocalFoldersSetting } from "../ui/LocalFoldersSetting"
 import { ListenBrainzSetting } from "../ui/ListenBrainzSetting"
 import { LastfmSetting } from "../ui/LastfmSetting"
 import { NowPlayingFileSetting } from "../ui/NowPlayingFileSetting"
+import { InviteSetting } from "../ui/InviteSetting"
 import { Art, Segmented, Switch, VSlider } from "../ui/common"
 import { RELEASES_URL, checkForUpdates, restartToUpdate, updateStore, type UpdateStatus } from "../lib/update"
 
@@ -137,6 +138,7 @@ export function Settings() {
                   {t.managePrivacy}
                 </button>
               </div>
+              <InviteSetting />
               <ImportSetting />
               <div className="setting">
                 <div className="s-text">{t.signOutHint}</div>

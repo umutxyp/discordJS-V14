@@ -213,3 +213,17 @@ export const LinkIcon = (p: P) => (
     <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
   </Svg>
 )
+/** Your recap: bars of a listening chart. */
+export const Chart = (p: P) => (
+  <Svg {...p}>
+    <path d="M4 20h16" />
+    <path d="M7 16.5V11M12 16.5V6.5M17 16.5v-3.5" />
+  </Svg>
+)
+/** Invite friends: a person with a plus. */
+export const UserPlus = (p: P) => (
+  <Svg {...p}>
+    <circle cx="10" cy="8" r="3.5" />
+    <path d="M3.5 19.5a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6" />
+  </Svg>
+)

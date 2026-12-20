@@ -25,6 +25,7 @@ import { MixPage } from "./pages/MixPage"
 import { FollowingPage } from "./pages/Following"
 import { ReleasePage } from "./pages/Release"
 import { startReleaseChecks } from "./lib/releases"
+import { RecapPage } from "./pages/Recap"
 import { ConfirmDialog, PlaylistDialog } from "./ui/Dialog"
 import { refreshPlan } from "./lib/plan"
 import { ErrorBoundary, SomethingWrong } from "./ui/common"
@@ -142,6 +143,9 @@ function Main() {
       break
     case "release":
       page = <ReleasePage key={route.id} id={route.id} title={route.title} />
+      break
+    case "recap":
+      page = <RecapPage />
       break
   }
 

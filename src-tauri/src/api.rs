@@ -44,6 +44,10 @@ const ALLOWED_PATHS: &[&str] = &[
     "/api/desktop/v1/discord/session",
     // Last.fm through the server: status, connect, now-playing, scrobble (lastfm.rs)
     "/api/desktop/v1/lastfm",
+    // "Your recap" (live numbers), the stored Summaries (list, create, privacy, delete)
+    "/api/desktop/v1/summary",
+    // "Invite friends": the listener's link and counts
+    "/api/desktop/v1/referral",
     "/api/web-player/search",
     "/api/web-player/resolve",
     "/api/web-player/lyrics",
@@ -225,5 +229,11 @@ mod tests {
         assert!(!path_allowed("/api/playlists?x=1"));
         assert!(!path_allowed("https://evil.example/api/playlists"));
         assert!(!path_allowed("/api/playlists/%2e%2e"));
+        assert!(path_allowed("/api/desktop/v1/summary"));
+        assert!(path_allowed("/api/desktop/v1/summary/list"));
+        assert!(path_allowed("/api/desktop/v1/summary/0b9a1c2d-3e4f-4a5b-8c6d-7e8f9a0b1c2d"));
+        assert!(path_allowed("/api/desktop/v1/referral"));
+        assert!(!path_allowed("/api/desktop/v1/summaryX"));
+        assert!(!path_allowed("/api/summary"));
     }
 }

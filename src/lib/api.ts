@@ -8,6 +8,7 @@ import { FOLLOWABLE_ID, RELEASE_ID, isoTime, parseRelease, parseReleases } from 
 import { langStore } from "./i18n"
 import { ageOf, cached, invalidate, markStale, onStale, peek, DAY, HOUR, MINUTE } from "./cache"
 import { parseHandoff, parseSession, type DiscordSession, type HandoffResult, type HandoffTrack } from "./discord-core"
+import { parseRecap, parseReferral, parseSummaryItem, parseSummaryList, parseUsage, tzOffsetMinutes, type RecapData, type RecapWindow, type ReferralInfo, type SummaryItem, type SummaryList, type SummaryUsage } from "./recap-core"
 
 /** A non-2xx answer from Beatra, with what the server said. */
 export class ApiError extends Error {
@@ -260,6 +261,10 @@ export const cacheKeys = {
   followState: (artistId: string) => `follow:${artistId}`,
   releases: () => "releases",
   release: (id: string) => `release:${id}`,
+  /** Per window and timezone: the favourite hour is this computer's. */
+  recap: (window: RecapWindow) => `recap:v1:${window}:${tzOffsetMinutes()}`,
+  summaries: () => "summaries:v1",
+  referral: () => "referral:v1",
 }
 
 /** Whether the listener follows an artist, and how many artists they follow. */
@@ -423,6 +428,51 @@ export const api = {
       }
     })
   },
+
+  // ── Your recap, Summaries, Invite friends ──
+
+  /** The listener's own numbers over 30 days or 12 months, live (the server keeps them 6 hours). */
+  recap: (window: RecapWindow): Promise<RecapData<Track>> =>
+    cached(cacheKeys.recap(window), { fresh: HOUR, keep: 7 * DAY, persist: true }, async () => {
+      const d = await call("GET", "/api/desktop/v1/summary", { query: { window: String(window), tz: String(tzOffsetMinutes()) } })
+      const recap = parseRecap(d, normalizeTrack, imageUrl)
+      if (!recap) throw new ApiError(500, { error: "bad_response" })
+      return recap
+    }),
+
+  /** The listener's stored Summaries (the website's, with an AI recap and a share link) and how many more can be made. */
+  summaries: (): Promise<SummaryList> =>
+    cached(cacheKeys.summaries(), { fresh: MINUTE, keep: 7 * DAY, persist: true }, async () => parseSummaryList(await call("GET", "/api/desktop/v1/summary/list"), imageUrl)),
+
+  /**
+   * Makes a Summary (up to half a minute: the AI writes its text). Answers
+   * the new one, or throws an ApiError whose `error` says why not
+   * (limit_reached, insufficient_listening, no_data). The list is read again
+   * either way: a request that timed out may still have made one.
+   */
+  async createSummary(isPublic: boolean): Promise<{ summary: SummaryItem | null; usage: SummaryUsage }> {
+    try {
+      const d = await call("POST", "/api/desktop/v1/summary", { body: { isPublic, locale: langStore.get() } })
+      return { summary: parseSummaryItem(d?.summary, imageUrl), usage: parseUsage(d?.usage) }
+    } finally {
+      markStale("summaries:")
+    }
+  },
+
+  /** Public or private (private only with Premium: the server answers 403 premium_required otherwise). */
+  setSummaryPublic: (shareId: string, isPublic: boolean) =>
+    call("PATCH", `/api/desktop/v1/summary/${encodeURIComponent(shareId)}`, { body: { isPublic } }).finally(() => markStale("summaries:")),
+
+  /** Deletes one of the listener's Summaries: its link stops working. */
+  deleteSummary: (shareId: string) => call("DELETE", `/api/desktop/v1/summary/${encodeURIComponent(shareId)}`).finally(() => markStale("summaries:")),
+
+  /** The listener's invite link and how many friends joined through it. */
+  referral: (): Promise<ReferralInfo> =>
+    cached(cacheKeys.referral(), { fresh: 10 * MINUTE, keep: 30 * DAY, persist: true }, async () => {
+      const info = parseReferral(await call("GET", "/api/desktop/v1/referral"))
+      if (!info) throw new ApiError(500, { error: "bad_response" })
+      return info
+    }),
 
   /** The listener's own mixes, made once a day on the server. Kept 6 hours, shown from the saved copy for 2 days. */
   mixes: (): Promise<Mix[]> => {

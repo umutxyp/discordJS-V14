@@ -5629,3 +5629,183 @@ input[type="checkbox"]:checked::after {
 .q-row .t-title {
   unicode-bidi: plaintext;
 }
+
+/* ── Your recap (pages/Recap.tsx) ─────────────────────────────────────────
+   The window switch, four numbers in a row (two by two in a narrow column),
+   then the usual shelves and song list, then the stored Summaries. */
+.recap-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: -4px 0 20px;
+}
+.recap-since {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.recap-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 30px;
+}
+.recap-stat {
+  min-height: 84px;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  background: var(--fill-2);
+  min-width: 0;
+}
+.recap-stat-value {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 1.6vw + 10px, 34px);
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recap-stat-label {
+  margin-top: 4px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.recap-note {
+  margin: -2px 0 10px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  max-width: 72ch;
+}
+.recap-create {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.recap-private {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.recap-summaries .section-head {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+.summary-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px;
+  border-radius: var(--r-lg);
+  background: var(--fill);
+}
+.summary-art {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--r);
+}
+.summary-text {
+  flex: 1;
+  min-width: 0;
+}
+.summary-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-weight: 650;
+}
+.summary-badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--fill-2);
+}
+.summary-badge.public {
+  color: var(--accent-text);
+  background: rgba(var(--accent-rgb), 0.14);
+}
+.summary-meta {
+  margin-top: 2px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  unicode-bidi: plaintext;
+}
+.summary-ai {
+  margin: 6px 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: 50%;
+}
+@container main (max-width: 900px) {
+  .recap-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .summary-row { flex-wrap: wrap; }
+  .summary-actions { max-width: none; width: 100%; justify-content: flex-start; }
+}
+:where(.main[data-cq~="max900"]) .recap-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:where(.main[data-cq~="max900"]) .summary-row { flex-wrap: wrap; }
+:where(.main[data-cq~="max900"]) .summary-actions { max-width: none; width: 100%; justify-content: flex-start; }
+
+/* Settings → Account: Invite friends (ui/InviteSetting.tsx). */
+.invite-setting {
+  align-items: flex-start;
+}
+.invite-setting .invite-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--text-2);
+}
+.invite-setting > .btn {
+  margin-top: 2px;
+}
+.invite-link {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: 28px;
+  margin-top: 8px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 0.5px solid var(--hair-strong);
+  background: var(--fill);
+  color: var(--text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  text-overflow: ellipsis;
+}
+.invite-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 8px;
+  color: var(--text-2);
+  font-size: 11.5px;
+}

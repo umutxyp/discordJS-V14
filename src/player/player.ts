@@ -23,7 +23,7 @@ import { getLyricsOffset, lyricsOffsetKey } from "../lib/lyricsOffset"
  */
 
 /** Where the music being played comes from, shown as "Playing from" (the queue, Now Playing). */
-export type PlayContextType = "playlist" | "liked" | "artist" | "mix" | "album" | "search" | "recent" | "radio" | "local"
+export type PlayContextType = "playlist" | "liked" | "artist" | "mix" | "album" | "search" | "recent" | "radio" | "local" | "recap"
 export interface PlayContext {
   type: PlayContextType
   /** The playlist's, artist's or mix's id (a search: none, its words are the name). */
@@ -1082,7 +1082,7 @@ function cleanTrack(v: unknown): QueueTrack | null {
   return track
 }
 
-const CONTEXT_TYPES: readonly PlayContextType[] = ["playlist", "liked", "artist", "mix", "album", "search", "recent", "radio", "local"]
+const CONTEXT_TYPES: readonly PlayContextType[] = ["playlist", "liked", "artist", "mix", "album", "search", "recent", "radio", "local", "recap"]
 /** A saved (or passed in) context, checked: it becomes a link in the queue. */
 export function cleanContext(v: unknown): PlayContext | null {
   if (!v || typeof v !== "object") return null

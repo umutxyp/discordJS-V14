@@ -10,7 +10,7 @@ import type { PlaylistSummary } from "../lib/types"
 import { Art } from "./common"
 import { planStore, showPremium } from "../lib/plan"
 import { openCreatePlaylist, openEditPlaylist } from "./Dialog"
-import { ChevronLeft, ChevronRight, Clock, Download, Gear, Heart, Home, ListMusic, Mic, Search } from "./icons"
+import { Chart, ChevronLeft, ChevronRight, Clock, Download, Gear, Heart, Home, ListMusic, Mic, Search } from "./icons"
 import { FolderIcon } from "../pages/LocalFiles"
 import { openImport } from "../lib/import/store"
 
@@ -86,6 +86,7 @@ export function Sidebar({ inert }: { inert?: boolean }) {
       <div className="nav-section">{t.library}</div>
       {item(route.name === "liked", <Heart size={18} />, t.likedSongs, () => navigate({ name: "liked" }))}
       {item(route.name === "recent", <Clock size={18} />, t.recentlyPlayed, () => navigate({ name: "recent" }))}
+      {item(route.name === "recap", <Chart size={18} />, t.recapTitle, () => navigate({ name: "recap" }))}
       {item(route.name === "playlists", <ListMusic size={18} />, t.playlists, () => navigate({ name: "playlists" }))}
       {item(route.name === "following", <Mic size={18} />, t.followingNav, () => navigate({ name: "following" }))}
       {item(route.name === "local", <FolderIcon size={18} />, t.localFiles, () => navigate({ name: "local" }))}

@@ -116,6 +116,8 @@ export function contextRoute(ctx: PlayContext | null): Route | null {
       return { name: "recent" }
     case "local":
       return { name: "local" }
+    case "recap":
+      return { name: "recap" }
     case "search":
       return { name: "search", q: ctx.name }
     default:

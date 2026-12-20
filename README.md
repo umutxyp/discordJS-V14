@@ -51,6 +51,13 @@ idles at a fraction of the memory of an Electron app.
 - **Your own files** – add music folders and play your MP3, AAC/ALAC, FLAC,
   Ogg Vorbis, WAV and AIFF files with the same player, by song, album or
   artist. Nothing about them leaves your computer.
+- **Your recap** – your minutes, plays, different songs, favourite hour, top
+  artists and top songs over the last 30 days or 12 months, all playable; and
+  the website's Summaries (a 90-day story with an AI-written note) to create,
+  open and share. Summaries are public links unless you have Premium and make
+  them private.
+- **Invite friends** – your own invite link in Settings → Account, with how
+  many friends joined through it and still listen. Counts only, no rewards.
 - **Radio** – keeps going with recommendations once the queue ends. Songs whose
   tempo and key follow the current one move up a little, so transitions feel
   natural.
@@ -131,6 +138,7 @@ What the app sends, and to whom:
 | Tempo and key of songs you play (numbers only, never audio) | beatra.app | Better recommendations |
 | A random install ID, app version, OS family – once a minute | beatra.app | Counting installs and how many are online. Not linked to your account; the server keeps only a hash |
 | App version, OS family, language | beatra.app | Fetching service announcements (outages, important notices) |
+| Your time zone's offset from UTC (e.g. +180 minutes) | beatra.app | Showing your recap's favourite hour in your own time |
 | Update check | github.com | Automatic updates (can be turned off) |
 | Audio requests | YouTube | Songs are fetched by the app itself, on your computer |
 | The video id of a YouTube link you paste into Search | YouTube (oEmbed) | Showing the song's title and channel before it plays |
