@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { useStore } from "./lib/store"
 import { useT } from "./lib/i18n"
 import { authStore, navStore, toastStore, goBack, goForward, navigate, currentRoute, dismissToast, holdToasts, type Toast } from "./lib/app"
@@ -25,6 +25,8 @@ import { MixPage } from "./pages/MixPage"
 import { ConfirmDialog, PlaylistDialog } from "./ui/Dialog"
 import { refreshPlan } from "./lib/plan"
 import { ErrorBoundary, SomethingWrong } from "./ui/common"
+import { EASE, foldFrames, reducedMotion } from "./ui/motion"
+import { containerTokens, contentWidth } from "./ui/reflow"
 import { ShortcutsSheet, shortcutsStore, toggleShortcuts } from "./ui/Shortcuts"
 import { WhatsNew } from "./ui/WhatsNew"
 import { LocalFiles } from "./pages/LocalFiles"
@@ -163,27 +165,16 @@ function Main() {
  * The content column adapts to its own width with container queries (app.css,
  * "Responsive"). Web views without them (Safari before 16: macOS 10.14 to 12
  * unless updated) get the same breakpoints from here: the column's width,
- * written on it as data-cq, which app.css reads instead.
+ * written on it as data-cq, which app.css reads instead. While a side panel
+ * opens or closes, reflow.ts holds data-cq at the final width.
  */
-const CONTAINER_STEPS: [token: string, matches: (width: number) => boolean][] = [
-  ["min1000", (w) => w >= 1000],
-  ["min1250", (w) => w >= 1250],
-  ["min1600", (w) => w >= 1600],
-  ["min1950", (w) => w >= 1950],
-  ["max900", (w) => w <= 900],
-  ["max680", (w) => w <= 680],
-  ["max480", (w) => w <= 480],
-]
-
 function useContainerWidthFallback(ref: { current: HTMLElement | null }) {
   useEffect(() => {
     const el = ref.current
     if (!el || typeof CSS === "undefined" || CSS.supports("container-type: inline-size") || typeof ResizeObserver === "undefined") return
     const update = () => {
-      // A container query measures the content box.
-      const style = getComputedStyle(el)
-      const width = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
-      const tokens = CONTAINER_STEPS.filter(([, matches]) => matches(width)).map(([token]) => token).join(" ")
+      if (el.classList.contains("reflowing")) return
+      const tokens = containerTokens(contentWidth(el))
       if (el.dataset.cq !== tokens) el.dataset.cq = tokens
     }
     const ro = new ResizeObserver(update)
@@ -196,11 +187,22 @@ function useContainerWidthFallback(ref: { current: HTMLElement | null }) {
 /**
  * Toasts above the player bar. They wait while the pointer or the focus is on
  * them, so a button (an Undo) can be reached in time. One live region reads
- * them out.
+ * them out. One that comes or goes grows or folds in its place, so the others
+ * move up and down smoothly instead of jumping.
  */
 function Toasts() {
   const t = useT()
   const toasts = useStore(toastStore)
+  // The ones that have just gone, kept until they have folded away.
+  const [kept, setKept] = useState({ from: toasts, leaving: [] as Toast[] })
+  let leaving = kept.leaving
+  if (kept.from !== toasts) {
+    const gone = kept.from.filter((x) => !toasts.some((y) => y.id === x.id))
+    leaving = [...kept.leaving.filter((x) => !toasts.some((y) => y.id === x.id)), ...gone]
+    setKept({ from: toasts, leaving })
+  }
+  const onGone = useCallback((id: number) => setKept((k) => ({ ...k, leaving: k.leaving.filter((x) => x.id !== id) })), [])
+  const list = [...toasts, ...leaving].sort((a, b) => a.id - b.id)
   // The last one went while hovered (closed with its button): nothing is left to leave.
   useEffect(() => {
     if (!toasts.length) holdToasts(false)
@@ -218,16 +220,37 @@ function Toasts() {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) holdToasts(false)
       }}
     >
-      {toasts.map((x) => (
-        <ToastItem key={x.id} toast={x} />
+      {list.map((x) => (
+        <ToastItem key={x.id} toast={x} leaving={leaving.includes(x)} onGone={onGone} />
       ))}
     </div>
   )
 }
 
-function ToastItem({ toast }: { toast: Toast }) {
+const TOAST_IN_MS = 240
+const TOAST_OUT_MS = 200
+/** The column's gap between toasts (app.css, .toasts). */
+const TOAST_GAP = 6
+
+function ToastItem({ toast, leaving, onGone }: { toast: Toast; leaving: boolean; onGone: (id: number) => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (el && !reducedMotion()) el.animate(foldFrames(el, TOAST_GAP), { duration: TOAST_IN_MS, easing: EASE })
+  }, [])
+  useLayoutEffect(() => {
+    if (!leaving) return
+    const el = ref.current
+    if (!el || reducedMotion()) return onGone(toast.id)
+    const fold = el.animate(foldFrames(el, TOAST_GAP).reverse(), { duration: TOAST_OUT_MS, easing: EASE, fill: "forwards" })
+    fold.finished.then(
+      () => onGone(toast.id),
+      () => {},
+    )
+    return () => fold.cancel()
+  }, [leaving, onGone, toast.id])
   return (
-    <div className={`toast ${toast.kind} ${toast.action ? "with-action" : ""}`}>
+    <div ref={ref} className={`toast ${toast.kind} ${toast.action ? "with-action" : ""} ${leaving ? "leaving" : ""}`} aria-hidden={leaving || undefined}>
       {toast.kind === "success" && <CheckCircle size={16} className="toast-icon" />}
       {toast.kind === "error" && <AlertCircle size={16} className="toast-icon" />}
       <span className="toast-text">{toast.text}</span>
@@ -235,6 +258,7 @@ function ToastItem({ toast }: { toast: Toast }) {
         <button
           type="button"
           className="toast-action"
+          tabIndex={leaving ? -1 : undefined}
           onClick={() => {
             dismissToast(toast.id)
             toast.action?.run()

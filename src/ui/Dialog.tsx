@@ -6,7 +6,7 @@ import { navigate, toast } from "../lib/app"
 import { showPremium } from "../lib/plan"
 import type { PlaylistSummary, Track } from "../lib/types"
 import { loadMyPlaylists } from "./ui"
-import { Switch, usePresence } from "./common"
+import { Switch, useEaseHeight, usePresence } from "./common"
 
 /**
  * A centred sheet over a dimmed window. Escape or a click outside closes it.
@@ -15,6 +15,7 @@ import { Switch, usePresence } from "./common"
 export function Dialog({ open, title, onClose, children, className }: { open: boolean; title: string; onClose: () => void; children: ReactNode; className?: string }) {
   const { mounted, shown } = usePresence(open, 220)
   const box = useRef<HTMLDivElement>(null)
+  const content = useRef<HTMLDivElement>(null)
   // The latest onClose, without re-running the effect below (it changes on
   // every render of the caller, and re-running would move the focus).
   const closeRef = useRef(onClose)
@@ -51,12 +52,15 @@ export function Dialog({ open, title, onClose, children, className }: { open: bo
   useEffect(() => {
     if (open && mounted) box.current?.querySelector<HTMLElement>("input, textarea, button.primary")?.focus()
   }, [open, mounted])
+  useEaseHeight(box, content, mounted)
   if (!mounted) return null
   return (
     <div className={`dialog-backdrop ${shown ? "open" : ""}`} onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={box} className={className ? `dialog ${className}` : "dialog"} role="dialog" aria-modal="true" aria-label={title}>
-        <h2>{title}</h2>
-        {children}
+        <div ref={content} className="dialog-content">
+          <h2>{title}</h2>
+          {children}
+        </div>
       </div>
     </div>
   )

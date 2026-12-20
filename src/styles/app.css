@@ -548,6 +548,9 @@ html[data-platform="macos"] .sidebar-top .brand {
   flex-direction: column;
   box-shadow: -0.5px 0 0 var(--edge);
 }
+html[dir="rtl"] .main {
+  box-shadow: 0.5px 0 0 var(--edge);
+}
 
 .topbar {
   position: absolute;
@@ -720,7 +723,9 @@ html[data-platform="linux"][dir="rtl"] .side-head {
 }
 .page-inner {
   padding: 60px var(--pad) 0;
-  max-width: 1600px;
+  /* A very wide window: the page keeps a sensible width, in the middle. */
+  max-width: 2000px;
+  margin-inline: auto;
 }
 .page-title {
   font-family: var(--font-display);
@@ -1125,6 +1130,9 @@ html[dir="rtl"] .shelf-nav svg {
 .track-row {
   position: relative;
   display: grid;
+  /* Number, title, heart, length, ⋯. A narrow column keeps all five (the
+     length's at 0, see Responsive), so the change can ease from one to the
+     other while a side panel opens. */
   grid-template-columns: 30px minmax(0, 1fr) 28px 52px 28px;
   align-items: center;
   gap: 10px;
@@ -1384,6 +1392,23 @@ html.dragging-songs .track-row:hover:not(.selected) {
 .track-row .t-more {
   opacity: 0;
   color: var(--accent);
+}
+/* Each in its own column, also when one is left out (a file of one's own has no heart). */
+.track-row > .t-num {
+  grid-column: 1;
+}
+.track-row > .t-main {
+  grid-column: 2;
+}
+.track-row > .t-like {
+  grid-column: 3;
+}
+.track-row > .t-dur,
+.tracks-head > .t-dur {
+  grid-column: 4;
+}
+.track-row > .t-more {
+  grid-column: 5;
 }
 /* Settings → Appearance → Compact lists: shorter rows, a smaller cover, the
    two lines closer. TrackList measures the row, so long lists keep up. */
@@ -1726,7 +1751,8 @@ html[data-density="compact"] .q-row {
 }
 .collection-head,
 .collection-body {
-  max-width: 1600px;
+  max-width: 2000px;
+  margin-inline: auto;
 }
 
 /* ── Player bar ────────────────────────────────────────────────────────── */
@@ -2041,6 +2067,20 @@ html[data-platform="windows"] .player-bar {
 .side-panel.open .side-inner {
   opacity: 1;
   transform: none;
+}
+/* Right to left the panel is on the left: it comes in from there, its edge on its right. */
+html[dir="rtl"] .side-panel {
+  box-shadow: 0.5px 0 0 var(--edge-strong);
+}
+html[dir="rtl"] .side-inner {
+  transform: translateX(-18px);
+}
+html[dir="rtl"] .side-panel.open .side-inner {
+  transform: none;
+}
+/* Queue ⇄ lyrics: what the panel shows now fades in. */
+.side-swap {
+  animation: fade 0.2s ease;
 }
 .side-head {
   height: 52px;
@@ -2413,6 +2453,39 @@ html[dir="rtl"] .now-tabs-row {
     opacity: 0;
     transform: translateY(10px);
   }
+}
+/* A menu or pop-up closing: it fades where it was (common.tsx, useExit). */
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+.menu.leaving,
+.volume-pop.leaving {
+  animation: pop-out 0.14s ease forwards;
+  pointer-events: none;
+}
+/* The song menu moving between its two pages: the new one fades in. */
+.menu-page.turned {
+  animation: fade 0.16s ease;
+}
+/* A part that opens in place (common.tsx, Collapse): its height eases from nothing. */
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.32s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.24s ease;
+}
+.collapse.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.collapse-inner {
+  min-height: 0;
+  overflow: hidden;
 }
 .now-view .bg {
   position: absolute;
@@ -2889,9 +2962,13 @@ html[data-platform="macos"][dir="rtl"] .now-view > .close-now {
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   box-shadow: var(--toast-ring), var(--shadow-toast);
-  animation: fade 0.15s ease-out;
+  /* Its content stays inside while it grows in and folds away (App.tsx, ToastItem). */
+  overflow: hidden;
   /* The column lets clicks through to the page; a toast itself takes them (its button). */
   pointer-events: auto;
+}
+.toast.leaving {
+  pointer-events: none;
 }
 .toast-text {
   min-width: 0;
@@ -2938,7 +3015,8 @@ html[dir="rtl"] .toast-action {
   background: var(--fill);
   border: 1px solid var(--hair);
   line-height: 1.4;
-  animation: rise 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  /* It opens up its room and folds away (AnnouncementBar.tsx): its content stays inside. */
+  overflow: hidden;
 }
 .announcement .a-text {
   flex: 1;
@@ -2993,6 +3071,16 @@ html[dir="rtl"] .toast-action {
   display: grid;
   gap: 12px;
   animation: rise 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.update-card.leaving {
+  animation: card-out 0.2s ease forwards;
+  pointer-events: none;
+}
+@keyframes card-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 .update-card .u-text {
   display: grid;
@@ -3210,6 +3298,7 @@ html[dir="rtl"] .update-card .u-close {
 .recent-searches {
   max-width: 620px;
   margin: -10px 0 30px;
+  animation: fade 0.2s ease;
 }
 .recent-list {
   list-style: none;
@@ -3278,6 +3367,7 @@ html[dir="rtl"] .update-card .u-close {
   flex-wrap: wrap;
   gap: 8px;
   margin: -10px 0 22px;
+  animation: fade 0.2s ease;
 }
 .chip {
   height: 30px;
@@ -3394,11 +3484,16 @@ html[dir="rtl"] .mood-tile::after {
 .settings {
   max-width: 720px;
   min-width: 0;
+  /* Rows of a label and its control read best at this width: a wide window
+     centres them rather than stretching them or leaving one side empty. */
+  margin-inline: auto;
 }
-/* Wide windows: the sections down the side, kept in view (see Responsive). */
+/* Wide windows: the sections down the side, kept in view (see Responsive),
+   the two together in the middle. */
 .settings-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  justify-content: center;
   gap: 32px;
 }
 .settings-nav {
@@ -4092,10 +4187,11 @@ html[data-platform="macos"] .welcome {
   .quick-grid > :nth-child(n + 5) { display: none; }
   .mood-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
   .grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
-  .track-row { grid-template-columns: 26px minmax(0, 1fr) 28px 28px; }
-  .track-row .t-dur { display: none; }
-  .tracks-head { grid-template-columns: 26px minmax(0, 1fr) 28px 28px; }
-  .tracks-head .t-dur { display: none; }
+  /* The length column folds to nothing (the ⋯ reaches into the gap before it). */
+  .track-row, .tracks-head { grid-template-columns: 26px minmax(0, 1fr) 28px 0px 18px; }
+  .track-row .t-dur, .tracks-head .t-dur { overflow: hidden; opacity: 0; visibility: hidden; }
+  .track-row > .t-more { margin-inline-start: -10px; }
+  .row-skeleton .sk-dur { visibility: hidden; }
   .collection-head { flex-direction: column; align-items: flex-start; }
   .filter-field { margin-left: 0; }
   .settings .setting { flex-wrap: wrap; }
@@ -4106,7 +4202,29 @@ html[data-platform="macos"] .welcome {
 }
 /* The same for web views without container queries (Safari before 16): App.tsx
    writes the column's width on it as data-cq. :where() keeps the weight of the
-   rules above. Kept in step with them. */
+   rules above. Kept in step with them. They also hold every breakpoint at the
+   final width while a side panel opens or closes: reflow.ts writes data-cq for
+   that width and sets the container queries aside meanwhile. */
+.main.reflowing {
+  container-name: none;
+  /* What glides from where it was stays inside the column (not over the panel). */
+  overflow: hidden;
+  overflow: clip;
+}
+/* Meanwhile a song list's columns ease to their new widths with the panel. */
+.main.reflowing .track-row,
+.main.reflowing .tracks-head {
+  transition: grid-template-columns 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.main.reflowing .track-row .t-dur,
+.main.reflowing .tracks-head .t-dur {
+  transition:
+    opacity 0.24s ease,
+    visibility 0.32s;
+}
+.main.reflowing .track-row > .t-more {
+  transition: margin 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+}
 :where(.main[data-cq~="min1250"]) .shelf { --cols: 6; }
 :where(.main[data-cq~="min1600"]) .shelf { --cols: 7; }
 :where(.main[data-cq~="min1950"]) .shelf { --cols: 8; }
@@ -4121,10 +4239,12 @@ html[data-platform="macos"] .welcome {
 :where(.main[data-cq~="max680"]) .quick-grid > :nth-child(n + 5) { display: none; }
 :where(.main[data-cq~="max680"]) .mood-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 :where(.main[data-cq~="max680"]) .grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
-:where(.main[data-cq~="max680"]) .track-row { grid-template-columns: 26px minmax(0, 1fr) 28px 28px; }
-:where(.main[data-cq~="max680"]) .track-row .t-dur { display: none; }
-:where(.main[data-cq~="max680"]) .tracks-head { grid-template-columns: 26px minmax(0, 1fr) 28px 28px; }
-:where(.main[data-cq~="max680"]) .tracks-head .t-dur { display: none; }
+:where(.main[data-cq~="max680"]) .track-row,
+:where(.main[data-cq~="max680"]) .tracks-head { grid-template-columns: 26px minmax(0, 1fr) 28px 0px 18px; }
+:where(.main[data-cq~="max680"]) .track-row .t-dur,
+:where(.main[data-cq~="max680"]) .tracks-head .t-dur { overflow: hidden; opacity: 0; visibility: hidden; }
+:where(.main[data-cq~="max680"]) .track-row > .t-more { margin-inline-start: -10px; }
+:where(.main[data-cq~="max680"]) .row-skeleton .sk-dur { visibility: hidden; }
 :where(.main[data-cq~="max680"]) .filter-field { margin-left: 0; }
 :where(.main[data-cq~="max680"]) .collection-head { flex-direction: column; align-items: flex-start; }
 :where(.main[data-cq~="max680"]) .settings .setting { flex-wrap: wrap; }
@@ -4174,6 +4294,9 @@ html[data-platform="macos"] .welcome {
   .np-text { display: none; }
   /* Placed in its grid row (which ends at the player bar): absolute insets count from that row, not the window. */
   .side-panel { position: absolute; grid-row: 1 / 2; right: 0; top: 0; bottom: 0; z-index: 26; }
+  html[dir="rtl"] .side-panel { right: auto; left: 0; }
+  /* Under Now Playing while it covers the window (it keeps its place there). */
+  .side-panel.covered { z-index: 24; }
 }
 @media (max-height: 640px) {
   .collection-head { padding-top: 56px; padding-bottom: 16px; }
@@ -4185,6 +4308,12 @@ html[data-platform="macos"] .welcome {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+  /* Nothing fades: what closes goes at once. */
+  .menu.leaving,
+  .volume-pop.leaving,
+  .update-card.leaving {
+    visibility: hidden;
   }
 }
 

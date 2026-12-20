@@ -1,9 +1,9 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { plural, useT } from "../lib/i18n"
 import { api, ApiError, cacheKeys } from "../lib/api"
 import { playTracks, startRadio } from "../player/player"
 import { Page } from "../ui/Shell"
-import { Art, useAsync, Shelf } from "../ui/common"
+import { Art, useAsync, useEaseHeight, Shelf } from "../ui/common"
 import { TrackList } from "../ui/TrackList"
 import { ArtistCard, PlaylistCard, openArtist } from "../ui/Cards"
 import { LinkIcon, Play, Radio, Shuffle } from "../ui/icons"
@@ -17,6 +17,9 @@ export function ArtistPage({ id, title, image }: { id: string; title?: string; i
   const t = useT()
   const { data, loading, error, retry } = useAsync(() => api.artistPage(id, title, image), [id, title], cacheKeys.artistPage(id, title))
   const [more, setMore] = useState(false)
+  // "Show more" and "Show less": the list opens and closes smoothly, the rest of the page moving with it.
+  const topBox = useRef<HTMLDivElement>(null)
+  const topList = useRef<HTMLDivElement>(null)
   const name = data?.name ?? title ?? ""
   const ctx = { type: "artist" as const, id, name }
   const top = data?.topSongs ?? []
@@ -26,6 +29,7 @@ export function ArtistPage({ id, title, image }: { id: string; title?: string; i
   const radio = () => top[0] && startRadio(top[0])
   // The website's page for the artist, when they have one (a catalogue id).
   const link = artistLink(data?.id || id)
+  useEaseHeight(topBox, topList, top.length > 5)
 
   return (
     <Page title={name} flush>
@@ -70,7 +74,11 @@ export function ArtistPage({ id, title, image }: { id: string; title?: string; i
                     </button>
                   )}
                 </div>
-                <TrackList tracks={more ? top : top.slice(0, 5)} context={`artist-top:${id}`} playContext={ctx} />
+                <div ref={topBox}>
+                  <div ref={topList}>
+                    <TrackList tracks={more ? top : top.slice(0, 5)} context={`artist-top:${id}`} playContext={ctx} />
+                  </div>
+                </div>
               </section>
             )}
             {data.songs.length > 0 && (

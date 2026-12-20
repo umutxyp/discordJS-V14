@@ -2,35 +2,82 @@
  * Smooth reflow of the main area while a side panel opens or closes.
  *
  * The panel grows from 0 to its width over its transition, and the main area
- * shrinks with it. Left alone, the shelves and grids in it would change their
- * number of columns each time the width crosses a breakpoint on the way (a
- * card row jumping from 6 to 5 to 4 columns within a third of a second). So,
- * at the start, every shelf and grid is set to the column count of the final
- * width, the cards slide and scale from where they were to their new places
- * (FLIP), and the columns then only narrow or widen with the main area, in
- * step with the panel. When the panel has finished, the container queries in
- * app.css give the same counts and take over again.
+ * shrinks with it. Left alone, everything in it that follows the column's
+ * width at a breakpoint (app.css, "Responsive") would switch on the way, one
+ * after the other: a card row jumping from 6 to 5 to 4 columns, a song list
+ * dropping its length column, Home's tiles going from four across to three,
+ * the settings losing their side list, all within a third of a second.
+ *
+ * So at the start every one of those is decided once, for the final width:
+ * the container queries are set aside (.main.reflowing) and the same rules
+ * are read from data-cq, written here for the width the column will have;
+ * grids that fit as many columns as they can are held at their final count.
+ * Then whatever that moved glides from where it was to its new place (FLIP):
+ * cards slide and scale, larger blocks slide, what appears fades in and what
+ * goes fades out where it was. A song list's columns ease to their new widths
+ * (app.css, .main.reflowing .track-row). After that only widths change, in
+ * step with the panel. When the panel has finished, the container queries
+ * give the same result and take over again.
+ *
+ * All of it happens at the start and the end: nothing runs per frame.
  */
 
-const EASE = "cubic-bezier(0.32, 0.72, 0, 1)"
-/** How many cards are animated at most (the ones on screen). */
+import { EASE, reducedMotion } from "./motion"
+
+/** The content column's breakpoints (app.css, "Responsive"), as the words data-cq holds. */
+const CONTAINER_STEPS: [token: string, matches: (width: number) => boolean][] = [
+  ["min1000", (w) => w >= 1000],
+  ["min1250", (w) => w >= 1250],
+  ["min1600", (w) => w >= 1600],
+  ["min1950", (w) => w >= 1950],
+  ["max900", (w) => w <= 900],
+  ["max680", (w) => w <= 680],
+  ["max480", (w) => w <= 480],
+]
+
+/** The data-cq words for a content column this wide. */
+export function containerTokens(width: number): string {
+  return CONTAINER_STEPS.filter(([, matches]) => matches(width)).map(([token]) => token).join(" ")
+}
+
+/** The width a container query measures: the content box. */
+export function contentWidth(el: HTMLElement): number {
+  const style = getComputedStyle(el)
+  return el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+}
+
+/** Grids that fit as many columns as they can (auto-fill): held at their final count. */
+const AUTO_GRIDS = ".grid, .mood-grid, .premium-perks"
+/** Cards in rows and grids: they glide and scale to their new place. */
+const CARDS = ".shelf > *, .grid > *, .mood-grid > *, .quick-grid > *"
+/** Larger parts a breakpoint moves (a header that stacks, a side list that comes or goes): they glide, unscaled. */
+const BLOCKS = [
+  ".page > *",
+  ".page-inner > *",
+  ".collection-head > *",
+  ".collection-head .actions > *",
+  ".top-result > *",
+  ".settings-layout > *",
+  ".settings > *",
+  ".settings .setting > *",
+].join(", ")
+/** What a breakpoint shows or hides: faded in, or faded out where it was. */
+const TOGGLED = ".quick-grid > *, .settings-nav"
+/** How many cards and blocks are animated at most (the ones on screen). */
 const MAX_CARDS = 120
+const MAX_BLOCKS = 80
 
-/** The shelf column counts of app.css (@container main), for a main area this wide. */
-export function shelfColumns(width: number): number {
-  if (width <= 480) return 2
-  if (width <= 680) return 3
-  if (width <= 900) return 4
-  if (width >= 1950) return 8
-  if (width >= 1600) return 7
-  if (width >= 1250) return 6
-  return 5
+interface Moved {
+  el: HTMLElement
+  box: DOMRect
+  scale: boolean
+  /** How far it moved on screen (set once measured again). */
+  dx: number
+  dy: number
 }
 
-/** Columns of an auto-fill grid with tracks of at least `min` px. */
-export function gridColumns(width: number, min: number, gap: number): number {
-  return Math.max(1, Math.floor((width + gap) / (min + gap)))
-}
+/** The reflow under way: ended early when another one starts. */
+let current: { end: () => void } | null = null
 
 /**
  * The main area is about to change width by `delta` px (negative: narrower)
@@ -38,65 +85,163 @@ export function gridColumns(width: number, min: number, gap: number): number {
  */
 export function reflowMain(delta: number, ms: number) {
   const main = document.querySelector<HTMLElement>(".main")
-  if (!main || !delta || matchMedia("(prefers-reduced-motion: reduce)").matches) return
-  const finalWidth = main.clientWidth + delta
+  if (!main || Math.abs(delta) < 1 || ms <= 0 || reducedMotion()) return
+  const finalWidth = contentWidth(main) + delta
   if (finalWidth <= 0) return
   const view = main.getBoundingClientRect()
+  const onScreen = (r: DOMRect) => r.width > 0 && r.height > 0 && r.bottom > view.top && r.top < view.bottom && r.right > view.left && r.left < view.right
 
-  const shelves = [...main.querySelectorAll<HTMLElement>(".shelf")]
-  const grids = [...main.querySelectorAll<HTMLElement>(".grid")]
-  const tops = [...main.querySelectorAll<HTMLElement>(".top-result")]
-
-  // First: where the cards on screen are now.
-  const cards: { el: HTMLElement; box: DOMRect }[] = []
-  for (const parent of [...shelves, ...grids]) {
-    for (const el of parent.children as HTMLCollectionOf<HTMLElement>) {
-      if (cards.length >= MAX_CARDS) break
-      const box = el.getBoundingClientRect()
-      if (box.bottom < view.top || box.top > view.bottom || box.right < view.left || box.left > view.right) continue
-      cards.push({ el, box })
-    }
+  // First: where things are now (mid-way through an earlier reflow, where they are seen).
+  const moved: Moved[] = []
+  let cards = 0
+  for (const el of main.querySelectorAll<HTMLElement>(BLOCKS)) {
+    if (moved.length >= MAX_BLOCKS) break
+    const box = el.getBoundingClientRect()
+    if (onScreen(box)) moved.push({ el, box, scale: false, dx: 0, dy: 0 })
   }
+  for (const el of main.querySelectorAll<HTMLElement>(CARDS)) {
+    if (cards >= MAX_CARDS) break
+    const box = el.getBoundingClientRect()
+    if (!onScreen(box)) continue
+    moved.push({ el, box, scale: true, dx: 0, dy: 0 })
+    cards++
+  }
+  const toggled = [...main.querySelectorAll<HTMLElement>(TOGGLED)].map((el) => {
+    const box = el.getBoundingClientRect()
+    const shown = el.getClientRects().length > 0
+    return { el, box, shown, display: shown ? getComputedStyle(el).display : "" }
+  })
 
-  // Lock every shelf and grid to its column count at the final width.
+  current?.end()
+
+  // Decide every breakpoint for the final width.
+  main.classList.add("reflowing")
+  main.dataset.cq = containerTokens(finalWidth)
   const locked: { el: HTMLElement; prop: string }[] = []
-  for (const shelf of shelves) {
-    shelf.style.setProperty("--cols", String(shelfColumns(finalWidth)))
-    locked.push({ el: shelf, prop: "--cols" })
+  const grids = [...main.querySelectorAll<HTMLElement>(AUTO_GRIDS)]
+  if (grids.length) {
+    // Their column counts at the final width, measured with the column at that
+    // width for a moment (nothing is drawn in between; scroll positions kept).
+    const scrollers = [...main.querySelectorAll<HTMLElement>(".scroll")].map((el) => ({ el, top: el.scrollTop }))
+    main.style.width = `${main.getBoundingClientRect().width + delta}px`
+    const counts = grids.map((grid) => {
+      const tracks = getComputedStyle(grid).gridTemplateColumns
+      return tracks && tracks !== "none" ? tracks.trim().split(/\s+/).length : 0
+    })
+    main.style.removeProperty("width")
+    for (const { el, top } of scrollers) if (el.scrollTop !== top) el.scrollTop = top
+    grids.forEach((grid, i) => {
+      if (!counts[i]) return
+      grid.style.setProperty("grid-template-columns", `repeat(${counts[i]}, minmax(0, 1fr))`)
+      locked.push({ el: grid, prop: "grid-template-columns" })
+    })
   }
-  for (const grid of grids) {
-    const gap = parseFloat(getComputedStyle(grid).columnGap) || 0
-    const min = finalWidth <= 680 ? 130 : 170
-    const n = gridColumns(grid.clientWidth + delta, min, gap)
-    grid.style.setProperty("grid-template-columns", `repeat(${n}, minmax(0, 1fr))`)
-    locked.push({ el: grid, prop: "grid-template-columns" })
+
+  // Last, invert, play: each part glides from its old place to its new one,
+  // less what the part around it already moves.
+  // (Everything measured before anything starts to move.)
+  const animations: Animation[] = []
+  const byEl = new Map<Element, Moved>()
+  const placed = moved.map((m) => ({ m, now: m.el.getBoundingClientRect() }))
+  // Right to left, things hang from their right edge.
+  const rtl = getComputedStyle(main).direction === "rtl"
+  const origin = rtl ? "top right" : "top left"
+  for (const { m, now } of placed) {
+    if (!now.width || !now.height) continue
+    m.dx = rtl ? m.box.right - now.right : m.box.left - now.left
+    m.dy = m.box.top - now.top
+    byEl.set(m.el, m)
   }
-  if (finalWidth <= 900) {
-    for (const top of tops) {
-      top.style.setProperty("grid-template-columns", "1fr")
-      locked.push({ el: top, prop: "grid-template-columns" })
+  for (const { m, now } of placed) {
+    if (!byEl.has(m.el)) continue
+    let outer: Moved | undefined
+    for (let p = m.el.parentElement; p && p !== main && !outer; p = p.parentElement) outer = byEl.get(p)
+    const dx = m.dx - (outer?.dx ?? 0)
+    const dy = m.dy - (outer?.dy ?? 0)
+    const sx = m.scale ? m.box.width / now.width : 1
+    const sy = m.scale ? m.box.height / now.height : 1
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sx - 1) < 0.01 && Math.abs(sy - 1) < 0.01) continue
+    const move = `translate(${dx}px, ${dy}px)`
+    let frames: Keyframe[]
+    if (m.scale && Math.abs(sy - 1) < 0.02 && Math.abs(sx - 1) >= 0.01) {
+      // Only wider or narrower (a tile of a fixed height): its width eases to its
+      // column's, so its text is never squeezed.
+      frames = [
+        { transformOrigin: origin, transform: move, width: `${m.box.width}px` },
+        { transformOrigin: origin, transform: "none", width: "100%" },
+      ]
+    } else {
+      frames = [
+        { transformOrigin: origin, transform: m.scale ? `${move} scale(${sx}, ${sy})` : move },
+        { transformOrigin: origin, transform: "none" },
+      ]
+    }
+    animations.push(m.el.animate(frames, { duration: ms, easing: EASE }))
+  }
+  for (const t of toggled) {
+    const shown = t.el.getClientRects().length > 0
+    if (shown && !t.shown) {
+      animations.push(
+        t.el.animate(
+          [
+            { opacity: 0, transform: "scale(0.96)" },
+            { opacity: 1, transform: "none" },
+          ],
+          { duration: ms, easing: EASE },
+        ),
+      )
+    } else if (!shown && t.shown && onScreen(t.box)) {
+      fadeOutWhereItWas(t.el, t.box, t.display, ms)
     }
   }
 
-  // Last, invert, play: each card glides from its old box to its new one.
-  for (const { el, box } of cards) {
-    const now = el.getBoundingClientRect()
-    if (!now.width || !now.height) continue
-    const dx = box.left - now.left
-    const dy = box.top - now.top
-    const sx = box.width / now.width
-    const sy = box.height / now.height
-    if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sx - 1) < 0.01 && Math.abs(sy - 1) < 0.01) continue
-    el.animate(
-      [
-        { transformOrigin: "top left", transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
-        { transformOrigin: "top left", transform: "none" },
-      ],
-      { duration: ms, easing: EASE },
-    )
-  }
-
-  window.setTimeout(() => {
+  const end = () => {
+    window.clearTimeout(timer)
+    for (const a of animations) a.cancel()
     for (const { el, prop } of locked) el.style.removeProperty(prop)
-  }, ms + 60)
+    main.classList.remove("reflowing")
+    // Web views without container queries go on reading data-cq, for the width the column has now.
+    if (typeof CSS !== "undefined" && CSS.supports("container-type: inline-size")) delete main.dataset.cq
+    else main.dataset.cq = containerTokens(contentWidth(main))
+    if (current === mine) current = null
+  }
+  const mine = { end }
+  current = mine
+  const timer = window.setTimeout(end, ms + 60)
+}
+
+/**
+ * Something a breakpoint has just hidden: a copy of it stays where it was for
+ * a moment and fades out, instead of it vanishing.
+ */
+function fadeOutWhereItWas(el: HTMLElement, box: DOMRect, display: string, ms: number) {
+  const parent = el.parentElement
+  if (!parent) return
+  const copy = el.cloneNode(true) as HTMLElement
+  copy.removeAttribute("id")
+  for (const inner of copy.querySelectorAll("[id]")) inner.removeAttribute("id")
+  copy.setAttribute("aria-hidden", "true")
+  copy.inert = true
+  Object.assign(copy.style, {
+    position: "absolute",
+    display,
+    margin: "0",
+    left: "0px",
+    top: "0px",
+    width: `${box.width}px`,
+    height: `${box.height}px`,
+    transform: "none",
+    pointerEvents: "none",
+  })
+  // At the end of its parent: the others keep their places (and :nth-child).
+  parent.appendChild(copy)
+  const host = copy.offsetParent as HTMLElement | null
+  const origin = host ? host.getBoundingClientRect() : { left: -window.scrollX, top: -window.scrollY }
+  const left = box.left - origin.left - (host?.clientLeft ?? 0) + (host?.scrollLeft ?? 0)
+  const top = box.top - origin.top - (host?.clientTop ?? 0) + (host?.scrollTop ?? 0)
+  copy.style.left = `${left}px`
+  copy.style.top = `${top}px`
+  const fade = copy.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms * 0.5, easing: "ease", fill: "forwards" })
+  const remove = () => copy.remove()
+  fade.finished.then(remove, remove)
 }

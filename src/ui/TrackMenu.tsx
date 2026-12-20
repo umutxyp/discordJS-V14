@@ -10,6 +10,8 @@ import { menuStore, loadMyPlaylists } from "./ui"
 import { mainArtist, openArtistByName } from "./Cards"
 import { PlaylistChoices, PlaylistMenus, copyLink } from "./PlaylistMenu"
 import { useMenuBehaviour, useMenuPosition } from "./menu"
+import { useExit } from "./common"
+import { POP_EXIT_MS } from "./motion"
 import { Close, Discord, Heart, LinkIcon, ListMusic, Plus, QueueIcon, Radio, ThumbDown, ChevronRight, Note } from "./icons"
 
 /** The right-click menu for a song, and the playlists' own menus next to it. */
@@ -24,24 +26,30 @@ export function TrackMenu() {
 
 function SongMenu() {
   const t = useT()
-  const menu = useStore(menuStore)
+  const live = useStore(menuStore)
+  // Once closed, it fades out where it was, as it was.
+  const { value: menu, leaving } = useExit(live, POP_EXIT_MS)
   const liked = useStore(playerStore, (s) => s.liked)
   const queueIndex = useStore(playerStore, (s) => s.index)
   const signedIn = useStore(authStore, (s) => s.signedIn && !s.offline)
   const discordBusy = useStore(discordBusyStore)
   const ref = useRef<HTMLDivElement>(null)
   const [sub, setSub] = useState(false)
+  // Moved between its two pages (the song's actions, the playlists): the new page fades in.
+  const [turned, setTurned] = useState(false)
 
   const openSub = () => {
     void loadMyPlaylists()
     setSub(true)
+    setTurned(true)
   }
   const back = () => {
     setSub(false)
+    setTurned(true)
     // Back on the item that opened the list.
     requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>(".to-playlists")?.focus({ preventScroll: true }))
   }
-  useMenuBehaviour(menu, ref, () => menuStore.set(null), (e) => {
+  useMenuBehaviour(live, ref, () => menuStore.set(null), (e) => {
     const typing = e.target instanceof HTMLInputElement
     // → opens the playlists from their item, ← goes back from them.
     if (e.key === "ArrowRight" && !sub && document.activeElement?.classList.contains("to-playlists")) {
@@ -54,15 +62,20 @@ function SongMenu() {
     }
     return false
   })
+  // Another menu opens on its first page (set while rendering, so it never shows the last one's).
+  const [openedFor, setOpenedFor] = useState(menu)
+  if (openedFor !== menu) {
+    setOpenedFor(menu)
+    setSub(false)
+    setTurned(false)
+  }
   const pos = useMenuPosition(ref, menu?.x ?? 0, menu?.y ?? 0, [menu, sub])
-
-  useEffect(() => setSub(false), [menu])
   // Keyboard users land on the first item (or the field that finds a playlist).
   useEffect(() => {
-    if (!menu) return
+    if (!live) return
     const first = ref.current?.querySelector<HTMLElement>(sub ? "input, [role=menuitem]:not(.menu-back)" : "[role=menuitem]")
     first?.focus({ preventScroll: true })
-  }, [menu, sub])
+  }, [live, sub])
 
   if (!menu) return null
   const { track } = menu
@@ -85,9 +98,9 @@ function SongMenu() {
   }
 
   return (
-    <div ref={ref} className="menu" style={{ left: pos.x, top: pos.y }} role="menu" aria-label={track.title}>
+    <div ref={ref} className={`menu ${leaving ? "leaving" : ""}`} style={{ left: pos.x, top: pos.y }} role="menu" aria-label={track.title} inert={leaving}>
       {!sub ? (
-        <>
+        <div className={`menu-page ${turned ? "turned" : ""}`} key="main">
           <button role="menuitem" onClick={run(() => playNext(track))}>
             <QueueIcon size={16} /> {t.playNext}
           </button>
@@ -151,9 +164,11 @@ function SongMenu() {
               </button>
             </>
           )}
-        </>
+        </div>
       ) : (
-        <PlaylistChoices tracks={[track]} onDone={() => menuStore.set(null)} onBack={back} />
+        <div className={`menu-page ${turned ? "turned" : ""}`} key="playlists">
+          <PlaylistChoices tracks={[track]} onDone={() => menuStore.set(null)} onBack={back} />
+        </div>
       )}
     </div>
   )

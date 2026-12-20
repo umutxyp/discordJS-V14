@@ -6,6 +6,7 @@ import { playerStore, like, jumpTo } from "../player/player"
 import { setNowPlaying, uiStore, menuStore, openTrackMenu } from "./ui"
 import { ContextLink, LyricsTimingBar, LyricsView } from "./Panels"
 import { Art, usePresence } from "./common"
+import { NOW_PLAYING_MS } from "./motion"
 import { ArtistLink } from "./Cards"
 import { Close, Heart, More, Radio } from "./icons"
 import { featuresStore } from "../analysis/features"
@@ -30,7 +31,7 @@ export function NowPlaying() {
     return () => window.removeEventListener("keydown", onKey)
   }, [open])
 
-  const { mounted, shown } = usePresence(open && !!track, 380)
+  const { mounted, shown } = usePresence(open && !!track, NOW_PLAYING_MS)
   const [tab, setTab] = useState<"lyrics" | "next">("lyrics")
   // Left and right move between the two tabs, as in any tab list.
   const tabKeys = (e: React.KeyboardEvent) => {

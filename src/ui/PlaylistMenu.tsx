@@ -11,6 +11,8 @@ import { playTracks } from "../player/player"
 import { loadMyPlaylists, myPlaylistsStore } from "./ui"
 import { confirmStore, openCreatePlaylist } from "./Dialog"
 import { useMenuBehaviour, useMenuPosition } from "./menu"
+import { useExit } from "./common"
+import { POP_EXIT_MS } from "./motion"
 import { ChevronLeft, Close, LinkIcon, ListMusic, Play, Plus, Search, Shuffle } from "./icons"
 
 // ── Shared actions ───────────────────────────────────────────────────────────
@@ -172,17 +174,18 @@ export const pickerStore = createStore<{ x: number; y: number; tracks: Track[] }
 addLayer({ isOpen: () => !!pickerStore.get(), close: () => pickerStore.set(null) })
 
 function PlaylistPicker() {
-  const state = useStore(pickerStore)
+  const live = useStore(pickerStore)
+  const { value: state, leaving } = useExit(live, POP_EXIT_MS)
   const ref = useRef<HTMLDivElement>(null)
   const close = () => pickerStore.set(null)
-  useMenuBehaviour(state, ref, close)
+  useMenuBehaviour(live, ref, close)
   const pos = useMenuPosition(ref, state?.x ?? 0, state?.y ?? 0, [state])
   useEffect(() => {
-    if (state) ref.current?.querySelector<HTMLElement>("input, [role=menuitem]")?.focus({ preventScroll: true })
-  }, [state])
+    if (live) ref.current?.querySelector<HTMLElement>("input, [role=menuitem]")?.focus({ preventScroll: true })
+  }, [live])
   if (!state) return null
   return (
-    <div ref={ref} className="menu" style={{ left: pos.x, top: pos.y }} role="menu">
+    <div ref={ref} className={`menu ${leaving ? "leaving" : ""}`} style={{ left: pos.x, top: pos.y }} role="menu" inert={leaving}>
       <PlaylistChoices tracks={state.tracks} onDone={close} />
     </div>
   )
@@ -209,12 +212,13 @@ export function openPlaylistMenu(e: { clientX: number; clientY: number; preventD
 
 function PlaylistMenuView() {
   const t = useT()
-  const state = useStore(playlistMenuStore)
+  const live = useStore(playlistMenuStore)
+  const { value: state, leaving } = useExit(live, POP_EXIT_MS)
   const ref = useRef<HTMLDivElement>(null)
   // Whether it is public (so it has a link) is known from the playlist itself.
   const [detail, setDetail] = useState<PlaylistDetail | null>(null)
   const close = () => playlistMenuStore.set(null)
-  useMenuBehaviour(state, ref, close)
+  useMenuBehaviour(live, ref, close)
   const pos = useMenuPosition(ref, state?.x ?? 0, state?.y ?? 0, [state, detail])
   useEffect(() => {
     setDetail(null)
@@ -237,7 +241,7 @@ function PlaylistMenuView() {
     fn()
   }
   return (
-    <div ref={ref} className="menu" style={{ left: pos.x, top: pos.y }} role="menu" aria-label={playlist.name}>
+    <div ref={ref} className={`menu ${leaving ? "leaving" : ""}`} style={{ left: pos.x, top: pos.y }} role="menu" aria-label={playlist.name} inert={leaving}>
       <button role="menuitem" onClick={run(() => void playPlaylist(playlist.id))}>
         <Play size={14} /> {t.play}
       </button>

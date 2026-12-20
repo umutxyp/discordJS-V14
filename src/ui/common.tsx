@@ -1,8 +1,9 @@
-import { Component, useCallback, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from "react"
+import { Component, useCallback, useEffect, useLayoutEffect, useRef, useState, type ErrorInfo, type ReactNode, type RefObject } from "react"
 import { ChevronLeft, ChevronRight, Note } from "./icons"
 import { useT } from "../lib/i18n"
 import { devlog } from "../lib/devlog"
 import { cachedImage, imageUrl } from "../lib/format"
+import { EASE, LAYOUT_MS, reducedMotion } from "./motion"
 import { onStale, peek, subscribe } from "../lib/cache"
 
 /**
@@ -328,6 +329,96 @@ export function usePresence(open: boolean, exitMs: number) {
     return () => clearTimeout(timer)
   }, [open, exitMs])
   return { mounted, shown }
+}
+
+/**
+ * The same for something that opens at once (a menu, with its own opening
+ * animation) and only needs time to leave: while `value` is empty it keeps
+ * the last value for `exitMs`, with `leaving` set, so it can fade out where
+ * it was instead of vanishing. A new value shows at once.
+ */
+export function useExit<T>(value: T | null | undefined | false, exitMs: number): { value: T | null; leaving: boolean } {
+  const last = useRef<T | null>(null)
+  if (value) last.current = value
+  const on = !!value
+  const [gone, setGone] = useState(!on)
+  useEffect(() => {
+    if (on) {
+      setGone(false)
+      return
+    }
+    const timer = setTimeout(() => setGone(true), exitMs)
+    return () => clearTimeout(timer)
+  }, [on, exitMs])
+  if (value) return { value, leaving: false }
+  return gone ? { value: null, leaving: false } : { value: last.current, leaving: last.current != null }
+}
+
+/**
+ * When what a box shows changes size (the next step of an import, more rows,
+ * a message), the box eases to its new height instead of jumping, and what is
+ * under it moves with it. `content` is the box's inner wrapper. Not while the
+ * pointer is held in it: a text box being resized follows the pointer.
+ */
+export function useEaseHeight(box: RefObject<HTMLElement | null>, content: RefObject<HTMLElement | null>, on = true) {
+  useLayoutEffect(() => {
+    const el = box.current
+    const inner = content.current
+    if (!on || !el || !inner || typeof ResizeObserver === "undefined" || reducedMotion()) return
+    // What grows is shown as the box opens up (a box that scrolls already keeps it inside).
+    const clip = getComputedStyle(el).overflowY === "visible"
+    let last = -1
+    let held = false
+    let easing: Animation | null = null
+    const settle = () => {
+      easing = null
+      if (clip) el.style.removeProperty("overflow")
+    }
+    const press = () => (held = true)
+    const release = () => (held = false)
+    const ro = new ResizeObserver(() => {
+      const from = easing ? el.offsetHeight : last
+      easing?.cancel()
+      settle()
+      const to = el.offsetHeight
+      last = to
+      if (from < 0 || held || Math.abs(to - from) < 2) return
+      if (clip) el.style.overflow = "hidden"
+      const mine = el.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: LAYOUT_MS, easing: EASE })
+      easing = mine
+      mine.finished.then(
+        () => easing === mine && settle(),
+        () => {},
+      )
+    })
+    ro.observe(inner)
+    el.addEventListener("pointerdown", press)
+    window.addEventListener("pointerup", release, true)
+    window.addEventListener("pointercancel", release, true)
+    return () => {
+      ro.disconnect()
+      easing?.cancel()
+      settle()
+      el.removeEventListener("pointerdown", press)
+      window.removeEventListener("pointerup", release, true)
+      window.removeEventListener("pointercancel", release, true)
+    }
+  }, [box, content, on])
+}
+
+/**
+ * A part that opens and closes in place (a list under its toggle): its height
+ * eases between nothing and its content, and what it shows stays while it
+ * closes. CSS: .collapse.
+ */
+export function Collapse({ open, id, children }: { open: boolean; id?: string; children: ReactNode }) {
+  const { mounted, shown } = usePresence(open, LAYOUT_MS)
+  if (!mounted) return null
+  return (
+    <div id={id} className={`collapse ${shown ? "open" : ""}`} inert={!open}>
+      <div className="collapse-inner">{children}</div>
+    </div>
+  )
 }
 
 /**

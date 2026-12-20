@@ -20,9 +20,10 @@ import {
   type QueueTrack,
 } from "../player/player"
 import { uiStore, openTrackMenu } from "./ui"
-import { Art, usePresence } from "./common"
+import { Art, Collapse, usePresence } from "./common"
 import { ChevronDown, Close, Discord, Plus, Radio } from "./icons"
 import { reflowMain } from "./reflow"
+import { LAYOUT_MS, NOW_PLAYING_MS } from "./motion"
 import {
   OFFSET_STEP,
   getLyricsOffset,
@@ -38,14 +39,27 @@ export function SidePanel() {
   const t = useT()
   const panel = useStore(uiStore, (s) => s.panel)
   const nowOpen = useStore(uiStore, (s) => s.nowPlaying)
-  const open = !!panel && !nowOpen
-  const { mounted, shown } = usePresence(open, 320)
+  const hasTrack = useStore(playerStore, (s) => s.index >= 0)
+  const open = !!panel
+  const { mounted, shown } = usePresence(open, LAYOUT_MS)
+  // Now Playing covers the whole window: the panel keeps its place under it,
+  // so nothing behind moves as Now Playing opens or closes. What it shows is
+  // left out once Now Playing is fully in (no lyrics kept running unseen),
+  // and back before Now Playing starts to leave.
+  const covered = nowOpen && hasTrack
+  const { mounted: drawn } = usePresence(!covered, NOW_PLAYING_MS)
   // While it slides shut, keep showing what it showed.
   const last = useRef(panel)
   if (panel) last.current = panel
   const view = panel ?? last.current
-  // The main area narrows (or widens) with the panel: let its cards follow
-  // smoothly instead of jumping between column counts (see reflow.ts).
+  // Queue ⇄ lyrics: the new one fades in (not on the panel's first opening, which slides in).
+  const seen = useRef<{ view: typeof view; swapped: boolean } | null>(null)
+  if (!mounted) seen.current = null
+  else if (!seen.current) seen.current = { view, swapped: false }
+  else if (seen.current.view !== view) seen.current = { view, swapped: true }
+  const swapped = !!seen.current?.swapped
+  // The main area narrows (or widens) with the panel: what is in it follows
+  // smoothly instead of switching layouts on the way (see reflow.ts).
   const aside = useRef<HTMLElement>(null)
   const wasShown = useRef(false)
   useLayoutEffect(() => {
@@ -53,15 +67,21 @@ export function SidePanel() {
     wasShown.current = shown
     const el = aside.current
     if (!el || getComputedStyle(el).position === "absolute") return
-    const width = parseFloat(getComputedStyle(el).getPropertyValue("--side-w")) || 0
-    reflowMain(shown ? -width : width, 320)
+    const full = parseFloat(getComputedStyle(el).getPropertyValue("--side-w")) || 0
+    // From where it is now: closed again half-way open, it only has half the way to go
+    // (and its transition, reversed, takes that share of the time).
+    const now = el.getBoundingClientRect().width
+    const delta = now - (shown ? full : 0)
+    if (full > 0) reflowMain(delta, Math.round(LAYOUT_MS * Math.min(1, Math.abs(delta) / full)))
   }, [shown])
   if (!mounted || !view) return null
   return (
-    <aside ref={aside} className={`side-panel ${shown ? "open" : ""}`} aria-hidden={!open}>
+    <aside ref={aside} className={`side-panel ${shown ? "open" : ""} ${covered ? "covered" : ""}`} aria-hidden={!open || covered} inert={!open || covered}>
       <div className="side-inner">
         <div className="side-head" data-tauri-drag-region>
-          <h3 data-tauri-drag-region>{view === "queue" ? t.queue : t.lyrics}</h3>
+          <h3 key={view} className={swapped ? "side-swap" : undefined} data-tauri-drag-region>
+            {view === "queue" ? t.queue : t.lyrics}
+          </h3>
           <div className="side-head-tools">
             {view === "lyrics" && <LyricsTimingBar compact />}
             <button className="icon-btn" aria-label={t.close} onClick={() => uiStore.set((s) => ({ ...s, panel: null }))}>
@@ -69,7 +89,9 @@ export function SidePanel() {
             </button>
           </div>
         </div>
-        <div className="side-body scroll">{view === "queue" ? <QueueList /> : <LyricsView />}</div>
+        <div key={view} className={`side-body scroll ${swapped ? "side-swap" : ""}`}>
+          {drawn && (view === "queue" ? <QueueList /> : <LyricsView />)}
+        </div>
       </div>
     </aside>
   )
@@ -229,14 +251,12 @@ function QueueList() {
         <span>{t.history}</span>
         <ChevronDown size={14} className="chev" />
       </button>
-      {historyOpen && (
-        <div id="q-history">
-          {past.length === 0 && <div className="empty q-empty">{t.historyEmpty}</div>}
-          {past.map((track, i) => (
-            <QueueRow key={`h:${trackKey(track)}:${i}`} track={track} at={-1} menuKey={`hist:${i}`} onClick={() => playNow(track)} />
-          ))}
-        </div>
-      )}
+      <Collapse open={historyOpen} id="q-history">
+        {past.length === 0 && <div className="empty q-empty">{t.historyEmpty}</div>}
+        {past.map((track, i) => (
+          <QueueRow key={`h:${trackKey(track)}:${i}`} track={track} at={-1} menuKey={`hist:${i}`} onClick={() => playNow(track)} />
+        ))}
+      </Collapse>
     </div>
   )
 }

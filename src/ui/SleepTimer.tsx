@@ -6,6 +6,8 @@ import { formatTime } from "../lib/format"
 import { playerStore } from "../player/player"
 import { SLEEP_MINUTES, setSleepTimer, sleepRemaining, sleepStore, type SleepChoice } from "../player/sleep"
 import { Check, Moon } from "./icons"
+import { useExit } from "./common"
+import { POP_EXIT_MS } from "./motion"
 
 /** The player bar's sleep timer: a button, and the menu of choices above it. */
 export function SleepTimer() {
@@ -13,6 +15,8 @@ export function SleepTimer() {
   const sleep = useStore(sleepStore)
   const hasTrack = useStore(playerStore, (s) => s.index >= 0)
   const [open, setOpen] = useState(false)
+  // Once closed, the menu fades out where it was.
+  const { value: drawn, leaving } = useExit(open, POP_EXIT_MS)
   const [, setNow] = useState(0)
   const button = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
@@ -109,9 +113,9 @@ export function SleepTimer() {
         )}
       </button>
       {/* On the page itself: the player bar's blur would hold (and clip) a fixed menu. */}
-      {open &&
+      {drawn &&
         createPortal(
-          <div ref={menu} className="menu up" role="menu" aria-label={t.sleepTimer} style={{ left: pos.x, top: pos.y }} onKeyDown={onKeyDown}>
+          <div ref={menu} className={`menu up ${leaving ? "leaving" : ""}`} role="menu" aria-label={t.sleepTimer} style={{ left: pos.x, top: pos.y }} onKeyDown={onKeyDown} inert={leaving}>
             <div className="sub-title">{t.sleepTimer}</div>
             {status && <div className="sub-title sleep-left">{status}</div>}
             {item(null, t.sleepOff, !active)}

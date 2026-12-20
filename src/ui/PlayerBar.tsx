@@ -22,7 +22,8 @@ import { uiStore, togglePanel, setNowPlaying, openTrackMenu } from "./ui"
 import { adStore } from "../player/ads"
 import { planStore, showPremium } from "../lib/plan"
 import { navigate } from "../lib/app"
-import { Art, Slider } from "./common"
+import { Art, Slider, useExit } from "./common"
+import { POP_EXIT_MS } from "./motion"
 import { ArtistLink } from "./Cards"
 import { SleepTimer } from "./SleepTimer"
 import { contextName, contextRoute } from "./Panels"
@@ -210,6 +211,8 @@ function VolumeControl() {
   const muted = useStore(playerStore, (s) => s.muted)
   const narrow = useMedia(NARROW)
   const [open, setOpen] = useState(false)
+  // Once closed, the pop-up fades out where it was.
+  const { value: drawn, leaving } = useExit(open, POP_EXIT_MS)
   const button = useRef<HTMLButtonElement>(null)
   const pop = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState({ x: 0, y: 0 })
@@ -293,9 +296,9 @@ function VolumeControl() {
       {!narrow && <Slider className="volume" label={t.volume} value={shown} max={1} onChange={setVolume} valueText={percent} />}
       {/* On the page itself: the player bar's blur would hold (and clip) a fixed pop-up.
           (React still bubbles its events, the wheel's too, to the group above.) */}
-      {open &&
+      {drawn &&
         createPortal(
-          <div ref={pop} className="volume-pop" role="dialog" aria-label={t.volume} style={{ left: pos.x, top: pos.y }}>
+          <div ref={pop} className={`volume-pop ${leaving ? "leaving" : ""}`} role="dialog" aria-label={t.volume} style={{ left: pos.x, top: pos.y }} inert={leaving}>
             <span className="volume-pct" aria-hidden="true">
               {percent(shown)}
             </span>
