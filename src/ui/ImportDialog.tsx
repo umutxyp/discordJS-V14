@@ -11,8 +11,9 @@ import { playTracks } from "../player/player"
 import { closeImport, importStore, openImport } from "../lib/import/store"
 import { MAX_FILE_BYTES, baseName, decodeText, parseImportFile, splitArtistTitle } from "../lib/import/parse"
 import { playlistIdFromUrl } from "../lib/import/youtube"
-import { MAX_PLAYLIST, YtError } from "../lib/import/client"
-import { addAll, createPlaylist, matchAll, matchTrack, readPlaylist, trackFor, type SaveResult } from "../lib/import/run"
+import { LinkError, MAX_PLAYLIST, YtError } from "../lib/import/client"
+import { SERVICE_NAMES, linkService, type LinkService } from "../lib/import/services"
+import { addAll, createPlaylist, matchAll, matchTrack, readLink, readPlaylist, trackFor, type SaveResult } from "../lib/import/run"
 import type { Candidate, MatchResult, ParsedFile, SourceList, SourceTrack } from "../lib/import/types"
 import { Dialog } from "./Dialog"
 import { Art, Segmented, Switch } from "./common"
@@ -27,7 +28,9 @@ import { AlertCircle, CheckCircle } from "./states"
  *   → (Pick an existing playlist) → Saving → Done
  *
  * A YouTube or YouTube Music link is read page by page (its songs are
- * YouTube's already). A file (Exportify's CSV, Spotify's data export, Apple
+ * YouTube's already). A Spotify, Deezer or Apple Music link is read by the app
+ * (src-tauri/src/importlink.rs) into a list of songs, matched like a file's.
+ * A file (Exportify's CSV, Spotify's data export, Apple
  * Music's XML or text, M3U, a plain list) is read here in the window, and each
  * song is looked up on YouTube Music from this device (src/lib/import), never
  * through Beatra's server. The listener checks what is uncertain, then the
@@ -58,7 +61,8 @@ interface Target {
 type Step =
   | { kind: "source" }
   | { kind: "choose"; file: ParsedFile }
-  | { kind: "reading"; count: number }
+  /** `from`: a Spotify, Deezer or Apple Music link (no running count). */
+  | { kind: "reading"; count: number; from?: LinkService }
   | { kind: "matching" }
   | { kind: "review" }
   | { kind: "pick" }
@@ -92,7 +96,8 @@ export function ImportDialog() {
   const [origin, setOrigin] = useState<"youtube" | "file">("file")
   const [name, setName] = useState("")
   const [isPublic, setPublic] = useState(false)
-  const [notes, setNotes] = useState<{ unavailable: number; truncated: boolean }>({ unavailable: 0, truncated: false })
+  /** `capped`: the link showed only this many songs (Spotify's embed, a long Apple Music playlist). */
+  const [notes, setNotes] = useState<{ unavailable: number; truncated: boolean; capped?: { count: number; service: LinkService } }>({ unavailable: 0, truncated: false })
   /** null: chosen for the listener (the songs to check first, when there are any). */
   const [filter, setFilter] = useState<Filter | null>(null)
   const [shown, setShown] = useState(PAGE)
@@ -149,8 +154,12 @@ export function ImportDialog() {
 
   async function startLink(text: string) {
     const id = playlistIdFromUrl(text)
-    // A link from Spotify, Apple Music and the like: say what to do instead.
-    if (!id) return setError(/^(https?:\/\/)?[\w.-]+\.[a-z]{2,}\//i.test(text.trim()) && !/youtu\.?be/i.test(text) ? t.importServiceLink : t.importLinkInvalid)
+    if (!id) {
+      const service = linkService(text)
+      if (service) return startServiceLink(text, service)
+      // A link from another app (Tidal, Amazon Music, …): say what to do instead.
+      return setError(/^(https?:\/\/)?[\w.-]+\.[a-z]{2,}\//i.test(text.trim()) && !/youtu\.?be/i.test(text) ? t.importServiceLink : t.importLinkInvalid)
+    }
     setError(null)
     const ctl = begin()
     setStep({ kind: "reading", count: 0 })
@@ -173,6 +182,28 @@ export function ImportDialog() {
       setStep({ kind: "source" })
       const code = e instanceof YtError ? e.code : "network"
       setError(code === "private" ? t.importPrivate : code === "not_found" ? t.importNotFound : code === "busy" ? t.importBusy : t.importNetwork)
+    }
+  }
+
+  async function startServiceLink(text: string, service: LinkService) {
+    setError(null)
+    const ctl = begin()
+    setStep({ kind: "reading", count: 0, from: service })
+    try {
+      const list = await readLink(text)
+      if (ctl.signal.aborted) return
+      if (!list.tracks.length) {
+        setStep({ kind: "source" })
+        return setError(t.importNoSongs)
+      }
+      setFileName("")
+      startList(list, "", list.capped ? { count: list.capped, service: list.service } : undefined)
+    } catch (e) {
+      if (ctl.signal.aborted) return
+      setStep({ kind: "source" })
+      const code = e instanceof LinkError ? e.code : "network"
+      const name = SERVICE_NAMES[service]
+      setError(code === "invalid" ? t.importLinkInvalid : code === "not_found" ? t.importLinkNotFound : code === "busy" ? fill(t.importServiceBusy, { service: name }) : fill(t.importServiceNetwork, { service: name }))
     }
   }
 
@@ -210,12 +241,12 @@ export function ImportDialog() {
     return list.name || (list.liked ? t.likedSongs : fallback) || t.importDefaultName
   }
 
-  function startList(list: SourceList, fallback = fileName) {
+  function startList(list: SourceList, fallback = fileName, capped?: { count: number; service: LinkService }) {
     const fresh: Row[] = list.tracks.map((s, i) => ({ key: i, source: s, status: "pending", candidates: [], pick: null, removed: false }))
     setOrigin("file")
     setRows(fresh)
     setName(listName(list, fallback))
-    setNotes({ unavailable: 0, truncated: list.dropped > 0 })
+    setNotes({ unavailable: 0, truncated: list.dropped > 0, capped })
     void runMatching(fresh)
   }
 
@@ -412,7 +443,7 @@ export function ImportDialog() {
       <StepBox ref={stepBox} title={t.importReadingTitle}>
         <div className="imp-wait" role="status">
           <span className="spinner" />
-          <span>{fill(t.importReading, { songs: plural(t.songCount, step.count) })}</span>
+          <span>{step.from ? fill(t.importReadingFrom, { service: SERVICE_NAMES[step.from] }) : fill(t.importReading, { songs: plural(t.songCount, step.count) })}</span>
         </div>
         <div className="dialog-actions">
           <button
@@ -522,6 +553,16 @@ export function ImportDialog() {
         {(notes.truncated || notes.unavailable > 0) && (
           <p className="imp-note">
             {notes.truncated && fill(t.importTruncated, { count: count(MAX_PLAYLIST) })} {notes.unavailable > 0 && fill(t.importUnavailable, { count: count(notes.unavailable) })}
+          </p>
+        )}
+        {notes.capped && (
+          <p className="imp-note">
+            {fill(notes.capped.service === "spotify" ? t.importLinkCappedSpotify : t.importLinkCapped, { count: count(notes.capped.count) })}{" "}
+            {notes.capped.service === "spotify" && (
+              <button type="button" className="link-btn" onClick={() => openLink("https://exportify.net")}>
+                {t.importOpenExportify} <External size={12} />
+              </button>
+            )}
           </p>
         )}
         {visible.length ? (
@@ -879,6 +920,7 @@ function Help() {
         { label: t.importOpenSpotifyData, url: "https://www.spotify.com/account/privacy/" },
       ])}
       {item(t.importHelpAppleTitle, t.importHelpApple)}
+      {item(t.importHelpDeezerTitle, t.importHelpDeezer)}
       {item(t.importHelpYouTubeTitle, t.importHelpYouTube)}
       {item(t.importHelpOtherTitle, t.importHelpOther)}
     </section>

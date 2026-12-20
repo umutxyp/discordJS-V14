@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core"
 import { readPlaylistPage, readSearch, isPrivateList, type PlaylistPage } from "./youtube"
-import type { Candidate } from "./types"
+import type { Candidate, SourceList } from "./types"
+import type { LinkService } from "./services"
 
 /**
  * The import's requests to YouTube Music (its InnerTube API, as the website
@@ -154,4 +155,35 @@ export async function readPlaylist(listId: string, opts: { signal?: AbortSignal;
     if (!page.items.length) break
   }
   return { title, items: items.slice(0, MAX_PLAYLIST), unavailable, truncated: items.length > MAX_PLAYLIST || (!!page.continuation && items.length >= MAX_PLAYLIST) }
+}
+
+// ── Spotify, Deezer and Apple Music links ──
+
+/** A playlist or album read from its link (src-tauri/src/importlink.rs). */
+export interface LinkList extends SourceList {
+  service: LinkService
+  /** The service shows only this many songs through a link (Spotify's embed, a long Apple Music playlist). */
+  capped?: number
+}
+
+export type LinkErrorCode = "invalid" | "not_found" | "busy" | "network"
+
+export class LinkError extends Error {
+  constructor(public code: LinkErrorCode) {
+    super(code)
+  }
+}
+
+/**
+ * The songs of a Spotify, Deezer or Apple Music playlist or album. Read by the
+ * app from this device (the services' public pages and APIs, no account), never
+ * through Beatra's server; each song is then matched on YouTube Music like a
+ * file's.
+ */
+export async function readLink(url: string): Promise<LinkList> {
+  try {
+    return await invoke<LinkList>("import_link", { url: url.trim() })
+  } catch (e) {
+    throw new LinkError(e === "invalid_input" || e === "forbidden" ? "invalid" : e === "unavailable" ? "not_found" : e === "busy" ? "busy" : "network")
+  }
 }

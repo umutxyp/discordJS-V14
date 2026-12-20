@@ -15,6 +15,8 @@ export interface SourceTrack {
   videoId?: string
   /** Artwork the source gave (YouTube's), shown and saved with the song. */
   artwork?: string | null
+  /** The recording's ISRC, when the source gave one (Deezer). */
+  isrc?: string
 }
 
 /** One playlist found in a file (an export may hold several). */

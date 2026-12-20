@@ -21,6 +21,7 @@ mod error;
 mod extractor;
 mod fallback;
 mod images;
+mod importlink;
 mod instance;
 mod links;
 mod listenbrainz;
@@ -194,6 +195,7 @@ pub fn run() {
             windows::system_locales,
             discord::discord_status,
             links::link_info,
+            importlink::import_link,
             devlog::dev_log,
             devlog::dev_logs,
             devlog::dev_logs_clear,

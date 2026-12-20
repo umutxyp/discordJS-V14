@@ -74,6 +74,8 @@ fn main() {
             "discord_status",
             // Search → a pasted YouTube link (links.rs)
             "link_info",
+            // Import playlist → a Spotify, Deezer or Apple Music link (importlink.rs)
+            "import_link",
             // the diagnostic log (Settings → Developer mode)
             "dev_log",
             "dev_logs",

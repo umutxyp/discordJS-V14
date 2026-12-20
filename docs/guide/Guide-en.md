@@ -77,6 +77,7 @@ To sign out, open **Settings → Account** and click **Sign out**. If you sign o
 Click **Import playlist** (next to **+** under **Your playlists**, on the **Playlists** page or in **Search**), then paste a link or choose a file:
 
 - **YouTube and YouTube Music**: paste the playlist's link. Public and unlisted playlists work.
+- **Spotify, Deezer and Apple Music**: paste the link of a playlist or an album (**Share → Copy link**). The playlist has to be public. Through a link, Spotify shows only the first 100 songs of a playlist: for a longer one, use a file (below).
 - **Spotify**: export a playlist as CSV with **Exportify**, or use the `Playlist1.json` / `YourLibrary.json` files from your Spotify account data. The dialog has both links.
 - **Apple Music and iTunes**: export a playlist (as text or XML) from the Music app on a computer and choose that file.
 - **Other apps**: M3U/M3U8 files and plain text with one "Artist - Title" per line.
@@ -151,7 +152,7 @@ What leaves your computer:
 - Announcement checks, which include the app version, OS and language so the right notice is shown.
 
 - Only if you turn it on: the songs you listen to, to ListenBrainz.
-- When you import a playlist: its song titles and artists, to YouTube, to find the songs.
+- When you import a playlist: its song titles and artists, to YouTube, to find the songs. When you import from a Spotify, Deezer or Apple Music link, the app reads the list from that service directly, without an account.
 
 Your own music files never leave your computer. There are no third-party analytics. Free accounts may hear a short voice announcement between songs; Premium has none. Read the full [Privacy Policy](https://beatra.app/privacy) and the [Terms of Use](https://beatra.app/terms).
 

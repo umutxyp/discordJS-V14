@@ -26,6 +26,9 @@ pub enum AppError {
     Unavailable,
     #[error("timeout")]
     Timeout,
+    /// The other side asks to wait (a rate limit, HTTP 429).
+    #[error("busy")]
+    Busy,
     /// A song the native audio engine cannot decode (the web engine plays it instead).
     #[error("unsupported")]
     Unsupported,

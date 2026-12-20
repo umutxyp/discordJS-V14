@@ -1,6 +1,6 @@
 import { api, ApiError, isPlaylistLimit } from "../api"
 import type { PlaylistSummary, Track } from "../types"
-import { readPlaylist as readYouTubePlaylist, searchMusic, YtError, type YouTubePlaylist } from "./client"
+import { readLink as readServiceLink, readPlaylist as readYouTubePlaylist, searchMusic, YtError, type LinkList, type YouTubePlaylist } from "./client"
 import { classify, matchKey, searchQuery } from "./match"
 import { runPool, sleep } from "./pool"
 import type { Candidate, MatchResult, SourceTrack } from "./types"
@@ -84,6 +84,15 @@ export async function readPlaylist(listId: string, opts: { signal?: AbortSignal;
     return { title: "Summer mix", unavailable: 2, truncated: false, items: PREVIEW.slice(0, 12).map((p, i) => ({ videoId: `prevw${String(i).padStart(6, "0")}`, title: p[1], artist: p[0], duration: p[2] })) }
   }
   return readYouTubePlaylist(listId, opts)
+}
+
+/** A Spotify, Deezer or Apple Music playlist or album, from its link (see client.ts). */
+export async function readLink(url: string): Promise<LinkList> {
+  if (import.meta.env.DEV && preview()) {
+    await sleep(700)
+    return { service: "spotify", name: "Road trip", dropped: 0, capped: 100, tracks: PREVIEW.slice(0, 12).map((p) => ({ title: p[1], artist: p[0], duration: p[2] })) }
+  }
+  return readServiceLink(url)
 }
 
 /** The song as it goes into a Beatra playlist: the source's names (cleaner than a video's), YouTube's upload. */

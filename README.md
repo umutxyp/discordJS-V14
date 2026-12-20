@@ -43,9 +43,11 @@ idles at a fraction of the memory of an Electron app.
   Playlists can be sorted, filtered, reordered by dragging and edited many
   songs at a time; the queue shows what you added, what comes next from the
   list and what radio will play, and you can drag to reorder it.
-- **Import** – bring playlists from Spotify (Exportify CSV or your account
-  data), YouTube and YouTube Music links, Apple Music / iTunes, M3U and plain
-  text. Songs are matched on your computer and you check them before saving.
+- **Import** – bring playlists and albums from Spotify, Deezer, Apple Music,
+  YouTube and YouTube Music links (read by the app on your computer; a Spotify
+  link shows the first 100 songs of a playlist), Exportify CSV or your Spotify
+  account data, Apple Music / iTunes exports, M3U and plain text. Songs are
+  matched on your computer and you check them before saving.
 - **Your own files** – add music folders and play your MP3, AAC/ALAC, FLAC,
   Ogg Vorbis, WAV and AIFF files with the same player, by song, album or
   artist. Nothing about them leaves your computer.
@@ -136,6 +138,7 @@ What the app sends, and to whom:
 | The first 4 characters of a hash of the video id | SponsorBlock (sponsor.ajay.app) | Skipping the parts of a music video that are not music |
 | The songs you listen to (title, artist, length) | ListenBrainz (api.listenbrainz.org) | Only after you connect it in Settings → Integrations and while it is on |
 | Song titles and artists from a playlist you import | YouTube | Finding each song; done by the app on your computer |
+| The playlist or album id of a link you import | Spotify, Deezer or Apple Music (the one the link is from) | Reading its songs; done by the app on your computer, no account needed |
 
 Your own music files are read only on your computer: their names, tags and
 covers are never sent anywhere. The now playing file is written only to the

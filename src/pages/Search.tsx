@@ -7,6 +7,7 @@ import { ipc } from "../lib/ipc"
 import { useStore } from "../lib/store"
 import { artworkAt, trackKey } from "../lib/format"
 import { parseYouTubeLink } from "../lib/links"
+import { linkService } from "../lib/import/services"
 import { clearRecentSearches, forgetSearch, recentSearchesStore, rememberSearch } from "../lib/recent"
 import type { SearchResults, TopResult, Track } from "../lib/types"
 import { playTracks } from "../player/player"
@@ -33,8 +34,9 @@ export function Search({ q = "" }: { q?: string }) {
   const inputRef = useRef<HTMLInputElement>(null)
   /** Plays the pasted link (Enter in the field). */
   const linkPlayer = useRef<(() => void) | null>(null)
-  // A YouTube / YouTube Music link is played, not searched for.
-  const link = parseYouTubeLink(input)
+  // A YouTube / YouTube Music link is played, not searched for; a Spotify,
+  // Deezer or Apple Music playlist or album is offered to the import.
+  const link = pastedLink(input)
 
   useEffect(() => setInput(q), [q])
   useEffect(() => {
@@ -47,7 +49,7 @@ export function Search({ q = "" }: { q?: string }) {
   useEffect(() => {
     // Up to 500 characters may be typed (a long link); a search uses 200.
     const query = input.trim().slice(0, 200)
-    if (query.length < 2 || parseYouTubeLink(input)) {
+    if (query.length < 2 || pastedLink(input)) {
       setResults(null)
       setLoading(false)
       return
@@ -191,7 +193,7 @@ export function Search({ q = "" }: { q?: string }) {
       {idle && <BrowseMoods onPick={runSearch} />}
 
       {link?.kind === "video" && <LinkResult videoId={link.videoId} playRef={linkPlayer} />}
-      {link?.kind === "playlist" && <EmptyState title={t.importPlaylist} body={t.importIntro} action={{ label: t.importContinue, run: () => openImport({ url: input }), primary: true }} />}
+      {(link?.kind === "playlist" || link?.kind === "import") && <EmptyState title={t.importPlaylist} body={t.importIntro} action={{ label: t.importContinue, run: () => openImport({ url: input }), primary: true }} />}
       {!link && !idle && !searching && <div className="empty">{t.searchHint}</div>}
 
       {searching && filter === "library" && <LibraryResults query={query} />}
@@ -507,6 +509,11 @@ function TopCard({ top, songs, onPicked }: { top: TopResult; songs: Track[]; onP
  * come from YouTube (links.rs); until they do, or if they cannot, the link
  * plays under a plain name.
  */
+/** A link pasted into Search: a YouTube video or playlist, or another app's playlist or album. */
+function pastedLink(input: string) {
+  return parseYouTubeLink(input) ?? (linkService(input) ? ({ kind: "import" } as const) : null)
+}
+
 function LinkResult({ videoId, playRef }: { videoId: string; playRef: React.MutableRefObject<(() => void) | null> }) {
   const t = useT()
   const [info, setInfo] = useState<{ title: string; artist: string | null } | null>(null)
