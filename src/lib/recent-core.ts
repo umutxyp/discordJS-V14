@@ -4,6 +4,9 @@
  * per search whatever its letter case.
  */
 
+// Lower case the same on every system (src/lib/text.ts: no imports here).
+const lower = (s: string) => s.toLowerCase().replace(/i\u0307/g, "i")
+
 export const MAX_RECENT = 10
 
 /** One line, no control characters, single spaces, at most 200 characters. */
@@ -15,7 +18,7 @@ export function cleanQuery(query: string): string {
     .slice(0, 200)
 }
 
-const same = (a: string, b: string) => a.toLocaleLowerCase() === b.toLocaleLowerCase()
+const same = (a: string, b: string) => lower(a) === lower(b)
 
 /** The search moves to the top (as last typed); an older spelling of it goes. */
 export function addRecent(list: readonly string[], query: string, max = MAX_RECENT): string[] {

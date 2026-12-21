@@ -21,7 +21,6 @@
 use std::sync::OnceLock;
 use std::time::Duration;
 
-use futures_util::StreamExt;
 use reqwest::{redirect, Client, StatusCode};
 use serde::Serialize;
 use serde_json::Value;
@@ -480,19 +479,7 @@ fn short_client() -> AppResult<&'static Client> {
 }
 
 async fn read_body(res: reqwest::Response, max: usize) -> AppResult<Vec<u8>> {
-    if res.content_length().is_some_and(|n| n as usize > max) {
-        return Err(AppError::Unavailable);
-    }
-    let mut bytes = Vec::new();
-    let mut stream = res.bytes_stream();
-    while let Some(chunk) = stream.next().await {
-        let chunk = chunk?;
-        if bytes.len() + chunk.len() > max {
-            return Err(AppError::Unavailable);
-        }
-        bytes.extend_from_slice(&chunk);
-    }
-    Ok(bytes)
+    crate::body::read_limited(res, max).await
 }
 
 fn status_error(status: StatusCode) -> AppError {

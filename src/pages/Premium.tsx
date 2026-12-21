@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { useStore } from "../lib/store"
-import { fill, langStore, useT } from "../lib/i18n"
+import { fill, formatPercent, langStore, useT } from "../lib/i18n"
 import { navigate, toast, openLink } from "../lib/app"
 import { planStore, refreshPlan, safeCheckoutUrl, showPremium } from "../lib/plan"
 import { Page } from "../ui/Shell"
@@ -127,7 +127,7 @@ export function Premium() {
               value={period}
               options={[
                 { value: "monthly", label: t.monthly },
-                { value: "yearly", label: saving > 0 ? `${t.yearly} · −${saving}%` : t.yearly },
+                { value: "yearly", label: saving > 0 ? `${t.yearly} · −${formatPercent(saving)}` : t.yearly },
               ]}
               onChange={(v) => setPeriod(v as "monthly" | "yearly")}
             />

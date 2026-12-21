@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { useStore } from "../lib/store"
 import { formatTime } from "../lib/format"
-import { fill, useT } from "../lib/i18n"
+import { fill, formatPercent, useT } from "../lib/i18n"
 import { ipc } from "../lib/ipc"
 import {
   playerStore,
@@ -62,6 +62,10 @@ export function PlayerBar() {
 
   return (
     <footer className="player-bar">
+      {/* For screen readers: the song that starts is said once (not its progress). */}
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {track && !ad ? `${t.nowPlaying}: ${track.title}${track.artist ? `, ${track.artist}` : ""}` : ""}
+      </div>
       <div className="np">
         {!track && !ad && <img className="np-idle" src="/brand-wave.png" alt="" draggable={false} />}
         {ad && (
@@ -159,7 +163,7 @@ export function PlayerBar() {
             role="img"
             aria-label={s.downloaded >= 1 ? t.savedOffline : fill(t.downloadingPercent, { percent })}
           >
-            {s.downloaded >= 1 ? "HQ" : `${percent}%`}
+            {s.downloaded >= 1 ? "HQ" : formatPercent(percent)}
           </span>
         )}
         <button className={`icon-btn ${s.radio ? "on" : ""}`} aria-label={t.autoplaySimilar} aria-pressed={s.radio} title={s.radio ? t.autoplayOn : t.autoplayOff} onClick={toggleRadio}>
@@ -217,7 +221,7 @@ function VolumeControl() {
   const pop = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState({ x: 0, y: 0 })
   const shown = muted ? 0 : volume
-  const percent = (v: number) => `${Math.round(v * 100)}%`
+  const percent = (v: number) => formatPercent(Math.round(v * 100))
 
   // Wheel: one step of 5% a notch, a trackpad's glide in steps of the same size.
   const wheel = useRef({ sum: 0, at: 0 })

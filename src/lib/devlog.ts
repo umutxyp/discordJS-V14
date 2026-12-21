@@ -2,9 +2,11 @@ import { ipc } from "./ipc"
 
 /**
  * Lines for the diagnostic log behind Settings → Developer mode. They go to
- * the Rust side, which cleans them (no tokens, no URL queries) and keeps the
- * last few thousand in memory, never on disk and never sent anywhere: the
+ * the Rust side (devlog.rs), which cleans them (no tokens, no URL queries) and
+ * keeps the last few thousand in memory and in beatra.log next to the app's
+ * data, so a crash still leaves its log behind. Nothing is sent anywhere: the
  * person copies the log and sends it to us when something does not work.
+ * Song titles and names of the listener's own files are never written here.
  *
  * Only the main window may write to it.
  */

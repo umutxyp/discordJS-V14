@@ -194,7 +194,7 @@ Checks:
 
 ```sh
 npm run typecheck                                  # TypeScript
-npm test                                           # audio maths, tempo/key analysis
+npm test                                           # the app's rules: import, search, recap, keys, formats…
 npm run check:locales                              # all 30 translations complete
 cargo test --manifest-path src-tauri/Cargo.toml    # Rust
 ```

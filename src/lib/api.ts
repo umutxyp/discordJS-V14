@@ -1,4 +1,5 @@
 import { ipc } from "./ipc"
+import { lower } from "./text"
 import { adRequired } from "../player/ads"
 import { imageUrl, normalizeTrack, normalizeTracks, trackKey } from "./format"
 import { LIKED_MAX_PAGES, LIKED_PAGE, nextLikedPage, type PageCursor } from "./collection-core"
@@ -256,7 +257,7 @@ async function loadLyrics(t: Track): Promise<Lyrics | null> {
 export const cacheKeys = {
   artist: (id: string) => `artist:${id}`,
   /** A whole artist page, however it was put together (by id, else by name). */
-  artistPage: (id: string, name?: string) => `artistPage:v2:${id || `n:${(name || "").toLocaleLowerCase().trim().slice(0, 120)}`}`,
+  artistPage: (id: string, name?: string) => `artistPage:v2:${id || `n:${lower(name || "").trim().slice(0, 120)}`}`,
   user: (id: string) => `user:${id}`,
   mixes: () => `mixes:v2:${langStore.get()}`,
   home: () => homeKey(langStore.get()),
@@ -313,13 +314,13 @@ export const api = {
 
   /** Catalogue songs (fast, clean metadata) and the bot's wider search, side by side. Kept for this run only. */
   search: (q: string) => {
-    const key = q.trim().toLocaleLowerCase()
+    const key = lower(q.trim())
     return cached(`search:${key}`, { fresh: 10 * MINUTE, keep: 10 * MINUTE }, () => loadSearch(q))
   },
 
   /** Spotify-style search: the best match (an artist when the words name one), songs, artists, playlists. */
   searchAll: (q: string) => {
-    const key = q.trim().toLocaleLowerCase()
+    const key = lower(q.trim())
     return cached(`search2:${key}`, { fresh: 10 * MINUTE, keep: 10 * MINUTE }, () => loadSearchAll(q.trim()))
   },
 
@@ -329,7 +330,7 @@ export const api = {
    * quietly on a server that does not know it yet.
    */
   searchQuick: (q: string) => {
-    const key = q.trim().toLocaleLowerCase()
+    const key = lower(q.trim())
     return cached(`search1:${key}`, { fresh: 2 * MINUTE, keep: 2 * MINUTE }, () => loadSearchAll(q.trim(), true, true))
   },
 
@@ -785,7 +786,7 @@ export const api = {
 export { normalizeTrack }
 
 async function loadArtistPage(id: string, name?: string): Promise<ArtistDetail> {
-  const same = (a: string, b: string) => a.toLocaleLowerCase().trim() === b.toLocaleLowerCase().trim()
+  const same = (a: string, b: string) => lower(a).trim() === lower(b).trim()
   let realId = id
   if (!realId && name) {
     const r = await api.searchAll(name).catch(() => null)
@@ -802,7 +803,7 @@ async function loadArtistPage(id: string, name?: string): Promise<ArtistDetail> 
   }
   if (!name) throw new ApiError(404, { error: "not_found" })
   const r = await api.searchAll(name)
-  const songs = r.songs.filter((t) => (t.artist || "").toLocaleLowerCase().includes(name.toLocaleLowerCase()))
+  const songs = r.songs.filter((t) => lower(t.artist || "").includes(lower(name)))
   if (!songs.length) throw new ApiError(404, { error: "not_found" })
   const image = r.top?.type === "artist" && same(r.top.artist.name, name) ? r.top.artist.image : (r.artists.find((a) => same(a.name, name))?.image ?? null)
   return { id: realId, name, image, bio: null, listeners: null, topSongs: songs.slice(0, 10), songs: songs.slice(10), similar: r.artists.filter((a) => !same(a.name, name)).slice(0, 12), playlists: r.playlists.slice(0, 8) }

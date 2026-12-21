@@ -213,7 +213,7 @@ fn is_beatra(pid: u32) -> bool {
     let Some(name) = exe_name() else { return false };
     #[cfg(target_os = "windows")]
     {
-        let out = output(std::process::Command::new("tasklist").args(["/FI", &format!("PID eq {pid}"), "/FO", "CSV", "/NH"]));
+        let out = output(std::process::Command::new(system_tool("tasklist")).args(["/FI", &format!("PID eq {pid}"), "/FO", "CSV", "/NH"]));
         out.to_lowercase().contains(&format!("\"{}\"", name.to_lowercase()))
     }
     #[cfg(not(target_os = "windows"))]
@@ -235,7 +235,7 @@ fn others(all: bool) -> Vec<u32> {
             args.extend(["/FI".to_string(), "STATUS eq NOT RESPONDING".to_string()]);
         }
         args.extend(["/FO".into(), "CSV".into(), "/NH".into()]);
-        let out = output(std::process::Command::new("tasklist").args(&args));
+        let out = output(std::process::Command::new(system_tool("tasklist")).args(&args));
         out.lines()
             .filter(|l| l.to_lowercase().starts_with(&format!("\"{}\"", name.to_lowercase())))
             .filter_map(|l| l.split("\",\"").nth(1).and_then(|p| p.trim_matches('"').parse().ok()))
@@ -261,7 +261,7 @@ fn others(all: bool) -> Vec<u32> {
 /// Ends a copy (with its web view processes) and waits briefly for it to go.
 fn kill(pid: u32) -> bool {
     #[cfg(target_os = "windows")]
-    let ok = quiet(std::process::Command::new("taskkill").args(["/PID", &pid.to_string(), "/T", "/F"])).status().is_ok_and(|s| s.success());
+    let ok = quiet(std::process::Command::new(system_tool("taskkill")).args(["/PID", &pid.to_string(), "/T", "/F"])).status().is_ok_and(|s| s.success());
     #[cfg(not(target_os = "windows"))]
     let ok = quiet(std::process::Command::new("kill").args(["-9", &pid.to_string()])).status().is_ok_and(|s| s.success());
     for _ in 0..30 {
@@ -271,6 +271,14 @@ fn kill(pid: u32) -> bool {
         std::thread::sleep(Duration::from_millis(100));
     }
     ok
+}
+
+/// A Windows tool by its full path in System32: looked up by name, Windows
+/// tries the app's own folder (which the user can write to) before System32.
+#[cfg(target_os = "windows")]
+fn system_tool(name: &str) -> std::path::PathBuf {
+    let root = std::env::var_os("SystemRoot").filter(|r| !r.is_empty()).unwrap_or_else(|| "C:\\Windows".into());
+    std::path::PathBuf::from(root).join("System32").join(format!("{name}.exe"))
 }
 
 #[cfg(test)]

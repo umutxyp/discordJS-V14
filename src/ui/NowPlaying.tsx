@@ -25,7 +25,8 @@ export function NowPlaying() {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
       // A menu over it (the sleep timer's) closes on its own Escape first.
-      if (e.key === "Escape" && !e.defaultPrevented) setNowPlaying(false)
+      // A dialog over it closes alone.
+      if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector("[role=dialog][aria-modal=true]")) setNowPlaying(false)
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)

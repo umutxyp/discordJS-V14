@@ -138,10 +138,7 @@ pub async fn announcements_fetch(app: AppHandle, state: State<'_, AppState>, lan
         return Err(AppError::Unavailable);
     }
     // A reply larger than this is not an announcement list.
-    let bytes = res.bytes().await?;
-    if bytes.len() > 256 * 1024 {
-        return Err(AppError::Unavailable);
-    }
+    let bytes = crate::body::read_limited(res, 256 * 1024).await?;
     let reply: Reply = serde_json::from_slice(&bytes).map_err(|_| AppError::Unavailable)?;
     let items: Vec<(Announcement, bool)> = reply.announcements.into_iter().filter_map(clean).take(MAX_ITEMS).collect();
 

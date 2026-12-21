@@ -231,7 +231,7 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
   set({ index, loading: true, waiting: !opts.fade, position: startAt, duration: track.duration, downloaded: 0 })
   timeStore.set({ position: startAt, duration: track.duration })
   announce(track)
-  devlog.info("load", track.videoId ?? "(no video id yet)", JSON.stringify(track.title))
+  devlog.info("load", track.videoId ?? (track.localId ? "(own file)" : "(no video id yet)"))
   let stage = "prepare"
 
   try {
@@ -245,7 +245,7 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     const ad = playAdIfDue(track.videoId)
     const videoId = await ensureVideoId(track)
     if (token !== loadToken) return
-    if (!videoId) devlog.warn("load: no video id found for", JSON.stringify(track.title))
+    if (!videoId) devlog.warn("load: no video id found", track.songId ? `for song ${track.songId}` : "")
     if (!videoId) throw new Error("unavailable")
     if (keptCurrent !== videoId) {
       keptFading = opts.fade ? keptCurrent : null

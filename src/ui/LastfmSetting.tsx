@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { fill, useT } from "../lib/i18n"
+import { fill, formatCount, useT } from "../lib/i18n"
 import { errorCode, integrationsIpc } from "../lib/ipc"
 import { authStore, settingsStore, toast, updateSettings } from "../lib/app"
 import { lastfmStore, refreshLastfm } from "../lib/lastfm"
@@ -147,7 +147,7 @@ export function LastfmSetting() {
           <div className="s-text">
             <div>{t.lastfmSend}</div>
             <div className="s-hint">{t.lastfmSendHint}</div>
-            {enabled && status.pending > 0 && <div className="s-hint">{fill(t.lastfmPending, { count: status.pending.toLocaleString() })}</div>}
+            {enabled && status.pending > 0 && <div className="s-hint">{fill(t.lastfmPending, { count: formatCount(status.pending) })}</div>}
           </div>
           <Switch label={t.lastfmSend} on={enabled} onChange={(v) => void updateSettings({ lastfmEnabled: v })} />
         </div>

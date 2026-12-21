@@ -9,6 +9,7 @@
 //! Windows Credential Manager, Secret Service); the short-lived access token
 //! only in memory. Neither ever reaches the web view.
 
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
@@ -147,6 +148,12 @@ enum RefreshOutcome {
     Network(AppError),
 }
 
+/// A token reply: small JSON, read with a limit (body.rs).
+async fn token_reply(res: reqwest::Response) -> AppResult<TokenResponse> {
+    let bytes = crate::body::read_limited(res, 64 * 1024).await?;
+    serde_json::from_slice(&bytes).map_err(|_| AppError::Internal)
+}
+
 async fn post_refresh(http: &reqwest::Client, refresh: &str) -> RefreshOutcome {
     let res = http
         .post(format!("{}/api/desktop/v1/auth/token", base_url()))
@@ -154,7 +161,7 @@ async fn post_refresh(http: &reqwest::Client, refresh: &str) -> RefreshOutcome {
         .send()
         .await;
     match res {
-        Ok(r) if r.status().is_success() => match r.json::<TokenResponse>().await {
+        Ok(r) if r.status().is_success() => match token_reply(r).await {
             Ok(t) if t.access_token.starts_with("bda_") && t.refresh_token.starts_with("bdr_") => RefreshOutcome::Ok(t),
             _ => {
                 log::warn!("auth: sign-in refresh answered with an unexpected body");
@@ -282,71 +289,98 @@ Cache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Option
 
 /// Wait for the browser to come back to http://127.0.0.1:<port>/callback with
 /// our `state`. Stray requests (favicon, wrong state) are answered and ignored.
+/// Each connection is read on its own (a few at once): one that sends nothing
+/// (a browser's spare connection, another program) cannot hold up the real one.
 async fn wait_for_code(listener: TcpListener, expected_state: &str) -> AppResult<String> {
+    let (tx, mut rx) = tokio::sync::mpsc::channel::<AppResult<String>>(4);
+    let slots = Arc::new(tokio::sync::Semaphore::new(MAX_CALLBACK_CONNECTIONS));
+    let expected = Arc::<str>::from(expected_state);
     loop {
-        let (mut stream, _) = listener.accept().await?;
-        let mut buf = vec![0u8; 8192];
-        let mut len = 0;
-        let read = tokio::time::timeout(Duration::from_secs(10), async {
-            while len < buf.len() {
-                let n = stream.read(&mut buf[len..]).await?;
-                if n == 0 {
-                    break;
-                }
-                len += n;
-                if buf[..len].windows(4).any(|w| w == b"\r\n\r\n") {
-                    break;
-                }
+        tokio::select! {
+            accepted = listener.accept() => {
+                let (stream, _) = accepted?;
+                // Too many at once: this one is dropped, the ones being read go on.
+                let Ok(slot) = slots.clone().try_acquire_owned() else { continue };
+                let (tx, expected) = (tx.clone(), expected.clone());
+                tauri::async_runtime::spawn(async move {
+                    if let Some(result) = callback(stream, &expected).await {
+                        let _ = tx.send(result).await;
+                    }
+                    drop(slot);
+                });
             }
-            Ok::<_, std::io::Error>(())
-        })
-        .await;
-        if !matches!(read, Ok(Ok(()))) {
-            continue;
+            Some(result) = rx.recv() => return result,
         }
-        let head = String::from_utf8_lossy(&buf[..len]);
-        let accept = head
-            .lines()
-            .find_map(|l| l.split_once(':').filter(|(k, _)| k.trim().eq_ignore_ascii_case("accept-language")).map(|(_, v)| v.trim().to_string()))
-            .unwrap_or_default();
-        let (lang, text) = crate::auth_page::pick(&accept);
-        let mut parts = head.lines().next().unwrap_or("").split_whitespace();
-        let (method, target) = (parts.next().unwrap_or(""), parts.next().unwrap_or(""));
-        if method != "GET" || !target.starts_with("/callback?") {
-            respond(&mut stream, "404 Not Found", "").await;
-            continue;
-        }
-        let Ok(url) = url::Url::parse(&format!("http://127.0.0.1{target}")) else {
-            respond(&mut stream, "400 Bad Request", "").await;
-            continue;
-        };
-        let get = |k: &str| url.query_pairs().find(|(key, _)| key == k).map(|(_, v)| v.into_owned());
-        if get("state").as_deref() != Some(expected_state) {
-            respond(&mut stream, "400 Bad Request", &callback_page(lang, "Beatra", text.other_window)).await;
-            continue;
-        }
-        if let Some(error) = get("error") {
-            if error == "access_denied" {
-                respond(&mut stream, "200 OK", &callback_page(lang, text.cancelled_title, text.close_tab)).await;
-                return Err(AppError::SignInDenied);
+    }
+}
+
+/// Connections read at the same time while signing in.
+const MAX_CALLBACK_CONNECTIONS: usize = 8;
+
+/// One connection to the sign-in listener: the code, a sign-in that ended
+/// badly, or nothing (a stray request, answered and forgotten).
+async fn callback(mut stream: TcpStream, expected_state: &str) -> Option<AppResult<String>> {
+    let mut buf = vec![0u8; 8192];
+    let mut len = 0;
+    let read = tokio::time::timeout(Duration::from_secs(10), async {
+        while len < buf.len() {
+            let n = stream.read(&mut buf[len..]).await?;
+            if n == 0 {
+                break;
             }
-            respond(&mut stream, "200 OK", &callback_page(lang, "Beatra", text.failed)).await;
-            return Err(AppError::SignInFailed);
+            len += n;
+            if buf[..len].windows(4).any(|w| w == b"\r\n\r\n") {
+                break;
+            }
         }
-        match get("code") {
-            Some(code) if code.len() >= 20 && code.len() <= 100 => {
-                respond(
-                    &mut stream,
-                    "200 OK",
-                    &callback_page(lang, text.done_title, text.done_text),
-                )
-                .await;
-                return Ok(code);
-            }
-            _ => {
-                respond(&mut stream, "400 Bad Request", &callback_page(lang, "Beatra", text.failed)).await;
-                return Err(AppError::SignInFailed);
-            }
+        Ok::<_, std::io::Error>(())
+    })
+    .await;
+    if !matches!(read, Ok(Ok(()))) {
+        return None;
+    }
+    let head = String::from_utf8_lossy(&buf[..len]);
+    let accept = head
+        .lines()
+        .find_map(|l| l.split_once(':').filter(|(k, _)| k.trim().eq_ignore_ascii_case("accept-language")).map(|(_, v)| v.trim().to_string()))
+        .unwrap_or_default();
+    let (lang, text) = crate::auth_page::pick(&accept);
+    let mut parts = head.lines().next().unwrap_or("").split_whitespace();
+    let (method, target) = (parts.next().unwrap_or(""), parts.next().unwrap_or(""));
+    if method != "GET" || !target.starts_with("/callback?") {
+        respond(&mut stream, "404 Not Found", "").await;
+        return None;
+    }
+    let Ok(url) = url::Url::parse(&format!("http://127.0.0.1{target}")) else {
+        respond(&mut stream, "400 Bad Request", "").await;
+        return None;
+    };
+    let get = |k: &str| url.query_pairs().find(|(key, _)| key == k).map(|(_, v)| v.into_owned());
+    if get("state").as_deref() != Some(expected_state) {
+        respond(&mut stream, "400 Bad Request", &callback_page(lang, "Beatra", text.other_window)).await;
+        return None;
+    }
+    if let Some(error) = get("error") {
+        if error == "access_denied" {
+            respond(&mut stream, "200 OK", &callback_page(lang, text.cancelled_title, text.close_tab)).await;
+            return Some(Err(AppError::SignInDenied));
+        }
+        respond(&mut stream, "200 OK", &callback_page(lang, "Beatra", text.failed)).await;
+        return Some(Err(AppError::SignInFailed));
+    }
+    match get("code") {
+        Some(code) if code.len() >= 20 && code.len() <= 100 => {
+            respond(
+                &mut stream,
+                "200 OK",
+                &callback_page(lang, text.done_title, text.done_text),
+            )
+            .await;
+            return Some(Ok(code));
+        }
+        _ => {
+            respond(&mut stream, "400 Bad Request", &callback_page(lang, "Beatra", text.failed)).await;
+            return Some(Err(AppError::SignInFailed));
         }
     }
 }
@@ -432,7 +466,7 @@ pub async fn auth_sign_in(app: AppHandle, window: tauri::WebviewWindow, state: S
     if !res.status().is_success() {
         return Err(AppError::SignInFailed);
     }
-    let tokens: TokenResponse = res.json().await.map_err(|_| AppError::SignInFailed)?;
+    let tokens: TokenResponse = token_reply(res).await.map_err(|_| AppError::SignInFailed)?;
     if !tokens.access_token.starts_with("bda_") || !tokens.refresh_token.starts_with("bdr_") {
         return Err(AppError::SignInFailed);
     }
@@ -496,4 +530,46 @@ pub async fn auth_sign_out(app: AppHandle, state: State<'_, AppState>) -> AppRes
     }
     let _ = app.emit("auth:changed", json!({ "signedIn": false }));
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    /// A connection that sends nothing (a browser's spare one, another
+    /// program) does not hold up the browser coming back with the code.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_idle_connection_does_not_hold_up_the_sign_in() {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let waiting = tokio::spawn(async move { wait_for_code(listener, "the-state").await });
+        let _idle = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+        let mut stray = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+        stray.write_all(b"GET /favicon.ico HTTP/1.1\r\nHost: x\r\n\r\n").await.unwrap();
+        let mut browser = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+        let code = "c".repeat(32);
+        browser
+            .write_all(format!("GET /callback?state=the-state&code={code} HTTP/1.1\r\nHost: x\r\n\r\n").as_bytes())
+            .await
+            .unwrap();
+        let got = tokio::time::timeout(Duration::from_secs(3), waiting).await.expect("answered at once").unwrap();
+        assert_eq!(got.unwrap(), code);
+        let mut page = String::new();
+        let _ = browser.read_to_string(&mut page).await;
+        assert!(page.starts_with("HTTP/1.1 200"), "{page}");
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_wrong_state_is_ignored() {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let waiting = tokio::spawn(async move { wait_for_code(listener, "the-state").await });
+        let mut other = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+        other.write_all(format!("GET /callback?state=other&code={} HTTP/1.1\r\n\r\n", "c".repeat(32)).as_bytes()).await.unwrap();
+        let mut page = String::new();
+        let _ = other.read_to_string(&mut page).await;
+        assert!(page.starts_with("HTTP/1.1 400"), "{page}");
+        assert!(tokio::time::timeout(Duration::from_millis(300), waiting).await.is_err(), "still waiting");
+    }
 }

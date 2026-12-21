@@ -8,6 +8,7 @@ import { useStore } from "../lib/store"
 import { artworkAt, trackKey } from "../lib/format"
 import { parseYouTubeLink } from "../lib/links"
 import { mayBeAgeGated } from "../lib/age-gate"
+import { lower } from "../lib/text"
 import { linkService } from "../lib/import/services"
 import { clearRecentSearches, forgetSearch, recentSearchesStore, rememberSearch } from "../lib/recent"
 import { mergeSuggestions, popularFor, suggestKey, type Suggestion } from "../lib/suggest-core"
@@ -417,7 +418,7 @@ function BrowseMoods({ onPick }: { onPick: (query: string) => void }) {
 
 /** Letters compared without case or accents: "beyonce" finds "Beyoncé". */
 function fold(text: string): string {
-  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase()
+  return lower(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
 }
 
 /** Every word of the search somewhere in the text. */
@@ -482,7 +483,7 @@ function TopCard({ top, songs, onPicked }: { top: TopResult; songs: Track[]; onP
   const t = useT()
   if (top.type === "artist") {
     const a = top.artist
-    const own = songs.filter((s) => (s.artist || "").toLocaleLowerCase().includes(a.name.toLocaleLowerCase()))
+    const own = songs.filter((s) => lower(s.artist || "").includes(lower(a.name)))
     const open = () => {
       onPicked("artist", a.id, 0)
       openArtist(a)

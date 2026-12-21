@@ -66,13 +66,7 @@ async fn fetch(client: &reqwest::Client, video_id: &str) -> AppResult<LinkInfo> 
     if !response.status().is_success() {
         return Err(AppError::Unavailable);
     }
-    if response.content_length().is_some_and(|n| n as usize > MAX_BODY) {
-        return Err(AppError::Unavailable);
-    }
-    let body = response.bytes().await?;
-    if body.len() > MAX_BODY {
-        return Err(AppError::Unavailable);
-    }
+    let body = crate::body::read_limited(response, MAX_BODY).await?;
     parse(&body).ok_or(AppError::Unavailable)
 }
 

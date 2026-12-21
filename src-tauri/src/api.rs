@@ -145,15 +145,7 @@ pub async fn request(
             continue;
         }
 
-        if let Some(len) = res.content_length() {
-            if len as usize > MAX_RESPONSE_BYTES {
-                return Err(AppError::Unavailable);
-            }
-        }
-        let bytes = res.bytes().await?;
-        if bytes.len() > MAX_RESPONSE_BYTES {
-            return Err(AppError::Unavailable);
-        }
+        let bytes = crate::body::read_limited(res, MAX_RESPONSE_BYTES).await?;
         let data = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
         return Ok(ApiResponse { status, data });
     }

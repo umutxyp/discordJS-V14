@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { getVersion } from "@tauri-apps/api/app"
 import { useStore } from "../lib/store"
-import { fill, langStore, useT, LANGUAGES } from "../lib/i18n"
+import { fill, formatPercent, langStore, useT, LANGUAGES } from "../lib/i18n"
 import { ipc, type AudioStatus } from "../lib/ipc"
 import { formatBytes } from "../lib/format"
 import { copyText } from "../lib/clipboard"
@@ -641,7 +641,7 @@ function updateLine(u: UpdateStatus | null, t: ReturnType<typeof useT>): string 
     case "available":
       return fill(t.updateAvailableTitle, { version: u.version ?? "" })
     case "downloading":
-      return fill(t.updateDownloading, { version: u.version ?? "", percent: u.progress != null ? `${Math.round(u.progress * 100)}%` : "" }).trim()
+      return fill(t.updateDownloading, { version: u.version ?? "", percent: u.progress != null ? formatPercent(Math.round(u.progress * 100)) : "" }).trim()
     case "ready":
       return fill(t.updateReadyTitle, { version: u.version ?? "" })
     case "error":

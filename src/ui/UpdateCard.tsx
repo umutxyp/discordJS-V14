@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { useStore } from "../lib/store"
-import { fill, useT } from "../lib/i18n"
+import { fill, formatPercent, useT } from "../lib/i18n"
 import { RELEASES_URL, checkForUpdates, remindLater, restartToUpdate, updateDismissed, updateLater, updateManual, updateStore } from "../lib/update"
 import { Close } from "./icons"
 import { openLink } from "../lib/app"
@@ -74,7 +74,7 @@ function useCard(): { alert: boolean; content: ReactNode } | null {
       alert: false,
       content: (
         <div className="u-text">
-          <b>{fill(t.updateDownloading, { version: status.version, percent: status.progress != null ? `${Math.round(status.progress * 100)}%` : "" }).trim()}</b>
+          <b>{fill(t.updateDownloading, { version: status.version, percent: status.progress != null ? formatPercent(Math.round(status.progress * 100)) : "" }).trim()}</b>
         </div>
       ),
     }

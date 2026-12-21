@@ -17,6 +17,8 @@ fn report_path() -> Option<PathBuf> {
 
 fn write_report(headline: &str) -> Option<PathBuf> {
     let path = report_path()?;
+    // A panic's or an error's text may hold a URL or a token: masked, as the log is.
+    let headline = crate::devlog::redact(headline);
     let mut text = format!(
         "Beatra {} on {} ({}): {headline}\nRecent log:\n",
         env!("CARGO_PKG_VERSION"),
@@ -54,7 +56,7 @@ pub fn install_panic_hook() {
         let place = info.location().map(|l| format!("{}:{}", l.file(), l.line())).unwrap_or_default();
         let headline = format!("a panic on the thread \"{name}\" at {place}: {message}");
         log::error!("{headline}");
-        eprintln!("Beatra: {headline}");
+        eprintln!("Beatra: {}", crate::devlog::redact(&headline));
         write_report(&headline);
     }));
 }
@@ -64,7 +66,7 @@ pub fn install_panic_hook() {
 pub fn startup_failed(error: &dyn std::fmt::Display) -> ! {
     let headline = format!("could not start: {error}");
     log::error!("{headline}");
-    eprintln!("Beatra {headline}");
+    eprintln!("Beatra {}", crate::devlog::redact(&headline));
     let path = write_report(&headline);
     let mut text = format!("Beatra could not start.\n\n{error}");
     if let Some(dir) = crate::devlog::data_dir() {

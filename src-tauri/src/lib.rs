@@ -18,6 +18,7 @@ mod deeplink;
 mod devlog;
 mod discord;
 mod error;
+mod body;
 mod extractor;
 mod fallback;
 mod images;
@@ -64,6 +65,18 @@ pub struct AppState {
 const MEDIA_USER_AGENT: &str =
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
 
+/// Whether a request comes from Beatra's own pages. The app's schemes (img:,
+/// localcover:, media:) answer only them: the hidden windows that show a web
+/// page (YouTube's, beatra.app's) could otherwise ask which songs are cached or
+/// which covers the listener's own files have, and learn what they listen to.
+fn own_page(label: &str) -> bool {
+    matches!(label, "main" | "mini")
+}
+
+fn forbidden() -> tauri::http::Response<Vec<u8>> {
+    tauri::http::Response::builder().status(tauri::http::StatusCode::FORBIDDEN).body(Vec::new()).unwrap_or_default()
+}
+
 pub fn run() {
     // First, so that whatever goes wrong from here on is in the diagnostic log.
     devlog::init();
@@ -93,6 +106,9 @@ pub fn run() {
                 .build(),
         )
         .register_asynchronous_uri_scheme_protocol("img", |ctx, request, responder| {
+            if !own_page(ctx.webview_label()) {
+                return responder.respond(forbidden());
+            }
             let app = ctx.app_handle().clone();
             tauri::async_runtime::spawn(async move {
                 responder.respond(images::serve(app, request).await);
@@ -100,12 +116,18 @@ pub fn run() {
         })
         // The covers of the listener's own files (local.rs), by id.
         .register_asynchronous_uri_scheme_protocol("localcover", |ctx, request, responder| {
+            if !own_page(ctx.webview_label()) {
+                return responder.respond(forbidden());
+            }
             let app = ctx.app_handle().clone();
             tauri::async_runtime::spawn_blocking(move || {
                 responder.respond(local::serve_cover(&app, &request));
             });
         })
         .register_asynchronous_uri_scheme_protocol("media", |ctx, request, responder| {
+            if !own_page(ctx.webview_label()) {
+                return responder.respond(forbidden());
+            }
             let app = ctx.app_handle().clone();
             tauri::async_runtime::spawn(async move {
                 responder.respond(media::serve(app, request).await);
@@ -298,6 +320,17 @@ fn setup(app: &mut tauri::App, repair: bool) -> Result<(), Box<dyn std::error::E
         .user_agent(MEDIA_USER_AGENT)
         .https_only(true)
         .connect_timeout(Duration::from_secs(10))
+        // Songs come from YouTube's media servers only: a redirect may move
+        // to another of them (a few times), never anywhere else.
+        .redirect(reqwest::redirect::Policy::custom(|attempt| {
+            if attempt.previous().len() >= 3 {
+                attempt.error("too many redirects")
+            } else if extractor::valid_stream_url(attempt.url().as_str()).is_some() {
+                attempt.follow()
+            } else {
+                attempt.stop()
+            }
+        }))
         .build()?;
 
     let media = Arc::new(media::MediaManager::new(&handle, media_http, limit));

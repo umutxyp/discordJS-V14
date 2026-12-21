@@ -1,6 +1,9 @@
 import { convertFileSrc } from "@tauri-apps/api/core"
 import type { Track } from "./types"
 import { localDigits } from "./i18n"
+import { bytesText, clockText, seconds } from "./format-core"
+
+export { bytesText, clockText, seconds }
 
 const YT_ID = /^[A-Za-z0-9_-]{11}$/
 const SITE = "https://beatra.app"
@@ -86,14 +89,6 @@ export function videoIdFromUrl(url: unknown): string | null {
   return null
 }
 
-function seconds(value: unknown): number {
-  const n = Number(value)
-  if (!Number.isFinite(n) || n <= 0) return 0
-  if (n <= 21600) return Math.round(n)
-  const s = Math.round(n / 1000) // milliseconds
-  return s <= 21600 ? s : 0
-}
-
 function text(...values: unknown[]): string | null {
   for (const v of values) if (typeof v === "string" && v.trim()) return v.trim()
   return null
@@ -132,18 +127,13 @@ export function trackKey(t: Pick<Track, "videoId" | "trackId" | "title" | "artis
 }
 
 export function formatTime(sec: number): string {
-  if (!Number.isFinite(sec) || sec < 0) sec = 0
-  const s = Math.floor(sec % 60)
-  const m = Math.floor(sec / 60) % 60
-  const h = Math.floor(sec / 3600)
-  return localDigits(h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`)
+  return localDigits(clockText(sec))
 }
 
 export function formatBytes(bytes: number): string {
-  if (bytes < 1024 * 1024) return localDigits(`${Math.round(bytes / 1024)} KB`)
-  if (bytes < 1024 * 1024 * 1024) return localDigits(`${(bytes / 1024 / 1024).toFixed(0)} MB`)
-  return localDigits(`${(bytes / 1024 / 1024 / 1024).toFixed(1)} GB`)
+  return localDigits(bytesText(bytes))
 }
+
 
 /** Larger artwork where the CDN allows it (YouTube thumbnails). */
 export function artworkAt(url: string | null, size: "sm" | "lg"): string | null {

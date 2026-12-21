@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { fill, useT } from "../lib/i18n"
+import { fill, formatCount, useT } from "../lib/i18n"
 import { errorCode, integrationsIpc, type ListenBrainzStatus } from "../lib/ipc"
 import { settingsStore, toast, updateSettings } from "../lib/app"
 import { useStore } from "../lib/store"
@@ -160,7 +160,7 @@ export function ListenBrainzSetting() {
           <div className="s-text">
             <div>{t.listenbrainzSend}</div>
             <div className="s-hint">{t.listenbrainzSendHint}</div>
-            {enabled && status && status.pending > 0 && <div className="s-hint">{fill(t.listenbrainzPending, { count: status.pending.toLocaleString() })}</div>}
+            {enabled && status && status.pending > 0 && <div className="s-hint">{fill(t.listenbrainzPending, { count: formatCount(status.pending) })}</div>}
           </div>
           <Switch label={t.listenbrainzSend} on={enabled} onChange={(v) => void updateSettings({ listenbrainzEnabled: v })} />
         </div>

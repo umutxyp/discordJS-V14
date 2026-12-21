@@ -36,6 +36,7 @@ import { WhatsNew } from "./ui/WhatsNew"
 import { LocalFiles } from "./pages/LocalFiles"
 import { ImportDialog } from "./ui/ImportDialog"
 import { AlertCircle, CheckCircle } from "./ui/states"
+import { shortcutKey } from "./lib/keys-core"
 
 export function App() {
   // The last line of defence: without it a failure anywhere blanked the
@@ -313,9 +314,11 @@ function useShortcuts() {
       const onControl = !!target.closest("button, a, [role=button], [role=switch], [role=slider], [role=menuitem], [role=radio], [role=option], [role=tab], [role=menu]")
       const onSlider = !!target.closest("[role=slider], [role=radiogroup], [role=menu]")
       const mod = e.metaKey || e.ctrlKey
+      // The key a shortcut means: by its character, or by its place on a non-Latin layout.
+      const key = shortcutKey(e.key, e.code)
       // A dialog keeps the page under it: no going elsewhere until it is closed.
       const modal = !!document.querySelector("[role=dialog][aria-modal=true]")
-      const goes = (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) || (mod && ["[", "]", "f", "l", "k", ","].includes(e.key))
+      const goes = (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) || (mod && ["[", "]", "f", "l", "k", ","].includes(key ?? ""))
       if (modal && goes) return
       // ⌘/ (Ctrl+/) and ? open the shortcuts sheet; ⌘/ closes it again. Not
       // over another dialog. "/" and "?" take Shift on some layouts.
@@ -330,7 +333,7 @@ function useShortcuts() {
       // Single letters: with no modifier at all, never while a dialog is open,
       // and not on a menu (whose items may answer to letters).
       // A layout without Latin letters (Cyrillic, Greek…) goes by the key's place.
-      const letter = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.key.length === 1 && /^Key[A-Z]$/.test(e.code) ? e.code.slice(3).toLowerCase() : null
+      const letter = key && /^[a-z]$/.test(key) ? key : null
       if (!mod && !e.altKey && !e.shiftKey && letter) {
         if (modal || e.repeat || target.closest("[role=menu], [role=listbox]")) return
         const action = LETTER_KEYS[letter]
@@ -365,11 +368,11 @@ function useShortcuts() {
         seek(timeStore.get().position + 5)
       } else if (!mod && e.key === "ArrowLeft" && !onSlider) {
         seek(Math.max(0, timeStore.get().position - 5))
-      } else if (mod && e.key === "[") {
+      } else if (mod && key === "[") {
         goBack()
-      } else if (mod && e.key === "]") {
+      } else if (mod && key === "]") {
         goForward()
-      } else if (mod && (e.key === "f" || e.key === "l" || e.key === "k")) {
+      } else if (mod && (key === "f" || key === "l" || key === "k")) {
         e.preventDefault()
         // On the search page already: it stays, with what was searched for,
         // and its field takes the typing (from over Now Playing too).
@@ -380,7 +383,7 @@ function useShortcuts() {
           field?.focus()
           field?.select()
         })
-      } else if (mod && e.key === ",") {
+      } else if (mod && key === ",") {
         e.preventDefault()
         navigate({ name: "settings" })
       }

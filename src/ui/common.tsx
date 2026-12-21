@@ -1,6 +1,6 @@
 import { Component, useCallback, useEffect, useLayoutEffect, useRef, useState, type ErrorInfo, type ReactNode, type RefObject } from "react"
 import { ChevronLeft, ChevronRight, Note } from "./icons"
-import { useT } from "../lib/i18n"
+import { localDigits, useT } from "../lib/i18n"
 import { devlog } from "../lib/devlog"
 import { cachedImage, imageUrl } from "../lib/format"
 import { EASE, LAYOUT_MS, reducedMotion } from "./motion"
@@ -15,7 +15,7 @@ export function Art({ src, className, alt = "", round, name }: { src: string | n
   const [failed, setFailed] = useState(false)
   useEffect(() => setFailed(false), [url])
   if (!url || failed) {
-    const initial = name?.trim().charAt(0).toLocaleUpperCase()
+    const initial = name?.trim().charAt(0).toUpperCase()
     return (
       <span className={`art-fallback ${round ? "round" : ""} ${className ?? ""}`} aria-hidden="true">
         {initial ? <b>{initial}</b> : <Note />}
@@ -186,6 +186,8 @@ export function VSlider({
       aria-valuemin={min}
       aria-valuemax={max}
       aria-valuenow={value}
+      aria-valuetext={localDigits(`${value > 0 ? "+" : ""}${value} dB`)}
+      aria-orientation="vertical"
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : 0}
       onPointerDown={(e) => {
@@ -197,8 +199,15 @@ export function VSlider({
       onPointerUp={() => (dragging.current = false)}
       onDoubleClick={() => onChange(0)}
       onKeyDown={(e) => {
-        if (e.key === "ArrowUp") onChange(Math.min(max, value + 0.5))
-        if (e.key === "ArrowDown") onChange(Math.max(min, value - 0.5))
+        // The keys of a slider (WAI-ARIA): half a decibel, 3 dB a page, the ends.
+        const step: Record<string, number> = { ArrowUp: 0.5, ArrowRight: 0.5, ArrowDown: -0.5, ArrowLeft: -0.5, PageUp: 3, PageDown: -3 }
+        let v: number | null = null
+        if (e.key in step) v = value + step[e.key]
+        else if (e.key === "Home") v = min
+        else if (e.key === "End") v = max
+        if (v == null) return
+        e.preventDefault()
+        onChange(Math.max(min, Math.min(max, v)))
       }}
     >
       <div className="rail" />

@@ -9,12 +9,15 @@
  * asks nothing twice.
  */
 
+// Lower case the same on every system (src/lib/text.ts: no imports here).
+const lower = (s: string) => s.toLowerCase().replace(/i\u0307/g, "i")
+
 /** How many suggestions are shown under the field. */
 export const SUGGEST_MAX = 3
 /** A suggestion longer than this is not shown (the server keeps 60 characters). */
 const SUGGEST_LENGTH = 80
 
-const fold = (s: string) => s.toLocaleLowerCase().replace(/\s+/g, " ").trim()
+const fold = (s: string) => lower(s).replace(/\s+/g, " ").trim()
 
 /** The cache key and request text for what is typed; "" when it is too short to suggest for. */
 export function suggestKey(typed: string): string {

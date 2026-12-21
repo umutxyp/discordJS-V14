@@ -13,6 +13,9 @@ import { Switch, useEaseHeight, usePresence } from "./common"
  * A centred sheet over a dimmed window. Escape or a click outside closes it.
  * `className` is added to the sheet, for a sheet with a layout of its own.
  */
+/** The sheets open now, the last one on top. */
+const openDialogs: object[] = []
+
 export function Dialog({ open, title, onClose, children, className }: { open: boolean; title: string; onClose: () => void; children: ReactNode; className?: string }) {
   const { mounted, shown } = usePresence(open, 220)
   const box = useRef<HTMLDivElement>(null)
@@ -24,15 +27,37 @@ export function Dialog({ open, title, onClose, children, className }: { open: bo
   useEffect(() => {
     if (!open) return
     const before = document.activeElement as HTMLElement | null
+    const me = {}
+    openDialogs.push(me)
+    const top = () => openDialogs[openDialogs.length - 1] === me
+    // What Tab can reach inside: no disabled or hidden fields (focus would leave the sheet).
+    const reachable = () =>
+      [...(box.current?.querySelectorAll<HTMLElement>("input, textarea, select, button, a[href], [tabindex]:not([tabindex='-1'])") ?? [])].filter(
+        (el) => !(el as HTMLInputElement).disabled && el.getClientRects().length > 0 && !el.closest("[inert]"),
+      )
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeRef.current()
+      // Only the sheet on top answers, and its Escape closes nothing under it
+      // (Now Playing, another sheet). Caught before the page's own listeners.
+      if (!top()) return
+      if (e.key === "Escape") {
+        // A menu opened from inside the sheet closes first, on its own.
+        if (document.querySelector("[role=menu]:not([inert])")) return
+        e.preventDefault()
+        e.stopPropagation()
+        closeRef.current()
+        return
+      }
       // Keep Tab inside the dialog.
       if (e.key === "Tab" && box.current) {
-        const items = [...box.current.querySelectorAll<HTMLElement>("input, textarea, select, button:not([disabled]), [tabindex]:not([tabindex='-1'])")]
+        const items = reachable()
         if (!items.length) return
         const first = items[0]
         const last = items[items.length - 1]
-        if (e.shiftKey && document.activeElement === first) {
+        const inside = box.current.contains(document.activeElement)
+        if (!inside) {
+          e.preventDefault()
+          ;(e.shiftKey ? last : first).focus()
+        } else if (e.shiftKey && document.activeElement === first) {
           e.preventDefault()
           last.focus()
         } else if (!e.shiftKey && document.activeElement === last) {
@@ -41,9 +66,10 @@ export function Dialog({ open, title, onClose, children, className }: { open: bo
         }
       }
     }
-    window.addEventListener("keydown", onKey)
+    window.addEventListener("keydown", onKey, true)
     return () => {
-      window.removeEventListener("keydown", onKey)
+      window.removeEventListener("keydown", onKey, true)
+      openDialogs.splice(openDialogs.indexOf(me), 1)
       // Give the focus back to what had it.
       before?.focus?.()
     }

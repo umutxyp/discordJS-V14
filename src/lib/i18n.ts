@@ -148,6 +148,20 @@ export function fill(template: string, values: Record<string, string | number>):
   })
 }
 
+/** A number as the app's language writes it (not the system's): 1,234 · 1.234 · ١٬٢٣٤. */
+export function formatCount(n: number): string {
+  return n.toLocaleString(langStore.get())
+}
+
+/** A percentage as the app's language writes it: 20% · %20 · 20 % · ٢٠٪. */
+export function formatPercent(n: number): string {
+  try {
+    return new Intl.NumberFormat(langStore.get(), { style: "percent", maximumFractionDigits: 0 }).format(n / 100)
+  } catch {
+    return `${n}%`
+  }
+}
+
 /** A count with the right plural form for the current language. */
 export function plural(forms: Record<string, string>, count: number): string {
   const rule = new Intl.PluralRules(langStore.get()).select(count)

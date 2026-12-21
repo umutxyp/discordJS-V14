@@ -12,6 +12,7 @@ import { pickerStore } from "./PlaylistMenu"
 import { dragging, pressToDrag } from "./drag"
 import { Art } from "./common"
 import { ChevronDown, Clock, Close, Heart, ListMusic, More, Play, Plus, QueueIcon } from "./icons"
+import { shortcutKey } from "../lib/keys-core"
 
 /** Lists longer than this draw only the rows near the screen. */
 const WINDOW_FROM = 200
@@ -271,7 +272,7 @@ export function TrackList({
         }}
         onKeyDown={(e) => {
           // Cmd/Ctrl+A: every song of the list.
-          if (selectable && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "a" && !(e.target instanceof HTMLInputElement)) {
+          if (selectable && (e.metaKey || e.ctrlKey) && shortcutKey(e.key, e.code) === "a" && !(e.target instanceof HTMLInputElement)) {
             e.preventDefault()
             setSelected(new Set(tracks.map((_, i) => i)))
           }
