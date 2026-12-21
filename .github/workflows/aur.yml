@@ -23,35 +23,39 @@ jobs:
         with:
           persist-credentials: false
 
-      # makepkg refuses to run as root.
+      # makepkg refuses to run as root: the dependencies are installed as root
+      # first, then a plain user builds.
       - name: Build
+        shell: bash
         run: |
+          set -euo pipefail
           useradd -m builder
           cp -r packaging/aur/beatra-bin /home/builder/pkg
           chown -R builder: /home/builder/pkg
           cd /home/builder/pkg
-          su builder -c 'makepkg --syncdeps --noconfirm --cleanbuild' || {
-            # --syncdeps needs sudo for the builder: install the dependencies as root instead.
-            source PKGBUILD
-            pacman -S --noconfirm --needed "${depends[@]}"
-            su builder -c 'makepkg --noconfirm --cleanbuild'
-          }
+          mapfile -t deps < <(bash -c 'source PKGBUILD; printf "%s\n" "${depends[@]}"')
+          pacman -S --noconfirm --needed "${deps[@]}"
+          su builder -c 'makepkg --noconfirm --cleanbuild'
           ls -l *.pkg.tar.*
 
       - name: .SRCINFO is up to date
+        shell: bash
         run: |
           cd /home/builder/pkg
           su builder -c 'makepkg --printsrcinfo' > /tmp/SRCINFO
           diff -u .SRCINFO /tmp/SRCINFO
 
       - name: Lint
+        shell: bash
         run: |
           cd /home/builder/pkg
           namcap PKGBUILD
           namcap *.pkg.tar.*
 
       - name: Install
+        shell: bash
         run: |
+          set -euo pipefail
           cd /home/builder/pkg
           pacman -U --noconfirm *.pkg.tar.*
           test -x /usr/bin/Beatra
