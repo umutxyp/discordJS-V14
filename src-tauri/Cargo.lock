@@ -332,7 +332,7 @@ dependencies = [
  "fs4",
  "futures-util",
  "gethostname",
- "getrandom 0.3.4",
+ "getrandom 0.4.4",
  "image",
  "keyring",
  "lofty",

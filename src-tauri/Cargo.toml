@@ -42,7 +42,7 @@ futures-util = "0.3"
 url = "2"
 sha2 = "0.11"
 base64 = "0.23"
-getrandom = "0.3"
+getrandom = "0.4"
 thiserror = "2"
 log = "0.4"
 keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
