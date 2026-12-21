@@ -297,6 +297,8 @@
   "songs": "Utwory",
   "fromYouTube": "Więcej wyników",
   "noResults": "Nic nie znaleziono. Spróbuj innych słów.",
+  "ageGateTitle": "YouTube może wymagać weryfikacji wieku przy tym wyszukiwaniu",
+  "ageGateText": "Beatra wyszukuje bez logowania, a YouTube ukrywa część wyników dla takich słów. Spróbuj innych słów albo wklej tu link do utworu na YouTube, żeby go odtworzyć.",
   "searchHint": "Wyszukaj utwór lub wykonawcę — albo opisz nastrój, np. „nocna jazda w deszczu”.",
   "title": "Tytuł",
   "duration": "Czas trwania",

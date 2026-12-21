@@ -297,6 +297,8 @@
   "songs": "Lagu",
   "fromYouTube": "Hasil lainnya",
   "noResults": "Tidak ada hasil. Coba kata lain.",
+  "ageGateTitle": "YouTube mungkin meminta verifikasi usia untuk pencarian ini",
+  "ageGateText": "Beatra mencari tanpa masuk akun, dan YouTube menyembunyikan sebagian hasil untuk kata-kata seperti ini. Coba kata lain, atau tempel tautan YouTube lagunya di sini untuk memutarnya.",
   "searchHint": "Cari lagu, artis — atau gambarkan suasana hati, misalnya “nyetir malam saat hujan”.",
   "title": "Judul",
   "duration": "Durasi",

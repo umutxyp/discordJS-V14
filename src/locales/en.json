@@ -297,6 +297,8 @@
   "songs": "Songs",
   "fromYouTube": "More results",
   "noResults": "Nothing found. Try other words.",
+  "ageGateTitle": "YouTube may want an age check for this search",
+  "ageGateText": "Beatra searches without signing in, and YouTube hides some results for words like these. Try other words, or paste the song's YouTube link here to play it.",
   "searchHint": "Search for a song, an artist — or describe a mood, like “rainy night drive”.",
   "title": "Title",
   "duration": "Duration",

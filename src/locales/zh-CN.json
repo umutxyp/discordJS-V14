@@ -297,6 +297,8 @@
   "songs": "歌曲",
   "fromYouTube": "更多结果",
   "noResults": "没有找到结果，换个关键词试试。",
+  "ageGateTitle": "YouTube 可能要求对这次搜索进行年龄验证",
+  "ageGateText": "Beatra 在未登录状态下搜索，YouTube 会隐藏含这类词语的部分结果。换个词试试，或把这首歌的 YouTube 链接粘贴到这里直接播放。",
   "searchHint": "搜索歌曲、艺人，或描述一种心情，比如“雨夜开车”。",
   "title": "标题",
   "duration": "时长",

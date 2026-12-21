@@ -297,6 +297,8 @@
   "songs": "Sanger",
   "fromYouTube": "Flere resultater",
   "noResults": "Fant ingenting. Prøv andre ord.",
+  "ageGateTitle": "YouTube krever kanskje alderskontroll for dette søket",
+  "ageGateText": "Beatra søker uten innlogging, og YouTube skjuler noen resultater for ord som disse. Prøv andre ord, eller lim inn YouTube-lenken til sangen her for å spille den.",
   "searchHint": "Søk etter en sang eller en artist – eller beskriv en stemning, som «nattkjøring i regnvær».",
   "title": "Tittel",
   "duration": "Varighet",

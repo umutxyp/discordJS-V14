@@ -297,6 +297,8 @@
   "songs": "Titres",
   "fromYouTube": "Plus de résultats",
   "noResults": "Aucun résultat. Essaie avec d'autres mots.",
+  "ageGateTitle": "YouTube demande peut-être une vérification d’âge pour cette recherche",
+  "ageGateText": "Beatra cherche sans connexion, et YouTube masque certains résultats pour ce genre de mots. Essaie d’autres mots, ou colle ici le lien YouTube du titre pour l’écouter.",
   "searchHint": "Cherche un titre, un artiste — ou décris une ambiance, comme « balade nocturne sous la pluie ».",
   "title": "Titre",
   "duration": "Durée",

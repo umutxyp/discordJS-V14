@@ -297,6 +297,8 @@
   "songs": "Bài hát",
   "fromYouTube": "Thêm kết quả",
   "noResults": "Không tìm thấy gì. Hãy thử từ khóa khác.",
+  "ageGateTitle": "YouTube có thể yêu cầu xác minh tuổi cho lượt tìm kiếm này",
+  "ageGateText": "Beatra tìm kiếm mà không đăng nhập, và YouTube ẩn một số kết quả với những từ như thế này. Hãy thử từ khác, hoặc dán liên kết YouTube của bài hát vào đây để phát.",
   "searchHint": "Tìm bài hát, nghệ sĩ — hoặc mô tả tâm trạng, như “lái xe đêm mưa”.",
   "title": "Tiêu đề",
   "duration": "Thời lượng",

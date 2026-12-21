@@ -297,6 +297,8 @@
   "songs": "Songs",
   "fromYouTube": "Weitere Ergebnisse",
   "noResults": "Nichts gefunden. Versuch es mit anderen Begriffen.",
+  "ageGateTitle": "YouTube verlangt für diese Suche womöglich eine Altersprüfung",
+  "ageGateText": "Beatra sucht ohne Anmeldung, und YouTube blendet bei solchen Wörtern manche Ergebnisse aus. Versuch es mit anderen Wörtern oder füge hier den YouTube-Link des Songs ein, um ihn abzuspielen.",
   "searchHint": "Such nach einem Song oder Künstler – oder beschreib eine Stimmung, z. B. „nachts im Regen unterwegs“.",
   "title": "Titel",
   "duration": "Dauer",

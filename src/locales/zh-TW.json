@@ -297,6 +297,8 @@
   "songs": "歌曲",
   "fromYouTube": "更多結果",
   "noResults": "找不到結果，換個關鍵字試試。",
+  "ageGateTitle": "YouTube 可能要求這次搜尋進行年齡驗證",
+  "ageGateText": "Beatra 在未登入的狀態下搜尋，YouTube 會隱藏含這類字詞的部分結果。換個字詞試試，或把這首歌的 YouTube 連結貼到這裡直接播放。",
   "searchHint": "搜尋歌曲、藝人，或描述一種心情，例如「雨夜兜風」。",
   "title": "標題",
   "duration": "長度",

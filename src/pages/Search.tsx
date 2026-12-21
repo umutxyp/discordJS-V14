@@ -7,6 +7,7 @@ import { ipc } from "../lib/ipc"
 import { useStore } from "../lib/store"
 import { artworkAt, trackKey } from "../lib/format"
 import { parseYouTubeLink } from "../lib/links"
+import { mayBeAgeGated } from "../lib/age-gate"
 import { linkService } from "../lib/import/services"
 import { clearRecentSearches, forgetSearch, recentSearchesStore, rememberSearch } from "../lib/recent"
 import { mergeSuggestions, popularFor, suggestKey, type Suggestion } from "../lib/suggest-core"
@@ -133,6 +134,9 @@ export function Search({ q = "" }: { q?: string }) {
   const songPicked = (track: Track, position: number) => (track.songId ? picked("song", track.songId, position) : picked("video", track.videoId, position))
 
   const empty = results && !results.top && !results.songs.length && !results.artists.length && !results.playlists.length
+  // No songs for words YouTube checks the age for: say so, and that the song's link plays it.
+  const ageGated = !!results && !results.songs.length && mayBeAgeGated(results.q)
+  const noSongs = ageGated ? { title: t.ageGateTitle, body: t.ageGateText } : { title: t.noResults }
   const top = results?.top ?? null
   // Next to the best match: its songs (an artist's own first), as in Spotify.
   const side = results ? results.songs.slice(0, 4) : []
@@ -245,10 +249,12 @@ export function Search({ q = "" }: { q?: string }) {
 
       {searching && remote && error && <EmptyState icon={<SearchIcon size={28} />} title={error} action={{ label: t.retry, run: () => setAttempt((n) => n + 1) }} />}
       {searching && remote && !error && loading && !results && <RowSkeleton n={6} />}
-      {searching && remote && !error && empty && <EmptyState icon={<SearchIcon size={28} />} title={t.noResults} />}
+      {searching && remote && !error && empty && <EmptyState icon={<SearchIcon size={28} />} {...noSongs} />}
 
       {searching && remote && results && !empty && filter === "all" && (
         <>
+          {/* An artist or a list was found, but YouTube kept the songs back. */}
+          {ageGated && <EmptyState compact {...noSongs} />}
           {/* No best match: the songs take the whole width, under no "Top result" heading. */}
           {top ? (
             <div className="top-result">
@@ -336,7 +342,7 @@ export function Search({ q = "" }: { q?: string }) {
         (results.songs.length ? (
           <TrackList tracks={results.songs} context={`s-all-songs:${results.q}`} playContext={{ type: "search", name: results.q }} onPlayTrack={songPicked} />
         ) : (
-          <EmptyState compact title={t.noResults} />
+          <EmptyState compact {...noSongs} />
         ))}
 
       {searching && remote && results && !empty && filter === "artists" &&

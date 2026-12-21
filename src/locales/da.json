@@ -297,6 +297,8 @@
   "songs": "Sange",
   "fromYouTube": "Flere resultater",
   "noResults": "Intet fundet. Prøv andre ord.",
+  "ageGateTitle": "YouTube kræver måske alderstjek for denne søgning",
+  "ageGateText": "Beatra søger uden at logge ind, og YouTube skjuler nogle resultater for ord som disse. Prøv andre ord, eller indsæt sangens YouTube-link her for at afspille den.",
   "searchHint": "Søg efter en sang eller en kunstner – eller beskriv en stemning, f.eks. »køretur en regnfuld nat«.",
   "title": "Titel",
   "duration": "Varighed",

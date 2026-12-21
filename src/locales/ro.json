@@ -297,6 +297,8 @@
   "songs": "Piese",
   "fromYouTube": "Mai multe rezultate",
   "noResults": "Niciun rezultat. Încearcă alte cuvinte.",
+  "ageGateTitle": "Este posibil ca YouTube să ceară verificarea vârstei pentru această căutare",
+  "ageGateText": "Beatra caută fără autentificare, iar YouTube ascunde unele rezultate pentru astfel de cuvinte. Încearcă alte cuvinte sau lipește aici linkul YouTube al melodiei ca s-o asculți.",
   "searchHint": "Caută o piesă sau un artist — ori descrie o stare, de exemplu „drum noaptea, pe ploaie”.",
   "title": "Titlu",
   "duration": "Durată",

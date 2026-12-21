@@ -297,6 +297,8 @@
   "songs": "곡",
   "fromYouTube": "더 많은 결과",
   "noResults": "검색 결과가 없어요. 다른 단어로 검색해 보세요.",
+  "ageGateTitle": "이 검색에는 YouTube 연령 확인이 필요할 수 있어요",
+  "ageGateText": "Beatra는 로그인하지 않고 검색하는데, 이런 단어가 들어가면 YouTube가 일부 결과를 숨겨요. 다른 단어로 검색하거나 곡의 YouTube 링크를 여기에 붙여 넣어 재생하세요.",
   "searchHint": "곡이나 아티스트를 검색하거나, ‘비 오는 밤 드라이브’처럼 분위기를 설명해 보세요.",
   "title": "제목",
   "duration": "재생 시간",

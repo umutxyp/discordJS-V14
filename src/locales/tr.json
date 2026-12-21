@@ -297,6 +297,8 @@
   "songs": "Şarkılar",
   "fromYouTube": "Diğer sonuçlar",
   "noResults": "Hiçbir şey bulunamadı. Başka kelimeler dene.",
+  "ageGateTitle": "YouTube bu arama için yaş doğrulaması istiyor olabilir",
+  "ageGateText": "Beatra oturum açmadan arar; YouTube bu tür kelimeler geçen bazı sonuçları gizliyor. Başka kelimelerle dene ya da şarkının YouTube bağlantısını buraya yapıştırıp çal.",
   "searchHint": "Bir şarkı ya da sanatçı ara — veya “yağmurlu gecede araba yolculuğu” gibi bir ruh hâli anlat.",
   "title": "Başlık",
   "duration": "Süre",

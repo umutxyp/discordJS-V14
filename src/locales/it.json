@@ -297,6 +297,8 @@
   "songs": "Brani",
   "fromYouTube": "Altri risultati",
   "noResults": "Nessun risultato. Prova con altre parole.",
+  "ageGateTitle": "YouTube potrebbe chiedere una verifica dell’età per questa ricerca",
+  "ageGateText": "Beatra cerca senza accedere e YouTube nasconde alcuni risultati per parole come queste. Prova con altre parole oppure incolla qui il link YouTube del brano per ascoltarlo.",
   "searchHint": "Cerca un brano, un artista oppure descrivi un'atmosfera, tipo “guidare di notte sotto la pioggia”.",
   "title": "Titolo",
   "duration": "Durata",

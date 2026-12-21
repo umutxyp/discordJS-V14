@@ -297,6 +297,8 @@
   "songs": "Kappaleet",
   "fromYouTube": "Lisää tuloksia",
   "noResults": "Mitään ei löytynyt. Kokeile muita sanoja.",
+  "ageGateTitle": "YouTube saattaa vaatia iän vahvistuksen tälle haulle",
+  "ageGateText": "Beatra hakee kirjautumatta, ja YouTube piilottaa osan tällaisten sanojen tuloksista. Kokeile muita sanoja tai liitä kappaleen YouTube-linkki tähän, niin voit soittaa sen.",
   "searchHint": "Hae kappaletta tai artistia – tai kuvaile tunnelmaa, esimerkiksi ”sateinen yöajelu”.",
   "title": "Nimi",
   "duration": "Kesto",

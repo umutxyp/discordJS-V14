@@ -297,6 +297,8 @@
   "songs": "Canciones",
   "fromYouTube": "Más resultados",
   "noResults": "No se ha encontrado nada. Prueba con otras palabras.",
+  "ageGateTitle": "Puede que YouTube pida verificar la edad para esta búsqueda",
+  "ageGateText": "Beatra busca sin iniciar sesión y YouTube oculta algunos resultados con palabras como estas. Prueba con otras palabras o pega aquí el enlace de YouTube de la canción para reproducirla.",
   "searchHint": "Busca una canción, un artista… o describe un ambiente, como «conducir de noche bajo la lluvia».",
   "title": "Título",
   "duration": "Duración",

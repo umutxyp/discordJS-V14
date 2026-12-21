@@ -297,6 +297,8 @@
   "songs": "Músicas",
   "fromYouTube": "Mais resultados",
   "noResults": "Nada encontrado. Tente outras palavras.",
+  "ageGateTitle": "O YouTube pode pedir verificação de idade para esta pesquisa",
+  "ageGateText": "O Beatra pesquisa sem iniciar sessão e o YouTube esconde alguns resultados com palavras assim. Tente outras palavras ou cole aqui o link do YouTube da música para tocá-la.",
   "searchHint": "Pesquise uma música, um artista — ou descreva uma vibe, tipo “dirigindo à noite na chuva”.",
   "title": "Título",
   "duration": "Duração",

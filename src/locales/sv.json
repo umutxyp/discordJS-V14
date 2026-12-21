@@ -297,6 +297,8 @@
   "songs": "Låtar",
   "fromYouTube": "Fler resultat",
   "noResults": "Inga träffar. Prova andra ord.",
+  "ageGateTitle": "YouTube kanske kräver ålderskontroll för den här sökningen",
+  "ageGateText": "Beatra söker utan inloggning, och YouTube döljer vissa resultat för ord som dessa. Testa andra ord eller klistra in låtens YouTube-länk här för att spela den.",
   "searchHint": "Sök efter en låt eller artist – eller beskriv en stämning, som ”nattlig bilfärd i regnet”.",
   "title": "Titel",
   "duration": "Längd",

@@ -297,6 +297,8 @@
   "songs": "Mga Kanta",
   "fromYouTube": "Iba pang resulta",
   "noResults": "Walang nahanap. Subukan ang ibang salita.",
+  "ageGateTitle": "Baka humihingi ang YouTube ng age check para sa search na ito",
+  "ageGateText": "Naghahanap ang Beatra nang hindi naka-sign in, at itinatago ng YouTube ang ilang resulta para sa ganitong mga salita. Subukan ang ibang salita, o i-paste dito ang YouTube link ng kanta para i-play ito.",
   "searchHint": "Maghanap ng kanta o artist — o ilarawan ang mood, tulad ng “biyahe sa maulang gabi”.",
   "title": "Pamagat",
   "duration": "Tagal",
