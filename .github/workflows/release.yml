@@ -13,16 +13,33 @@
 #   MACOS_SELF_SIGNED_P12, MACOS_SELF_SIGNED_P12_PASSWORD – optional stable
 #     self-signed macOS signature, used when no Apple certificate is set
 #
+# Building and signing are separate jobs, so the signing keys never share a
+# machine with the code of the app's dependencies:
+#   build – compiles the app (npm packages, Rust crates and their build
+#           scripts run here) with NO secret at all, and hands on the compiled
+#           program only.
+#   sign  – a fresh machine with the keys: installs the Tauri CLI from the
+#           lockfile with install scripts off, puts the compiled program in
+#           place and runs `tauri bundle`, which packages it, signs it (Apple
+#           Developer ID, notarization, the update signature) and nothing else:
+#           no dependency's code is built or run there, and no cache is read.
+#
 # Hardening: every action is pinned to a commit, the token is read-only except
-# in the jobs that write the release, checkouts keep no credentials, and the
-# web front end (npm dependencies) is built in a step that never sees the
-# signing key. A manual run is accepted only for a version tag.
+# in the jobs that write the release, and checkouts keep no credentials. A
+# manual run is accepted only for a version tag, or as a dry run (any branch):
+# everything is built, signed and notarized, and the files are kept as the
+# run's artifacts instead of going to a release.
 name: release
 
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: build, sign and notarize, keep the files as artifacts (no release)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -31,11 +48,15 @@ concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  DRY_RUN: ${{ inputs.dry_run == true }}
+
 jobs:
   check:
     runs-on: ubuntu-22.04
     steps:
       - name: Only version tags are released
+        if: env.DRY_RUN != 'true'
         env:
           REF: ${{ github.ref }}
         run: |
@@ -47,6 +68,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Tag matches the app version
+        if: env.DRY_RUN != 'true'
         run: |
           tag="${GITHUB_REF_NAME#v}"
           conf=$(node -p "require('./src-tauri/tauri.conf.json').version")
@@ -63,10 +85,32 @@ jobs:
       - run: npm test
       - run: npm run check:locales
 
-  build:
+  # The draft the signed files go to (one job, so the six don't race to make it).
+  draft:
     needs: check
+    if: inputs.dry_run != true
     permissions:
       contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Make the draft release (when there is none yet)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" -R "$REPOSITORY" >/dev/null 2>&1; then
+            echo "The release $TAG exists."
+          elif ! gh release create "$TAG" -R "$REPOSITORY" --draft --verify-tag --title "Beatra $TAG" \
+              --notes "Get Beatra at https://beatra.app/desktop: the download button there picks the right file for your computer."; then
+            # Made by hand at the same moment: fine as long as it is there now.
+            gh release view "$TAG" -R "$REPOSITORY" >/dev/null
+          fi
+
+  # Compiles the app. No secret is used in this job (none may ever be added
+  # here): npm packages, Rust crates and their build scripts all run here.
+  build:
+    needs: check
     strategy:
       fail-fast: false
       matrix:
@@ -74,18 +118,22 @@ jobs:
           # macOS: tauri.conf.json's minimumSystemVersion (10.14.6) is the Intel
           # build's floor; the CLI also builds with it as MACOSX_DEPLOYMENT_TARGET.
           # Apple silicon Macs start at macOS 11, which their build says.
-          - platform: macos-latest
-            args: --target aarch64-apple-darwin --config '{"bundle":{"macOS":{"minimumSystemVersion":"11.0"}}}'
-          - platform: macos-latest
-            args: --target x86_64-apple-darwin
-          - platform: windows-latest
-            args: ""
-          - platform: windows-latest
-            args: --target aarch64-pc-windows-msvc --bundles nsis
-          - platform: ubuntu-22.04
-            args: ""
-          - platform: ubuntu-22.04-arm
-            args: ""
+          - id: macos-arm64
+            platform: macos-latest
+            target: aarch64-apple-darwin
+            config: '{"bundle":{"macOS":{"minimumSystemVersion":"11.0"}}}'
+          - id: macos-x64
+            platform: macos-latest
+            target: x86_64-apple-darwin
+          - id: windows-x64
+            platform: windows-latest
+          - id: windows-arm64
+            platform: windows-latest
+            target: aarch64-pc-windows-msvc
+          - id: linux-x64
+            platform: ubuntu-22.04
+          - id: linux-arm64
+            platform: ubuntu-22.04-arm
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -93,7 +141,7 @@ jobs:
           persist-credentials: false
 
       - name: Linux dependencies
-        if: startsWith(matrix.platform, 'ubuntu')
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdbus-1-dev libasound2-dev
@@ -106,21 +154,117 @@ jobs:
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           toolchain: stable
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || matrix.platform == 'windows-latest' && 'aarch64-pc-windows-msvc' || '' }}
+          targets: ${{ matrix.target }}
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: src-tauri -> target
+          key: ${{ matrix.id }}
 
       - run: npm ci
       - run: cargo test --manifest-path src-tauri/Cargo.toml
 
-      # The web front end is built here, where no signing secret is set, so no
-      # npm package run during the build can read the update key. The signing
-      # step below skips tauri.conf.json's beforeBuildCommand (a null in the
-      # merged config removes it).
-      - name: Build the web front end
-        run: npm run build
+      # The web front end (beforeBuildCommand) and the program, not packaged:
+      # packaging and signing happen in the sign job.
+      - name: Compile
+        id: compile
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          CONFIG: ${{ matrix.config }}
+        run: |
+          set -euo pipefail
+          args=(--ci --no-bundle)
+          if [ -n "$TARGET" ]; then args+=(--target "$TARGET"); fi
+          if [ -n "$CONFIG" ]; then args+=(--config "$CONFIG"); fi
+          npx tauri build "${args[@]}"
+          # The program is named after the product (productName): Beatra, Beatra.exe.
+          dir="src-tauri/target/${TARGET:+$TARGET/}release"
+          for app in "$dir/Beatra.exe" "$dir/Beatra"; do
+            if [ -f "$app" ]; then echo "program=$app" >> "$GITHUB_OUTPUT"; ls -l "$app"; exit 0; fi
+          done
+          echo "The compiled program was not found in $dir."; ls -l "$dir"; exit 1
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: program-${{ matrix.id }}
+          path: ${{ steps.compile.outputs.program }}
+          if-no-files-found: error
+          retention-days: 1
+
+  # Packages and signs what the build job compiled. The only job with the
+  # signing keys: it installs nothing but the Tauri CLI (lockfile, install
+  # scripts off), builds nothing and reads no cache.
+  sign:
+    needs: [build, draft]
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.draft.result == 'success' || needs.draft.result == 'skipped') }}
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: macos-arm64
+            platform: macos-latest
+            target: aarch64-apple-darwin
+            config: '{"bundle":{"macOS":{"minimumSystemVersion":"11.0"}}}'
+            macarch: aarch64
+          - id: macos-x64
+            platform: macos-latest
+            target: x86_64-apple-darwin
+            macarch: x64
+          - id: windows-x64
+            platform: windows-latest
+          - id: windows-arm64
+            platform: windows-latest
+            target: aarch64-pc-windows-msvc
+            bundles: nsis
+          - id: linux-x64
+            platform: ubuntu-22.04
+          - id: linux-arm64
+            platform: ubuntu-22.04-arm
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # System packages the AppImage takes its libraries from (the distribution's own).
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdbus-1-dev libasound2-dev
+
+      # No cache: nothing a build job wrote is read here.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      # The Tauri CLI at the lockfile's version and checksum. Install scripts
+      # are off, and the CLI is the only package that runs in this job.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Where the program goes
+        id: where
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: echo "dir=src-tauri/target/${TARGET:+$TARGET/}release" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: program-${{ matrix.id }}
+          path: ${{ steps.where.outputs.dir }}
+
+      - name: The program is executable
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          find "${{ steps.where.outputs.dir }}" -maxdepth 1 -type f -exec chmod +x {} +
+          ls -l "${{ steps.where.outputs.dir }}"
+          cargo --version
 
       # Apple signing is optional. The bundler treats a variable that is set but
       # empty as a certificate to import, so they are only set when configured.
@@ -157,7 +301,6 @@ jobs:
               printf '%s<<__END__\n%s\n__END__\n' "$name" "${!name}" >> "$GITHUB_ENV"
             done
           fi
-
       # Without an Apple certificate the app was signed ad hoc, and an ad hoc
       # signature changes with every build: macOS then asked for the login
       # password after each update before Beatra could read its saved sign-in.
@@ -198,50 +341,86 @@ jobs:
           case "$valid" in *"\"$identity\""*) ;; *) echo "The signing identity is not usable."; exit 1 ;; esac
           echo "APPLE_SIGNING_IDENTITY=$identity" >> "$GITHUB_ENV"
 
-      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
+      - name: Package and sign
+        shell: bash
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        with:
-          tagName: ${{ github.ref_name }}
-          releaseName: Beatra ${{ github.ref_name }}
-          releaseBody: "Get Beatra at https://beatra.app/desktop: the download button there picks the right file for your computer."
-          releaseDraft: true
-          prerelease: false
-          # latest.json is written once by the tidy job, from the signed files:
-          # six jobs rewriting the same file side by side tripped over each other.
-          uploadUpdaterJson: false
-          args: ${{ matrix.args }} --config '{"build":{"beforeBuildCommand":null}}'
+          TARGET: ${{ matrix.target }}
+          CONFIG: ${{ matrix.config }}
+          BUNDLES: ${{ matrix.bundles }}
+        run: |
+          set -euo pipefail
+          args=(--ci)
+          if [ -n "$TARGET" ]; then args+=(--target "$TARGET"); fi
+          if [ -n "$CONFIG" ]; then args+=(--config "$CONFIG"); fi
+          if [ -n "$BUNDLES" ]; then args+=(--bundles "$BUNDLES"); fi
+          npx tauri bundle "${args[@]}"
 
       # The bundler notarizes and staples the app; the disk image around it is
       # signed but not notarized, and Gatekeeper checks the disk image too when
-      # it is opened from a download. It is notarized and stapled here and put
-      # in the draft in place of the one the action uploaded.
+      # it is opened from a download. It is notarized and stapled here.
       - name: Notarize the disk image (macOS, when configured)
         if: runner.os == 'macOS' && env.APPLE_API_KEY_PATH != ''
         shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          dmg=$(ls src-tauri/target/*/release/bundle/dmg/*.dmg src-tauri/target/release/bundle/dmg/*.dmg 2>/dev/null | head -1 || true)
+          dmg=$(ls "${{ steps.where.outputs.dir }}"/bundle/dmg/*.dmg 2>/dev/null | head -1 || true)
           if [ -z "$dmg" ]; then echo "No disk image was built."; exit 1; fi
           xcrun notarytool submit "$dmg" --key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER" --wait --timeout 30m
           xcrun stapler staple "$dmg"
           xcrun stapler validate "$dmg"
-          name=$(basename "$dmg")
-          if ! gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -qxF "$name"; then
-            echo "The draft has no file named $name to replace."; exit 1
-          fi
-          gh release upload "$GITHUB_REF_NAME" "$dmg" -R "$GITHUB_REPOSITORY" --clobber
+
+      # The installers and the update files with their signatures, named as the
+      # tidy job expects (the two Macs' update archives get their architecture).
+      - name: Collect the files
+        shell: bash
+        env:
+          MACARCH: ${{ matrix.macarch }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          b="${{ steps.where.outputs.dir }}/bundle"
+          out="$RUNNER_TEMP/out"
+          mkdir -p "$out"
+          for f in "$b"/dmg/*.dmg "$b"/nsis/*-setup.exe "$b"/nsis/*-setup.exe.sig "$b"/msi/*.msi "$b"/msi/*.msi.sig \
+                   "$b"/appimage/*.AppImage "$b"/appimage/*.AppImage.sig "$b"/deb/*.deb "$b"/deb/*.deb.sig "$b"/rpm/*.rpm "$b"/rpm/*.rpm.sig; do
+            cp "$f" "$out/"
+          done
+          for f in "$b"/macos/*.app.tar.gz "$b"/macos/*.app.tar.gz.sig; do
+            name=$(basename "$f")
+            cp "$f" "$out/${name/.app.tar.gz/_$MACARCH.app.tar.gz}"
+          done
+          ls -l "$out"
+          sigs=("$out"/*.sig)
+          if [ ${#sigs[@]} -eq 0 ]; then echo "No signed update was made."; exit 1; fi
+          echo "OUT=$out" >> "$GITHUB_ENV"
+
+      - name: Attach to the draft release
+        if: env.DRY_RUN != 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: gh release upload "$TAG" "$OUT"/* -R "$REPOSITORY" --clobber
+
+      - name: Keep the files (dry run)
+        if: env.DRY_RUN == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-${{ matrix.id }}
+          path: ${{ env.OUT }}
+          if-no-files-found: error
+          retention-days: 3
 
   # Clear per-platform file names (Beatra-<version>-<OS>-<arch>), latest.json
   # written from the signed files, and the release text from
   # .github/release-notes/<tag>.md.
   # The release stays a draft until it is published by hand.
   tidy:
-    needs: build
+    needs: sign
+    if: inputs.dry_run != true
     permissions:
       contents: write
     runs-on: ubuntu-latest
