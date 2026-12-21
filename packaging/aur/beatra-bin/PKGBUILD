@@ -6,7 +6,7 @@
 
 pkgname=beatra-bin
 _pkgname=beatra
-pkgver=0.3.9
+pkgver=0.3.12
 pkgrel=1
 pkgdesc="Fast native music player for your Beatra library, playlists, radio and lyrics"
 arch=('x86_64' 'aarch64')
@@ -42,8 +42,8 @@ source=("LICENSE-${pkgver}::https://raw.githubusercontent.com/umutxyp/beatra-pla
 source_x86_64=("Beatra-${pkgver}-Linux-amd64.deb::https://github.com/umutxyp/beatra-player/releases/download/v${pkgver}/Beatra-${pkgver}-Linux-amd64.deb")
 source_aarch64=("Beatra-${pkgver}-Linux-arm64.deb::https://github.com/umutxyp/beatra-player/releases/download/v${pkgver}/Beatra-${pkgver}-Linux-arm64.deb")
 sha256sums=('adee48e824d67ee0e75a7a3abe6c31d43f08a75ec4282e82631c65344a6b6925')
-sha256sums_x86_64=('ed5317907e28f01d204fd38b6a9b4a4634905f029f06dbec2d91e45165813aaf')
-sha256sums_aarch64=('03c25921be39eeeca05de0733cb4da873031e63213275da8a69bd82343f90ba1')
+sha256sums_x86_64=('48c2f7802ece7ab7aea20bcc971147c02a2b48465f942cc3d0af20c4246b1481')
+sha256sums_aarch64=('aadf13358262b2b6b629f2df2fc98419590a608e948546d0b1e8294e9d41e65b')
 
 package() {
   # makepkg has unpacked the .deb (an ar archive) into data.tar.* and friends.

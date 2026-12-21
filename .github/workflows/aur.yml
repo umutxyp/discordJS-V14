@@ -1,0 +1,63 @@
+# Checks the AUR package (packaging/aur/beatra-bin) on Arch Linux before it is
+# pushed to the AUR: builds it with makepkg (which downloads the release .deb
+# and checks its sha256 sums), lints it with namcap, installs it with pacman,
+# and fails if the committed .SRCINFO is not what makepkg generates.
+# Run by hand after a release, once PKGBUILD and .SRCINFO carry its version.
+name: aur
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - name: Tools
+        run: pacman -Syu --noconfirm --needed git namcap
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # makepkg refuses to run as root.
+      - name: Build
+        run: |
+          useradd -m builder
+          cp -r packaging/aur/beatra-bin /home/builder/pkg
+          chown -R builder: /home/builder/pkg
+          cd /home/builder/pkg
+          su builder -c 'makepkg --syncdeps --noconfirm --cleanbuild' || {
+            # --syncdeps needs sudo for the builder: install the dependencies as root instead.
+            source PKGBUILD
+            pacman -S --noconfirm --needed "${depends[@]}"
+            su builder -c 'makepkg --noconfirm --cleanbuild'
+          }
+          ls -l *.pkg.tar.*
+
+      - name: .SRCINFO is up to date
+        run: |
+          cd /home/builder/pkg
+          su builder -c 'makepkg --printsrcinfo' > /tmp/SRCINFO
+          diff -u .SRCINFO /tmp/SRCINFO
+
+      - name: Lint
+        run: |
+          cd /home/builder/pkg
+          namcap PKGBUILD
+          namcap *.pkg.tar.*
+
+      - name: Install
+        run: |
+          cd /home/builder/pkg
+          pacman -U --noconfirm *.pkg.tar.*
+          test -x /usr/bin/Beatra
+          test -L /usr/bin/beatra
+          test "$(cat /usr/share/beatra/package-manager)" = AUR
+          test -f /usr/share/licenses/beatra-bin/LICENSE
+          test -f /usr/share/icons/hicolor/256x256/apps/Beatra.png
+          test -f /usr/share/applications/Beatra.desktop
+          pacman -Qi beatra-bin

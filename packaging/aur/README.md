@@ -39,7 +39,7 @@ AUR.* Keep that file in the package.
 6. Commit and push (the AUR only accepts the `master` branch):
    ```sh
    git add PKGBUILD .SRCINFO
-   git commit -m "beatra-bin 0.3.9"
+   git commit -m "beatra-bin 0.3.12"
    git push origin master
    ```
    The package is then live at https://aur.archlinux.org/packages/beatra-bin.
