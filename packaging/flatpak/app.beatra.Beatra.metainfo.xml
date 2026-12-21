@@ -108,6 +108,12 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.12" date="2026-12-21">
+      <description>
+        <p>No changes to the app itself: this version is built by a safer release process, where the signing keys never share a machine with the code that is compiled.</p>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.12</url>
+    </release>
     <release version="0.3.11" date="2026-12-21">
       <description>
         <p>Your own music files stay private on Discord, and song links no longer cut into the music that is playing.</p>
