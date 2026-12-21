@@ -109,7 +109,8 @@ or pick a file from [Releases](https://github.com/umutxyp/beatra-player/releases
 | macOS 10.14.6 or newer (Apple silicon: 11 or newer) | `Beatra-<version>-macOS-arm64.dmg` (Apple silicon) · `Beatra-<version>-macOS-x64.dmg` (Intel) |
 | Linux (x86_64 and ARM64) | `Beatra-<version>-Linux-<arch>.AppImage` · `.deb` · `.rpm` (needs WebKitGTK 4.1: Ubuntu 22.04, Debian 12, Fedora 36 or newer) |
 
-**Homebrew (macOS):** `brew install --cask umutxyp/tap/beatra`
+**Homebrew (macOS):** `brew install --cask umutxyp/tap/beatra` (if Homebrew says the tap is
+not trusted, run `brew trust --cask umutxyp/tap/beatra` once first).
 
 The macOS builds are signed with an Apple Developer ID and notarized by Apple,
 so macOS opens them like any other app from the internet. The Windows builds are

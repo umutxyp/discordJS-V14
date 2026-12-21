@@ -408,7 +408,9 @@
     "cacheTitle": "Mai mult loc pentru muzică",
     "cacheText": "Cache-ul offline merge acum până la 50 GB, iar Beatra lasă mereu cel puțin 2 GB liberi pe disc.",
     "searchTitle": "Căutare și altele",
-    "searchText": "Dacă YouTube cere verificarea vârstei pentru o căutare, Beatra îți spune și îți sugerează să lipești linkul melodiei. Numele playlisturilor importate își păstrează punctuația, iar instalările noi urmează modul luminos sau întunecat al computerului."
+    "searchText": "Dacă YouTube cere verificarea vârstei pentru o căutare, Beatra îți spune și îți sugerează să lipești linkul melodiei. Numele playlisturilor importate își păstrează punctuația, iar instalările noi urmează modul luminos sau întunecat al computerului.",
+    "lighterTitle": "Mai ușor pentru computer",
+    "lighterText": "Beatra folosește acum mult mai puțin procesorul în timpul redării și aproape deloc pe pauză, iar cât timp ferestrele sunt ascunse eliberează memoria."
   },
   "welcomeExisting": "Folosești deja botul sau playerul web Beatra? Playlisturile tale te așteaptă.",
   "offline": "Ești offline. Piesele redate anterior merg în continuare.",

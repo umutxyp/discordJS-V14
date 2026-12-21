@@ -408,7 +408,9 @@
     "cacheTitle": "Plass til mer musikk",
     "cacheText": "Hurtigbufferen for frakoblet bruk kan nå være opptil 50 GB, og Beatra lar alltid minst 2 GB stå ledig på disken.",
     "searchTitle": "Søk og mer",
-    "searchText": "Hvis YouTube krever alderskontroll for et søk, sier Beatra fra og foreslår at du limer inn lenken til sangen. Importerte spillelister beholder tegnsettingen i navnet, og nye installasjoner følger datamaskinens lyse eller mørke modus."
+    "searchText": "Hvis YouTube krever alderskontroll for et søk, sier Beatra fra og foreslår at du limer inn lenken til sangen. Importerte spillelister beholder tegnsettingen i navnet, og nye installasjoner følger datamaskinens lyse eller mørke modus.",
+    "lighterTitle": "Lettere for datamaskinen",
+    "lighterText": "Beatra bruker nå langt mindre prosessorkraft under avspilling og nesten ingenting på pause, og gir fra seg minne mens vinduene er skjult."
   },
   "welcomeExisting": "Bruker du allerede Beatra-boten eller nettspilleren? Spillelistene dine venter.",
   "offline": "Du er frakoblet. Sanger du har spilt før, kan fortsatt spilles.",

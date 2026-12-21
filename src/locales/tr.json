@@ -408,7 +408,9 @@
     "cacheTitle": "Daha çok müziğe yer",
     "cacheText": "Çevrimdışı önbellek artık 50 GB'a kadar çıkabiliyor ve Beatra diskinde her zaman en az 2 GB boş yer bırakıyor.",
     "searchTitle": "Arama ve dahası",
-    "searchText": "YouTube bir arama için yaş doğrulaması isterse Beatra bunu söyler ve şarkının bağlantısını yapıştırmanı önerir. Aktarılan liste adları noktalama işaretlerini korur, yeni kurulumlar da bilgisayarının açık ya da koyu görünümüne uyar."
+    "searchText": "YouTube bir arama için yaş doğrulaması isterse Beatra bunu söyler ve şarkının bağlantısını yapıştırmanı önerir. Aktarılan liste adları noktalama işaretlerini korur, yeni kurulumlar da bilgisayarının açık ya da koyu görünümüne uyar.",
+    "lighterTitle": "Bilgisayarını daha az yorar",
+    "lighterText": "Beatra artık çalarken çok daha az işlemci kullanıyor, duraklatınca neredeyse hiç kullanmıyor; pencereleri gizliyken de belleği geri veriyor."
   },
   "welcomeExisting": "Beatra botunu ya da web oynatıcısını zaten kullanıyor musun? Çalma listelerin seni bekliyor.",
   "offline": "Çevrimdışısın. Daha önce çaldığın şarkılar yine de çalar.",

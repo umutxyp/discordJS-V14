@@ -408,7 +408,9 @@
     "cacheTitle": "Plads til mere musik",
     "cacheText": "Offline-cachen kan nu fylde op til 50 GB, og Beatra lader altid mindst 2 GB være fri på disken.",
     "searchTitle": "Søgning og mere",
-    "searchText": "Kræver YouTube alderstjek for en søgning, siger Beatra det og foreslår, at du indsætter sangens link. Importerede playlister beholder tegnsætningen i navnet, og nye installationer følger computerens lyse eller mørke tilstand."
+    "searchText": "Kræver YouTube alderstjek for en søgning, siger Beatra det og foreslår, at du indsætter sangens link. Importerede playlister beholder tegnsætningen i navnet, og nye installationer følger computerens lyse eller mørke tilstand.",
+    "lighterTitle": "Lettere for din computer",
+    "lighterText": "Beatra bruger nu langt mindre processorkraft under afspilning og næsten intet på pause, og frigiver hukommelse, mens vinduerne er skjult."
   },
   "welcomeExisting": "Bruger du allerede Beatra-botten eller webafspilleren? Dine playlister venter.",
   "offline": "Du er offline. Sange, du har afspillet før, kan stadig afspilles.",

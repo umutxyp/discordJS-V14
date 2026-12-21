@@ -408,7 +408,9 @@
     "cacheTitle": "Room for more music",
     "cacheText": "The offline cache now goes up to 50 GB, and Beatra always leaves at least 2 GB free on your disk.",
     "searchTitle": "Search and more",
-    "searchText": "If YouTube wants an age check for a search, Beatra says so and suggests pasting the song's link. Imported playlist names keep their punctuation, and new installs follow your computer's light or dark look."
+    "searchText": "If YouTube wants an age check for a search, Beatra says so and suggests pasting the song's link. Imported playlist names keep their punctuation, and new installs follow your computer's light or dark look.",
+    "lighterTitle": "Lighter on your computer",
+    "lighterText": "Beatra now uses far less processor while playing and almost none when paused, and gives memory back while its windows are hidden."
   },
   "welcomeExisting": "Already use the Beatra bot or web player? Your playlists are waiting.",
   "offline": "You're offline. Songs you've played before still play.",

@@ -408,7 +408,9 @@
     "cacheTitle": "Więcej miejsca na muzykę",
     "cacheText": "Pamięć offline może mieć teraz do 50 GB, a Beatra zawsze zostawia na dysku co najmniej 2 GB wolnego miejsca.",
     "searchTitle": "Wyszukiwanie i nie tylko",
-    "searchText": "Gdy YouTube wymaga weryfikacji wieku przy wyszukiwaniu, Beatra o tym mówi i podpowiada, by wkleić link do utworu. Nazwy importowanych playlist zachowują znaki interpunkcyjne, a nowe instalacje dopasowują się do jasnego lub ciemnego trybu komputera."
+    "searchText": "Gdy YouTube wymaga weryfikacji wieku przy wyszukiwaniu, Beatra o tym mówi i podpowiada, by wkleić link do utworu. Nazwy importowanych playlist zachowują znaki interpunkcyjne, a nowe instalacje dopasowują się do jasnego lub ciemnego trybu komputera.",
+    "lighterTitle": "Lżejszy dla komputera",
+    "lighterText": "Beatra zużywa teraz znacznie mniej procesora podczas odtwarzania i prawie wcale w pauzie, a gdy jej okna są ukryte, oddaje pamięć."
   },
   "welcomeExisting": "Korzystasz już z bota lub odtwarzacza internetowego Beatra? Twoje playlisty czekają.",
   "offline": "Jesteś offline. Wcześniej odtwarzane utwory nadal będą grać.",

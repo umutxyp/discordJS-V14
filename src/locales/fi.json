@@ -408,7 +408,9 @@
     "cacheTitle": "Lisää tilaa musiikille",
     "cacheText": "Offline-välimuisti voi nyt olla jopa 50 GB, ja Beatra jättää levylle aina vähintään 2 GB vapaata tilaa.",
     "searchTitle": "Haku ja muuta",
-    "searchText": "Jos YouTube vaatii haulle iän vahvistuksen, Beatra kertoo sen ja ehdottaa kappaleen linkin liittämistä. Tuotujen soittolistojen nimet säilyttävät välimerkkinsä, ja uudet asennukset seuraavat tietokoneen vaaleaa tai tummaa tilaa."
+    "searchText": "Jos YouTube vaatii haulle iän vahvistuksen, Beatra kertoo sen ja ehdottaa kappaleen linkin liittämistä. Tuotujen soittolistojen nimet säilyttävät välimerkkinsä, ja uudet asennukset seuraavat tietokoneen vaaleaa tai tummaa tilaa.",
+    "lighterTitle": "Kevyempi tietokoneellesi",
+    "lighterText": "Beatra kuluttaa nyt soittaessaan paljon vähemmän prosessoria ja tauolla lähes ei lainkaan, ja vapauttaa muistia, kun sen ikkunat ovat piilossa."
   },
   "welcomeExisting": "Käytätkö jo Beatra-bottia tai verkkosoitinta? Soittolistasi odottavat.",
   "offline": "Olet offline-tilassa. Aiemmin soittamasi kappaleet soivat silti.",

@@ -408,7 +408,9 @@
     "cacheTitle": "Meer ruimte voor muziek",
     "cacheText": "De offline cache gaat nu tot 50 GB, en Beatra laat altijd minstens 2 GB vrij op je schijf.",
     "searchTitle": "Zoeken en meer",
-    "searchText": "Vraagt YouTube om een leeftijdscheck voor een zoekopdracht, dan zegt Beatra dat en stelt voor de link van het nummer te plakken. Geïmporteerde afspeellijstnamen houden hun leestekens, en nieuwe installaties volgen de lichte of donkere modus van je computer."
+    "searchText": "Vraagt YouTube om een leeftijdscheck voor een zoekopdracht, dan zegt Beatra dat en stelt voor de link van het nummer te plakken. Geïmporteerde afspeellijstnamen houden hun leestekens, en nieuwe installaties volgen de lichte of donkere modus van je computer.",
+    "lighterTitle": "Lichter voor je computer",
+    "lighterText": "Beatra gebruikt nu veel minder processorkracht tijdens het afspelen en vrijwel niets als het gepauzeerd is, en geeft geheugen terug zolang de vensters verborgen zijn."
   },
   "welcomeExisting": "Gebruik je de Beatra-bot of webplayer al? Je afspeellijsten staan klaar.",
   "offline": "Je bent offline. Nummers die je eerder hebt afgespeeld, blijven gewoon spelen.",

@@ -408,7 +408,9 @@
     "cacheTitle": "Mehr Platz für Musik",
     "cacheText": "Der Offline-Cache fasst jetzt bis zu 50 GB, und Beatra lässt auf deinem Laufwerk immer mindestens 2 GB frei.",
     "searchTitle": "Suche und mehr",
-    "searchText": "Verlangt YouTube für eine Suche eine Altersprüfung, sagt Beatra es dir und schlägt vor, den Link des Songs einzufügen. Importierte Playlist-Namen behalten ihre Satzzeichen, und neue Installationen folgen dem hellen oder dunklen Modus deines Computers."
+    "searchText": "Verlangt YouTube für eine Suche eine Altersprüfung, sagt Beatra es dir und schlägt vor, den Link des Songs einzufügen. Importierte Playlist-Namen behalten ihre Satzzeichen, und neue Installationen folgen dem hellen oder dunklen Modus deines Computers.",
+    "lighterTitle": "Schont deinen Computer",
+    "lighterText": "Beatra braucht beim Abspielen jetzt deutlich weniger Prozessorleistung, pausiert fast gar keine, und gibt Arbeitsspeicher frei, solange seine Fenster verborgen sind."
   },
   "welcomeExisting": "Du nutzt schon den Beatra-Bot oder den Web-Player? Deine Playlists warten auf dich.",
   "offline": "Du bist offline. Songs, die du schon gehört hast, laufen trotzdem.",

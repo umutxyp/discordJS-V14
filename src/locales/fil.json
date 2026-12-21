@@ -408,7 +408,9 @@
     "cacheTitle": "Mas maraming puwang para sa musika",
     "cacheText": "Puwede nang umabot sa 50 GB ang offline na cache, at laging nag-iiwan ang Beatra ng hindi bababa sa 2 GB na bakanteng espasyo sa disk mo.",
     "searchTitle": "Search at iba pa",
-    "searchText": "Kapag humingi ang YouTube ng age check para sa isang search, sasabihin ito ng Beatra at imumungkahing i-paste ang link ng kanta. Napapanatili ng mga in-import na pangalan ng playlist ang bantas nila, at sinusunod ng mga bagong install ang light o dark na itsura ng computer mo."
+    "searchText": "Kapag humingi ang YouTube ng age check para sa isang search, sasabihin ito ng Beatra at imumungkahing i-paste ang link ng kanta. Napapanatili ng mga in-import na pangalan ng playlist ang bantas nila, at sinusunod ng mga bagong install ang light o dark na itsura ng computer mo.",
+    "lighterTitle": "Mas magaan sa computer mo",
+    "lighterText": "Mas kaunti na ang processor na ginagamit ng Beatra habang tumutugtog at halos wala kapag naka-pause, at nagbabalik ito ng memory habang nakatago ang mga window nito."
   },
   "welcomeExisting": "Gumagamit ka na ba ng Beatra bot o web player? Naghihintay na ang mga playlist mo.",
   "offline": "Offline ka. Mapapatugtog pa rin ang mga kantang na-play mo na dati.",

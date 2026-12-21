@@ -408,7 +408,9 @@
     "cacheTitle": "Plus de place pour ta musique",
     "cacheText": "Le cache hors ligne peut maintenant aller jusqu'à 50 GB, et Beatra laisse toujours au moins 2 GB libres sur ton disque.",
     "searchTitle": "Recherche et plus encore",
-    "searchText": "Si YouTube demande une vérification d'âge pour une recherche, Beatra te le dit et te propose de coller le lien du titre. Les noms des playlists importées gardent leur ponctuation, et les nouvelles installations suivent le mode clair ou sombre de ton ordinateur."
+    "searchText": "Si YouTube demande une vérification d'âge pour une recherche, Beatra te le dit et te propose de coller le lien du titre. Les noms des playlists importées gardent leur ponctuation, et les nouvelles installations suivent le mode clair ou sombre de ton ordinateur.",
+    "lighterTitle": "Plus léger pour ton ordinateur",
+    "lighterText": "Beatra sollicite désormais beaucoup moins le processeur pendant la lecture, presque plus du tout en pause, et libère de la mémoire quand ses fenêtres sont masquées."
   },
   "welcomeExisting": "Tu utilises déjà le bot Beatra ou le lecteur web ? Tes playlists t'attendent.",
   "offline": "Tu es hors ligne. Les titres déjà écoutés restent disponibles.",

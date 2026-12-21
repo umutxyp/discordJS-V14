@@ -408,7 +408,9 @@
     "cacheTitle": "Lebih banyak ruang untuk musik",
     "cacheText": "Cache offline kini bisa sampai 50 GB, dan Beatra selalu menyisakan setidaknya 2 GB ruang kosong di diskmu.",
     "searchTitle": "Pencarian dan lainnya",
-    "searchText": "Jika YouTube meminta verifikasi usia untuk suatu pencarian, Beatra memberi tahu dan menyarankanmu menempel tautan lagunya. Nama playlist yang diimpor tetap dengan tanda bacanya, dan instalasi baru mengikuti mode terang atau gelap komputermu."
+    "searchText": "Jika YouTube meminta verifikasi usia untuk suatu pencarian, Beatra memberi tahu dan menyarankanmu menempel tautan lagunya. Nama playlist yang diimpor tetap dengan tanda bacanya, dan instalasi baru mengikuti mode terang atau gelap komputermu.",
+    "lighterTitle": "Lebih ringan untuk komputermu",
+    "lighterText": "Kini Beatra memakai prosesor jauh lebih sedikit saat memutar dan hampir tidak sama sekali saat dijeda, serta melepas memori selama jendelanya tersembunyi."
   },
   "welcomeExisting": "Sudah pakai bot atau pemutar web Beatra? Playlist kamu sudah menunggu.",
   "offline": "Kamu sedang offline. Lagu yang pernah diputar tetap bisa didengarkan.",

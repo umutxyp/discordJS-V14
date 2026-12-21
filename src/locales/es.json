@@ -408,7 +408,9 @@
     "cacheTitle": "Más espacio para tu música",
     "cacheText": "La caché sin conexión llega ahora hasta 50 GB, y Beatra siempre deja al menos 2 GB libres en tu disco.",
     "searchTitle": "Búsqueda y más",
-    "searchText": "Si YouTube pide verificar la edad para una búsqueda, Beatra te lo dice y te sugiere pegar el enlace de la canción. Los nombres de las playlists importadas conservan su puntuación, y las instalaciones nuevas siguen el modo claro u oscuro de tu ordenador."
+    "searchText": "Si YouTube pide verificar la edad para una búsqueda, Beatra te lo dice y te sugiere pegar el enlace de la canción. Los nombres de las playlists importadas conservan su puntuación, y las instalaciones nuevas siguen el modo claro u oscuro de tu ordenador.",
+    "lighterTitle": "Más ligero para tu ordenador",
+    "lighterText": "Beatra ahora usa mucho menos procesador mientras suena y casi nada en pausa, y libera memoria mientras sus ventanas están ocultas."
   },
   "welcomeExisting": "¿Ya usas el bot o el reproductor web de Beatra? Tus playlists te están esperando.",
   "offline": "Estás sin conexión. Las canciones que ya escuchaste siguen sonando.",

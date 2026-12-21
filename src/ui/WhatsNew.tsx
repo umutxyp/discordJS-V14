@@ -34,6 +34,7 @@ const RELEASES: { version: string; highlights: (t: Dict) => Highlight[] }[] = [
       { icon: <Palette size={22} />, title: t.news.glassTitle, text: t.news.glassText },
       { icon: <Note size={22} />, title: t.news.cacheTitle, text: t.news.cacheText },
       { icon: <Search size={22} />, title: t.news.searchTitle, text: t.news.searchText },
+      { icon: <Sparkle size={22} />, title: t.news.lighterTitle, text: t.news.lighterText },
     ],
   },
   {
