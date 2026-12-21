@@ -42,11 +42,13 @@
 
 /* ── Colours: the dark theme ──────────────────────────────────────────────
    Every colour of the interface is one of these. Now Playing (and the window
-   buttons over it) stays dark in the light theme too, as on Apple's and
-   Spotify's players: white words over the cover's own darkened colours. */
+   buttons and the player bar over it) stays dark in the light theme too, as on
+   Apple's and Spotify's players: white words over the cover's own darkened
+   colours. */
 :root,
 html[data-theme="light"] .now-view,
-html[data-theme="light"] .now-view.open + .winctl {
+html[data-theme="light"] .now-view.open + .winctl,
+html[data-theme="light"] .now-view.open ~ .player-bar {
   color-scheme: dark;
   --accent-text: var(--accent-text-dark);
   /* Translucent fills and hairlines are the text colour, faint: white here. */
@@ -75,16 +77,17 @@ html[data-theme="light"] .now-view.open + .winctl {
   --edge: rgba(0, 0, 0, 0.6);
   --edge-strong: rgba(0, 0, 0, 0.7);
 
-  /* Frosted surfaces: over the page, and floating (menus, sheets, toasts). */
-  --glass-top: rgba(30, 30, 30, 0.82);
+  /* Frosted surfaces: over the page, and floating (menus, sheets, toasts).
+     Their opacity and blur are the glass's own (see "Frosted glass" below). */
+  --glass-top: rgba(30, 30, 30, var(--glass-a-bar));
   --glass-top-edge: rgba(0, 0, 0, 0.5);
-  --glass-head: rgba(30, 30, 30, 0.94);
-  --glass-bar: rgba(43, 43, 43, 0.9);
+  --glass-head: rgba(30, 30, 30, var(--glass-a-head));
+  --glass-bar: rgba(43, 43, 43, var(--glass-a-bar));
   --bar-edge: 0 -0.5px 0 rgba(0, 0, 0, 0.7), inset 0 0.5px 0 rgba(255, 255, 255, 0.07);
-  --popover: rgba(40, 40, 40, 0.86);
-  --popover-solid: rgba(40, 40, 40, 0.9);
-  --sheet: rgba(44, 44, 46, 0.92);
-  --toast: rgba(50, 50, 50, 0.92);
+  --popover: rgba(40, 40, 40, var(--glass-a-pop));
+  --popover-solid: rgba(40, 40, 40, var(--glass-a-sheet));
+  --sheet: rgba(44, 44, 46, var(--glass-a-sheet));
+  --toast: rgba(50, 50, 50, var(--glass-a-sheet));
   --pop-ring: 0 0 0 0.5px rgba(0, 0, 0, 0.8), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
   --toast-ring: 0 0 0 0.5px rgba(0, 0, 0, 0.6), inset 0 0 0 0.5px rgba(255, 255, 255, 0.1);
   --welcome-glass: rgba(28, 28, 30, 0.5);
@@ -164,15 +167,15 @@ html[data-theme="light"] {
   --edge: rgba(0, 0, 0, 0.1);
   --edge-strong: rgba(0, 0, 0, 0.12);
 
-  --glass-top: rgba(255, 255, 255, 0.82);
+  --glass-top: rgba(255, 255, 255, var(--glass-a-bar));
   --glass-top-edge: rgba(0, 0, 0, 0.1);
-  --glass-head: rgba(255, 255, 255, 0.94);
-  --glass-bar: rgba(246, 246, 248, 0.88);
+  --glass-head: rgba(255, 255, 255, var(--glass-a-head));
+  --glass-bar: rgba(246, 246, 248, var(--glass-a-bar));
   --bar-edge: 0 -0.5px 0 rgba(0, 0, 0, 0.12), inset 0 0.5px 0 rgba(255, 255, 255, 0.7);
-  --popover: rgba(246, 246, 248, 0.86);
-  --popover-solid: rgba(246, 246, 248, 0.94);
-  --sheet: rgba(250, 250, 252, 0.94);
-  --toast: rgba(252, 252, 253, 0.94);
+  --popover: rgba(246, 246, 248, var(--glass-a-pop));
+  --popover-solid: rgba(246, 246, 248, var(--glass-a-sheet));
+  --sheet: rgba(250, 250, 252, var(--glass-a-sheet));
+  --toast: rgba(252, 252, 253, var(--glass-a-sheet));
   --pop-ring: 0 0 0 0.5px rgba(0, 0, 0, 0.14), inset 0 0 0 0.5px rgba(255, 255, 255, 0.6);
   --toast-ring: 0 0 0 0.5px rgba(0, 0, 0, 0.12), inset 0 0 0 0.5px rgba(255, 255, 255, 0.6);
   --welcome-glass: rgba(246, 246, 248, 0.55);
@@ -219,6 +222,84 @@ html[data-theme="light"] {
   --cap-hover: rgba(0, 0, 0, 0.0373);
   --cap-press: rgba(0, 0, 0, 0.0241);
 }
+/* ── Frosted glass ────────────────────────────────────────────────────────
+   What floats over the page (the top bar, a list's column titles, menus,
+   pop-ups, sheets, toasts) is frosted glass: what lies behind it shows only as
+   a soft, blurred colour, never as words that can be read. So the fills are
+   nearly opaque and the blur is strong. Where nothing blurs (a web view
+   without backdrop-filter, the system asking for less transparency, and
+   Linux, whose WebKitGTK may draw no blur and pays dearly for one), the same
+   colours are fully opaque. (On macOS the sidebar and the welcome window are the system's
+   own vibrancy, not these.)
+   Write -webkit-backdrop-filter first and backdrop-filter after it: the CSS
+   minifier, targeting Safari 14, drops an unprefixed one written first, and
+   Chromium (WebView2) reads only the unprefixed one. */
+:root {
+  --glass-blur: blur(50px) saturate(180%);
+  /* The top bar and the player bar. */
+  --glass-a-bar: 0.9;
+  /* A list's column titles, held under the top bar. */
+  --glass-a-head: 0.94;
+  /* Menus. */
+  --glass-a-pop: 0.9;
+  /* Sheets, dialogs, toasts, the volume pop-up, cards over the page. */
+  --glass-a-sheet: 0.94;
+}
+html[data-platform="linux"] {
+  --glass-blur: none;
+  --glass-a-bar: 1;
+  --glass-a-head: 1;
+  --glass-a-pop: 1;
+  --glass-a-sheet: 1;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-blur: none;
+    --glass-a-bar: 1;
+    --glass-a-head: 1;
+    --glass-a-pop: 1;
+    --glass-a-sheet: 1;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-blur: none;
+    --glass-a-bar: 1;
+    --glass-a-head: 1;
+    --glass-a-pop: 1;
+    --glass-a-sheet: 1;
+  }
+}
+
+/* The text colours glide instead of jumping where a part changes theme in
+   place (the player bar under Now Playing, in the light theme). Web views that
+   don't know @property simply switch them at once. */
+@property --text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --text-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(235, 235, 245, 0.6);
+}
+@property --text-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(235, 235, 245, 0.3);
+}
+@property --slider-fill {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(255, 255, 255, 0.72);
+}
+@property --slider-fill-hot {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+
 /* Switching themes: everything changes at once, nothing half-faded on the way. */
 html.theme-switching *,
 html.theme-switching *::before,
@@ -565,8 +646,8 @@ html[dir="rtl"] .main {
 }
 .topbar.solid {
   background: var(--glass-top);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   border-bottom-color: var(--glass-top-edge);
 }
 .topbar .title {
@@ -961,8 +1042,8 @@ html[dir="rtl"] .quick-play.play-fab {
   place-items: center;
   color: var(--text);
   background: var(--sheet);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   box-shadow: var(--shadow-float), var(--pop-ring);
   opacity: 0;
   transition: opacity 0.15s, background 0.15s;
@@ -1260,8 +1341,8 @@ html.dragging-songs .track-row:hover:not(.selected) {
   padding: 0 10px 0 6px;
   margin-bottom: 6px;
   background: var(--glass-head);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   box-shadow: 0 0.5px 0 var(--hair);
   color: var(--text-2);
   font-size: var(--fs-sm);
@@ -1323,8 +1404,8 @@ html.dragging-songs .track-row:hover:not(.selected) {
   padding: 8px 8px 8px 16px;
   border-radius: 12px;
   background: var(--sheet);
-  backdrop-filter: blur(30px) saturate(180%);
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   box-shadow: var(--pop-ring), var(--shadow-pop-lg);
   animation: pop 0.16s cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -1781,14 +1862,31 @@ html[data-density="compact"] .q-row {
   gap: 18px;
   padding: 0 16px;
   background: var(--glass-bar);
-  backdrop-filter: blur(30px) saturate(180%);
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   box-shadow: var(--bar-edge);
+  /* Its own, so its words follow its colours (under Now Playing, below). */
+  color: var(--text);
   z-index: 30;
+  /* Into Now Playing and back: in step with the view's own fade (.now-view). */
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease,
+    --text 0.3s ease,
+    --text-2 0.3s ease,
+    --text-3 0.3s ease,
+    --slider-fill 0.3s ease,
+    --slider-fill-hot 0.3s ease;
 }
-html[data-platform="linux"] .player-bar,
-html[data-platform="windows"] .player-bar {
-  background: var(--bar);
+/* (Linux: the glass is solid there, the bar's own grey.) */
+
+/* Under Now Playing the bar is part of it: the view reaches down behind the
+   bar (.now-view), so the bar becomes a thin dark veil over the same blurred
+   cover, in its colours, with the view's white words (the dark theme's, in
+   either theme: see the colours at the top). */
+.now-view.open ~ .player-bar {
+  background-color: rgba(0, 0, 0, 0.24);
+  box-shadow: 0 -0.5px 0 rgba(0, 0, 0, 0.2), inset 0 0.5px 0 rgba(255, 255, 255, 0.1);
 }
 
 .np {
@@ -1970,7 +2068,7 @@ html[data-platform="windows"] .player-bar {
   transform: translateX(-50%);
   padding: 2px 6px;
   border-radius: 4px;
-  background: rgba(20, 20, 20, 0.92);
+  background: rgba(20, 20, 20, 0.96);
   box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 2px 8px rgba(0, 0, 0, 0.35);
   color: #fff;
   font-size: 11px;
@@ -2030,8 +2128,8 @@ html[data-platform="windows"] .player-bar {
   padding: 10px 6px 6px;
   border-radius: 10px;
   background: var(--popover-solid);
-  backdrop-filter: blur(30px) saturate(180%);
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   box-shadow: var(--pop-ring), var(--shadow-pop);
   animation: pop 0.16s cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -2429,14 +2527,17 @@ html[dir="rtl"] .now-tabs-row {
 
 /* ── Now playing (full) ────────────────────────────────────────────────── */
 
+/* It covers the whole window, the player bar's row too: the bar (above it)
+   shows the same blurred cover through its veil, so the two read as one.
+   Its content stays clear of the bar (the bottom padding). */
 .now-view {
   position: absolute;
-  inset: 0 0 var(--bar-h) 0;
+  inset: 0;
   z-index: 25;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 48px;
-  padding: 64px 64px 40px;
+  padding: 64px 64px calc(40px + var(--bar-h));
   overflow: hidden;
   background: #161616;
   /* Its own colours (the dark theme's, in either theme: see the colours at the top). */
@@ -2793,8 +2894,8 @@ html[data-platform="macos"][dir="rtl"] .now-view > .close-now {
   padding: 5px;
   border-radius: 8px;
   background: var(--popover);
-  backdrop-filter: blur(30px) saturate(180%);
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   box-shadow: var(--pop-ring), var(--shadow-pop);
   transform-origin: top left;
   animation: pop 0.16s cubic-bezier(0.32, 0.72, 0, 1);
@@ -2973,8 +3074,8 @@ html[data-platform="macos"][dir="rtl"] .now-view > .close-now {
   padding: 7px 14px;
   border-radius: 8px;
   background: var(--toast);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   box-shadow: var(--toast-ring), var(--shadow-toast);
   /* Its content stays inside while it grows in and folds away (App.tsx, ToastItem). */
   overflow: hidden;
@@ -3080,8 +3181,8 @@ html[dir="rtl"] .toast-action {
   background: var(--sheet);
   border: 1px solid var(--hair);
   box-shadow: var(--shadow-card);
-  backdrop-filter: blur(30px) saturate(160%);
-  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   display: grid;
   gap: 12px;
   animation: rise 0.3s cubic-bezier(0.32, 0.72, 0, 1);
@@ -4362,7 +4463,7 @@ html[data-platform="macos"] .welcome {
   .extras .volume, .extras .quality { display: none; }
   .side-panel { --side-w: 280px; }
   /* One column: the cover and title on top, the lyrics under them. */
-  .now-view { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 18px; padding: 56px var(--pad) 24px; }
+  .now-view { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 18px; padding: 56px var(--pad) calc(24px + var(--bar-h)); }
   .now-view .big-art { width: min(100%, 30vh); }
   @supports not (aspect-ratio: 1) {
     .now-view .big-art { height: 30vh; }
@@ -4598,8 +4699,8 @@ html[data-platform="macos"] .welcome {
   padding: 22px 22px 18px;
   border-radius: 14px;
   background: var(--sheet);
-  backdrop-filter: blur(30px) saturate(180%);
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   box-shadow: var(--pop-ring), var(--shadow-sheet);
   opacity: 0;
   transform: scale(0.96) translateY(6px);

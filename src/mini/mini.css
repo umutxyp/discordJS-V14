@@ -10,7 +10,7 @@
   --mini-text: rgba(255, 255, 255, 0.94);
   --mini-text-2: rgba(255, 255, 255, 0.65);
   --mini-lyric: rgba(255, 255, 255, 0.92);
-  --mini-glass: rgba(24, 24, 30, 0.45);
+  --mini-glass: rgba(24, 24, 30, 0.62);
   --mini-solid: rgba(22, 22, 28, 0.96);
   --mini-border: rgba(255, 255, 255, 0.1);
   --mini-bg-filter: blur(40px) saturate(170%) brightness(0.55);
@@ -32,7 +32,7 @@ html[data-theme="light"] {
   --mini-text: rgba(0, 0, 0, 0.88);
   --mini-text-2: rgba(0, 0, 0, 0.62);
   --mini-lyric: rgba(0, 0, 0, 0.85);
-  --mini-glass: rgba(246, 246, 248, 0.8);
+  --mini-glass: rgba(246, 246, 248, 0.88);
   --mini-solid: rgba(246, 246, 248, 0.98);
   --mini-border: rgba(0, 0, 0, 0.1);
   --mini-bg-filter: blur(40px) saturate(160%) brightness(1.15);
@@ -88,6 +88,13 @@ button {
 html[data-platform="linux"] .mini,
 html[data-platform="windows"] .mini {
   background: var(--mini-solid);
+}
+/* The system asks for less transparency: the window's own glass stays (macOS
+   makes it solid itself), the page's veil over it is solid too. */
+@media (prefers-reduced-transparency: reduce) {
+  .mini {
+    background: var(--mini-solid);
+  }
 }
 .mini-bg {
   position: absolute;
