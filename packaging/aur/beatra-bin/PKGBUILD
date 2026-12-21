@@ -12,21 +12,22 @@ pkgdesc="Fast native music player for your Beatra library, playlists, radio and 
 arch=('x86_64' 'aarch64')
 url="https://beatra.app/desktop"
 license=('MIT')
-# What the binary links against (objdump -p: NEEDED), plus what it loads at
-# run time: the tray (libayatana-appindicator) and GStreamer for the web view's
-# fallback player.
+# What the program and its GStreamer plugin link against (objdump -p: NEEDED),
+# plus what they load at run time: the tray (libayatana-appindicator) and
+# GStreamer's plugins for the web view's fallback player.
 depends=(
   'alsa-lib'
   'cairo'
   'dbus'
-  'gcc-libs'
   'gdk-pixbuf2'
   'glib2'
   'glibc'
   'gst-plugins-good'
+  'gstreamer'
   'gtk3'
   'hicolor-icon-theme'
   'libayatana-appindicator'
+  'libgcc'
   'libsoup3'
   'webkit2gtk-4.1'
 )

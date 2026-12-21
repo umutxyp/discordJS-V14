@@ -67,9 +67,10 @@ A packaging-only fix (same app version) raises `pkgrel` instead.
 
 ## Dependencies
 
-`depends` follows what the binary links against (`objdump -p usr/bin/Beatra`:
-alsa-lib, gtk3, gdk-pixbuf2, cairo, glib2, dbus, webkit2gtk-4.1, libsoup3,
-gcc-libs, glibc) plus what it loads at run time: `libayatana-appindicator`
+`depends` follows what the program and its GStreamer plugin link against
+(`objdump -p usr/bin/Beatra usr/lib/Beatra/gstreamer-1.0/*.so`: alsa-lib, gtk3,
+gdk-pixbuf2, cairo, glib2, dbus, webkit2gtk-4.1, libsoup3, gstreamer, libgcc,
+glibc; `namcap` reports any that are missing) plus what it loads at run time: `libayatana-appindicator`
 (tray icon) and `gst-plugins-good` (the web view's fallback player, the same
 as the .deb's `gstreamer1.0-plugins-good`). A Secret Service provider
 (`gnome-keyring`, KeePassXC, KWallet) is optional: without one the sign-in
