@@ -118,7 +118,7 @@ Juga dalam **Tetapan → Audio**: **Peranti output** memilih ke mana bunyi dihan
 
 Dalam **Tetapan → Penampilan**:
 
-- **Tema**: **Gelap**, **Cerah** atau **Sistem** (mengikut komputer anda).
+- **Tema**: **Gelap**, **Cerah** atau **Sistem** (mengikut komputer anda; ini pilihan lalai).
 - **Warna aksen**: lapan warna, atau **Daripada kulit album**, yang mengambil warna kulit album lagu yang sedang dimainkan.
 - **Senarai padat**: baris lagu lebih rendah, jadi lebih banyak lagu muat pada skrin.
 
@@ -133,7 +133,7 @@ Dalam **Tetapan → Integrasi**:
 
 ## Cache luar talian
 
-Lagu yang anda mainkan disimpan dalam komputer supaya ia bermula serta-merta dan boleh dimainkan di luar talian. Dalam **Tetapan → Storan → Cache luar talian**, anda memilih berapa banyak ruang yang boleh digunakan: 1, 2, 5 atau 10 GB. Apabila had dicapai, lagu yang paling lama tidak dimainkan dibuang dahulu.
+Lagu yang anda mainkan disimpan dalam komputer supaya ia bermula serta-merta dan boleh dimainkan di luar talian. Dalam **Tetapan → Storan → Cache luar talian**, anda memilih berapa banyak ruang yang boleh digunakan: 1, 2, 5, 10, 20 atau 50 GB (saiz terbesar bergantung pada pelan anda). Apabila had dicapai, lagu yang paling lama tidak dimainkan dibuang dahulu. Walau apa pun saiz yang anda pilih, Beatra sentiasa meninggalkan sekurang-kurangnya 2 GB ruang kosong pada cakera.
 
 Bahagian yang sama menunjukkan ruang yang digunakan dan jumlah lagu yang disimpan. **Kosongkan cache** membuang semua lagu yang disimpan sekali gus. Tiada perkara lain yang terjejas; lagu hanya akan dimuat turun semula apabila anda memainkannya lagi.
 
@@ -142,6 +142,8 @@ Bahagian yang sama menunjukkan ruang yang digunakan dan jumlah lagu yang disimpa
 **Kemas kini secara automatik** dihidupkan secara lalai. Versi baharu dimuat turun di latar belakang, disemak berdasarkan tandatangan digital projek sebelum dipasang, dan digunakan pada kali seterusnya Beatra dibuka. Apabila kemas kini sedia, anda boleh menekan **Mulakan semula** untuk menggunakannya sekarang, atau **Kemudian**.
 
 - Untuk mematikannya, pergi ke **Tetapan → Kemas kini** dan matikan **Kemas kini secara automatik**.
+- Apabila **Kemas kini secara automatik** dimatikan, Beatra tetap memberitahu anda apabila versi baharu keluar: **Kemas kini sekarang** memuat turunnya, manakala **Kemudian** menyembunyikan pemberitahuan sehingga versi seterusnya.
+- Jika anda memasang Beatra melalui Flatpak, Scoop atau pakej distribusi Linux anda, kemas kini datang dari sana, dan **Tetapan → Kemas kini** menyatakannya.
 - **Semak kemas kini** menyemak dengan serta-merta.
 - Jika kemas kini gagal, Beatra memaparkan **Cuba lagi** dan pautan ke **Halaman muat turun**, tempat anda boleh mendapatkan versi terkini secara manual.
 
@@ -182,6 +184,10 @@ Premium dibeli di laman web, bukan dalam aplikasi. **Tetapan → Akaun → Dapat
 ### Lagu tidak dapat dimainkan atau berhenti di tengah jalan
 
 Cuba lagu lain dan semak sambungan anda. Lagu datang daripada sumber pihak ketiga, jadi lagu tertentu mungkin tidak lagi tersedia. Jika masalah berulang pada lagu yang sama, sila laporkan (lihat di bawah).
+
+### Carian tidak menemui apa-apa
+
+Beatra mencari di YouTube tanpa log masuk, dan bagi sesetengah perkataan YouTube meminta pengesahan umur sebelum menunjukkan hasil. Apabila itu mungkin puncanya, Beatra akan memberitahu anda. Cuba perkataan lain, atau tampal pautan YouTube lagu itu dalam kotak carian untuk memainkannya.
 
 ### "Log masuk tidak selesai"
 

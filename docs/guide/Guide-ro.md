@@ -118,7 +118,7 @@ Tot în **Setări → Audio**: **Dispozitiv de ieșire** alege pe unde se aude s
 
 În **Setări → Aspect**:
 
-- **Temă**: **Întunecată**, **Luminoasă** sau **Sistem** (urmează setarea calculatorului).
+- **Temă**: **Întunecată**, **Luminoasă** sau **Sistem** (urmează setarea calculatorului; este opțiunea implicită).
 - **Culoare de accent**: opt culori sau **Din copertă**, care preia culoarea copertei melodiei redate.
 - **Liste compacte**: rânduri mai scunde pentru melodii, ca să încapă mai multe pe ecran.
 
@@ -133,7 +133,7 @@ Tot în **Setări → Audio**: **Dispozitiv de ieșire** alege pe unde se aude s
 
 ## Cache offline
 
-Melodiile pe care le asculți sunt stocate pe calculator, ca să pornească imediat și să meargă offline. În **Setări → Stocare → Cache offline** alegi cât spațiu poate ocupa: 1, 2, 5 sau 10 GB. Când limita este atinsă, se șterg mai întâi melodiile ascultate cel mai demult.
+Melodiile pe care le asculți sunt stocate pe calculator, ca să pornească imediat și să meargă offline. În **Setări → Stocare → Cache offline** alegi cât spațiu poate ocupa: 1, 2, 5, 10, 20 sau 50 GB (dimensiunile cele mai mari depind de planul tău). Când limita este atinsă, se șterg mai întâi melodiile ascultate cel mai demult. Indiferent de dimensiunea aleasă, Beatra lasă mereu cel puțin 2 GB liberi pe disc.
 
 Aceeași secțiune arată cât spațiu e folosit și câte melodii sunt stocate. **Golește cache-ul** șterge dintr-odată toate melodiile stocate. Nimic altceva nu este afectat; melodiile se descarcă din nou data viitoare când le asculți.
 
@@ -142,6 +142,8 @@ Aceeași secțiune arată cât spațiu e folosit și câte melodii sunt stocate.
 **Actualizează automat** este activat implicit. Versiunile noi se descarcă în fundal, sunt verificate cu semnătura proiectului înainte de instalare și sunt folosite la următoarea pornire a Beatra. Când o actualizare e gata, poți apăsa **Repornește** ca s-o folosești imediat, sau **Mai târziu**.
 
 - Ca să dezactivezi asta, mergi la **Setări → Actualizări** și oprește **Actualizează automat**.
+- Cu **Actualizează automat** oprit, Beatra îți spune totuși când apare o versiune nouă: **Actualizează acum** o descarcă, iar **Mai târziu** ascunde anunțul până la versiunea următoare.
+- Dacă ai instalat Beatra prin Flatpak, Scoop sau pachetul distribuției tale Linux, actualizările vin de acolo, iar **Setări → Actualizări** precizează asta.
 - **Caută actualizări** verifică pe loc.
 - Dacă o actualizare eșuează, Beatra afișează **Încearcă din nou** și un link către **Pagina de descărcare**, de unde poți lua manual cea mai nouă versiune.
 
@@ -182,6 +184,10 @@ Premium se cumpără de pe site, nu din aplicație. **Setări → Cont → Ia Pr
 ### O melodie nu pornește sau se oprește la jumătate
 
 Încearcă altă melodie și verifică-ți conexiunea. Melodiile provin dintr-o sursă terță, așa că o anumită piesă poate deveni indisponibilă. Dacă problema se repetă cu aceeași melodie, te rugăm să o raportezi (vezi mai jos).
+
+### O căutare nu găsește nimic
+
+Beatra caută pe YouTube fără autentificare, iar pentru unele cuvinte YouTube cere verificarea vârstei înainte să afișeze rezultate. Când acesta ar putea fi motivul, Beatra îți spune. Încearcă alte cuvinte sau lipește linkul YouTube al melodiei în caseta de căutare ca s-o asculți.
 
 ### „Conectarea nu s-a finalizat”
 

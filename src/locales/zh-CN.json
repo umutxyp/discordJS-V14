@@ -400,7 +400,15 @@
     "linksTitle": "通过链接导入",
     "linksText": "粘贴 Spotify、Deezer 或 Apple Music 的歌单或专辑链接，Beatra 就会把歌曲搬过来。",
     "smoothTitle": "处处更流畅",
-    "smoothText": "面板、菜单和对话框的打开与关闭更加顺滑，宽屏空间也得到更好利用；你还可以在设置中用专属链接邀请好友。"
+    "smoothText": "面板、菜单和对话框的打开与关闭更加顺滑，宽屏空间也得到更好利用；你还可以在设置中用专属链接邀请好友。",
+    "updatesTitle": "不再错过更新",
+    "updatesText": "即使关闭了自动更新，有新版本时 Beatra 也会提醒你，可以马上更新，也可以稍后再说。通过 Flatpak、Scoop 或 Linux 软件包安装的副本会从那里获取更新。",
+    "glassTitle": "毛玻璃效果",
+    "glassText": "菜单、通知、对话框和播放栏会模糊身后的内容，文字始终清晰易读。打开“正在播放”时，播放栏会换上封面的颜色。",
+    "cacheTitle": "给音乐更多空间",
+    "cacheText": "离线缓存现在最多可设为 50 GB，而且 Beatra 始终会在磁盘上留出至少 2 GB 的可用空间。",
+    "searchTitle": "搜索及其他改进",
+    "searchText": "如果 YouTube 要求对某次搜索进行年龄验证，Beatra 会告诉你，并建议粘贴歌曲链接。导入的歌单名称会保留标点符号，新安装时会跟随电脑的浅色或深色外观。"
   },
   "welcomeExisting": "已经在用 Beatra 机器人或网页播放器？你的歌单都在这里等你。",
   "offline": "你已离线。之前播放过的歌曲仍可播放。",

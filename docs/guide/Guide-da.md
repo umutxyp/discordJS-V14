@@ -118,7 +118,7 @@ Også under **Indstillinger → Lyd**: **Lydudgang** bestemmer, hvor lyden komme
 
 Under **Indstillinger → Udseende**:
 
-- **Tema**: **Mørkt**, **Lyst** eller **System** (følger din computer).
+- **Tema**: **Mørkt**, **Lyst** eller **System** (følger din computer; det er standard).
 - **Accentfarve**: otte farver eller **Fra coveret**, som henter farven fra coveret på den sang, der spiller.
 - **Kompakte lister**: lavere sangrækker, så der er plads til flere på skærmen.
 
@@ -133,7 +133,7 @@ Under **Indstillinger → Integrationer**:
 
 ## Offline-cache
 
-De sange, du afspiller, gemmes på computeren, så de starter med det samme og kan afspilles offline. Under **Indstillinger → Lagerplads → Offline-cache** vælger du, hvor meget plads det må fylde: 1, 2, 5 eller 10 GB. Når grænsen er nået, fjernes de sange, du har hørt for længst tid siden, først.
+De sange, du afspiller, gemmes på computeren, så de starter med det samme og kan afspilles offline. Under **Indstillinger → Lagerplads → Offline-cache** vælger du, hvor meget plads det må fylde: 1, 2, 5, 10, 20 eller 50 GB (de største størrelser afhænger af din plan). Når grænsen er nået, fjernes de sange, du har hørt for længst tid siden, først. Uanset hvilken størrelse du vælger, lader Beatra altid mindst 2 GB være fri på disken.
 
 Samme afsnit viser, hvor meget der er brugt, og hvor mange sange der er gemt. **Ryd cache** fjerner alle gemte sange på én gang. Intet andet påvirkes; sangene hentes bare igen, næste gang du afspiller dem.
 
@@ -142,6 +142,8 @@ Samme afsnit viser, hvor meget der er brugt, og hvor mange sange der er gemt. **
 **Opdater automatisk** er slået til som standard. Nye versioner hentes i baggrunden, kontrolleres mod projektets signatur, før de installeres, og tages i brug, næste gang Beatra starter. Når en opdatering er klar, kan du trykke på **Genstart** for at bruge den nu, eller **Senere**.
 
 - For at slå det fra går du til **Indstillinger → Opdateringer** og slår **Opdater automatisk** fra.
+- Med **Opdater automatisk** slået fra siger Beatra stadig til, når en ny version er udkommet: **Opdater nu** henter den, **Senere** skjuler beskeden indtil næste version.
+- Har du installeret Beatra via Flatpak, Scoop eller din Linux-distributions pakke, kommer opdateringerne derfra, og det står under **Indstillinger → Opdateringer**.
 - **Søg efter opdateringer** tjekker med det samme.
 - Hvis en opdatering mislykkes, viser Beatra **Prøv igen** og et link til **Downloadside**, hvor du kan hente den nyeste version manuelt.
 
@@ -182,6 +184,10 @@ Premium købes på hjemmesiden, ikke i appen. **Indstillinger → Konto → Få 
 ### En sang vil ikke spille eller stopper halvvejs
 
 Prøv en anden sang, og tjek din forbindelse. Sangene kommer fra en tredjepartskilde, så en bestemt sang kan blive utilgængelig. Hvis det sker igen og igen med den samme sang, må du meget gerne rapportere det (se nedenfor).
+
+### En søgning finder ingenting
+
+Beatra søger på YouTube uden at logge ind, og ved nogle ord kræver YouTube et alderstjek, før resultaterne vises. Når det kan være årsagen, siger Beatra det. Prøv andre ord, eller indsæt sangens YouTube-link i søgefeltet for at afspille den.
 
 ### »Login blev ikke gennemført«
 

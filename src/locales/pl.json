@@ -400,7 +400,15 @@
     "linksTitle": "Import z linku",
     "linksText": "Wklej link do playlisty lub albumu ze Spotify, Deezera albo Apple Music, a Beatra przeniesie utwory.",
     "smoothTitle": "Płynniej pod każdym względem",
-    "smoothText": "Panele, menu i okna dialogowe otwierają się i zamykają płynnie, szerokie ekrany są lepiej wykorzystane, a w Ustawieniach możesz zapraszać znajomych własnym linkiem."
+    "smoothText": "Panele, menu i okna dialogowe otwierają się i zamykają płynnie, szerokie ekrany są lepiej wykorzystane, a w Ustawieniach możesz zapraszać znajomych własnym linkiem.",
+    "updatesTitle": "Nie przegap żadnej aktualizacji",
+    "updatesText": "Nawet przy wyłączonych automatycznych aktualizacjach Beatra da znać, gdy wyjdzie nowa wersja, a Ty zaktualizujesz od razu albo później. Instalacje z Flatpaka, Scoopa lub pakietu Linuksa dostają aktualizacje stamtąd.",
+    "glassTitle": "Efekt matowego szkła",
+    "glassText": "Menu, powiadomienia, okna dialogowe i pasek odtwarzacza rozmywają to, co pod nimi, więc zawsze łatwo je przeczytać. W widoku „Teraz odtwarzane” pasek odtwarzacza przybiera kolory okładki.",
+    "cacheTitle": "Więcej miejsca na muzykę",
+    "cacheText": "Pamięć offline może mieć teraz do 50 GB, a Beatra zawsze zostawia na dysku co najmniej 2 GB wolnego miejsca.",
+    "searchTitle": "Wyszukiwanie i nie tylko",
+    "searchText": "Gdy YouTube wymaga weryfikacji wieku przy wyszukiwaniu, Beatra o tym mówi i podpowiada, by wkleić link do utworu. Nazwy importowanych playlist zachowują znaki interpunkcyjne, a nowe instalacje dopasowują się do jasnego lub ciemnego trybu komputera."
   },
   "welcomeExisting": "Korzystasz już z bota lub odtwarzacza internetowego Beatra? Twoje playlisty czekają.",
   "offline": "Jesteś offline. Wcześniej odtwarzane utwory nadal będą grać.",

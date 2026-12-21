@@ -118,7 +118,7 @@ Also in **Settings → Audio**: **Output device** chooses where the sound goes (
 
 In **Settings → Appearance**:
 
-- **Theme**: **Dark**, **Light** or **System** (follows your computer).
+- **Theme**: **Dark**, **Light** or **System** (follows your computer, and is the default).
 - **Accent colour**: eight colours, or **From artwork**, which takes the colour of the cover of the song playing.
 - **Compact lists**: shorter song rows, so more fit on the screen.
 
@@ -133,7 +133,7 @@ In **Settings → Integrations**:
 
 ## Offline cache
 
-Songs you play are stored on your computer so they start instantly and play offline. In **Settings → Storage → Offline cache** you choose how much space this may use: 1, 2, 5 or 10 GB. When the limit is reached, the songs you played longest ago are removed first.
+Songs you play are stored on your computer so they start instantly and play offline. In **Settings → Storage → Offline cache** you choose how much space this may use: 1, 2, 5, 10, 20 or 50 GB (the largest sizes depend on your plan). When the limit is reached, the songs you played longest ago are removed first. Whatever size you choose, Beatra always leaves at least 2 GB free on the disk.
 
 The same section shows how much is used and how many songs are stored. **Clear cache** removes all stored songs at once. Nothing else is affected; songs are simply downloaded again the next time you play them.
 
@@ -142,6 +142,8 @@ The same section shows how much is used and how many songs are stored. **Clear c
 **Update automatically** is on by default. New versions download in the background, are checked against the project's signature before they are installed, and are used the next time Beatra starts. When an update is ready you can press **Restart** to use it now, or **Later**.
 
 - To turn this off, go to **Settings → Updates** and switch off **Update automatically**.
+- With **Update automatically** off, Beatra still tells you when a new version is out: **Update now** gets it, **Later** hides the notice until the next version.
+- If you installed Beatra through Flatpak, Scoop or your Linux distribution's package, it gets its updates from there, and **Settings → Updates** says so.
 - **Check for updates** checks right away.
 - If an update fails, Beatra shows **Try again** and a link to the **Download page**, where you can get the latest version by hand.
 
@@ -182,6 +184,10 @@ Premium is bought on the website, not in the app. **Settings → Account → Get
 ### A song doesn't play or stops halfway
 
 Try another song and check your connection. Songs come from a third-party source, so a particular song can become unavailable. If it keeps happening with the same song, please report it (see below).
+
+### A search finds nothing
+
+Beatra searches YouTube without signing in, and for some words YouTube asks for an age check before it shows results. When that may be the reason, Beatra tells you. Try other words, or paste the song's YouTube link into the search box to play it.
 
 ### "Sign-in didn't complete"
 

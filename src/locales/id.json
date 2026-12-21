@@ -400,7 +400,15 @@
     "linksTitle": "Impor dari tautan",
     "linksText": "Tempel tautan playlist atau album Spotify, Deezer, atau Apple Music, dan Beatra akan membawa lagu-lagunya ke sini.",
     "smoothTitle": "Lebih mulus di mana-mana",
-    "smoothText": "Panel, menu, dan dialog terbuka dan tertutup dengan mulus, layar lebar dimanfaatkan lebih baik, dan kamu bisa mengundang teman dengan tautanmu sendiri di Pengaturan."
+    "smoothText": "Panel, menu, dan dialog terbuka dan tertutup dengan mulus, layar lebar dimanfaatkan lebih baik, dan kamu bisa mengundang teman dengan tautanmu sendiri di Pengaturan.",
+    "updatesTitle": "Jangan lewatkan pembaruan",
+    "updatesText": "Meski pembaruan otomatis dimatikan, Beatra tetap memberi tahu saat versi baru keluar, jadi kamu bisa memperbarui sekarang atau nanti. Instalasi lewat Flatpak, Scoop, atau paket Linux mendapat pembaruan dari sana.",
+    "glassTitle": "Efek kaca buram",
+    "glassText": "Menu, notifikasi, dialog, dan bilah pemutar memburamkan apa yang ada di belakangnya, jadi selalu mudah dibaca. Di Sedang diputar, bilah pemutar mengikuti warna sampul.",
+    "cacheTitle": "Lebih banyak ruang untuk musik",
+    "cacheText": "Cache offline kini bisa sampai 50 GB, dan Beatra selalu menyisakan setidaknya 2 GB ruang kosong di diskmu.",
+    "searchTitle": "Pencarian dan lainnya",
+    "searchText": "Jika YouTube meminta verifikasi usia untuk suatu pencarian, Beatra memberi tahu dan menyarankanmu menempel tautan lagunya. Nama playlist yang diimpor tetap dengan tanda bacanya, dan instalasi baru mengikuti mode terang atau gelap komputermu."
   },
   "welcomeExisting": "Sudah pakai bot atau pemutar web Beatra? Playlist kamu sudah menunggu.",
   "offline": "Kamu sedang offline. Lagu yang pernah diputar tetap bisa didengarkan.",

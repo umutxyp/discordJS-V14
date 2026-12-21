@@ -118,7 +118,7 @@ Nasa **Mga Setting → Audio** rin ang **Output device**, kung saan pinipili kun
 
 Sa **Mga Setting → Itsura**:
 
-- **Tema**: **Madilim**, **Maliwanag** o **System** (sinusunod ang computer mo).
+- **Tema**: **Madilim**, **Maliwanag** o **System** (sinusunod ang computer mo; ito ang default).
 - **Kulay ng accent**: walong kulay, o **Mula sa cover**, na kumukuha ng kulay mula sa cover ng tumutugtog na kanta.
 - **Siksik na listahan**: mas maiikling row ng kanta, kaya mas marami ang kasya sa screen.
 
@@ -133,7 +133,7 @@ Sa **Mga Setting → Mga integration**:
 
 ## Offline cache
 
-Naka-save sa computer mo ang mga kantang pinatugtog mo para agad itong magsimula at tumugtog kahit offline. Sa **Mga Setting → Imbakan → Offline na cache**, pipiliin mo kung gaano kalaking espasyo ang puwede nitong gamitin: 1, 2, 5 o 10 GB. Kapag naabot ang limit, unang binubura ang mga kantang pinakamatagal nang hindi napatugtog.
+Naka-save sa computer mo ang mga kantang pinatugtog mo para agad itong magsimula at tumugtog kahit offline. Sa **Mga Setting → Imbakan → Offline na cache**, pipiliin mo kung gaano kalaking espasyo ang puwede nitong gamitin: 1, 2, 5, 10, 20 o 50 GB (nakadepende sa plan mo ang pinakamalalaking size). Kapag naabot ang limit, unang binubura ang mga kantang pinakamatagal nang hindi napatugtog. Anuman ang piliin mong size, laging nag-iiwan ang Beatra ng hindi bababa sa 2 GB na bakanteng espasyo sa disk.
 
 Ipinapakita rin sa parehong bahagi kung gaano kalaki na ang nagamit at ilang kanta ang naka-save. Binubura ng **I-clear ang cache** ang lahat ng naka-save na kanta nang sabay-sabay. Walang ibang maaapektuhan; ida-download lang ulit ang mga kanta sa susunod na patugtugin mo ang mga ito.
 
@@ -142,6 +142,8 @@ Ipinapakita rin sa parehong bahagi kung gaano kalaki na ang nagamit at ilang kan
 Naka-on bilang default ang **Awtomatikong mag-update**. Dina-download sa background ang mga bagong bersyon, sinusuri laban sa digital signature ng proyekto bago i-install, at ginagamit sa susunod na pagbukas ng Beatra. Kapag handa na ang update, puwede mong pindutin ang **I-restart** para gamitin ito ngayon, o **Mamaya**.
 
 - Para i-off ito, pumunta sa **Mga Setting → Mga update** at i-off ang **Awtomatikong mag-update**.
+- Kapag naka-off ang **Awtomatikong mag-update**, sasabihan ka pa rin ng Beatra kapag may bagong bersyon: dina-download ito ng **Mag-update ngayon**, at itinatago naman ng **Mamaya** ang abiso hanggang sa susunod na bersyon.
+- Kung in-install mo ang Beatra gamit ang Flatpak, Scoop o package ng Linux distribution mo, doon manggagaling ang mga update, at sinasabi ito sa **Mga Setting → Mga update**.
 - Agad na nagche-check ang **Tingnan ang mga update**.
 - Kapag pumalya ang update, ipapakita ng Beatra ang **Subukang muli** at link papunta sa **Pahina ng download**, kung saan puwede mong i-download nang mano-mano ang pinakabagong bersyon.
 
@@ -182,6 +184,10 @@ Sa website binibili ang Premium, hindi sa app. Binubuksan ng **Mga Setting → A
 ### Hindi tumutugtog o humihinto sa gitna ang isang kanta
 
 Sumubok ng ibang kanta at i-check ang koneksyon mo. Galing sa isang third-party na source ang mga kanta, kaya puwedeng mawala ang isang partikular na kanta. Kung paulit-ulit itong nangyayari sa iisang kanta, paki-report ito (tingnan sa ibaba).
+
+### Walang nahahanap ang search
+
+Naghahanap ang Beatra sa YouTube nang hindi naka-sign in, at para sa ilang salita, humihingi ang YouTube ng age check bago magpakita ng resulta. Kapag posibleng ito ang dahilan, sasabihin ito ng Beatra. Subukan ang ibang salita, o i-paste ang YouTube link ng kanta sa search box para i-play ito.
 
 ### "Hindi natapos ang pag-sign in"
 

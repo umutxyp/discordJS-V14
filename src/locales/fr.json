@@ -400,7 +400,15 @@
     "linksTitle": "Importer depuis un lien",
     "linksText": "Colle le lien d'une playlist ou d'un album Spotify, Deezer ou Apple Music, et Beatra récupère les titres.",
     "smoothTitle": "Plus fluide partout",
-    "smoothText": "Les panneaux, menus et boîtes de dialogue s'ouvrent et se ferment en douceur, les grands écrans sont mieux exploités, et tu peux inviter des amis avec ton propre lien dans les Paramètres."
+    "smoothText": "Les panneaux, menus et boîtes de dialogue s'ouvrent et se ferment en douceur, les grands écrans sont mieux exploités, et tu peux inviter des amis avec ton propre lien dans les Paramètres.",
+    "updatesTitle": "Ne rate aucune mise à jour",
+    "updatesText": "Même sans mise à jour automatique, Beatra te prévient quand une nouvelle version sort : mets à jour tout de suite ou plus tard. Les installations via Flatpak, Scoop ou un paquet Linux reçoivent leurs mises à jour par là.",
+    "glassTitle": "Effet verre dépoli",
+    "glassText": "Les menus, les notifications, les boîtes de dialogue et la barre de lecture floutent ce qu'il y a derrière eux, pour rester toujours lisibles. Dans « En cours de lecture », la barre de lecture prend les couleurs de la pochette.",
+    "cacheTitle": "Plus de place pour ta musique",
+    "cacheText": "Le cache hors ligne peut maintenant aller jusqu'à 50 GB, et Beatra laisse toujours au moins 2 GB libres sur ton disque.",
+    "searchTitle": "Recherche et plus encore",
+    "searchText": "Si YouTube demande une vérification d'âge pour une recherche, Beatra te le dit et te propose de coller le lien du titre. Les noms des playlists importées gardent leur ponctuation, et les nouvelles installations suivent le mode clair ou sombre de ton ordinateur."
   },
   "welcomeExisting": "Tu utilises déjà le bot Beatra ou le lecteur web ? Tes playlists t'attendent.",
   "offline": "Tu es hors ligne. Les titres déjà écoutés restent disponibles.",

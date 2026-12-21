@@ -118,7 +118,7 @@ Også under **Innstillinger → Lyd**: **Lydutgang** velger hvor lyden skal komm
 
 Under **Innstillinger → Utseende**:
 
-- **Tema**: **Mørkt**, **Lyst** eller **System** (følger datamaskinen din).
+- **Tema**: **Mørkt**, **Lyst** eller **System** (følger datamaskinen din; dette er standard).
 - **Aksentfarge**: åtte farger, eller **Fra omslaget**, som henter fargen fra omslaget til låten som spilles.
 - **Kompakte lister**: lavere låtrader, så flere får plass på skjermen.
 
@@ -133,7 +133,7 @@ Under **Innstillinger → Integrasjoner**:
 
 ## Frakoblet hurtigbuffer
 
-Låtene du spiller, lagres på datamaskinen slik at de starter med en gang og kan spilles frakoblet. Under **Innstillinger → Lagring → Frakoblet hurtigbuffer** velger du hvor mye plass dette kan bruke: 1, 2, 5 eller 10 GB. Når grensen er nådd, fjernes låtene du spilte for lengst siden først.
+Låtene du spiller, lagres på datamaskinen slik at de starter med en gang og kan spilles frakoblet. Under **Innstillinger → Lagring → Hurtigbuffer for frakoblet bruk** velger du hvor mye plass dette kan bruke: 1, 2, 5, 10, 20 eller 50 GB (de største størrelsene avhenger av abonnementet ditt). Når grensen er nådd, fjernes låtene du spilte for lengst siden først. Uansett hvilken størrelse du velger, lar Beatra alltid minst 2 GB stå ledig på disken.
 
 Samme del viser hvor mye som er brukt og hvor mange låter som er lagret. **Tøm hurtigbufferen** fjerner alle lagrede låter på én gang. Ingenting annet påvirkes; låtene lastes bare ned på nytt neste gang du spiller dem.
 
@@ -142,6 +142,8 @@ Samme del viser hvor mye som er brukt og hvor mange låter som er lagret. **Tøm
 **Oppdater automatisk** er slått på som standard. Nye versjoner lastes ned i bakgrunnen, kontrolleres mot prosjektets signatur før de installeres, og tas i bruk neste gang Beatra starter. Når en oppdatering er klar, kan du trykke på **Start på nytt** for å bruke den nå, eller **Senere**.
 
 - For å slå av dette går du til **Innstillinger → Oppdateringer** og slår av **Oppdater automatisk**.
+- Med **Oppdater automatisk** slått av sier Beatra likevel fra når en ny versjon er ute: **Oppdater nå** henter den, **Senere** skjuler varselet til neste versjon.
+- Hvis du installerte Beatra via Flatpak, Scoop eller pakken fra Linux-distribusjonen din, kommer oppdateringene derfra, og det står under **Innstillinger → Oppdateringer**.
 - **Se etter oppdateringer** sjekker med en gang.
 - Hvis en oppdatering mislykkes, viser Beatra **Prøv igjen** og en lenke til **Nedlastingsside**, der du kan hente den nyeste versjonen manuelt.
 
@@ -182,6 +184,10 @@ Premium kjøpes på nettstedet, ikke i appen. **Innstillinger → Konto → Få 
 ### En låt spilles ikke eller stopper halvveis
 
 Prøv en annen låt og sjekk tilkoblingen. Låtene kommer fra en tredjepartskilde, så en bestemt låt kan bli utilgjengelig. Hvis det skjer gang på gang med samme låt, setter vi pris på om du rapporterer det (se nedenfor).
+
+### Et søk finner ingenting
+
+Beatra søker på YouTube uten å logge inn, og for noen ord krever YouTube alderskontroll før resultatene vises. Når det kan være grunnen, sier Beatra fra. Prøv andre ord, eller lim inn YouTube-lenken til låten i søkefeltet for å spille den.
 
 ### «Innloggingen ble ikke fullført»
 

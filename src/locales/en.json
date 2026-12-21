@@ -400,7 +400,15 @@
     "linksTitle": "Import from a link",
     "linksText": "Paste a Spotify, Deezer or Apple Music playlist or album link and Beatra brings the songs over.",
     "smoothTitle": "Smoother all round",
-    "smoothText": "Panels, menus and dialogs open and close smoothly, wide screens are put to better use, and you can invite friends with your own link in Settings."
+    "smoothText": "Panels, menus and dialogs open and close smoothly, wide screens are put to better use, and you can invite friends with your own link in Settings.",
+    "updatesTitle": "Never miss an update",
+    "updatesText": "Even with automatic updates off, Beatra tells you when a new version is out, so you can update right away or later. Copies from Flatpak, Scoop or a Linux package get their updates from there.",
+    "glassTitle": "Frosted glass",
+    "glassText": "Menus, notices, dialogs and the player bar blur what's behind them, so they're always easy to read. With Now playing open, the player bar takes on the cover's colours.",
+    "cacheTitle": "Room for more music",
+    "cacheText": "The offline cache now goes up to 50 GB, and Beatra always leaves at least 2 GB free on your disk.",
+    "searchTitle": "Search and more",
+    "searchText": "If YouTube wants an age check for a search, Beatra says so and suggests pasting the song's link. Imported playlist names keep their punctuation, and new installs follow your computer's light or dark look."
   },
   "welcomeExisting": "Already use the Beatra bot or web player? Your playlists are waiting.",
   "offline": "You're offline. Songs you've played before still play.",

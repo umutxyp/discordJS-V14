@@ -400,7 +400,15 @@
     "linksTitle": "Importă dintr-un link",
     "linksText": "Lipește linkul unui playlist sau al unui album de pe Spotify, Deezer sau Apple Music, iar Beatra aduce melodiile.",
     "smoothTitle": "Mai fluid peste tot",
-    "smoothText": "Panourile, meniurile și ferestrele de dialog se deschid și se închid lin, ecranele late sunt folosite mai bine, iar din Setări poți invita prieteni cu propriul tău link."
+    "smoothText": "Panourile, meniurile și ferestrele de dialog se deschid și se închid lin, ecranele late sunt folosite mai bine, iar din Setări poți invita prieteni cu propriul tău link.",
+    "updatesTitle": "Nu rata nicio actualizare",
+    "updatesText": "Chiar și cu actualizările automate oprite, Beatra îți spune când apare o versiune nouă, ca s-o instalezi acum sau mai târziu. Instalările prin Flatpak, Scoop sau un pachet Linux primesc actualizările de acolo.",
+    "glassTitle": "Efect de sticlă mată",
+    "glassText": "Meniurile, notificările, ferestrele de dialog și bara playerului estompează ce e în spatele lor, ca să se citească mereu ușor. În „Se redă acum”, bara playerului preia culorile copertei.",
+    "cacheTitle": "Mai mult loc pentru muzică",
+    "cacheText": "Cache-ul offline merge acum până la 50 GB, iar Beatra lasă mereu cel puțin 2 GB liberi pe disc.",
+    "searchTitle": "Căutare și altele",
+    "searchText": "Dacă YouTube cere verificarea vârstei pentru o căutare, Beatra îți spune și îți sugerează să lipești linkul melodiei. Numele playlisturilor importate își păstrează punctuația, iar instalările noi urmează modul luminos sau întunecat al computerului."
   },
   "welcomeExisting": "Folosești deja botul sau playerul web Beatra? Playlisturile tale te așteaptă.",
   "offline": "Ești offline. Piesele redate anterior merg în continuare.",

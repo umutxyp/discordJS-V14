@@ -118,7 +118,7 @@ Di **Pengaturan → Audio** juga ada **Perangkat output** untuk memilih ke mana 
 
 Di **Pengaturan → Tampilan**:
 
-- **Tema**: **Gelap**, **Terang**, atau **Sistem** (mengikuti komputer Anda).
+- **Tema**: **Gelap**, **Terang**, atau **Sistem** (mengikuti komputer Anda; ini pilihan bawaan).
 - **Warna aksen**: delapan warna, atau **Dari sampul**, yang mengambil warna dari sampul lagu yang sedang diputar.
 - **Daftar ringkas**: baris lagu lebih pendek, sehingga lebih banyak lagu muat di layar.
 
@@ -133,7 +133,7 @@ Di **Pengaturan → Integrasi**:
 
 ## Cache offline
 
-Lagu yang Anda putar disimpan di komputer agar langsung mulai dan bisa diputar offline. Di **Pengaturan → Penyimpanan → Cache offline**, Anda menentukan berapa banyak ruang yang boleh dipakai: 1, 2, 5, atau 10 GB. Jika batasnya tercapai, lagu yang paling lama tidak diputar dihapus lebih dulu.
+Lagu yang Anda putar disimpan di komputer agar langsung mulai dan bisa diputar offline. Di **Pengaturan → Penyimpanan → Cache offline**, Anda menentukan berapa banyak ruang yang boleh dipakai: 1, 2, 5, 10, 20, atau 50 GB (ukuran terbesar bergantung pada paket Anda). Jika batasnya tercapai, lagu yang paling lama tidak diputar dihapus lebih dulu. Berapa pun ukuran yang Anda pilih, Beatra selalu menyisakan setidaknya 2 GB ruang kosong di disk.
 
 Bagian yang sama menunjukkan ruang yang terpakai dan jumlah lagu yang tersimpan. **Hapus cache** menghapus semua lagu tersimpan sekaligus. Tidak ada hal lain yang terpengaruh; lagu hanya akan diunduh lagi saat Anda memutarnya berikutnya.
 
@@ -142,6 +142,8 @@ Bagian yang sama menunjukkan ruang yang terpakai dan jumlah lagu yang tersimpan.
 **Perbarui otomatis** aktif secara bawaan. Versi baru diunduh di latar belakang, diperiksa dengan tanda tangan digital proyek sebelum dipasang, dan dipakai saat Beatra dibuka berikutnya. Saat pembaruan siap, Anda bisa menekan **Mulai ulang** untuk langsung memakainya, atau **Nanti**.
 
 - Untuk menonaktifkannya, buka **Pengaturan → Pembaruan** dan matikan **Perbarui otomatis**.
+- Saat **Perbarui otomatis** dimatikan, Beatra tetap memberi tahu jika ada versi baru: **Perbarui sekarang** mengunduhnya, sedangkan **Nanti** menyembunyikan pemberitahuan sampai versi berikutnya.
+- Jika Anda memasang Beatra lewat Flatpak, Scoop, atau paket distribusi Linux Anda, pembaruannya datang dari sana, dan **Pengaturan → Pembaruan** menyebutkannya.
 - **Periksa pembaruan** langsung memeriksa saat itu juga.
 - Jika pembaruan gagal, Beatra menampilkan **Coba lagi** dan tautan ke **Halaman unduhan**, tempat Anda bisa mengunduh versi terbaru secara manual.
 
@@ -182,6 +184,10 @@ Premium dibeli di situs web, bukan di aplikasi. **Pengaturan → Akun → Dapatk
 ### Lagu tidak mau diputar atau berhenti di tengah
 
 Coba lagu lain dan periksa koneksi Anda. Lagu berasal dari sumber pihak ketiga, jadi lagu tertentu bisa saja menjadi tidak tersedia. Jika masalah terus terjadi pada lagu yang sama, laporkan (lihat di bawah).
+
+### Pencarian tidak menemukan apa pun
+
+Beatra mencari di YouTube tanpa masuk akun, dan untuk beberapa kata YouTube meminta verifikasi usia sebelum menampilkan hasil. Jika itu mungkin penyebabnya, Beatra memberi tahu Anda. Coba kata lain, atau tempel tautan YouTube lagunya di kotak pencarian untuk memutarnya.
 
 ### "Proses masuk tidak selesai"
 

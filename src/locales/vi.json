@@ -400,7 +400,15 @@
     "linksTitle": "Nhập từ liên kết",
     "linksText": "Dán liên kết danh sách phát hoặc album từ Spotify, Deezer hay Apple Music, Beatra sẽ mang các bài hát sang đây.",
     "smoothTitle": "Mượt mà hơn ở mọi nơi",
-    "smoothText": "Bảng, menu và hộp thoại mở ra, đóng lại mượt mà, màn hình rộng được tận dụng tốt hơn, và bạn có thể mời bạn bè bằng liên kết của riêng mình trong Cài đặt."
+    "smoothText": "Bảng, menu và hộp thoại mở ra, đóng lại mượt mà, màn hình rộng được tận dụng tốt hơn, và bạn có thể mời bạn bè bằng liên kết của riêng mình trong Cài đặt.",
+    "updatesTitle": "Không bỏ lỡ bản cập nhật",
+    "updatesText": "Kể cả khi tắt tự động cập nhật, Beatra vẫn báo khi có phiên bản mới để bạn cập nhật ngay hoặc để sau. Bản cài qua Flatpak, Scoop hay gói Linux sẽ nhận cập nhật từ đó.",
+    "glassTitle": "Hiệu ứng kính mờ",
+    "glassText": "Menu, thông báo, hộp thoại và thanh phát nhạc làm mờ phần phía sau, nên luôn dễ đọc. Trong Đang phát, thanh phát nhạc mang màu của ảnh bìa.",
+    "cacheTitle": "Thêm chỗ cho âm nhạc",
+    "cacheText": "Bộ nhớ đệm ngoại tuyến giờ có thể lên tới 50 GB, và Beatra luôn chừa lại ít nhất 2 GB trống trên ổ đĩa.",
+    "searchTitle": "Tìm kiếm và hơn thế",
+    "searchText": "Nếu YouTube yêu cầu xác minh tuổi cho một lượt tìm kiếm, Beatra sẽ báo và gợi ý dán liên kết bài hát. Tên danh sách phát được nhập giữ nguyên dấu câu, và bản cài mới sẽ theo chế độ sáng hoặc tối của máy tính."
   },
   "welcomeExisting": "Đã dùng bot Beatra hoặc trình phát web? Danh sách phát của bạn đang chờ.",
   "offline": "Bạn đang ngoại tuyến. Những bài đã từng phát vẫn nghe được.",

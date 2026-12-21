@@ -400,7 +400,15 @@
     "linksTitle": "Tuo linkistä",
     "linksText": "Liitä Spotifyn, Deezerin tai Apple Musicin soittolistan tai albumin linkki, niin Beatra tuo kappaleet tänne.",
     "smoothTitle": "Kaikin puolin sulavampi",
-    "smoothText": "Paneelit, valikot ja valintaikkunat avautuvat ja sulkeutuvat pehmeästi, leveät näytöt ovat paremmassa käytössä, ja Asetuksista voit kutsua ystäviä omalla linkilläsi."
+    "smoothText": "Paneelit, valikot ja valintaikkunat avautuvat ja sulkeutuvat pehmeästi, leveät näytöt ovat paremmassa käytössä, ja Asetuksista voit kutsua ystäviä omalla linkilläsi.",
+    "updatesTitle": "Et missaa päivityksiä",
+    "updatesText": "Vaikka automaattiset päivitykset olisivat pois päältä, Beatra kertoo uudesta versiosta, ja voit päivittää heti tai myöhemmin. Flatpakin, Scoopin tai Linux-paketin kautta asennettu Beatra päivittyy niiden kautta.",
+    "glassTitle": "Huurrelasi",
+    "glassText": "Valikot, ilmoitukset, valintaikkunat ja soitinpalkki sumentavat taustansa, joten ne ovat aina helppolukuisia. Nyt soi -näkymässä soitinpalkki saa kansikuvan värit.",
+    "cacheTitle": "Lisää tilaa musiikille",
+    "cacheText": "Offline-välimuisti voi nyt olla jopa 50 GB, ja Beatra jättää levylle aina vähintään 2 GB vapaata tilaa.",
+    "searchTitle": "Haku ja muuta",
+    "searchText": "Jos YouTube vaatii haulle iän vahvistuksen, Beatra kertoo sen ja ehdottaa kappaleen linkin liittämistä. Tuotujen soittolistojen nimet säilyttävät välimerkkinsä, ja uudet asennukset seuraavat tietokoneen vaaleaa tai tummaa tilaa."
   },
   "welcomeExisting": "Käytätkö jo Beatra-bottia tai verkkosoitinta? Soittolistasi odottavat.",
   "offline": "Olet offline-tilassa. Aiemmin soittamasi kappaleet soivat silti.",

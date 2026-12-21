@@ -400,7 +400,15 @@
     "linksTitle": "Bağlantıdan aktar",
     "linksText": "Spotify, Deezer ya da Apple Music'ten bir çalma listesi veya albüm bağlantısı yapıştır, şarkıları Beatra getirsin.",
     "smoothTitle": "Her yerde daha akıcı",
-    "smoothText": "Paneller, menüler ve pencereler yumuşacık açılıp kapanıyor, geniş ekranlar daha iyi kullanılıyor. Ayarlar'dan kendi bağlantınla arkadaşlarını da davet edebilirsin."
+    "smoothText": "Paneller, menüler ve pencereler yumuşacık açılıp kapanıyor, geniş ekranlar daha iyi kullanılıyor. Ayarlar'dan kendi bağlantınla arkadaşlarını da davet edebilirsin.",
+    "updatesTitle": "Güncellemeleri kaçırma",
+    "updatesText": "Otomatik güncelleme kapalıyken de Beatra yeni sürüm çıktığında haber verir; ister hemen güncelle, ister sonraya bırak. Flatpak, Scoop ya da bir Linux paketiyle kurulan kopyalar güncellemelerini oradan alır.",
+    "glassTitle": "Buzlu cam",
+    "glassText": "Menüler, bildirimler, pencereler ve oynatıcı çubuğu artık arkalarını bulanıklaştırıyor, böylece hep rahat okunuyor. Şu an çalıyor ekranında oynatıcı çubuğu kapağın renklerini alıyor.",
+    "cacheTitle": "Daha çok müziğe yer",
+    "cacheText": "Çevrimdışı önbellek artık 50 GB'a kadar çıkabiliyor ve Beatra diskinde her zaman en az 2 GB boş yer bırakıyor.",
+    "searchTitle": "Arama ve dahası",
+    "searchText": "YouTube bir arama için yaş doğrulaması isterse Beatra bunu söyler ve şarkının bağlantısını yapıştırmanı önerir. Aktarılan liste adları noktalama işaretlerini korur, yeni kurulumlar da bilgisayarının açık ya da koyu görünümüne uyar."
   },
   "welcomeExisting": "Beatra botunu ya da web oynatıcısını zaten kullanıyor musun? Çalma listelerin seni bekliyor.",
   "offline": "Çevrimdışısın. Daha önce çaldığın şarkılar yine de çalar.",

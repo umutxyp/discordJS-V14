@@ -400,7 +400,15 @@
     "linksTitle": "Import daripada pautan",
     "linksText": "Tampal pautan senarai main atau album Spotify, Deezer atau Apple Music dan Beatra akan membawa lagu-lagunya ke sini.",
     "smoothTitle": "Lebih lancar di mana-mana",
-    "smoothText": "Panel, menu dan dialog dibuka dan ditutup dengan lancar, skrin lebar digunakan dengan lebih baik, dan anda boleh menjemput rakan dengan pautan anda sendiri dalam Tetapan."
+    "smoothText": "Panel, menu dan dialog dibuka dan ditutup dengan lancar, skrin lebar digunakan dengan lebih baik, dan anda boleh menjemput rakan dengan pautan anda sendiri dalam Tetapan.",
+    "updatesTitle": "Jangan terlepas kemas kini",
+    "updatesText": "Walaupun kemas kini automatik dimatikan, Beatra tetap memberitahu anda apabila versi baharu keluar, jadi anda boleh mengemas kini sekarang atau kemudian. Salinan daripada Flatpak, Scoop atau pakej Linux menerima kemas kini dari sana.",
+    "glassTitle": "Kesan kaca kabur",
+    "glassText": "Menu, pemberitahuan, dialog dan bar pemain mengaburkan apa yang ada di belakangnya, jadi sentiasa mudah dibaca. Dalam Sedang dimainkan, bar pemain mengambil warna kulit album.",
+    "cacheTitle": "Lebih ruang untuk muzik",
+    "cacheText": "Cache luar talian kini boleh mencapai 50 GB, dan Beatra sentiasa meninggalkan sekurang-kurangnya 2 GB ruang kosong pada cakera anda.",
+    "searchTitle": "Carian dan banyak lagi",
+    "searchText": "Jika YouTube meminta pengesahan umur untuk sesuatu carian, Beatra memberitahu anda dan mencadangkan supaya anda menampal pautan lagu itu. Nama senarai main yang diimport kekal dengan tanda bacanya, dan pemasangan baharu mengikut mod cerah atau gelap komputer anda."
   },
   "welcomeExisting": "Sudah menggunakan bot atau pemain web Beatra? Senarai main anda sedang menunggu.",
   "offline": "Anda di luar talian. Lagu yang pernah dimainkan masih boleh dimainkan.",

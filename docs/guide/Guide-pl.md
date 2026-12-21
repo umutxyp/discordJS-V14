@@ -118,7 +118,7 @@ Również w **Ustawienia → Dźwięk**: **Urządzenie wyjściowe** określa, gd
 
 W **Ustawienia → Wygląd**:
 
-- **Motyw**: **Ciemny**, **Jasny** albo **Systemowy** (zgodny z ustawieniem komputera).
+- **Motyw**: **Ciemny**, **Jasny** albo **Systemowy** (zgodny z ustawieniem komputera; to ustawienie domyślne).
 - **Kolor akcentu**: osiem kolorów albo **Z okładki**, czyli kolor okładki odtwarzanego utworu.
 - **Kompaktowe listy**: niższe wiersze utworów, więc na ekranie mieści się ich więcej.
 
@@ -133,15 +133,17 @@ W **Ustawienia → Integracje**:
 
 ## Pamięć offline
 
-Utwory, których słuchasz, są zapisywane na komputerze, żeby startowały od razu i grały bez internetu. W **Ustawienia → Pamięć → Pamięć offline** wybierasz, ile miejsca mogą zająć: 1, 2, 5 lub 10 GB. Gdy limit się zapełni, najpierw usuwane są utwory słuchane najdawniej.
+Utwory, których słuchasz, są zapisywane na komputerze, żeby startowały od razu i grały bez internetu. W **Ustawienia → Pamięć → Pamięć offline** wybierasz, ile miejsca mogą zająć: 1, 2, 5, 10, 20 lub 50 GB (największe rozmiary zależą od Twojego planu). Gdy limit się zapełni, najpierw usuwane są utwory słuchane najdawniej. Niezależnie od wybranego rozmiaru aplikacja zawsze zostawia na dysku co najmniej 2 GB wolnego miejsca.
 
-W tej samej sekcji widać, ile miejsca jest zajęte i ile utworów zapisano. **Wyczyść pamięć** usuwa od razu wszystkie zapisane utwory. Nic innego się nie zmienia; przy następnym odtworzeniu utwory po prostu pobiorą się ponownie.
+W tej samej sekcji widać, ile miejsca jest zajęte i ile utworów zapisano. **Wyczyść pamięć offline** usuwa od razu wszystkie zapisane utwory. Nic innego się nie zmienia; przy następnym odtworzeniu utwory po prostu pobiorą się ponownie.
 
 ## Aktualizacje
 
 **Aktualizuj automatycznie** jest domyślnie włączone. Nowe wersje pobierają się w tle, przed instalacją są sprawdzane pod kątem podpisu projektu i zaczynają działać przy następnym uruchomieniu aplikacji. Gdy aktualizacja jest gotowa, możesz kliknąć **Uruchom ponownie**, żeby użyć jej od razu, albo **Później**.
 
 - Aby to wyłączyć, przejdź do **Ustawienia → Aktualizacje** i wyłącz **Aktualizuj automatycznie**.
+- Gdy **Aktualizuj automatycznie** jest wyłączone, aplikacja i tak da znać, że wyszła nowa wersja: **Aktualizuj teraz** ją pobiera, a **Później** ukrywa powiadomienie do następnej wersji.
+- Jeśli Beatra jest zainstalowana przez Flatpak, Scoop albo pakiet Twojej dystrybucji Linuksa, aktualizacje przychodzą stamtąd, o czym informuje też **Ustawienia → Aktualizacje**.
 - **Sprawdź aktualizacje** sprawdza od razu.
 - Jeśli aktualizacja się nie powiedzie, aplikacja pokaże **Spróbuj ponownie** i link **Strona pobierania**, gdzie najnowszą wersję pobierzesz ręcznie.
 
@@ -182,6 +184,10 @@ Premium kupuje się na stronie, nie w aplikacji. **Ustawienia → Konto → Kup 
 ### Utwór się nie odtwarza albo urywa w połowie
 
 Spróbuj innego utworu i sprawdź połączenie. Utwory pochodzą z zewnętrznego źródła, więc konkretny utwór może przestać być dostępny. Jeśli problem powtarza się z tym samym utworem, zgłoś go (zob. niżej).
+
+### Wyszukiwanie nic nie znajduje
+
+Beatra szuka w YouTube bez logowania, a przy niektórych słowach YouTube wymaga weryfikacji wieku, zanim pokaże wyniki. Gdy to może być przyczyna, aplikacja o tym informuje. Spróbuj innych słów albo wklej link do utworu na YouTube w pole wyszukiwania, żeby go odtworzyć.
 
 ### „Logowanie nie powiodło się”
 

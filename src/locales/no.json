@@ -400,7 +400,15 @@
     "linksTitle": "Importer fra en lenke",
     "linksText": "Lim inn en lenke til en spilleliste eller et album fra Spotify, Deezer eller Apple Music, så henter Beatra sangene.",
     "smoothTitle": "Mykere hele veien",
-    "smoothText": "Paneler, menyer og dialogbokser åpnes og lukkes mykt, brede skjermer utnyttes bedre, og under Innstillinger kan du invitere venner med din egen lenke."
+    "smoothText": "Paneler, menyer og dialogbokser åpnes og lukkes mykt, brede skjermer utnyttes bedre, og under Innstillinger kan du invitere venner med din egen lenke.",
+    "updatesTitle": "Gå aldri glipp av en oppdatering",
+    "updatesText": "Selv med automatiske oppdateringer slått av sier Beatra fra når en ny versjon er ute, så du kan oppdatere med en gang eller senere. Installasjoner via Flatpak, Scoop eller en Linux-pakke får oppdateringene derfra.",
+    "glassTitle": "Frostet glass",
+    "glassText": "Menyer, varsler, dialogbokser og spillerlinjen gjør det som ligger bak, uskarpt, så de alltid er lette å lese. I Spilles nå får spillerlinjen fargene fra omslaget.",
+    "cacheTitle": "Plass til mer musikk",
+    "cacheText": "Hurtigbufferen for frakoblet bruk kan nå være opptil 50 GB, og Beatra lar alltid minst 2 GB stå ledig på disken.",
+    "searchTitle": "Søk og mer",
+    "searchText": "Hvis YouTube krever alderskontroll for et søk, sier Beatra fra og foreslår at du limer inn lenken til sangen. Importerte spillelister beholder tegnsettingen i navnet, og nye installasjoner følger datamaskinens lyse eller mørke modus."
   },
   "welcomeExisting": "Bruker du allerede Beatra-boten eller nettspilleren? Spillelistene dine venter.",
   "offline": "Du er frakoblet. Sanger du har spilt før, kan fortsatt spilles.",

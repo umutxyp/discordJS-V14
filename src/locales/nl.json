@@ -400,7 +400,15 @@
     "linksTitle": "Importeren via een link",
     "linksText": "Plak een link naar een afspeellijst of album van Spotify, Deezer of Apple Music, en Beatra haalt de nummers op.",
     "smoothTitle": "Overal soepeler",
-    "smoothText": "Panelen, menu's en dialoogvensters openen en sluiten soepel, brede schermen worden beter benut, en in Instellingen nodig je vrienden uit met je eigen link."
+    "smoothText": "Panelen, menu's en dialoogvensters openen en sluiten soepel, brede schermen worden beter benut, en in Instellingen nodig je vrienden uit met je eigen link.",
+    "updatesTitle": "Mis geen enkele update",
+    "updatesText": "Ook als automatisch bijwerken uit staat, laat Beatra weten wanneer er een nieuwe versie is, zodat je meteen of later kunt bijwerken. Installaties via Flatpak, Scoop of een Linux-pakket krijgen hun updates daarvandaan.",
+    "glassTitle": "Matglas",
+    "glassText": "Menu's, meldingen, dialoogvensters en de spelerbalk vervagen wat erachter ligt, zodat ze altijd goed leesbaar zijn. In Speelt nu neemt de spelerbalk de kleuren van de hoes over.",
+    "cacheTitle": "Meer ruimte voor muziek",
+    "cacheText": "De offline cache gaat nu tot 50 GB, en Beatra laat altijd minstens 2 GB vrij op je schijf.",
+    "searchTitle": "Zoeken en meer",
+    "searchText": "Vraagt YouTube om een leeftijdscheck voor een zoekopdracht, dan zegt Beatra dat en stelt voor de link van het nummer te plakken. Geïmporteerde afspeellijstnamen houden hun leestekens, en nieuwe installaties volgen de lichte of donkere modus van je computer."
   },
   "welcomeExisting": "Gebruik je de Beatra-bot of webplayer al? Je afspeellijsten staan klaar.",
   "offline": "Je bent offline. Nummers die je eerder hebt afgespeeld, blijven gewoon spelen.",

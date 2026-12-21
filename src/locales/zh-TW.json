@@ -400,7 +400,15 @@
     "linksTitle": "從連結匯入",
     "linksText": "貼上 Spotify、Deezer 或 Apple Music 的播放清單或專輯連結，Beatra 就會把歌曲搬過來。",
     "smoothTitle": "處處更流暢",
-    "smoothText": "面板、選單和對話框開關起來更加順暢，寬螢幕的空間也運用得更好；你還可以在設定中用專屬連結邀請好友。"
+    "smoothText": "面板、選單和對話框開關起來更加順暢，寬螢幕的空間也運用得更好；你還可以在設定中用專屬連結邀請好友。",
+    "updatesTitle": "不再錯過更新",
+    "updatesText": "即使關閉自動更新，有新版本時 Beatra 也會通知你，可以馬上更新，也可以稍後再說。透過 Flatpak、Scoop 或 Linux 套件安裝的副本會從那裡取得更新。",
+    "glassTitle": "毛玻璃效果",
+    "glassText": "選單、通知、對話框和播放列會模糊背後的內容，文字始終清楚易讀。開啟「正在播放」時，播放列會換上封面的顏色。",
+    "cacheTitle": "給音樂更多空間",
+    "cacheText": "離線快取現在最多可設為 50 GB，而且 Beatra 一定會在磁碟上保留至少 2 GB 的可用空間。",
+    "searchTitle": "搜尋與其他改進",
+    "searchText": "如果 YouTube 要求某次搜尋進行年齡驗證，Beatra 會告訴你，並建議貼上歌曲連結。匯入的播放清單名稱會保留標點符號，新安裝時會跟隨電腦的淺色或深色外觀。"
   },
   "welcomeExisting": "已經在用 Beatra 機器人或網頁播放器？你的播放清單都在這裡等你。",
   "offline": "你目前離線。之前播放過的歌曲仍可播放。",

@@ -400,7 +400,15 @@
     "linksTitle": "Mag-import mula sa link",
     "linksText": "Mag-paste ng link ng playlist o album mula sa Spotify, Deezer o Apple Music at dadalhin dito ng Beatra ang mga kanta.",
     "smoothTitle": "Mas smooth ang lahat",
-    "smoothText": "Smooth nang bumubukas at nagsasara ang mga panel, menu at dialog, mas nagagamit nang husto ang malalapad na screen, at puwede ka nang mag-imbita ng mga kaibigan gamit ang sarili mong link sa Mga Setting."
+    "smoothText": "Smooth nang bumubukas at nagsasara ang mga panel, menu at dialog, mas nagagamit nang husto ang malalapad na screen, at puwede ka nang mag-imbita ng mga kaibigan gamit ang sarili mong link sa Mga Setting.",
+    "updatesTitle": "Huwag palampasin ang update",
+    "updatesText": "Kahit naka-off ang awtomatikong pag-update, sasabihan ka ng Beatra kapag may bagong bersyon, para makapag-update ka agad o mamaya. Ang mga naka-install sa Flatpak, Scoop o Linux package ay doon kumukuha ng update.",
+    "glassTitle": "Frosted glass",
+    "glassText": "Pinapalabo na ng mga menu, notice, dialog at player bar ang nasa likod nila, kaya laging madaling basahin. Sa Tumutugtog ngayon, kinukuha ng player bar ang mga kulay ng cover.",
+    "cacheTitle": "Mas maraming puwang para sa musika",
+    "cacheText": "Puwede nang umabot sa 50 GB ang offline na cache, at laging nag-iiwan ang Beatra ng hindi bababa sa 2 GB na bakanteng espasyo sa disk mo.",
+    "searchTitle": "Search at iba pa",
+    "searchText": "Kapag humingi ang YouTube ng age check para sa isang search, sasabihin ito ng Beatra at imumungkahing i-paste ang link ng kanta. Napapanatili ng mga in-import na pangalan ng playlist ang bantas nila, at sinusunod ng mga bagong install ang light o dark na itsura ng computer mo."
   },
   "welcomeExisting": "Gumagamit ka na ba ng Beatra bot o web player? Naghihintay na ang mga playlist mo.",
   "offline": "Offline ka. Mapapatugtog pa rin ang mga kantang na-play mo na dati.",

@@ -118,7 +118,7 @@ Sempre in **Impostazioni → Audio**: **Dispositivo di uscita** sceglie dove esc
 
 In **Impostazioni → Aspetto**:
 
-- **Tema**: **Scuro**, **Chiaro** o **Sistema** (segue l'impostazione del computer).
+- **Tema**: **Scuro**, **Chiaro** o **Sistema** (segue l'impostazione del computer; è quello predefinito).
 - **Colore di evidenziazione**: otto colori, oppure **Dalla copertina**, che prende il colore della copertina del brano in riproduzione.
 - **Elenchi compatti**: righe dei brani più basse, così ne entrano di più sullo schermo.
 
@@ -133,7 +133,7 @@ In **Impostazioni → Integrazioni**:
 
 ## Cache offline
 
-I brani che ascolti vengono salvati sul computer, così partono subito e si possono ascoltare offline. In **Impostazioni → Archiviazione → Cache offline** scegli quanto spazio possono occupare: 1, 2, 5 o 10 GB. Quando si raggiunge il limite, vengono eliminati per primi i brani ascoltati meno di recente.
+I brani che ascolti vengono salvati sul computer, così partono subito e si possono ascoltare offline. In **Impostazioni → Archiviazione → Cache offline** scegli quanto spazio possono occupare: 1, 2, 5, 10, 20 o 50 GB (le dimensioni più grandi dipendono dal tuo piano). Quando si raggiunge il limite, vengono eliminati per primi i brani ascoltati meno di recente. Qualunque dimensione tu scelga, Beatra lascia sempre almeno 2 GB liberi sul disco.
 
 La stessa sezione mostra quanto spazio è occupato e quanti brani sono salvati. **Svuota cache** elimina tutti i brani salvati in un colpo solo. Nient'altro viene toccato: i brani verranno semplicemente scaricati di nuovo la prossima volta che li ascolti.
 
@@ -142,6 +142,8 @@ La stessa sezione mostra quanto spazio è occupato e quanti brani sono salvati. 
 **Aggiorna automaticamente** è attivo di default. Le nuove versioni si scaricano in background, vengono verificate con la firma del progetto prima dell'installazione e vengono usate al prossimo avvio di Beatra. Quando un aggiornamento è pronto puoi premere **Riavvia** per usarlo subito, oppure **Più tardi**.
 
 - Per disattivarlo, vai in **Impostazioni → Aggiornamenti** e disattiva **Aggiorna automaticamente**.
+- Con **Aggiorna automaticamente** disattivato, Beatra ti avvisa comunque quando esce una nuova versione: **Aggiorna ora** la scarica, **Più tardi** nasconde l'avviso fino alla versione successiva.
+- Se hai installato Beatra tramite Flatpak, Scoop o il pacchetto della tua distribuzione Linux, gli aggiornamenti arrivano da lì, e **Impostazioni → Aggiornamenti** lo indica.
 - **Cerca aggiornamenti** controlla subito.
 - Se un aggiornamento non va a buon fine, Beatra mostra **Riprova** e un link alla **Pagina di download**, da cui puoi scaricare a mano l'ultima versione.
 
@@ -182,6 +184,10 @@ Premium si acquista sul sito, non nell'app. **Impostazioni → Account → Passa
 ### Un brano non parte o si interrompe
 
 Prova un altro brano e controlla la connessione. I brani provengono da una fonte esterna, quindi un singolo brano può diventare non disponibile. Se succede sempre con lo stesso brano, segnalalo (vedi sotto).
+
+### Una ricerca non trova nulla
+
+Beatra cerca su YouTube senza accedere, e per alcune parole YouTube chiede una verifica dell'età prima di mostrare i risultati. Quando potrebbe essere questo il motivo, Beatra te lo dice. Prova con altre parole, oppure incolla il link YouTube del brano nella casella di ricerca per ascoltarlo.
 
 ### "Accesso non completato"
 

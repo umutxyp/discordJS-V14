@@ -118,7 +118,7 @@ Ebenfalls unter **Einstellungen → Audio**: Mit **Ausgabegerät** wählst du, w
 
 Unter **Einstellungen → Erscheinungsbild**:
 
-- **Design**: **Dunkel**, **Hell** oder **System** (folgt deinem Computer).
+- **Design**: **Dunkel**, **Hell** oder **System** (folgt deinem Computer; das ist die Voreinstellung).
 - **Akzentfarbe**: acht Farben oder **Aus dem Cover**, das die Farbe vom Cover des laufenden Songs übernimmt.
 - **Kompakte Listen**: niedrigere Songzeilen, damit mehr auf den Bildschirm passen.
 
@@ -133,7 +133,7 @@ Unter **Einstellungen → Integrationen**:
 
 ## Offline-Cache
 
-Songs, die du abspielst, werden auf deinem Computer gespeichert, damit sie sofort starten und offline laufen. Unter **Einstellungen → Speicher → Offline-Cache** legst du fest, wie viel Platz dafür verwendet werden darf: 1, 2, 5 oder 10 GB. Ist die Grenze erreicht, werden zuerst die Songs entfernt, die du am längsten nicht mehr gehört hast.
+Songs, die du abspielst, werden auf deinem Computer gespeichert, damit sie sofort starten und offline laufen. Unter **Einstellungen → Speicher → Offline-Cache** legst du fest, wie viel Platz dafür verwendet werden darf: 1, 2, 5, 10, 20 oder 50 GB (die größten Stufen hängen von deinem Plan ab). Ist die Grenze erreicht, werden zuerst die Songs entfernt, die du am längsten nicht mehr gehört hast. Egal, welche Größe du wählst: Beatra lässt auf dem Laufwerk immer mindestens 2 GB frei.
 
 Derselbe Bereich zeigt, wie viel belegt ist und wie viele Songs gespeichert sind. **Cache leeren** entfernt alle gespeicherten Songs auf einmal. Sonst ändert sich nichts; die Songs werden beim nächsten Abspielen einfach erneut heruntergeladen.
 
@@ -142,6 +142,8 @@ Derselbe Bereich zeigt, wie viel belegt ist und wie viele Songs gespeichert sind
 **Automatisch aktualisieren** ist standardmäßig eingeschaltet. Neue Versionen werden im Hintergrund heruntergeladen, vor der Installation anhand der Signatur des Projekts geprüft und beim nächsten Start von Beatra verwendet. Liegt ein Update bereit, kannst du mit **Neu starten** sofort wechseln oder **Später** wählen.
 
 - Zum Ausschalten gehst du zu **Einstellungen → Updates** und deaktivierst **Automatisch aktualisieren**.
+- Ist **Automatisch aktualisieren** aus, sagt dir Beatra trotzdem, wenn eine neue Version erschienen ist: **Jetzt aktualisieren** holt sie, **Später** blendet den Hinweis bis zur nächsten Version aus.
+- Hast du Beatra über Flatpak, Scoop oder ein Paket deiner Linux-Distribution installiert, kommen die Updates von dort; das steht auch unter **Einstellungen → Updates**.
 - **Nach Updates suchen** prüft sofort.
 - Schlägt ein Update fehl, zeigt Beatra **Erneut versuchen** und einen Link zur **Downloadseite**, über die du die neueste Version von Hand holen kannst.
 
@@ -182,6 +184,10 @@ Premium kaufst du auf der Website, nicht in der App. **Einstellungen → Konto �
 ### Ein Song startet nicht oder bricht ab
 
 Probier einen anderen Song und prüf deine Verbindung. Die Songs stammen aus einer Drittquelle, daher kann ein bestimmter Titel irgendwann nicht mehr verfügbar sein. Passiert es bei demselben Song immer wieder, melde es bitte (siehe unten).
+
+### Die Suche findet nichts
+
+Beatra sucht bei YouTube ohne Anmeldung, und bei manchen Wörtern verlangt YouTube eine Altersprüfung, bevor es Ergebnisse zeigt. Wenn das der Grund sein kann, sagt Beatra es dir. Versuch es mit anderen Wörtern, oder füge den YouTube-Link des Songs ins Suchfeld ein, um ihn abzuspielen.
 
 ### „Die Anmeldung wurde nicht abgeschlossen“
 

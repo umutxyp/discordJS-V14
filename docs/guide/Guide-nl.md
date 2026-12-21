@@ -118,7 +118,7 @@ Ook in **Instellingen → Audio**: met **Uitvoerapparaat** kies je waar het gelu
 
 In **Instellingen → Weergave**:
 
-- **Thema**: **Donker**, **Licht** of **Systeem** (volgt je computer).
+- **Thema**: **Donker**, **Licht** of **Systeem** (volgt je computer; dit is de standaard).
 - **Accentkleur**: acht kleuren, of **Uit de hoes**, dat de kleur overneemt van de hoes van het nummer dat speelt.
 - **Compacte lijsten**: lagere rijen, zodat er meer nummers op het scherm passen.
 
@@ -133,7 +133,7 @@ In **Instellingen → Integraties**:
 
 ## Offline cache
 
-Nummers die je afspeelt, worden op je computer bewaard zodat ze meteen starten en offline spelen. In **Instellingen → Opslag → Offline cache** kies je hoeveel ruimte dat mag innemen: 1, 2, 5 of 10 GB. Is de limiet bereikt, dan worden de nummers die je het langst geleden hebt afgespeeld als eerste verwijderd.
+Nummers die je afspeelt, worden op je computer bewaard zodat ze meteen starten en offline spelen. In **Instellingen → Opslag → Offline cache** kies je hoeveel ruimte dat mag innemen: 1, 2, 5, 10, 20 of 50 GB (de grootste formaten hangen af van je abonnement). Is de limiet bereikt, dan worden de nummers die je het langst geleden hebt afgespeeld als eerste verwijderd. Welke grootte je ook kiest, Beatra laat altijd minstens 2 GB vrij op de schijf.
 
 Hetzelfde onderdeel laat zien hoeveel ruimte in gebruik is en hoeveel nummers er bewaard zijn. **Cache wissen** verwijdert alle bewaarde nummers in één keer. Verder verandert er niets; nummers worden gewoon opnieuw gedownload als je ze weer afspeelt.
 
@@ -142,6 +142,8 @@ Hetzelfde onderdeel laat zien hoeveel ruimte in gebruik is en hoeveel nummers er
 **Automatisch bijwerken** staat standaard aan. Nieuwe versies worden op de achtergrond gedownload, vóór installatie gecontroleerd aan de hand van de handtekening van het project, en gebruikt zodra Beatra de volgende keer start. Is een update klaar, dan kun je op **Opnieuw starten** klikken om hem meteen te gebruiken, of op **Later**.
 
 - Uitzetten doe je in **Instellingen → Updates** door **Automatisch bijwerken** uit te zetten.
+- Staat **Automatisch bijwerken** uit, dan laat Beatra toch weten wanneer er een nieuwe versie is: **Nu bijwerken** haalt hem op, **Later** verbergt de melding tot de volgende versie.
+- Heb je Beatra via Flatpak, Scoop of het pakket van je Linux-distributie geïnstalleerd, dan komen de updates daarvandaan; dat staat ook bij **Instellingen → Updates**.
 - **Controleren op updates** controleert meteen.
 - Mislukt een update, dan toont Beatra **Opnieuw proberen** en een link naar de **Downloadpagina**, waar je de nieuwste versie zelf kunt downloaden.
 
@@ -182,6 +184,10 @@ Premium koop je op de website, niet in de app. **Instellingen → Account → Pr
 ### Een nummer speelt niet af of stopt halverwege
 
 Probeer een ander nummer en controleer je verbinding. Nummers komen van een externe bron, dus een bepaald nummer kan onbeschikbaar worden. Gebeurt het steeds bij hetzelfde nummer, meld het dan (zie hieronder).
+
+### Een zoekopdracht vindt niets
+
+Beatra zoekt op YouTube zonder in te loggen, en bij sommige woorden vraagt YouTube om een leeftijdscheck voordat het resultaten toont. Als dat de reden kan zijn, zegt Beatra dat. Probeer andere woorden, of plak de YouTube-link van het nummer in het zoekvak om het af te spelen.
 
 ### "Inloggen is niet gelukt"
 

@@ -400,7 +400,15 @@
     "linksTitle": "Importe por um link",
     "linksText": "Cole o link de uma playlist ou de um álbum do Spotify, Deezer ou Apple Music e o Beatra traz as músicas.",
     "smoothTitle": "Mais fluido em tudo",
-    "smoothText": "Painéis, menus e caixas de diálogo abrem e fecham com suavidade, telas largas são mais bem aproveitadas e você pode convidar amigos com seu próprio link nas Configurações."
+    "smoothText": "Painéis, menus e caixas de diálogo abrem e fecham com suavidade, telas largas são mais bem aproveitadas e você pode convidar amigos com seu próprio link nas Configurações.",
+    "updatesTitle": "Não perca nenhuma atualização",
+    "updatesText": "Mesmo com as atualizações automáticas desligadas, o Beatra avisa quando sai uma versão nova, para você atualizar na hora ou depois. Instalações pelo Flatpak, Scoop ou um pacote Linux recebem as atualizações por lá.",
+    "glassTitle": "Efeito vidro fosco",
+    "glassText": "Menus, avisos, caixas de diálogo e a barra do player desfocam o que está atrás deles, para ficar sempre fácil de ler. Em “Tocando agora”, a barra do player ganha as cores da capa.",
+    "cacheTitle": "Mais espaço para música",
+    "cacheText": "O cache offline agora vai até 50 GB, e o Beatra sempre deixa pelo menos 2 GB livres no seu disco.",
+    "searchTitle": "Pesquisa e mais",
+    "searchText": "Se o YouTube pedir verificação de idade para uma pesquisa, o Beatra avisa e sugere colar o link da música. Os nomes de playlists importadas mantêm a pontuação, e as instalações novas seguem o modo claro ou escuro do seu computador."
   },
   "welcomeExisting": "Já usa o bot ou o player web do Beatra? Suas playlists estão esperando.",
   "offline": "Você está offline. As músicas que você já ouviu continuam tocando.",

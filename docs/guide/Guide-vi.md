@@ -118,7 +118,7 @@ Cũng trong **Cài đặt → Âm thanh**: **Thiết bị đầu ra** cho phép 
 
 Trong **Cài đặt → Giao diện**:
 
-- **Chủ đề**: **Tối**, **Sáng** hoặc **Hệ thống** (theo cài đặt của máy tính).
+- **Chủ đề**: **Tối**, **Sáng** hoặc **Hệ thống** (theo cài đặt của máy tính; đây là lựa chọn mặc định).
 - **Màu nhấn**: tám màu, hoặc **Theo ảnh bìa**, lấy màu từ ảnh bìa của bài đang phát.
 - **Danh sách gọn**: các hàng bài hát thấp hơn, để màn hình chứa được nhiều bài hơn.
 
@@ -133,7 +133,7 @@ Trong **Cài đặt → Tích hợp**:
 
 ## Bộ nhớ đệm ngoại tuyến
 
-Bài hát bạn phát được lưu trên máy để phát ngay và nghe được khi không có mạng. Trong **Cài đặt → Bộ nhớ → Bộ nhớ đệm ngoại tuyến**, bạn chọn dung lượng tối đa được dùng: 1, 2, 5 hoặc 10 GB. Khi chạm giới hạn, những bài đã lâu nhất không phát sẽ bị xóa trước.
+Bài hát bạn phát được lưu trên máy để phát ngay và nghe được khi không có mạng. Trong **Cài đặt → Bộ nhớ → Bộ nhớ đệm ngoại tuyến**, bạn chọn dung lượng tối đa được dùng: 1, 2, 5, 10, 20 hoặc 50 GB (các mức lớn nhất tùy vào gói của bạn). Khi chạm giới hạn, những bài đã lâu nhất không phát sẽ bị xóa trước. Dù bạn chọn mức nào, Beatra luôn chừa lại ít nhất 2 GB trống trên ổ đĩa.
 
 Cũng ở mục này, bạn thấy dung lượng đã dùng và số bài đang lưu. **Xóa bộ nhớ đệm** xóa toàn bộ bài đã lưu cùng lúc. Không có gì khác bị ảnh hưởng; bài hát chỉ đơn giản được tải lại vào lần sau bạn phát.
 
@@ -142,6 +142,8 @@ Cũng ở mục này, bạn thấy dung lượng đã dùng và số bài đang 
 **Tự động cập nhật** được bật sẵn. Phiên bản mới được tải ở chế độ nền, được kiểm tra bằng chữ ký số của dự án trước khi cài, và được dùng vào lần tới Beatra khởi động. Khi bản cập nhật sẵn sàng, bạn có thể bấm **Khởi động lại** để dùng ngay, hoặc **Để sau**.
 
 - Để tắt, vào **Cài đặt → Cập nhật** và tắt **Tự động cập nhật**.
+- Khi tắt **Tự động cập nhật**, Beatra vẫn báo cho bạn khi có phiên bản mới: **Cập nhật ngay** sẽ tải về, còn **Để sau** ẩn thông báo cho đến phiên bản tiếp theo.
+- Nếu bạn cài Beatra qua Flatpak, Scoop hoặc gói của bản phân phối Linux, bản cập nhật sẽ đến từ đó, và **Cài đặt → Cập nhật** có ghi rõ điều này.
 - **Kiểm tra cập nhật** sẽ kiểm tra ngay lập tức.
 - Nếu cập nhật thất bại, Beatra hiện nút **Thử lại** và đường dẫn đến **Trang tải xuống**, nơi bạn có thể tự tải phiên bản mới nhất.
 
@@ -182,6 +184,10 @@ Premium được mua trên trang web, không phải trong ứng dụng. **Cài �
 ### Bài hát không phát hoặc dừng giữa chừng
 
 Thử một bài khác và kiểm tra kết nối mạng. Bài hát đến từ một nguồn bên thứ ba, nên một bài cụ thể có thể không còn khả dụng. Nếu chuyện này lặp lại với cùng một bài, hãy báo lỗi (xem bên dưới).
+
+### Tìm kiếm không ra kết quả nào
+
+Beatra tìm trên YouTube mà không đăng nhập, và với một số từ, YouTube yêu cầu xác minh tuổi trước khi hiện kết quả. Khi có thể là do vậy, Beatra sẽ báo cho bạn. Hãy thử từ khác, hoặc dán liên kết YouTube của bài hát vào ô tìm kiếm để phát.
 
 ### "Đăng nhập chưa hoàn tất"
 

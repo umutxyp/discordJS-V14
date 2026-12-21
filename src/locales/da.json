@@ -400,7 +400,15 @@
     "linksTitle": "Importér fra et link",
     "linksText": "Indsæt et link til en playliste eller et album fra Spotify, Deezer eller Apple Music, så henter Beatra sangene.",
     "smoothTitle": "Mere flydende overalt",
-    "smoothText": "Paneler, menuer og dialogbokse åbner og lukker blødt, brede skærme udnyttes bedre, og under Indstillinger kan du invitere venner med dit eget link."
+    "smoothText": "Paneler, menuer og dialogbokse åbner og lukker blødt, brede skærme udnyttes bedre, og under Indstillinger kan du invitere venner med dit eget link.",
+    "updatesTitle": "Gå aldrig glip af en opdatering",
+    "updatesText": "Selv med automatiske opdateringer slået fra siger Beatra til, når en ny version er udkommet, så du kan opdatere med det samme eller senere. Installationer via Flatpak, Scoop eller en Linux-pakke får deres opdateringer derfra.",
+    "glassTitle": "Frostet glas",
+    "glassText": "Menuer, notifikationer, dialogbokse og afspillerlinjen slører det, der ligger bagved, så de altid er lette at læse. I Afspilles nu får afspillerlinjen farverne fra coveret.",
+    "cacheTitle": "Plads til mere musik",
+    "cacheText": "Offline-cachen kan nu fylde op til 50 GB, og Beatra lader altid mindst 2 GB være fri på disken.",
+    "searchTitle": "Søgning og mere",
+    "searchText": "Kræver YouTube alderstjek for en søgning, siger Beatra det og foreslår, at du indsætter sangens link. Importerede playlister beholder tegnsætningen i navnet, og nye installationer følger computerens lyse eller mørke tilstand."
   },
   "welcomeExisting": "Bruger du allerede Beatra-botten eller webafspilleren? Dine playlister venter.",
   "offline": "Du er offline. Sange, du har afspillet før, kan stadig afspilles.",

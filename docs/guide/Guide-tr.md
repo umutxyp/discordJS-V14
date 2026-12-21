@@ -118,7 +118,7 @@ Yine **Ayarlar → Ses** altında: **Çıkış aygıtı**, sesin nereden çıkac
 
 **Ayarlar → Görünüm** altında:
 
-- **Tema**: **Koyu**, **Açık** ya da **Sistem** (bilgisayarının ayarını izler).
+- **Tema**: **Koyu**, **Açık** ya da **Sistem** (bilgisayarının ayarını izler; varsayılan budur).
 - **Vurgu rengi**: sekiz renkten biri ya da çalan şarkının kapağından rengini alan **Kapak rengi**.
 - **Kompakt listeler**: şarkı satırları daha ince olur, ekrana daha çok şarkı sığar.
 
@@ -133,7 +133,7 @@ Yine **Ayarlar → Ses** altında: **Çıkış aygıtı**, sesin nereden çıkac
 
 ## Çevrimdışı önbellek
 
-Çaldığın şarkılar anında başlasın ve internetsiz çalsın diye bilgisayarında saklanır. **Ayarlar → Depolama → Çevrimdışı önbellek** bölümünden bunun ne kadar yer kaplayabileceğini seçersin: 1, 2, 5 veya 10 GB. Sınıra ulaşıldığında en uzun süre önce çaldığın şarkılar ilk silinir.
+Çaldığın şarkılar anında başlasın ve internetsiz çalsın diye bilgisayarında saklanır. **Ayarlar → Depolama → Çevrimdışı önbellek** bölümünden bunun ne kadar yer kaplayabileceğini seçersin: 1, 2, 5, 10, 20 veya 50 GB (büyük boyutlar planına bağlıdır). Sınıra ulaşıldığında en uzun süre önce çaldığın şarkılar ilk silinir. Hangi boyutu seçersen seç, Beatra diskte her zaman en az 2 GB boş yer bırakır.
 
 Aynı bölüm ne kadar alanın kullanıldığını ve kaç şarkının saklandığını gösterir. **Önbelleği temizle**, saklanan tüm şarkıları tek seferde siler. Başka hiçbir şey etkilenmez; şarkılar bir dahaki çalışında yeniden indirilir.
 
@@ -142,6 +142,8 @@ Aynı bölüm ne kadar alanın kullanıldığını ve kaç şarkının saklandı
 **Otomatik güncelle** varsayılan olarak açıktır. Yeni sürümler arka planda iner, kurulmadan önce projenin imzasıyla doğrulanır ve Beatra bir sonraki açılışında kullanılır. Güncelleme hazır olduğunda hemen geçmek için **Yeniden başlat**'a ya da **Sonra**'ya basabilirsin.
 
 - Kapatmak için **Ayarlar → Güncellemeler** bölümüne gidip **Otomatik güncelle**'yi kapat.
+- **Otomatik güncelle** kapalıyken de Beatra yeni bir sürüm çıktığında haber verir: **Şimdi güncelle** onu indirir, **Sonra** ise bildirimi bir sonraki sürüme kadar gizler.
+- Beatra'yı Flatpak, Scoop ya da Linux dağıtımının paketiyle kurduysan güncellemeler oradan gelir; **Ayarlar → Güncellemeler** de bunu belirtir.
 - **Güncellemeleri denetle** hemen kontrol eder.
 - Güncelleme başarısız olursa Beatra **Tekrar dene** düğmesini ve en son sürümü elle indirebileceğin **İndirme sayfası** bağlantısını gösterir.
 
@@ -182,6 +184,10 @@ Premium uygulamadan değil, web sitesinden satın alınır. **Ayarlar → Hesap 
 ### Bir şarkı çalmıyor ya da yarıda kesiliyor
 
 Başka bir şarkı dene ve bağlantını kontrol et. Şarkılar üçüncü taraf bir kaynaktan geldiği için belirli bir şarkı zamanla erişilemez hâle gelebilir. Aynı şarkıda sorun tekrarlanıyorsa lütfen bildir (aşağıya bak).
+
+### Arama hiçbir şey bulmuyor
+
+Beatra YouTube'da oturum açmadan arar ve YouTube bazı kelimeler için sonuçları göstermeden önce yaş doğrulaması ister. Sebep bu olabilecekse Beatra bunu söyler. Başka kelimelerle dene ya da şarkının YouTube bağlantısını arama kutusuna yapıştırıp çal.
 
 ### "Giriş tamamlanamadı"
 

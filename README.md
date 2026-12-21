@@ -75,14 +75,16 @@ idles at a fraction of the memory of an Electron app.
   enough, and a limiter at the end keeps anything from clipping.
 - **Lyrics** – time-synced where available, in a full-window Now Playing view;
   click a line to jump there, and shift the timing per song if it is off.
-- **Offline cache** – 1 to 10 GB, oldest songs go first; clear it any time.
+- **Offline cache** – 1 to 50 GB (the largest sizes depend on your plan), always
+  leaving at least 2 GB of the disk free; oldest songs go first; clear it any time.
 - **Desktop integration** – media keys and the system's now-playing controls
   (Now Playing on macOS, SMTC on Windows, MPRIS on Linux), tray menu, song
   notifications, mini player (with the lyric line), launch at login, a choice
   of audio output device, optional system-wide shortcuts, `beatra://` links
   that open songs, playlists and artists from the website.
-- **Look** – dark, light or following the system, eight accent colours or one
-  taken from the cover of the song playing, compact lists.
+- **Look** – dark, light or following the system (the default), eight accent
+  colours or one taken from the cover of the song playing, compact lists, and
+  frosted-glass menus and bars.
 - **Integrations** – ListenBrainz listens, a now playing file for OBS and other
   streaming apps, Discord status, a sleep timer.
 - **30 languages** – starts in your computer's language; RTL for Arabic,
@@ -106,6 +108,8 @@ or pick a file from [Releases](https://github.com/umutxyp/beatra-player/releases
 | Windows 10 / 11 | `Beatra-<version>-Windows-x64-Setup.exe` (or the `.msi`) · `Beatra-<version>-Windows-arm64-Setup.exe` (ARM) |
 | macOS 10.14.6 or newer (Apple silicon: 11 or newer) | `Beatra-<version>-macOS-arm64.dmg` (Apple silicon) · `Beatra-<version>-macOS-x64.dmg` (Intel) |
 | Linux (x86_64 and ARM64) | `Beatra-<version>-Linux-<arch>.AppImage` · `.deb` · `.rpm` (needs WebKitGTK 4.1: Ubuntu 22.04, Debian 12, Fedora 36 or newer) |
+
+**Homebrew (macOS):** `brew install --cask umutxyp/tap/beatra`
 
 The macOS builds are signed with an Apple Developer ID and notarized by Apple,
 so macOS opens them like any other app from the internet. The Windows builds are

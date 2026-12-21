@@ -118,7 +118,7 @@ Samassa **Asetukset → Ääni** -kohdassa **Äänen ulostulo** määrää, mist
 
 Kohdassa **Asetukset → Ulkoasu**:
 
-- **Teema**: **Tumma**, **Vaalea** tai **Järjestelmä** (seuraa tietokoneesi asetusta).
+- **Teema**: **Tumma**, **Vaalea** tai **Järjestelmä** (seuraa tietokoneesi asetusta; tämä on oletus).
 - **Korostusväri**: kahdeksan väriä tai **Kansikuvasta**, joka ottaa värin soivan kappaleen kansikuvasta.
 - **Tiiviit luettelot**: matalammat kappalerivit, joten näytölle mahtuu enemmän.
 
@@ -133,7 +133,7 @@ Kohdassa **Asetukset → Integraatiot**:
 
 ## Offline-välimuisti
 
-Kuuntelemasi kappaleet tallennetaan tietokoneelle, jotta ne alkavat heti ja soivat ilman yhteyttä. Kohdassa **Asetukset → Tallennustila → Offline-välimuisti** valitset, kuinka paljon tilaa niille saa käyttää: 1, 2, 5 tai 10 Gt. Kun raja täyttyy, kauimmin sitten kuunnellut kappaleet poistetaan ensin.
+Kuuntelemasi kappaleet tallennetaan tietokoneelle, jotta ne alkavat heti ja soivat ilman yhteyttä. Kohdassa **Asetukset → Tallennustila → Offline-välimuisti** valitset, kuinka paljon tilaa niille saa käyttää: 1, 2, 5, 10, 20 tai 50 Gt (suurimmat koot riippuvat tilauksestasi). Kun raja täyttyy, kauimmin sitten kuunnellut kappaleet poistetaan ensin. Valitsitpa minkä koon tahansa, Beatra jättää levylle aina vähintään 2 Gt vapaata tilaa.
 
 Samassa kohdassa näkyy, paljonko tilaa on käytössä ja montako kappaletta on tallennettu. **Tyhjennä välimuisti** poistaa kaikki tallennetut kappaleet kerralla. Mihinkään muuhun se ei vaikuta; kappaleet ladataan uudelleen, kun seuraavan kerran kuuntelet niitä.
 
@@ -142,6 +142,8 @@ Samassa kohdassa näkyy, paljonko tilaa on käytössä ja montako kappaletta on 
 **Päivitä automaattisesti** on oletuksena päällä. Uudet versiot ladataan taustalla, niiden aitous tarkistetaan projektin allekirjoitusta vasten ennen asennusta, ja ne otetaan käyttöön, kun Beatra seuraavan kerran käynnistyy. Kun päivitys on valmis, voit ottaa sen heti käyttöön valitsemalla **Käynnistä uudelleen** tai valita **Myöhemmin**.
 
 - Voit poistaa tämän käytöstä kohdassa **Asetukset → Päivitykset** kytkemällä pois **Päivitä automaattisesti**.
+- Kun **Päivitä automaattisesti** on pois päältä, Beatra kertoo silti, kun uusi versio on ilmestynyt: **Päivitä nyt** hakee sen, **Myöhemmin** piilottaa ilmoituksen seuraavaan versioon asti.
+- Jos asensit Beatran Flatpakin, Scoopin tai Linux-jakelusi paketin kautta, päivitykset tulevat sitä kautta, ja **Asetukset → Päivitykset** kertoo sen.
 - **Tarkista päivitykset** tarkistaa heti.
 - Jos päivitys epäonnistuu, Beatra näyttää **Yritä uudelleen** -painikkeen ja linkin **Lataussivu**, josta voit hakea uusimman version käsin.
 
@@ -182,6 +184,10 @@ Premium ostetaan sivustolta, ei sovelluksesta. **Asetukset → Tili → Hanki Pr
 ### Kappale ei soi tai pysähtyy kesken
 
 Kokeile toista kappaletta ja tarkista yhteys. Kappaleet tulevat kolmannen osapuolen lähteestä, joten yksittäinen kappale voi muuttua saavuttamattomaksi. Jos sama kappale tökkii toistuvasti, ilmoita siitä (katso alta).
+
+### Haku ei löydä mitään
+
+Beatra hakee YouTubesta kirjautumatta, ja joillakin sanoilla YouTube vaatii iän vahvistuksen ennen kuin se näyttää tuloksia. Kun syy voi olla tämä, Beatra kertoo sen. Kokeile muita sanoja tai liitä kappaleen YouTube-linkki hakukenttään, niin voit soittaa sen.
 
 ### ”Kirjautuminen ei onnistunut”
 

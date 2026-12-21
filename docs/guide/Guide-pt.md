@@ -118,7 +118,7 @@ Também em **Configurações → Áudio**: **Dispositivo de saída** escolhe par
 
 Em **Configurações → Aparência**:
 
-- **Tema**: **Escuro**, **Claro** ou **Sistema** (segue o computador).
+- **Tema**: **Escuro**, **Claro** ou **Sistema** (segue o computador; é o padrão).
 - **Cor de destaque**: oito cores, ou **Da capa**, que usa a cor da capa da música que está tocando.
 - **Listas compactas**: linhas de músicas mais baixas, para caber mais coisa na tela.
 
@@ -133,7 +133,7 @@ Em **Configurações → Integrações**:
 
 ## Cache offline
 
-As músicas que você ouve ficam guardadas no computador, para começar na hora e tocar offline. Em **Configurações → Armazenamento → Cache offline** você escolhe quanto espaço isso pode ocupar: 1, 2, 5 ou 10 GB. Quando o limite é atingido, as músicas ouvidas há mais tempo são removidas primeiro.
+As músicas que você ouve ficam guardadas no computador, para começar na hora e tocar offline. Em **Configurações → Armazenamento → Cache offline** você escolhe quanto espaço isso pode ocupar: 1, 2, 5, 10, 20 ou 50 GB (os tamanhos maiores dependem do seu plano). Quando o limite é atingido, as músicas ouvidas há mais tempo são removidas primeiro. Seja qual for o tamanho escolhido, o Beatra sempre deixa pelo menos 2 GB livres no disco.
 
 A mesma seção mostra quanto espaço está sendo usado e quantas músicas estão guardadas. **Limpar cache** remove todas as músicas guardadas de uma vez. Nada mais é afetado; as músicas são baixadas de novo na próxima vez que você tocá-las.
 
@@ -142,6 +142,8 @@ A mesma seção mostra quanto espaço está sendo usado e quantas músicas estã
 **Atualizar automaticamente** vem ativado. As versões novas são baixadas em segundo plano, conferidas com a assinatura do projeto antes da instalação e passam a valer na próxima vez que o Beatra abrir. Quando uma atualização está pronta, você pode clicar em **Reiniciar** para usá-la agora, ou em **Depois**.
 
 - Para desativar, vá em **Configurações → Atualizações** e desligue **Atualizar automaticamente**.
+- Com **Atualizar automaticamente** desligado, o Beatra continua avisando quando sai uma versão nova: **Atualizar agora** baixa a versão e **Depois** esconde o aviso até a próxima.
+- Se você instalou o Beatra pelo Flatpak, pelo Scoop ou pelo pacote da sua distribuição Linux, as atualizações vêm de lá, e **Configurações → Atualizações** mostra isso.
 - **Verificar atualizações** faz a verificação na hora.
 - Se uma atualização falhar, o Beatra mostra **Tentar novamente** e um link para a **Página de download**, onde você pode baixar a versão mais recente manualmente.
 
@@ -182,6 +184,10 @@ O Premium é comprado no site, não no app. **Configurações → Conta → Assi
 ### Uma música não toca ou para no meio
 
 Tente outra música e confira sua conexão. As músicas vêm de uma fonte de terceiros, então uma música específica pode ficar indisponível. Se isso continuar acontecendo com a mesma música, avise a gente (veja abaixo).
+
+### A pesquisa não encontra nada
+
+O Beatra pesquisa no YouTube sem iniciar sessão, e para algumas palavras o YouTube pede verificação de idade antes de mostrar resultados. Quando esse pode ser o motivo, o Beatra avisa. Tente outras palavras ou cole o link do YouTube da música na caixa de pesquisa para tocá-la.
 
 ### "O login não foi concluído"
 

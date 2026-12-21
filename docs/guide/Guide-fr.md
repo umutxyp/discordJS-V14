@@ -118,7 +118,7 @@ Toujours dans **Paramètres → Audio** : **Sortie audio** choisit où va le son
 
 Dans **Paramètres → Apparence** :
 
-- **Thème** : **Sombre**, **Clair** ou **Système** (suit le réglage de ton ordinateur).
+- **Thème** : **Sombre**, **Clair** ou **Système** (suit le réglage de ton ordinateur ; c'est le choix par défaut).
 - **Couleur d'accentuation** : huit couleurs, ou **Selon la pochette**, qui reprend la couleur de la pochette du titre en cours.
 - **Listes compactes** : des lignes de titres moins hautes, pour en afficher davantage à l'écran.
 
@@ -133,7 +133,7 @@ Dans **Paramètres → Intégrations** :
 
 ## Cache hors ligne
 
-Les titres que tu écoutes sont stockés sur ton ordinateur pour démarrer instantanément et fonctionner hors ligne. Dans **Paramètres → Stockage → Cache hors ligne**, tu choisis l'espace qu'ils peuvent occuper : 1, 2, 5 ou 10 Go. Une fois la limite atteinte, les titres écoutés il y a le plus longtemps sont supprimés en premier.
+Les titres que tu écoutes sont stockés sur ton ordinateur pour démarrer instantanément et fonctionner hors ligne. Dans **Paramètres → Stockage → Cache hors ligne**, tu choisis l'espace qu'ils peuvent occuper : 1, 2, 5, 10, 20 ou 50 Go (les plus grandes tailles dépendent de ton abonnement). Une fois la limite atteinte, les titres écoutés il y a le plus longtemps sont supprimés en premier. Quelle que soit la taille choisie, Beatra laisse toujours au moins 2 Go libres sur le disque.
 
 La même section indique l'espace utilisé et le nombre de titres stockés. **Vider le cache** supprime tous les titres stockés d'un coup. Rien d'autre n'est touché : les titres sont simplement retéléchargés la prochaine fois que tu les écoutes.
 
@@ -142,6 +142,8 @@ La même section indique l'espace utilisé et le nombre de titres stockés. **Vi
 **Mettre à jour automatiquement** est activé par défaut. Les nouvelles versions se téléchargent en arrière-plan, sont vérifiées à l'aide de la signature du projet avant l'installation, et sont utilisées au prochain démarrage de Beatra. Quand une mise à jour est prête, tu peux cliquer sur **Redémarrer** pour l'utiliser tout de suite, ou sur **Plus tard**.
 
 - Pour désactiver cette option, va dans **Paramètres → Mises à jour** et désactive **Mettre à jour automatiquement**.
+- Si **Mettre à jour automatiquement** est désactivé, Beatra te prévient quand même quand une nouvelle version sort : **Mettre à jour** la récupère, **Plus tard** masque l'avis jusqu'à la version suivante.
+- Si tu as installé Beatra via Flatpak, Scoop ou le paquet de ta distribution Linux, les mises à jour viennent de là, et **Paramètres → Mises à jour** l'indique.
 - **Rechercher des mises à jour** vérifie immédiatement.
 - Si une mise à jour échoue, Beatra affiche **Réessayer** et un lien vers la **Page de téléchargement**, où tu peux récupérer la dernière version manuellement.
 
@@ -182,6 +184,10 @@ Premium s'achète sur le site, pas dans l'application. **Paramètres → Compte 
 ### Un titre ne se lance pas ou s'arrête en cours de route
 
 Essaie un autre titre et vérifie ta connexion. Les titres proviennent d'une source tierce, donc un morceau donné peut devenir indisponible. Si le problème revient toujours avec le même titre, signale-le (voir plus bas).
+
+### Une recherche ne trouve rien
+
+Beatra cherche sur YouTube sans connexion, et pour certains mots, YouTube demande une vérification d'âge avant d'afficher des résultats. Quand c'est peut-être la raison, Beatra te le signale. Essaie d'autres mots, ou colle le lien YouTube du titre dans le champ de recherche pour l'écouter.
 
 ### « La connexion n'a pas abouti »
 
