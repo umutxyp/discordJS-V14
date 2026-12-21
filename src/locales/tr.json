@@ -410,7 +410,11 @@
     "searchTitle": "Arama ve dahası",
     "searchText": "YouTube bir arama için yaş doğrulaması isterse Beatra bunu söyler ve şarkının bağlantısını yapıştırmanı önerir. Aktarılan liste adları noktalama işaretlerini korur, yeni kurulumlar da bilgisayarının açık ya da koyu görünümüne uyar.",
     "lighterTitle": "Bilgisayarını daha az yorar",
-    "lighterText": "Beatra artık çalarken çok daha az işlemci kullanıyor, duraklatınca neredeyse hiç kullanmıyor; pencereleri gizliyken de belleği geri veriyor."
+    "lighterText": "Beatra artık çalarken çok daha az işlemci kullanıyor, duraklatınca neredeyse hiç kullanmıyor; pencereleri gizliyken de belleği geri veriyor.",
+    "privateFilesTitle": "Kendi dosyaların Discord'da gizli",
+    "privateFilesText": "Kendi müzik dosyalarından biri çalarken Discord'da yalnızca kendi müziğini dinlediğin görünür. Adlarının da görünmesini istersen Ayarlar'dan Kendi dosyalarımı da göster'i aç.",
+    "linkOfferTitle": "Bağlantılar müziğini kesmez",
+    "linkOfferText": "Başka bir şey çalarken bir şarkı bağlantısını açtığında artık çalan değişmiyor: Şimdi çal'ı ya da Sıraya ekle'yi seç."
   },
   "welcomeExisting": "Beatra botunu ya da web oynatıcısını zaten kullanıyor musun? Çalma listelerin seni bekliyor.",
   "offline": "Çevrimdışısın. Daha önce çaldığın şarkılar yine de çalar.",

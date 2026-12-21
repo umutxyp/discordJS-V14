@@ -410,7 +410,11 @@
     "searchTitle": "Søgning og mere",
     "searchText": "Kræver YouTube alderstjek for en søgning, siger Beatra det og foreslår, at du indsætter sangens link. Importerede playlister beholder tegnsætningen i navnet, og nye installationer følger computerens lyse eller mørke tilstand.",
     "lighterTitle": "Lettere for din computer",
-    "lighterText": "Beatra bruger nu langt mindre processorkraft under afspilning og næsten intet på pause, og frigiver hukommelse, mens vinduerne er skjult."
+    "lighterText": "Beatra bruger nu langt mindre processorkraft under afspilning og næsten intet på pause, og frigiver hukommelse, mens vinduerne er skjult.",
+    "privateFilesTitle": "Dine egne filer forbliver private på Discord",
+    "privateFilesText": "Mens en af dine egne musikfiler spiller, viser Discord kun, at du lytter til din egen musik. Vil du også vise navnene, så slå Vis også mine egne filer til under Indstillinger.",
+    "linkOfferTitle": "Links afbryder ikke din musik",
+    "linkOfferText": "Åbner du et link til en sang, mens noget andet spiller, bliver det ikke længere erstattet: vælg Afspil nu eller Føj til kø."
   },
   "welcomeExisting": "Bruger du allerede Beatra-botten eller webafspilleren? Dine playlister venter.",
   "offline": "Du er offline. Sange, du har afspillet før, kan stadig afspilles.",

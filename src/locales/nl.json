@@ -410,7 +410,11 @@
     "searchTitle": "Zoeken en meer",
     "searchText": "Vraagt YouTube om een leeftijdscheck voor een zoekopdracht, dan zegt Beatra dat en stelt voor de link van het nummer te plakken. Geïmporteerde afspeellijstnamen houden hun leestekens, en nieuwe installaties volgen de lichte of donkere modus van je computer.",
     "lighterTitle": "Lichter voor je computer",
-    "lighterText": "Beatra gebruikt nu veel minder processorkracht tijdens het afspelen en vrijwel niets als het gepauzeerd is, en geeft geheugen terug zolang de vensters verborgen zijn."
+    "lighterText": "Beatra gebruikt nu veel minder processorkracht tijdens het afspelen en vrijwel niets als het gepauzeerd is, en geeft geheugen terug zolang de vensters verborgen zijn.",
+    "privateFilesTitle": "Je eigen bestanden blijven privé op Discord",
+    "privateFilesText": "Terwijl een van je eigen muziekbestanden speelt, toont Discord alleen dat je naar je eigen muziek luistert. Wil je ook de namen tonen, zet dan Ook mijn eigen bestanden tonen aan in Instellingen.",
+    "linkOfferTitle": "Links onderbreken je muziek niet",
+    "linkOfferText": "Open je een link naar een nummer terwijl er iets anders speelt, dan wordt dat niet meer vervangen: kies Nu afspelen of Toevoegen aan wachtrij."
   },
   "welcomeExisting": "Gebruik je de Beatra-bot of webplayer al? Je afspeellijsten staan klaar.",
   "offline": "Je bent offline. Nummers die je eerder hebt afgespeeld, blijven gewoon spelen.",

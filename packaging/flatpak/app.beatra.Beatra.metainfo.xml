@@ -108,6 +108,16 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.11" date="2026-12-21">
+      <description>
+        <p>Your own music files stay private on Discord, and song links no longer cut into the music that is playing.</p>
+        <ul>
+          <li>While one of your own files plays, Discord shows only that you are listening to your own music, unless you turn on showing your own files</li>
+          <li>A song link opened while music plays offers Play now and Add to queue instead of replacing it</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.11</url>
+    </release>
     <release version="0.3.10" date="2026-12-21">
       <description>
         <p>Lighter on your computer, frosted glass that keeps everything readable, and an offline cache of up to 50 GB.</p>

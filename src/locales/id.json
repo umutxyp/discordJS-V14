@@ -410,7 +410,11 @@
     "searchTitle": "Pencarian dan lainnya",
     "searchText": "Jika YouTube meminta verifikasi usia untuk suatu pencarian, Beatra memberi tahu dan menyarankanmu menempel tautan lagunya. Nama playlist yang diimpor tetap dengan tanda bacanya, dan instalasi baru mengikuti mode terang atau gelap komputermu.",
     "lighterTitle": "Lebih ringan untuk komputermu",
-    "lighterText": "Kini Beatra memakai prosesor jauh lebih sedikit saat memutar dan hampir tidak sama sekali saat dijeda, serta melepas memori selama jendelanya tersembunyi."
+    "lighterText": "Kini Beatra memakai prosesor jauh lebih sedikit saat memutar dan hampir tidak sama sekali saat dijeda, serta melepas memori selama jendelanya tersembunyi.",
+    "privateFilesTitle": "File milikmu tetap privat di Discord",
+    "privateFilesText": "Saat salah satu file musikmu sendiri diputar, Discord hanya menampilkan bahwa kamu sedang mendengarkan musikmu sendiri. Agar namanya juga tampil, aktifkan Tampilkan juga file milikku di Pengaturan.",
+    "linkOfferTitle": "Tautan tidak memotong musikmu",
+    "linkOfferText": "Membuka tautan lagu saat ada yang sedang diputar kini tidak lagi menggantinya: pilih Putar sekarang atau Tambahkan ke antrean."
   },
   "welcomeExisting": "Sudah pakai bot atau pemutar web Beatra? Playlist kamu sudah menunggu.",
   "offline": "Kamu sedang offline. Lagu yang pernah diputar tetap bisa didengarkan.",

@@ -410,7 +410,11 @@
     "searchTitle": "Search at iba pa",
     "searchText": "Kapag humingi ang YouTube ng age check para sa isang search, sasabihin ito ng Beatra at imumungkahing i-paste ang link ng kanta. Napapanatili ng mga in-import na pangalan ng playlist ang bantas nila, at sinusunod ng mga bagong install ang light o dark na itsura ng computer mo.",
     "lighterTitle": "Mas magaan sa computer mo",
-    "lighterText": "Mas kaunti na ang processor na ginagamit ng Beatra habang tumutugtog at halos wala kapag naka-pause, at nagbabalik ito ng memory habang nakatago ang mga window nito."
+    "lighterText": "Mas kaunti na ang processor na ginagamit ng Beatra habang tumutugtog at halos wala kapag naka-pause, at nagbabalik ito ng memory habang nakatago ang mga window nito.",
+    "privateFilesTitle": "Pribado sa Discord ang sarili mong mga file",
+    "privateFilesText": "Habang tumutugtog ang isa sa sarili mong mga music file, makikita lang sa Discord na nakikinig ka sa sarili mong musika. Para makita rin ang mga pangalan nito, i-on ang Ipakita rin ang sarili kong mga file sa Mga Setting.",
+    "linkOfferTitle": "Hindi na pinuputol ng mga link ang musika mo",
+    "linkOfferText": "Kapag nagbukas ka ng link ng kanta habang may ibang tumutugtog, hindi na ito napapalitan: piliin ang I-play ngayon o Idagdag sa queue."
   },
   "welcomeExisting": "Gumagamit ka na ba ng Beatra bot o web player? Naghihintay na ang mga playlist mo.",
   "offline": "Offline ka. Mapapatugtog pa rin ang mga kantang na-play mo na dati.",

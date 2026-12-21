@@ -410,7 +410,11 @@
     "searchTitle": "Suche und mehr",
     "searchText": "Verlangt YouTube für eine Suche eine Altersprüfung, sagt Beatra es dir und schlägt vor, den Link des Songs einzufügen. Importierte Playlist-Namen behalten ihre Satzzeichen, und neue Installationen folgen dem hellen oder dunklen Modus deines Computers.",
     "lighterTitle": "Schont deinen Computer",
-    "lighterText": "Beatra braucht beim Abspielen jetzt deutlich weniger Prozessorleistung, pausiert fast gar keine, und gibt Arbeitsspeicher frei, solange seine Fenster verborgen sind."
+    "lighterText": "Beatra braucht beim Abspielen jetzt deutlich weniger Prozessorleistung, pausiert fast gar keine, und gibt Arbeitsspeicher frei, solange seine Fenster verborgen sind.",
+    "privateFilesTitle": "Deine eigenen Dateien bleiben auf Discord privat",
+    "privateFilesText": "Während eine deiner eigenen Musikdateien läuft, zeigt Discord nur, dass du deine eigene Musik hörst. Sollen auch die Namen erscheinen, schalte in den Einstellungen „Auch meine eigenen Dateien anzeigen“ ein.",
+    "linkOfferTitle": "Links unterbrechen deine Musik nicht",
+    "linkOfferText": "Öffnest du einen Link zu einem Song, während etwas anderes läuft, wird es nicht mehr ersetzt: Wähle „Jetzt abspielen“ oder „Zur Warteschlange hinzufügen“."
   },
   "welcomeExisting": "Du nutzt schon den Beatra-Bot oder den Web-Player? Deine Playlists warten auf dich.",
   "offline": "Du bist offline. Songs, die du schon gehört hast, laufen trotzdem.",

@@ -28,6 +28,13 @@ interface Highlight {
 
 const RELEASES: { version: string; highlights: (t: Dict) => Highlight[] }[] = [
   {
+    version: "0.3.11",
+    highlights: (t) => [
+      { icon: <Discord size={22} />, title: t.news.privateFilesTitle, text: t.news.privateFilesText },
+      { icon: <LinkIcon size={22} />, title: t.news.linkOfferTitle, text: t.news.linkOfferText },
+    ],
+  },
+  {
     version: "0.3.10",
     highlights: (t) => [
       { icon: <Download size={22} />, title: t.news.updatesTitle, text: t.news.updatesText },

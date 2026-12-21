@@ -410,7 +410,11 @@
     "searchTitle": "Ricerca e altro",
     "searchText": "Se YouTube chiede una verifica dell'età per una ricerca, Beatra te lo dice e ti suggerisce di incollare il link del brano. I nomi delle playlist importate mantengono la punteggiatura, e le nuove installazioni seguono il tema chiaro o scuro del computer.",
     "lighterTitle": "Più leggero per il tuo computer",
-    "lighterText": "Ora Beatra usa molto meno processore durante la riproduzione e quasi niente in pausa, e libera memoria quando le sue finestre sono nascoste."
+    "lighterText": "Ora Beatra usa molto meno processore durante la riproduzione e quasi niente in pausa, e libera memoria quando le sue finestre sono nascoste.",
+    "privateFilesTitle": "I tuoi file restano privati su Discord",
+    "privateFilesText": "Mentre suona uno dei tuoi file musicali, Discord mostra solo che stai ascoltando la tua musica. Per mostrare anche i nomi, attiva «Mostra anche i miei file» nelle Impostazioni.",
+    "linkOfferTitle": "I link non interrompono la tua musica",
+    "linkOfferText": "Se apri il link di un brano mentre suona qualcos'altro, la musica in corso non viene più sostituita: scegli «Riproduci ora» o «Aggiungi alla coda»."
   },
   "welcomeExisting": "Usi già il bot o il web player di Beatra? Le tue playlist ti aspettano.",
   "offline": "Sei offline. I brani che hai già ascoltato funzionano comunque.",

@@ -410,7 +410,11 @@
     "searchTitle": "Søk og mer",
     "searchText": "Hvis YouTube krever alderskontroll for et søk, sier Beatra fra og foreslår at du limer inn lenken til sangen. Importerte spillelister beholder tegnsettingen i navnet, og nye installasjoner følger datamaskinens lyse eller mørke modus.",
     "lighterTitle": "Lettere for datamaskinen",
-    "lighterText": "Beatra bruker nå langt mindre prosessorkraft under avspilling og nesten ingenting på pause, og gir fra seg minne mens vinduene er skjult."
+    "lighterText": "Beatra bruker nå langt mindre prosessorkraft under avspilling og nesten ingenting på pause, og gir fra seg minne mens vinduene er skjult.",
+    "privateFilesTitle": "Dine egne filer forblir private på Discord",
+    "privateFilesText": "Mens en av dine egne musikkfiler spilles, viser Discord bare at du hører på din egen musikk. Vil du vise navnene også, slår du på Vis også mine egne filer i Innstillinger.",
+    "linkOfferTitle": "Lenker avbryter ikke musikken din",
+    "linkOfferText": "Åpner du en lenke til en sang mens noe annet spilles, blir det ikke lenger erstattet: velg Spill av nå eller Legg til i kø."
   },
   "welcomeExisting": "Bruker du allerede Beatra-boten eller nettspilleren? Spillelistene dine venter.",
   "offline": "Du er frakoblet. Sanger du har spilt før, kan fortsatt spilles.",

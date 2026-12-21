@@ -410,7 +410,11 @@
     "searchTitle": "Tìm kiếm và hơn thế",
     "searchText": "Nếu YouTube yêu cầu xác minh tuổi cho một lượt tìm kiếm, Beatra sẽ báo và gợi ý dán liên kết bài hát. Tên danh sách phát được nhập giữ nguyên dấu câu, và bản cài mới sẽ theo chế độ sáng hoặc tối của máy tính.",
     "lighterTitle": "Nhẹ hơn cho máy tính",
-    "lighterText": "Beatra giờ dùng ít bộ xử lý hơn hẳn khi phát nhạc và gần như không dùng khi tạm dừng, đồng thời trả lại bộ nhớ khi các cửa sổ của nó bị ẩn."
+    "lighterText": "Beatra giờ dùng ít bộ xử lý hơn hẳn khi phát nhạc và gần như không dùng khi tạm dừng, đồng thời trả lại bộ nhớ khi các cửa sổ của nó bị ẩn.",
+    "privateFilesTitle": "Tệp của riêng bạn được giữ kín trên Discord",
+    "privateFilesText": "Khi đang phát một tệp nhạc của riêng bạn, Discord chỉ cho biết bạn đang nghe nhạc của riêng mình. Để hiện cả tên tệp, hãy bật Hiển thị cả tệp của tôi trong Cài đặt.",
+    "linkOfferTitle": "Liên kết không cắt ngang nhạc của bạn",
+    "linkOfferText": "Mở liên kết bài hát khi đang phát thứ khác sẽ không còn thay thế bài đang phát: hãy chọn Phát ngay hoặc Thêm vào hàng đợi."
   },
   "welcomeExisting": "Đã dùng bot Beatra hoặc trình phát web? Danh sách phát của bạn đang chờ.",
   "offline": "Bạn đang ngoại tuyến. Những bài đã từng phát vẫn nghe được.",

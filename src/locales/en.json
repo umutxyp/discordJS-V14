@@ -410,7 +410,11 @@
     "searchTitle": "Search and more",
     "searchText": "If YouTube wants an age check for a search, Beatra says so and suggests pasting the song's link. Imported playlist names keep their punctuation, and new installs follow your computer's light or dark look.",
     "lighterTitle": "Lighter on your computer",
-    "lighterText": "Beatra now uses far less processor while playing and almost none when paused, and gives memory back while its windows are hidden."
+    "lighterText": "Beatra now uses far less processor while playing and almost none when paused, and gives memory back while its windows are hidden.",
+    "privateFilesTitle": "Your own files stay private on Discord",
+    "privateFilesText": "While one of your own music files plays, Discord shows only that you're listening to your own music. To show their names too, turn on Show my own files too in Settings.",
+    "linkOfferTitle": "Links don't cut into your music",
+    "linkOfferText": "Opening a link to a song while something else plays no longer replaces it: choose Play now or Add to queue."
   },
   "welcomeExisting": "Already use the Beatra bot or web player? Your playlists are waiting.",
   "offline": "You're offline. Songs you've played before still play.",

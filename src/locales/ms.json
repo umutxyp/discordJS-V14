@@ -410,7 +410,11 @@
     "searchTitle": "Carian dan banyak lagi",
     "searchText": "Jika YouTube meminta pengesahan umur untuk sesuatu carian, Beatra memberitahu anda dan mencadangkan supaya anda menampal pautan lagu itu. Nama senarai main yang diimport kekal dengan tanda bacanya, dan pemasangan baharu mengikut mod cerah atau gelap komputer anda.",
     "lighterTitle": "Lebih ringan untuk komputer anda",
-    "lighterText": "Kini Beatra menggunakan pemproses jauh lebih sedikit semasa memainkan lagu dan hampir tiada langsung ketika dijeda, serta melepaskan memori semasa tetingkapnya tersembunyi."
+    "lighterText": "Kini Beatra menggunakan pemproses jauh lebih sedikit semasa memainkan lagu dan hampir tiada langsung ketika dijeda, serta melepaskan memori semasa tetingkapnya tersembunyi.",
+    "privateFilesTitle": "Fail anda sendiri kekal peribadi di Discord",
+    "privateFilesText": "Semasa salah satu fail muzik anda sendiri dimainkan, Discord hanya menunjukkan bahawa anda sedang mendengar muzik anda sendiri. Untuk turut menunjukkan namanya, hidupkan Tunjukkan juga fail saya sendiri dalam Tetapan.",
+    "linkOfferTitle": "Pautan tidak mengganggu muzik anda",
+    "linkOfferText": "Membuka pautan lagu semasa sesuatu yang lain sedang dimainkan tidak lagi menggantikannya: pilih Main sekarang atau Tambah ke baris gilir."
   },
   "welcomeExisting": "Sudah menggunakan bot atau pemain web Beatra? Senarai main anda sedang menunggu.",
   "offline": "Anda di luar talian. Lagu yang pernah dimainkan masih boleh dimainkan.",

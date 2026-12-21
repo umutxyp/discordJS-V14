@@ -410,7 +410,11 @@
     "searchTitle": "Căutare și altele",
     "searchText": "Dacă YouTube cere verificarea vârstei pentru o căutare, Beatra îți spune și îți sugerează să lipești linkul melodiei. Numele playlisturilor importate își păstrează punctuația, iar instalările noi urmează modul luminos sau întunecat al computerului.",
     "lighterTitle": "Mai ușor pentru computer",
-    "lighterText": "Beatra folosește acum mult mai puțin procesorul în timpul redării și aproape deloc pe pauză, iar cât timp ferestrele sunt ascunse eliberează memoria."
+    "lighterText": "Beatra folosește acum mult mai puțin procesorul în timpul redării și aproape deloc pe pauză, iar cât timp ferestrele sunt ascunse eliberează memoria.",
+    "privateFilesTitle": "Fișierele tale rămân private pe Discord",
+    "privateFilesText": "Cât timp se redă unul dintre fișierele tale de muzică, Discord arată doar că asculți muzica ta. Ca să apară și numele lor, activează „Afișează și fișierele mele” din Setări.",
+    "linkOfferTitle": "Linkurile nu-ți întrerup muzica",
+    "linkOfferText": "Dacă deschizi linkul unei melodii în timp ce asculți altceva, acesta nu mai înlocuiește ce se redă: alege „Redă acum” sau „Adaugă în coadă”."
   },
   "welcomeExisting": "Folosești deja botul sau playerul web Beatra? Playlisturile tale te așteaptă.",
   "offline": "Ești offline. Piesele redate anterior merg în continuare.",
