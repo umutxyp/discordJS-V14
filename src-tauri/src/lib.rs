@@ -243,10 +243,7 @@ pub fn run() {
     };
     app.run(|app, event| {
             if let RunEvent::Exit = event {
-                audio::shutdown(app);
-                nowplaying_file::shutdown(app);
-                discord::shutdown();
-                instance::end();
+                before_exit(app);
                 updater::install_on_exit(app);
             }
             // macOS: clicking the Dock icon brings the window back.
@@ -255,6 +252,16 @@ pub fn run() {
                 controls::show_main(app);
             }
         });
+}
+
+/// What a normal quit does before the process ends: also run by the Windows
+/// updater just before its installer ends the process (updater.rs). Safe to
+/// run twice.
+pub(crate) fn before_exit(app: &tauri::AppHandle) {
+    audio::shutdown(app);
+    nowplaying_file::shutdown(app);
+    discord::shutdown();
+    instance::end();
 }
 
 /// Everything the app sets up once the event loop runs (see `run`).

@@ -1,14 +1,16 @@
 import type { ReactNode } from "react"
 import { useStore } from "../lib/store"
 import { fill, useT } from "../lib/i18n"
-import { RELEASES_URL, checkForUpdates, restartToUpdate, updateDismissed, updateManual, updateStore } from "../lib/update"
+import { RELEASES_URL, checkForUpdates, remindLater, restartToUpdate, updateDismissed, updateLater, updateManual, updateStore } from "../lib/update"
 import { Close } from "./icons"
 import { openLink } from "../lib/app"
 import { useExit } from "./common"
 
 /**
- * A small card above the player bar when an update is ready, or when updating
- * failed in a way worth saying. It never restarts Beatra by itself.
+ * A small card above the player bar when a new version is out (automatic
+ * updates off), while it downloads after Update now, when it is ready, or
+ * when updating failed in a way worth saying. It never restarts Beatra by
+ * itself.
  */
 export function UpdateCard() {
   const card = useCard()
@@ -29,11 +31,54 @@ function useCard(): { alert: boolean; content: ReactNode } | null {
   const t = useT()
   const status = useStore(updateStore)
   const dismissed = useStore(updateDismissed)
-  if (!status) return null
+  const later = useStore(updateLater)
+  if (!status || status.managed) return null
 
   const key = `${status.phase}:${status.version ?? ""}`
   if (dismissed === key) return null
   const close = () => updateDismissed.set(key)
+
+  // A new version, only announced: automatic updates are off (or a .deb/.rpm
+  // install, whose package tool asks for the password). Later keeps it closed
+  // for this version, across starts.
+  if (status.phase === "available" && status.version) {
+    if (later === status.version) return null
+    const version = status.version
+    return {
+      alert: false,
+      content: (
+        <>
+          <div className="u-text">
+            <b>{fill(t.updateAvailableTitle, { version })}</b>
+            <span>{t.updateAvailableText}</span>
+            <button type="button" className="link-btn u-notes" onClick={() => openLink(RELEASES_URL)}>
+              {t.whatsNewNotes}
+            </button>
+          </div>
+          <div className="u-actions">
+            <button className="btn primary" onClick={() => void checkForUpdates()}>
+              {t.updateNow}
+            </button>
+            <button className="btn" onClick={() => remindLater(version)}>
+              {t.updateLater}
+            </button>
+          </div>
+        </>
+      ),
+    }
+  }
+
+  // Update now was pressed: the download shows here until it is ready.
+  if (updateManual() && status.phase === "downloading" && status.version) {
+    return {
+      alert: false,
+      content: (
+        <div className="u-text">
+          <b>{fill(t.updateDownloading, { version: status.version, percent: status.progress != null ? `${Math.round(status.progress * 100)}%` : "" }).trim()}</b>
+        </div>
+      ),
+    }
+  }
 
   if (status.phase === "ready") {
     return {

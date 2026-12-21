@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Beatra
+GenericName=Music Player
+Comment=Your Beatra library, playlists, radio and lyrics in a fast native player
+Exec=Beatra %u
+Icon=app.beatra.Beatra
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=music;player;playlist;radio;lyrics;songs;
+MimeType=x-scheme-handler/beatra;
+StartupNotify=true
+StartupWMClass=Beatra
+SingleMainWindow=true

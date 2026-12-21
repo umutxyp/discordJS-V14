@@ -10,6 +10,7 @@ import { ageOf, cached, invalidate, markStale, onStale, peek, DAY, HOUR, MINUTE 
 import { parseHandoff, parseSession, type DiscordSession, type HandoffResult, type HandoffTrack } from "./discord-core"
 import { parseRecap, parseReferral, parseSummaryItem, parseSummaryList, parseUsage, tzOffsetMinutes, type RecapData, type RecapWindow, type ReferralInfo, type SummaryItem, type SummaryList, type SummaryUsage } from "./recap-core"
 import { createSuggestCache, parseSuggestions, suggestKey } from "./suggest-core"
+import { isVideoId } from "./links"
 
 /** A non-2xx answer from Beatra, with what the server said. */
 export class ApiError extends Error {
@@ -127,7 +128,8 @@ export function isPlaylistLimit(e: unknown): boolean {
 
 const homeKey = (locale: string) => `home:${locale}`
 const lyricsKey = (t: Track) => `lyrics:${t.videoId || `${(t.artist || "").toLowerCase()}|${t.title.toLowerCase()}`}`
-const resolveKey = (t: Track) => `resolve:${t.trackId || `${(t.artist || "").toLowerCase()}|${t.title.toLowerCase()}|${t.duration}`}`
+// v2: answers before 2026-12-21 could hold a SoundCloud id (unplayable here); they are not reused.
+const resolveKey = (t: Track) => `resolve2:${t.trackId || `${(t.artist || "").toLowerCase()}|${t.title.toLowerCase()}|${t.duration}`}`
 
 async function loadHome(locale: string): Promise<HomeData> {
   const data = await call("GET", "/api/desktop/v1/home", { query: { locale } })
@@ -604,7 +606,8 @@ export const api = {
       const data = await call("POST", "/api/web-player/resolve", {
         body: { trackId: t.trackId, title: t.title, artist: t.artist || "", duration: t.duration },
       })
-      const id = typeof data?.videoId === "string" ? data.videoId : null
+      // Only a YouTube video id is playable; anything else counts as "not found".
+      const id = typeof data?.videoId === "string" && isVideoId(data.videoId) ? data.videoId : null
       // A miss is not remembered: throwing keeps it out of the cache.
       if (!id) throw new ApiError(404, { error: "not_found" })
       return id

@@ -1,0 +1,112 @@
+# Beatra on Flathub, built from source and fully offline.
+#
+# This is the manifest that goes to https://github.com/flathub/app.beatra.Beatra
+# together with cargo-sources.json and node-sources.json (both generated, see
+# README.md). On each release, fill in `tag` and `commit` below.
+#
+# CI in this repository (.github/workflows/flatpak.yml) builds the same
+# manifest from the local checkout: it swaps the block between the
+# ">>> app-source" and "<<< app-source" markers for a `type: dir` source.
+# Keep those two marker lines when editing.
+app-id: app.beatra.Beatra
+runtime: org.gnome.Platform
+# GNOME 51 (freedesktop-sdk 26.08) still ships webkit2gtk-4.1 (the GTK 3 /
+# libsoup 3 WebKitGTK that Tauri 2 links against).
+runtime-version: '51'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  # rustc/cargo (Cargo.toml asks for Rust 1.87 or newer).
+  - org.freedesktop.Sdk.Extension.rust-stable
+  # Node 24 LTS: Vite 8 and Rolldown need ^20.19 or >=22.12.
+  - org.freedesktop.Sdk.Extension.node24
+command: Beatra
+
+finish-args:
+  # beatra.app, the song streams, lyrics, Last.fm/ListenBrainz, SponsorBlock,
+  # and the one-shot 127.0.0.1 listener the browser sign-in returns to.
+  - --share=network
+  # X11 shared memory (needed with fallback-x11 for decent performance).
+  - --share=ipc
+  # Display: Wayland, with X11 only where Wayland is not available.
+  - --socket=wayland
+  - --socket=fallback-x11
+  # GPU acceleration for the web view.
+  - --device=dri
+  # Audio output: the native engine plays through ALSA, which the runtime
+  # routes to PulseAudio/PipeWire; the web view's fallback player too.
+  - --socket=pulseaudio
+  # Settings → Local files: the Music folder is read directly (and rescanned
+  # on start). Folders elsewhere are picked through the file chooser portal,
+  # which grants access to just that folder; the now-playing text file is
+  # written into a folder picked the same way. Read-only: Beatra never
+  # changes the listener's music files.
+  - --filesystem=xdg-music:ro
+  # Discord Rich Presence and Listen along: Discord's local IPC socket.
+  # The native Discord's socket is $XDG_RUNTIME_DIR/discord-ipc-0; the
+  # Flatpak builds of Discord and Vesktop put theirs in their app folders.
+  - --filesystem=xdg-run/discord-ipc-0
+  - --filesystem=xdg-run/app/com.discordapp.Discord:create
+  - --filesystem=xdg-run/app/dev.vencord.Vesktop:create
+  # Tray icon (libayatana-appindicator / StatusNotifierItem).
+  - --talk-name=org.kde.StatusNotifierWatcher
+  # Desktop notifications (song changes, new releases from followed artists),
+  # sent by notify-rust straight to the notification service.
+  - --talk-name=org.freedesktop.Notifications
+  # The sign-in token is kept in the system keyring (Secret Service); without
+  # it the sign-in lasts one session only (Beatra never writes it to a file).
+  - --talk-name=org.freedesktop.secrets
+  # Media keys, the desktop's media controls and the lock screen (MPRIS):
+  # souvlaki owns org.mpris.MediaPlayer2.<dbus_name>, dbus_name being
+  # "beatra_desktop" (src-tauri/src/controls.rs).
+  - --own-name=org.mpris.MediaPlayer2.beatra_desktop
+  # One running copy: tauri-plugin-single-instance owns
+  # "<identifier>.SingleInstance" (identifier app.beatra.desktop from
+  # tauri.conf.json); a second launch (e.g. a beatra:// link) calls it to hand
+  # over its arguments and quits.
+  - --own-name=app.beatra.desktop.SingleInstance
+
+modules:
+  # The tray icon: tray-icon loads libayatana-appindicator3.so.1 at run time,
+  # which the GNOME runtime does not ship. From Flathub's shared modules (a git
+  # submodule in the Flathub repository; CI clones it, see README.md).
+  - shared-modules/libayatana-appindicator/libayatana-appindicator-gtk3.json
+
+  - name: beatra
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/node24/bin
+      env:
+        # Vendored crates from cargo-sources.json (it writes cargo/config).
+        CARGO_HOME: /run/build/beatra/cargo
+        CARGO_NET_OFFLINE: 'true'
+        # npm packages from node-sources.json.
+        XDG_CACHE_HOME: /run/build/beatra/flatpak-node/cache
+        npm_config_cache: /run/build/beatra/flatpak-node/npm-cache
+        npm_config_offline: 'true'
+        npm_config_audit: 'false'
+        npm_config_fund: 'false'
+        npm_config_update_notifier: 'false'
+    build-commands:
+      - npm ci --offline
+      # `tauri build` runs `npm run build` (type check + Vite) first and builds
+      # the release binary with the bundled frontend (tauri/custom-protocol).
+      # No bundles: Flatpak installs the files itself below.
+      - npm run tauri -- build --no-bundle --ci
+      - install -Dm755 src-tauri/target/release/Beatra /app/bin/Beatra
+      - install -Dm644 packaging/flatpak/app.beatra.Beatra.desktop /app/share/applications/app.beatra.Beatra.desktop
+      - install -Dm644 packaging/flatpak/app.beatra.Beatra.metainfo.xml /app/share/metainfo/app.beatra.Beatra.metainfo.xml
+      - install -Dm644 src-tauri/icons/32x32.png /app/share/icons/hicolor/32x32/apps/app.beatra.Beatra.png
+      - install -Dm644 src-tauri/icons/64x64.png /app/share/icons/hicolor/64x64/apps/app.beatra.Beatra.png
+      - install -Dm644 src-tauri/icons/128x128.png /app/share/icons/hicolor/128x128/apps/app.beatra.Beatra.png
+      - install -Dm644 src-tauri/icons/128x128@2x.png /app/share/icons/hicolor/256x256/apps/app.beatra.Beatra.png
+      - install -Dm644 src-tauri/icons/icon.png /app/share/icons/hicolor/512x512/apps/app.beatra.Beatra.png
+      - install -Dm644 LICENSE /app/share/licenses/app.beatra.Beatra/LICENSE
+    sources:
+      # >>> app-source
+      - type: git
+        url: https://github.com/umutxyp/beatra-player.git
+        tag: TAG
+        commit: COMMIT
+      # <<< app-source
+      - cargo-sources.json
+      - node-sources.json

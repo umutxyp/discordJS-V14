@@ -1,0 +1,36 @@
+pkgbase = beatra-bin
+	pkgdesc = Fast native music player for your Beatra library, playlists, radio and lyrics
+	pkgver = 0.3.9
+	pkgrel = 1
+	url = https://beatra.app/desktop
+	arch = x86_64
+	arch = aarch64
+	license = MIT
+	depends = alsa-lib
+	depends = cairo
+	depends = dbus
+	depends = gcc-libs
+	depends = gdk-pixbuf2
+	depends = glib2
+	depends = glibc
+	depends = gst-plugins-good
+	depends = gtk3
+	depends = hicolor-icon-theme
+	depends = libayatana-appindicator
+	depends = libsoup3
+	depends = webkit2gtk-4.1
+	optdepends = gnome-keyring: keep you signed in between starts (or another Secret Service provider, such as KeePassXC or KWallet)
+	optdepends = gst-libav: more formats for the fallback player
+	optdepends = xdg-utils: open links and the sign-in page in your default browser
+	provides = beatra=0.3.9
+	conflicts = beatra
+	options = !strip
+	options = !debug
+	source = LICENSE-0.3.9::https://raw.githubusercontent.com/umutxyp/beatra-player/v0.3.9/LICENSE
+	sha256sums = adee48e824d67ee0e75a7a3abe6c31d43f08a75ec4282e82631c65344a6b6925
+	source_x86_64 = Beatra-0.3.9-Linux-amd64.deb::https://github.com/umutxyp/beatra-player/releases/download/v0.3.9/Beatra-0.3.9-Linux-amd64.deb
+	sha256sums_x86_64 = ed5317907e28f01d204fd38b6a9b4a4634905f029f06dbec2d91e45165813aaf
+	source_aarch64 = Beatra-0.3.9-Linux-arm64.deb::https://github.com/umutxyp/beatra-player/releases/download/v0.3.9/Beatra-0.3.9-Linux-arm64.deb
+	sha256sums_aarch64 = 03c25921be39eeeca05de0733cb4da873031e63213275da8a69bd82343f90ba1
+
+pkgname = beatra-bin

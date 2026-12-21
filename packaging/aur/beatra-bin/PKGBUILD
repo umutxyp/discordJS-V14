@@ -1,0 +1,67 @@
+# Maintainer: Umut Bayraktar <69085038+umutxyp at users dot noreply dot github dot com>
+#
+# The official Linux build of Beatra (the release .deb files from GitHub),
+# repackaged for Arch. Source: https://github.com/umutxyp/beatra-player
+# (packaging/aur/ there holds this file and how to publish it).
+
+pkgname=beatra-bin
+_pkgname=beatra
+pkgver=0.3.9
+pkgrel=1
+pkgdesc="Fast native music player for your Beatra library, playlists, radio and lyrics"
+arch=('x86_64' 'aarch64')
+url="https://beatra.app/desktop"
+license=('MIT')
+# What the binary links against (objdump -p: NEEDED), plus what it loads at
+# run time: the tray (libayatana-appindicator) and GStreamer for the web view's
+# fallback player.
+depends=(
+  'alsa-lib'
+  'cairo'
+  'dbus'
+  'gcc-libs'
+  'gdk-pixbuf2'
+  'glib2'
+  'glibc'
+  'gst-plugins-good'
+  'gtk3'
+  'hicolor-icon-theme'
+  'libayatana-appindicator'
+  'libsoup3'
+  'webkit2gtk-4.1'
+)
+optdepends=(
+  'gnome-keyring: keep you signed in between starts (or another Secret Service provider, such as KeePassXC or KWallet)'
+  'gst-libav: more formats for the fallback player'
+  'xdg-utils: open links and the sign-in page in your default browser'
+)
+provides=("${_pkgname}=${pkgver}")
+conflicts=("${_pkgname}")
+options=('!strip' '!debug')
+source=("LICENSE-${pkgver}::https://raw.githubusercontent.com/umutxyp/beatra-player/v${pkgver}/LICENSE")
+source_x86_64=("Beatra-${pkgver}-Linux-amd64.deb::https://github.com/umutxyp/beatra-player/releases/download/v${pkgver}/Beatra-${pkgver}-Linux-amd64.deb")
+source_aarch64=("Beatra-${pkgver}-Linux-arm64.deb::https://github.com/umutxyp/beatra-player/releases/download/v${pkgver}/Beatra-${pkgver}-Linux-arm64.deb")
+sha256sums=('adee48e824d67ee0e75a7a3abe6c31d43f08a75ec4282e82631c65344a6b6925')
+sha256sums_x86_64=('ed5317907e28f01d204fd38b6a9b4a4634905f029f06dbec2d91e45165813aaf')
+sha256sums_aarch64=('03c25921be39eeeca05de0733cb4da873031e63213275da8a69bd82343f90ba1')
+
+package() {
+  # makepkg has unpacked the .deb (an ar archive) into data.tar.* and friends.
+  bsdtar -xf "${srcdir}"/data.tar.* -C "${pkgdir}" --no-same-owner
+
+  # The .deb puts the 256 px icon in a "256x256@2" folder no icon theme reads.
+  if [[ -d "${pkgdir}/usr/share/icons/hicolor/256x256@2" ]]; then
+    mv "${pkgdir}/usr/share/icons/hicolor/256x256@2" "${pkgdir}/usr/share/icons/hicolor/256x256"
+  fi
+
+  # A lowercase command as well.
+  ln -s Beatra "${pkgdir}/usr/bin/${_pkgname}"
+
+  # Tells Beatra that pacman updates this copy: its own updater stays off and
+  # Settings says "Updates for this copy come from AUR."
+  install -dm755 "${pkgdir}/usr/share/beatra"
+  echo "AUR" > "${pkgdir}/usr/share/beatra/package-manager"
+  chmod 644 "${pkgdir}/usr/share/beatra/package-manager"
+
+  install -Dm644 "${srcdir}/LICENSE-${pkgver}" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

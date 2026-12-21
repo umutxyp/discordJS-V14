@@ -1,0 +1,89 @@
+# Builds the Flatpak from this checkout with the same manifest Flathub uses
+# (packaging/flatpak/app.beatra.Beatra.yml, its app source swapped for the
+# local files), runs Flathub's linter on the manifest and on the result, and
+# keeps the .flatpak bundle as an artifact. Run by hand, or by pull requests
+# that touch the Flatpak files.
+name: flatpak
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - packaging/flatpak/**
+      - .github/workflows/flatpak.yml
+
+permissions:
+  contents: read
+
+jobs:
+  flatpak:
+    runs-on: ubuntu-latest
+    container:
+      # Same GNOME branch as runtime-version in the manifest.
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51@sha256:054452fe719c80961f921376e429917d9134e5068c3e011a0204a7a6f153cc3c
+      options: --privileged
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Flathub's shared modules (libayatana-appindicator for the tray), at the
+      # commit the Flathub repository's submodule points to.
+      - name: Shared modules
+        env:
+          SHARED_MODULES_COMMIT: 34add58f536223b780a3c9f077980cdaa51fc81f
+        run: |
+          git init -q packaging/flatpak/shared-modules
+          cd packaging/flatpak/shared-modules
+          git fetch -q --depth 1 https://github.com/flathub/shared-modules.git "$SHARED_MODULES_COMMIT"
+          git checkout -q FETCH_HEAD
+
+      # The Flathub manifest builds a tagged commit from GitHub; here the app
+      # source between the markers becomes this checkout.
+      - name: Manifest for this checkout
+        run: |
+          cd packaging/flatpak
+          awk '
+            /# >>> app-source/ {
+              print "      - type: dir"
+              print "        path: ../.."
+              print "        skip:"
+              print "          - .git"
+              print "          - .flatpak-builder"
+              print "          - flatpak_app"
+              print "          - repo"
+              print "          - node_modules"
+              print "          - dist"
+              print "          - src-tauri/target"
+              print "          - packaging/flatpak/shared-modules"
+              skipping = 1; next
+            }
+            /# <<< app-source/ { skipping = 0; next }
+            !skipping { print }
+          ' app.beatra.Beatra.yml > app.beatra.Beatra.ci.yml
+          grep -q "type: dir" app.beatra.Beatra.ci.yml
+          if grep -q "commit: COMMIT" app.beatra.Beatra.ci.yml; then exit 1; fi
+
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@79327416609af08178ad73b352877e51450790b3 # v6.8
+        with:
+          manifest-path: packaging/flatpak/app.beatra.Beatra.ci.yml
+          bundle: Beatra-x86_64.flatpak
+          arch: x86_64
+          # Screenshots are fetched and committed to the repo the way Flathub
+          # does it, so the repo check below sees them.
+          mirror-screenshots-url: https://dl.flathub.org/media/
+          cache-key: flatpak-builder-${{ hashFiles('packaging/flatpak/*.json', 'packaging/flatpak/app.beatra.Beatra.yml') }}
+
+      # The manifest check runs on the Flathub manifest itself (the CI copy's
+      # `type: dir` source is not allowed on Flathub); the repo check on what
+      # was just built.
+      - name: Flathub linter
+        run: |
+          if command -v flatpak-builder-lint >/dev/null; then
+            lint() { flatpak-builder-lint "$@"; }
+          else
+            flatpak install -y --noninteractive flathub org.flatpak.Builder
+            lint() { flatpak run --command=flatpak-builder-lint org.flatpak.Builder "$@"; }
+          fi
+          lint manifest packaging/flatpak/app.beatra.Beatra.yml
+          lint repo repo

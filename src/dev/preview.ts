@@ -171,11 +171,12 @@ export function installPreview() {
         case "announcements_fetch":
           return []
         case "update_status": {
-          // #preview/settings?update=ready|error shows those states.
+          // #preview/settings?update=ready|error|available|managed shows those states.
           const phase = new URLSearchParams(location.hash.split("?")[1] ?? "").get("update")
-          if (phase === "ready") return { phase, current: "0.1.0", version: "0.2.0", notes: null, progress: null, error: null }
-          if (phase === "error") return { phase, current: "0.1.0", version: "0.2.0", notes: null, progress: null, error: "install" }
-          return { phase: "upToDate", current: "0.1.0", version: null, notes: null, progress: null, error: null }
+          if (phase === "ready" || phase === "available") return { phase, current: "0.1.0", version: "0.2.0", notes: null, progress: null, error: null, managed: null }
+          if (phase === "error") return { phase, current: "0.1.0", version: "0.2.0", notes: null, progress: null, error: "install", managed: null }
+          if (phase === "managed") return { phase: "idle", current: "0.1.0", version: null, notes: null, progress: null, error: null, managed: "Flatpak" }
+          return { phase: "upToDate", current: "0.1.0", version: null, notes: null, progress: null, error: null, managed: null }
         }
         case "media_prepare":
           throw "unavailable"

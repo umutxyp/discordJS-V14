@@ -330,21 +330,28 @@ export function Settings() {
           </Section>
 
           <Section id="updates" title={t.updates}>
-            <div className="setting">
-              <div className="s-text">
-                <div>{t.autoUpdate}</div>
-                <div className="s-hint">{t.autoUpdateHint}</div>
+            {/* A package manager (Flatpak, Scoop, the AUR, …) updates this copy: nothing to switch or check here. */}
+            {!update?.managed && (
+              <div className="setting">
+                <div className="s-text">
+                  <div>{t.autoUpdate}</div>
+                  <div className="s-hint">{t.autoUpdateHint}</div>
+                </div>
+                <Switch label={t.autoUpdate} on={s.autoUpdate} onChange={(v) => void updateSettings({ autoUpdate: v })} />
               </div>
-              <Switch label={t.autoUpdate} on={s.autoUpdate} onChange={(v) => void updateSettings({ autoUpdate: v })} />
-            </div>
+            )}
             <div className="setting">
               <div className="s-text">
                 <div>{fill(t.updateCurrent, { version })}</div>
                 <div className="s-hint" aria-live="polite">{updateLine(update, t)}</div>
               </div>
-              {update?.phase === "ready" ? (
+              {update?.managed ? null : update?.phase === "ready" ? (
                 <button className="btn primary" onClick={() => void restartToUpdate()}>
                   {t.updateRestart}
+                </button>
+              ) : update?.phase === "available" ? (
+                <button className="btn primary" onClick={() => void checkForUpdates()}>
+                  {t.updateNow}
                 </button>
               ) : update?.phase === "error" ? (
                 <button className="btn" onClick={() => openLink(RELEASES_URL)}>
@@ -625,11 +632,14 @@ function DevLog() {
 }
 
 function updateLine(u: UpdateStatus | null, t: ReturnType<typeof useT>): string {
+  if (u?.managed) return fill(t.updateManaged, { manager: u.managed })
   switch (u?.phase) {
     case "checking":
       return t.updateChecking
     case "upToDate":
       return t.updateUpToDate
+    case "available":
+      return fill(t.updateAvailableTitle, { version: u.version ?? "" })
     case "downloading":
       return fill(t.updateDownloading, { version: u.version ?? "", percent: u.progress != null ? `${Math.round(u.progress * 100)}%` : "" }).trim()
     case "ready":

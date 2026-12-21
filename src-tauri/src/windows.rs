@@ -335,6 +335,17 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
     let builder = builder.icon_templated(icon);
     #[cfg(not(target_os = "macos"))]
     let builder = builder.icon(icon);
+    // Flatpak: the tray host (outside the sandbox) reads the icon from a file.
+    // The default place, $XDG_RUNTIME_DIR/tray-icon, exists only inside the
+    // sandbox; $XDG_RUNTIME_DIR/app/<app id> is the one folder there that the
+    // host sees at the same path.
+    #[cfg(target_os = "linux")]
+    let builder = match (std::env::var("FLATPAK_ID"), std::env::var_os("XDG_RUNTIME_DIR")) {
+        (Ok(id), Some(run)) if !id.is_empty() && !id.contains('/') && id != ".." => {
+            builder.temp_dir_path(std::path::Path::new(&run).join("app").join(id).join("tray-icon"))
+        }
+        _ => builder,
+    };
     builder
         .tooltip("Beatra")
         .menu(&menu)

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright Beatra -->
+<component type="desktop-application">
+  <id>app.beatra.Beatra</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+
+  <name>Beatra</name>
+  <summary>Play your music library, radio and lyrics</summary>
+
+  <developer id="app.beatra">
+    <name>Beatra</name>
+  </developer>
+
+  <description>
+    <p>
+      Beatra plays your playlists, liked songs, history and radio from beatra.app in a small,
+      fast native player. Songs you play are kept on your computer, so they start instantly
+      and keep playing offline. It sits in the system tray, answers the media keys and has a
+      mini player for a corner of the screen.
+    </p>
+    <ul>
+      <li>Library: home, search, liked songs, playlists, recently played, queue, shuffle and repeat, shared with the web player</li>
+      <li>Import playlists and albums from Spotify, Deezer, Apple Music and YouTube links, CSV exports, M3U and plain text</li>
+      <li>Your own MP3, AAC, ALAC, FLAC, Ogg Vorbis, WAV and AIFF files in the same player</li>
+      <li>Synced lyrics, a 10-band equalizer, crossfade and loudness normalization</li>
+      <li>Follow artists and hear about their new releases</li>
+      <li>Your recap: minutes, plays, top artists and songs</li>
+      <li>Discord status and Play on Discord, Last.fm and ListenBrainz scrobbling</li>
+      <li>30 languages</li>
+    </ul>
+    <p>
+      Your library comes from your beatra.app account. Beatra is free and open-source software.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">app.beatra.Beatra.desktop</launchable>
+
+  <provides>
+    <binary>Beatra</binary>
+  </provides>
+
+  <url type="homepage">https://beatra.app/desktop</url>
+  <url type="bugtracker">https://github.com/umutxyp/beatra-player/issues</url>
+  <url type="vcs-browser">https://github.com/umutxyp/beatra-player</url>
+  <url type="help">https://github.com/umutxyp/beatra-player/blob/main/docs/guide/README.md</url>
+  <url type="contribute">https://github.com/umutxyp/beatra-player/blob/main/CONTRIBUTING.md</url>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>Home</caption>
+      <image>https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A playlist</caption>
+      <image>https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Search</caption>
+      <image>https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/search.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Settings</caption>
+      <image>https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/settings.png</image>
+    </screenshot>
+  </screenshots>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#8fb9ff</color>
+    <color type="primary" scheme_preference="dark">#0b3a8a</color>
+  </branding>
+
+  <content_rating type="oars-1.1">
+    <!-- Signs in to the listener's beatra.app account and talks to online services. -->
+    <content_attribute id="social-info">mild</content_attribute>
+  </content_rating>
+
+  <requires>
+    <!-- The main window is at least 720 × 520. -->
+    <display_length compare="ge">520</display_length>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+
+  <categories>
+    <category>AudioVideo</category>
+    <category>Audio</category>
+    <category>Player</category>
+  </categories>
+
+  <keywords>
+    <keyword>music</keyword>
+    <keyword>player</keyword>
+    <keyword>playlist</keyword>
+    <keyword>radio</keyword>
+    <keyword>lyrics</keyword>
+  </keywords>
+
+  <releases>
+    <!--
+      On each release add a new entry at the top, for example:
+      <release version="0.4.0" date="YYYY-MM-DD">
+        <description>
+          <p>One or two sentences on what is new.</p>
+        </description>
+        <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
+      </release>
+    -->
+    <release version="0.3.9" date="2026-12-20">
+      <description>
+        <p>Follow your artists, take the music to Discord, see your recap, and import from a Spotify, Deezer or Apple Music link.</p>
+        <ul>
+          <li>Follow artists and see their new albums, singles and EPs on Home</li>
+          <li>Play on Discord and Listen along in your voice channel</li>
+          <li>Your recap for the last 30 days or 12 months</li>
+          <li>Import from a playlist or album link</li>
+          <li>Last.fm scrobbling</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.9</url>
+    </release>
+  </releases>
+</component>

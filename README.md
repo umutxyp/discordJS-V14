@@ -87,7 +87,9 @@ idles at a fraction of the memory of an Electron app.
   streaming apps, Discord status, a sleep timer.
 - **30 languages** – starts in your computer's language; RTL for Arabic,
   Persian and Urdu.
-- **Updates** – automatic and signed; can be turned off in Settings.
+- **Updates** – automatic and signed; turned off in Settings, Beatra only tells
+  you when a new version is out. Copies installed through Flatpak, the AUR or
+  Scoop are updated by that package manager instead.
 
 | | |
 | --- | --- |
@@ -145,7 +147,7 @@ What the app sends, and to whom:
 | A random install ID, app version, OS family – once a minute | beatra.app | Counting installs and how many are online. Not linked to your account; the server keeps only a hash |
 | App version, OS family, language | beatra.app | Fetching service announcements (outages, important notices) |
 | Your time zone's offset from UTC (e.g. +180 minutes) | beatra.app | Showing your recap's favourite hour in your own time |
-| Update check | github.com | Automatic updates (can be turned off) |
+| Update check | github.com | Automatic updates, or a notice of a new version when they are off (none for Flatpak, AUR and Scoop copies) |
 | Audio requests | YouTube | Songs are fetched by the app itself, on your computer |
 | The video id of a YouTube link you paste into Search | YouTube (oEmbed) | Showing the song's title and channel before it plays |
 | The song you are playing (title, artist, cover) | The Discord app on your computer | Settings → Show on Discord (on by default; turn it off there) |
