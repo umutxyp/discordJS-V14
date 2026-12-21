@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/umutxyp/beatra-player/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/umutxyp/beatra-player?label=release"></a>
+  <a href="https://beatra.app/desktop"><img alt="Latest release" src="https://img.shields.io/github/v/release/umutxyp/beatra-player?label=release"></a>
   <a href="https://github.com/umutxyp/beatra-player/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/umutxyp/beatra-player/total"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/umutxyp/beatra-player"></a>
   <img alt="Windows, macOS, Linux" src="https://img.shields.io/badge/platforms-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-blue">
@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://beatra.app/desktop">Download</a> ·
+  <a href="https://beatra.app/desktop"><b>Download</b></a> ·
   <a href="docs/guide/README.md">User guide (30 languages)</a> ·
   <a href="SECURITY.md">Security</a> ·
   <a href="https://beatra.app/privacy">Privacy</a>
@@ -100,8 +100,19 @@ idles at a fraction of the memory of an Electron app.
 
 ## Download
 
-Get the latest version for your system at [beatra.app/desktop](https://beatra.app/desktop),
-or pick a file from [Releases](https://github.com/umutxyp/beatra-player/releases/latest):
+### **[beatra.app/desktop](https://beatra.app/desktop)**
+
+The download button there finds the right file for your computer (Windows, macOS or
+Linux; Intel/AMD or ARM), so there is nothing to choose. Beatra then keeps itself up
+to date.
+
+**Homebrew (macOS):** `brew install --cask umutxyp/tap/beatra` (if Homebrew says the tap is
+not trusted, run `brew trust --cask umutxyp/tap/beatra` once first).
+
+<details>
+<summary>Prefer to pick a file yourself?</summary>
+
+Every file is in [Releases](https://github.com/umutxyp/beatra-player/releases/latest):
 
 | System | File |
 | --- | --- |
@@ -109,8 +120,9 @@ or pick a file from [Releases](https://github.com/umutxyp/beatra-player/releases
 | macOS 10.14.6 or newer (Apple silicon: 11 or newer) | `Beatra-<version>-macOS-arm64.dmg` (Apple silicon) · `Beatra-<version>-macOS-x64.dmg` (Intel) |
 | Linux (x86_64 and ARM64) | `Beatra-<version>-Linux-<arch>.AppImage` · `.deb` · `.rpm` (needs WebKitGTK 4.1: Ubuntu 22.04, Debian 12, Fedora 36 or newer) |
 
-**Homebrew (macOS):** `brew install --cask umutxyp/tap/beatra` (if Homebrew says the tap is
-not trusted, run `brew trust --cask umutxyp/tap/beatra` once first).
+The `.sig` files and `latest.json` are for the app's automatic updates, not for downloading.
+
+</details>
 
 The macOS builds are signed with an Apple Developer ID and notarized by Apple,
 so macOS opens them like any other app from the internet. The Windows builds are

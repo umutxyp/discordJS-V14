@@ -18,7 +18,7 @@ Beatra 是 [Beatra](https://beatra.app) 的桌面客户端。你的歌单、喜�
 
 ## 安装
 
-在 [Releases 页面](https://github.com/umutxyp/beatra-player/releases/latest) 下载适合你系统的文件。
+从 [beatra.app/desktop](https://beatra.app/desktop) 下载 Beatra：页面上的按钮会自动为你的电脑选择合适的文件。如果你想自己挑选文件，所有文件都在 [Releases 页面](https://github.com/umutxyp/beatra-player/releases/latest)：
 
 | 系统 | 文件 |
 |---|---|
@@ -34,8 +34,8 @@ Beatra 是 [Beatra](https://beatra.app) 的桌面客户端。你的歌单、喜�
 **Linux AppImage：** 运行前先给文件加上可执行权限：
 
 ```sh
-chmod +x Beatra_*.AppImage
-./Beatra_*.AppImage
+chmod +x Beatra-*.AppImage
+./Beatra-*.AppImage
 ```
 
 ## 登录

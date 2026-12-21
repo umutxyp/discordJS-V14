@@ -18,7 +18,7 @@ Beatra şu sistemlerde çalışır:
 
 ## Kurulum
 
-Sistemine uygun dosyayı [Sürümler sayfasından](https://github.com/umutxyp/beatra-player/releases/latest) indir.
+Beatra'yı [beatra.app/desktop](https://beatra.app/desktop) adresinden indir: oradaki düğme bilgisayarına uygun dosyayı kendisi seçer. Dosyayı kendin seçmek istersen hepsini [Sürümler sayfasında](https://github.com/umutxyp/beatra-player/releases/latest) bulabilirsin:
 
 | Sistem | Dosya |
 |---|---|
@@ -34,8 +34,8 @@ Sistemine uygun dosyayı [Sürümler sayfasından](https://github.com/umutxyp/be
 **Linux AppImage.** Çalıştırmadan önce dosyayı çalıştırılabilir yap:
 
 ```sh
-chmod +x Beatra_*.AppImage
-./Beatra_*.AppImage
+chmod +x Beatra-*.AppImage
+./Beatra-*.AppImage
 ```
 
 ## Giriş yapma

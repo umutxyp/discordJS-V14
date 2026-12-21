@@ -18,7 +18,7 @@ Beatra berjalan di:
 
 ## Pemasangan
 
-Unduh file untuk sistem Anda dari [halaman Releases](https://github.com/umutxyp/beatra-player/releases/latest).
+Unduh Beatra dari [beatra.app/desktop](https://beatra.app/desktop): tombol di sana akan memilih file yang tepat untuk komputer Anda. Jika ingin memilih file sendiri, semuanya tersedia di [halaman Releases](https://github.com/umutxyp/beatra-player/releases/latest):
 
 | Sistem | File |
 |---|---|
@@ -34,8 +34,8 @@ Unduh file untuk sistem Anda dari [halaman Releases](https://github.com/umutxyp/
 **AppImage di Linux.** Jadikan file dapat dieksekusi sebelum menjalankannya:
 
 ```sh
-chmod +x Beatra_*.AppImage
-./Beatra_*.AppImage
+chmod +x Beatra-*.AppImage
+./Beatra-*.AppImage
 ```
 
 ## Masuk

@@ -18,7 +18,7 @@ Gumagana ang Beatra sa:
 
 ## Pag-install
 
-I-download ang file para sa system mo mula sa [Releases page](https://github.com/umutxyp/beatra-player/releases/latest).
+I-download ang Beatra sa [beatra.app/desktop](https://beatra.app/desktop): ang button doon na ang pipili ng tamang file para sa computer mo. Kung mas gusto mong ikaw mismo ang pumili ng file, nasa [Releases page](https://github.com/umutxyp/beatra-player/releases/latest) ang lahat ng ito:
 
 | System | File |
 |---|---|
@@ -34,8 +34,8 @@ I-download ang file para sa system mo mula sa [Releases page](https://github.com
 **Linux AppImage.** Gawing executable ang file bago ito patakbuhin:
 
 ```sh
-chmod +x Beatra_*.AppImage
-./Beatra_*.AppImage
+chmod +x Beatra-*.AppImage
+./Beatra-*.AppImage
 ```
 
 ## Pag-sign in

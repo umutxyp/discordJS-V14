@@ -18,7 +18,7 @@ Beatra berjalan pada:
 
 ## Pemasangan
 
-Muat turun fail untuk sistem anda dari [halaman Releases](https://github.com/umutxyp/beatra-player/releases/latest).
+Muat turun Beatra dari [beatra.app/desktop](https://beatra.app/desktop): butang di sana akan memilih fail yang betul untuk komputer anda. Jika anda lebih suka memilih fail sendiri, semuanya ada di [halaman Releases](https://github.com/umutxyp/beatra-player/releases/latest):
 
 | Sistem | Fail |
 |---|---|
@@ -34,8 +34,8 @@ Muat turun fail untuk sistem anda dari [halaman Releases](https://github.com/umu
 **AppImage pada Linux.** Jadikan fail itu boleh dilaksanakan sebelum menjalankannya:
 
 ```sh
-chmod +x Beatra_*.AppImage
-./Beatra_*.AppImage
+chmod +x Beatra-*.AppImage
+./Beatra-*.AppImage
 ```
 
 ## Log masuk

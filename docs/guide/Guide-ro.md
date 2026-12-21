@@ -18,7 +18,7 @@ Beatra rulează pe:
 
 ## Instalare
 
-Descarcă fișierul potrivit sistemului tău de pe [pagina Releases](https://github.com/umutxyp/beatra-player/releases/latest).
+Descarcă Beatra de pe [beatra.app/desktop](https://beatra.app/desktop): butonul de acolo alege fișierul potrivit pentru calculatorul tău. Dacă preferi să alegi singur un fișier, le găsești pe toate pe [pagina Releases](https://github.com/umutxyp/beatra-player/releases/latest):
 
 | Sistem | Fișier |
 |---|---|
@@ -34,8 +34,8 @@ Descarcă fișierul potrivit sistemului tău de pe [pagina Releases](https://git
 **Linux AppImage.** Fă fișierul executabil înainte să-l pornești:
 
 ```sh
-chmod +x Beatra_*.AppImage
-./Beatra_*.AppImage
+chmod +x Beatra-*.AppImage
+./Beatra-*.AppImage
 ```
 
 ## Conectare

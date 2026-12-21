@@ -18,7 +18,7 @@ Beatra werkt op:
 
 ## Installeren
 
-Download het bestand voor jouw systeem van de [Releases-pagina](https://github.com/umutxyp/beatra-player/releases/latest).
+Download Beatra via [beatra.app/desktop](https://beatra.app/desktop): de knop daar kiest het juiste bestand voor jouw computer. Kies je liever zelf een bestand, dan vind je ze allemaal op de [Releases-pagina](https://github.com/umutxyp/beatra-player/releases/latest):
 
 | Systeem | Bestand |
 |---|---|
@@ -34,8 +34,8 @@ Download het bestand voor jouw systeem van de [Releases-pagina](https://github.c
 **Linux-AppImage.** Maak het bestand eerst uitvoerbaar:
 
 ```sh
-chmod +x Beatra_*.AppImage
-./Beatra_*.AppImage
+chmod +x Beatra-*.AppImage
+./Beatra-*.AppImage
 ```
 
 ## Inloggen

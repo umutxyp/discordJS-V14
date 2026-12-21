@@ -18,7 +18,7 @@ Beatra는 [Beatra](https://beatra.app) 보관함을 컴퓨터에서 쓰기 위�
 
 ## 설치
 
-[릴리스 페이지](https://github.com/umutxyp/beatra-player/releases/latest)에서 사용 중인 시스템에 맞는 파일을 내려받으세요.
+[beatra.app/desktop](https://beatra.app/desktop)에서 Beatra를 내려받으세요. 페이지의 버튼이 사용 중인 컴퓨터에 맞는 파일을 알아서 골라 줍니다. 파일을 직접 고르고 싶다면 [릴리스 페이지](https://github.com/umutxyp/beatra-player/releases/latest)에서 모든 파일을 찾을 수 있습니다:
 
 | 시스템 | 파일 |
 |---|---|
@@ -34,8 +34,8 @@ Beatra는 [Beatra](https://beatra.app) 보관함을 컴퓨터에서 쓰기 위�
 **Linux AppImage.** 실행하기 전에 파일에 실행 권한을 주세요.
 
 ```sh
-chmod +x Beatra_*.AppImage
-./Beatra_*.AppImage
+chmod +x Beatra-*.AppImage
+./Beatra-*.AppImage
 ```
 
 ## 로그인

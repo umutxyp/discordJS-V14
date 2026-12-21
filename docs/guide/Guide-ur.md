@@ -20,7 +20,7 @@ Beatra ان سسٹمز پر چلتی ہے:
 
 ## انسٹال کرنا
 
-[Releases صفحے](https://github.com/umutxyp/beatra-player/releases/latest) سے اپنے سسٹم کی فائل ڈاؤن لوڈ کریں۔
+Beatra کو [beatra.app/desktop](https://beatra.app/desktop) سے ڈاؤن لوڈ کریں؛ وہاں موجود بٹن آپ کے کمپیوٹر کے لیے صحیح فائل خود چن لیتا ہے۔ اگر آپ فائل خود منتخب کرنا چاہیں تو تمام فائلیں [Releases صفحے](https://github.com/umutxyp/beatra-player/releases/latest) پر موجود ہیں:
 
 | سسٹم | فائل |
 |---|---|
@@ -36,8 +36,8 @@ Beatra ان سسٹمز پر چلتی ہے:
 **Linux AppImage:** چلانے سے پہلے فائل کو executable بنائیں:
 
 ```sh
-chmod +x Beatra_*.AppImage
-./Beatra_*.AppImage
+chmod +x Beatra-*.AppImage
+./Beatra-*.AppImage
 ```
 
 ## سائن ان

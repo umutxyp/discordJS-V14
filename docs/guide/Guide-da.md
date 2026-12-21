@@ -18,7 +18,7 @@ Beatra kører på:
 
 ## Installation
 
-Hent filen til dit system på [Releases-siden](https://github.com/umutxyp/beatra-player/releases/latest).
+Hent Beatra på [beatra.app/desktop](https://beatra.app/desktop): knappen dér vælger den rigtige fil til din computer. Vil du hellere selv vælge en fil, ligger de alle på [Releases-siden](https://github.com/umutxyp/beatra-player/releases/latest):
 
 | System | Fil |
 |---|---|
@@ -34,8 +34,8 @@ Hent filen til dit system på [Releases-siden](https://github.com/umutxyp/beatra
 **Linux AppImage.** Gør filen eksekverbar, før du starter den:
 
 ```sh
-chmod +x Beatra_*.AppImage
-./Beatra_*.AppImage
+chmod +x Beatra-*.AppImage
+./Beatra-*.AppImage
 ```
 
 ## Log ind

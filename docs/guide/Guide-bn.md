@@ -18,7 +18,7 @@ Beatra চলে:
 
 ## ইনস্টল
 
-[Releases পেজ](https://github.com/umutxyp/beatra-player/releases/latest) থেকে আপনার সিস্টেমের ফাইলটি ডাউনলোড করুন।
+[beatra.app/desktop](https://beatra.app/desktop) থেকে Beatra ডাউনলোড করুন: সেখানকার বোতামটি আপনার কম্পিউটারের জন্য সঠিক ফাইলটি নিজেই বেছে নেয়। ফাইল নিজে বেছে নিতে চাইলে সবগুলো ফাইল [Releases পেজে](https://github.com/umutxyp/beatra-player/releases/latest) পাবেন:
 
 | সিস্টেম | ফাইল |
 |---|---|
@@ -34,8 +34,8 @@ Beatra চলে:
 **Linux AppImage।** চালানোর আগে ফাইলটিকে executable করে নিন:
 
 ```sh
-chmod +x Beatra_*.AppImage
-./Beatra_*.AppImage
+chmod +x Beatra-*.AppImage
+./Beatra-*.AppImage
 ```
 
 ## সাইন ইন

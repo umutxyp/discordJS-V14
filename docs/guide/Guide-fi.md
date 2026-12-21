@@ -18,7 +18,7 @@ Beatra toimii näillä:
 
 ## Asentaminen
 
-Lataa järjestelmääsi sopiva tiedosto [Releases-sivulta](https://github.com/umutxyp/beatra-player/releases/latest).
+Lataa Beatra osoitteesta [beatra.app/desktop](https://beatra.app/desktop): sivun painike valitsee tietokoneellesi sopivan tiedoston puolestasi. Jos haluat valita tiedoston itse, löydät ne kaikki [Releases-sivulta](https://github.com/umutxyp/beatra-player/releases/latest):
 
 | Järjestelmä | Tiedosto |
 |---|---|
@@ -34,8 +34,8 @@ Lataa järjestelmääsi sopiva tiedosto [Releases-sivulta](https://github.com/um
 **Linux AppImage.** Tee tiedostosta suoritettava ennen käynnistystä:
 
 ```sh
-chmod +x Beatra_*.AppImage
-./Beatra_*.AppImage
+chmod +x Beatra-*.AppImage
+./Beatra-*.AppImage
 ```
 
 ## Kirjautuminen

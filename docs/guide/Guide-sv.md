@@ -18,7 +18,7 @@ Beatra fungerar på:
 
 ## Installation
 
-Ladda ner filen för ditt system från [sidan Releases](https://github.com/umutxyp/beatra-player/releases/latest).
+Ladda ner Beatra från [beatra.app/desktop](https://beatra.app/desktop): knappen där väljer rätt fil för din dator. Vill du hellre välja en fil själv finns alla på [sidan Releases](https://github.com/umutxyp/beatra-player/releases/latest):
 
 | System | Fil |
 |---|---|
@@ -34,8 +34,8 @@ Ladda ner filen för ditt system från [sidan Releases](https://github.com/umutx
 **Linux AppImage.** Gör filen körbar innan du startar den:
 
 ```sh
-chmod +x Beatra_*.AppImage
-./Beatra_*.AppImage
+chmod +x Beatra-*.AppImage
+./Beatra-*.AppImage
 ```
 
 ## Logga in

@@ -18,7 +18,7 @@ Web プレーヤーとのいちばんの違いは、再生した曲がパソコ�
 
 ## インストール
 
-[リリースページ](https://github.com/umutxyp/beatra-player/releases/latest) から、お使いのシステム用のファイルをダウンロードします。
+[beatra.app/desktop](https://beatra.app/desktop) から Beatra をダウンロードします。ページのボタンが、お使いのコンピューターに合ったファイルを自動で選びます。ファイルを自分で選びたい場合は、[リリースページ](https://github.com/umutxyp/beatra-player/releases/latest) にすべてのファイルがあります：
 
 | システム | ファイル |
 |---|---|
@@ -34,8 +34,8 @@ Web プレーヤーとのいちばんの違いは、再生した曲がパソコ�
 **Linux の AppImage の場合。** 実行する前に、ファイルに実行権限を付けてください。
 
 ```sh
-chmod +x Beatra_*.AppImage
-./Beatra_*.AppImage
+chmod +x Beatra-*.AppImage
+./Beatra-*.AppImage
 ```
 
 ## ログイン

@@ -18,7 +18,7 @@ Beatra chạy trên:
 
 ## Cài đặt
 
-Tải tệp phù hợp với hệ điều hành của bạn từ [trang Releases](https://github.com/umutxyp/beatra-player/releases/latest).
+Tải Beatra tại [beatra.app/desktop](https://beatra.app/desktop): nút trên trang đó sẽ tự chọn tệp phù hợp với máy tính của bạn. Nếu muốn tự chọn tệp, bạn có thể tìm thấy tất cả trên [trang Releases](https://github.com/umutxyp/beatra-player/releases/latest):
 
 | Hệ điều hành | Tệp |
 |---|---|
@@ -34,8 +34,8 @@ Tải tệp phù hợp với hệ điều hành của bạn từ [trang Releases
 **AppImage trên Linux.** Cấp quyền thực thi cho tệp trước khi chạy:
 
 ```sh
-chmod +x Beatra_*.AppImage
-./Beatra_*.AppImage
+chmod +x Beatra-*.AppImage
+./Beatra-*.AppImage
 ```
 
 ## Đăng nhập

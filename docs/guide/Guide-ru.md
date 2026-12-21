@@ -18,7 +18,7 @@ Beatra работает на:
 
 ## Установка
 
-Скачайте файл для своей системы со [страницы релизов](https://github.com/umutxyp/beatra-player/releases/latest).
+Скачайте Beatra на [beatra.app/desktop](https://beatra.app/desktop): кнопка на этой странице сама выберет подходящий файл для вашего компьютера. Если хотите выбрать файл самостоятельно, все файлы есть на [странице релизов](https://github.com/umutxyp/beatra-player/releases/latest):
 
 | Система | Файл |
 |---|---|
@@ -34,8 +34,8 @@ Beatra работает на:
 **AppImage в Linux.** Перед запуском сделайте файл исполняемым:
 
 ```sh
-chmod +x Beatra_*.AppImage
-./Beatra_*.AppImage
+chmod +x Beatra-*.AppImage
+./Beatra-*.AppImage
 ```
 
 ## Вход

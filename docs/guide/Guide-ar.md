@@ -20,7 +20,7 @@ Beatra هو تطبيق سطح المكتب لمكتبتك على [Beatra](https:
 
 ## التثبيت
 
-نزّل الملف المناسب لنظامك من [صفحة الإصدارات](https://github.com/umutxyp/beatra-player/releases/latest).
+نزّل Beatra من [beatra.app/desktop](https://beatra.app/desktop)، فالزر هناك يختار الملف المناسب لجهازك تلقائيًا. وإن كنت تفضّل اختيار الملف بنفسك، فستجد جميع الملفات في [صفحة الإصدارات](https://github.com/umutxyp/beatra-player/releases/latest):
 
 | النظام | الملف |
 |---|---|
@@ -36,8 +36,8 @@ Beatra هو تطبيق سطح المكتب لمكتبتك على [Beatra](https:
 **ملف AppImage على Linux:** اجعل الملف قابلًا للتنفيذ قبل تشغيله:
 
 ```sh
-chmod +x Beatra_*.AppImage
-./Beatra_*.AppImage
+chmod +x Beatra-*.AppImage
+./Beatra-*.AppImage
 ```
 
 ## تسجيل الدخول

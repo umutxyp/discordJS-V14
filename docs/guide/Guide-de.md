@@ -18,7 +18,7 @@ Beatra läuft auf:
 
 ## Installation
 
-Lade die passende Datei für dein System von der [Releases-Seite](https://github.com/umutxyp/beatra-player/releases/latest) herunter.
+Lade Beatra von [beatra.app/desktop](https://beatra.app/desktop) herunter: Die Schaltfläche dort wählt automatisch die passende Datei für deinen Computer. Wenn du lieber selbst eine Datei auswählst, findest du alle auf der [Releases-Seite](https://github.com/umutxyp/beatra-player/releases/latest):
 
 | System | Datei |
 |---|---|
@@ -34,8 +34,8 @@ Lade die passende Datei für dein System von der [Releases-Seite](https://github
 **Linux-AppImage.** Mach die Datei vor dem Start ausführbar:
 
 ```sh
-chmod +x Beatra_*.AppImage
-./Beatra_*.AppImage
+chmod +x Beatra-*.AppImage
+./Beatra-*.AppImage
 ```
 
 ## Anmelden

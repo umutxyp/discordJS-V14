@@ -206,7 +206,7 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: Beatra ${{ github.ref_name }}
-          releaseBody: "See the changes below. Download the file for your system from the assets."
+          releaseBody: "Get Beatra at https://beatra.app/desktop: the download button there picks the right file for your computer."
           releaseDraft: true
           prerelease: false
           # latest.json is written once by the tidy job, from the signed files:

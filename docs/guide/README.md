@@ -36,7 +36,7 @@ Beatra is the desktop app for your [Beatra](https://beatra.app) library on Windo
 
 ## Links
 
-- Download: [latest release](https://github.com/umutxyp/beatra-player/releases/latest)
+- Download: [beatra.app/desktop](https://beatra.app/desktop) · [all releases](https://github.com/umutxyp/beatra-player/releases/latest)
 - Report a bug: [GitHub Issues](https://github.com/umutxyp/beatra-player/issues)
 - Security issues: report privately, see [SECURITY.md](https://github.com/umutxyp/beatra-player/blob/main/SECURITY.md)
 - [Privacy policy](https://beatra.app/privacy) · [Terms of use](https://beatra.app/terms)
