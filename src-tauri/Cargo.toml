@@ -84,7 +84,7 @@ windows-version = "0.101"
 # A hidden or minimised main window asks WebView2 to keep its memory low
 # (windows.rs, `memory_follow`). Both already in the tree through wry, same versions.
 webview2-com = "0.39"
-windows-core = "0.62"
+windows-core = "0.101"
 
 # Linux: the browser launchers (xdg-open, gio, …) in the open crate's order,
 # started by browser.rs itself with the AppImage's environment taken out.
