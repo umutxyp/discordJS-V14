@@ -54,9 +54,13 @@ beatra.app, or degrade the service for others.
   signature must carry the announced version (`requireSignedVersion`), so an
   old signed build cannot be passed off as a newer one. The private key exists
   only in this repository's Actions secrets and on the maintainer's machine.
-  Release builds pin every action to a commit, build the web front end in a
-  step that never sees the signing key, and are published as drafts; they
-  reach the update feed only when published by hand.
+  Release builds pin every action to a commit and keep building apart from
+  signing: the app and its dependencies (npm packages, Rust crates and their
+  build scripts) are compiled in a job that has no secret at all, and a
+  separate job with the keys only packages and signs the compiled program,
+  running no dependency code but the Tauri CLI (installed from the lockfile,
+  install scripts off) and reading no cache. Releases are published as drafts
+  and reach the update feed only when published by hand.
 - Announcements (`/api/desktop/v1/announcements`): re-validated in Rust before
   the UI sees them (plain text, length limits, direction-override characters
   removed; links only to `beatra.app` or this repository) and rendered as text,
