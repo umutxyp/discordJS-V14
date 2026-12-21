@@ -29,7 +29,7 @@ export const FREE_FOR_ALL: Plan = {
   premium: false,
   tier: "free",
   ads: null,
-  limits: { maxBitrateKbps: null, cacheLimitMb: 20480, customEq: true, crossfade: true, playlistLimit: null, tracksPerPlaylist: null },
+  limits: { maxBitrateKbps: null, cacheLimitMb: 51200, customEq: true, crossfade: true, playlistLimit: null, tracksPerPlaylist: null },
   package: null,
   checkoutUrl: null,
 }
@@ -72,7 +72,7 @@ export function parsePlan(raw: any): Plan {
       ? FREE_FOR_ALL.limits
       : {
           maxBitrateKbps: l.maxBitrateKbps === null ? null : num(l.maxBitrateKbps, 32, 512),
-          cacheLimitMb: num(l.cacheLimitMb, 256, 20480) ?? 1024,
+          cacheLimitMb: num(l.cacheLimitMb, 256, 51200) ?? 1024,
           customEq: l.customEq === true,
           crossfade: l.crossfade === true,
           playlistLimit: l.playlistLimit === null ? null : num(l.playlistLimit, 0, 100000),

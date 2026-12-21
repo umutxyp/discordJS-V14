@@ -39,15 +39,16 @@ export interface Appearance {
 }
 
 /** What is on screen now (TrackList measures its rows again when `compact` changes). */
-export const appearanceStore: Store<Appearance> = createStore<Appearance>({ theme: "dark", pref: "dark", accent: DEFAULT_ACCENT, compact: false })
+const lightQuery = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: light)") : null
 
-const DEFAULTS: StoredAppearance = { theme: "dark", accent: DEFAULT_ACCENT, compact: false, vars: accentVars(presetHex(DEFAULT_ACCENT)) }
+export const appearanceStore: Store<Appearance> = createStore<Appearance>({ theme: resolveTheme("system"), pref: "system", accent: DEFAULT_ACCENT, compact: false })
+
+// The very first start (nothing stored yet) follows the computer, as a new install's settings do.
+const DEFAULTS: StoredAppearance = { theme: resolveTheme("system"), accent: DEFAULT_ACCENT, compact: false, vars: accentVars(presetHex(DEFAULT_ACCENT)) }
 
 let current: StoredAppearance = DEFAULTS
 let drawnVars: AccentVars = DEFAULTS.vars
 let glide = 0
-
-const lightQuery = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: light)") : null
 
 export function resolveTheme(pref: ThemePref): Theme {
   if (pref === "system") return lightQuery?.matches ? "light" : "dark"
@@ -153,7 +154,7 @@ export function installAppearance(settings: Store<Settings | null>, artwork: { g
   const update = (instant: boolean) => {
     const s = settings.get()
     if (!s) return
-    const theme = isThemePref(s.theme) ? s.theme : "dark"
+    const theme = isThemePref(s.theme) ? s.theme : "system"
     const accent = isAccentPref(s.accent) ? s.accent : DEFAULT_ACCENT
     const compact = s.compactLists === true
     // Settings change often (the volume): only these three matter here.

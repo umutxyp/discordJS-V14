@@ -186,6 +186,20 @@ pub struct CacheInfo {
     count: usize,
 }
 
+/// Space the cache always leaves free on its disk: a full disk breaks far
+/// more than the cache (the system, other apps, Beatra's own settings).
+const DISK_RESERVE: u64 = 2 * 1024 * 1024 * 1024;
+
+/// The cache's limit for now: the one chosen in Settings, or less when the disk
+/// is running out — what is stored plus the free space beyond DISK_RESERVE.
+/// Unknown free space leaves the chosen limit.
+fn effective_limit(chosen: u64, used: u64, available: Option<u64>) -> u64 {
+    match available {
+        Some(free) => chosen.min(used.saturating_add(free.saturating_sub(DISK_RESERVE))),
+        None => chosen,
+    }
+}
+
 fn now_secs() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
@@ -309,9 +323,11 @@ impl MediaManager {
     }
 
     /// Songs not played for their keeping time go (see `Entry::keep_secs`),
-    /// then the least recently played until the cache fits its limit.
+    /// then the least recently played until the cache fits its limit, which a
+    /// nearly full disk makes smaller (see `effective_limit`).
     pub fn evict(&self) {
-        let limit = self.limit.load(Ordering::Relaxed);
+        let chosen = self.limit.load(Ordering::Relaxed);
+        let available = fs4::available_space(&self.dir).ok();
         let mut removed = Vec::new();
         if let Ok(mut index) = self.index.lock() {
             let now = now_secs();
@@ -322,6 +338,7 @@ impl MediaManager {
                 }
             }
             let mut total: u64 = index.entries.values().map(|e| e.size).sum();
+            let limit = effective_limit(chosen, total, available);
             if total > limit {
                 let mut order: Vec<(String, u64, u64)> =
                     index.entries.iter().map(|(id, e)| (id.clone(), e.last_access, e.size)).collect();
@@ -1058,9 +1075,23 @@ pub fn cache_clear(app: AppHandle) -> CacheInfo {
 
 #[cfg(test)]
 mod tests {
+    use super::effective_limit;
 
     fn entry(plays: u32, last_access: u64, last_play: u64) -> Entry {
         Entry { file: "x.m4a".into(), mime: "audio/mp4".into(), size: 1, loudness_db: None, duration_sec: None, last_access, plays, last_play }
+    }
+
+    #[test]
+    fn a_nearly_full_disk_shrinks_the_limit() {
+        const GB: u64 = 1024 * 1024 * 1024;
+        // Plenty of room: the chosen limit.
+        assert_eq!(effective_limit(50 * GB, 3 * GB, Some(400 * GB)), 50 * GB);
+        // 6 GB free: what is stored plus all but the 2 GB reserve.
+        assert_eq!(effective_limit(50 * GB, 3 * GB, Some(6 * GB)), 7 * GB);
+        // Under the reserve: nothing more is kept than what is there.
+        assert_eq!(effective_limit(50 * GB, 3 * GB, Some(GB)), 3 * GB);
+        // Free space unknown: the chosen limit.
+        assert_eq!(effective_limit(50 * GB, 3 * GB, None), 50 * GB);
     }
 
     #[test]

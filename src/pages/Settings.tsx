@@ -237,7 +237,7 @@ export function Settings() {
               </div>
               <Segmented
                 value={String(s.cacheLimitMb)}
-                options={[1024, 2048, 5120, 10240, 20480]
+                options={[1024, 2048, 5120, 10240, 20480, 51200]
                   .filter((mb) => mb <= Math.max(limits.cacheLimitMb, 1024))
                   .map((mb) => ({ value: String(mb), label: formatBytes(mb * 1024 * 1024) }))}
                 onChange={(v) => void updateSettings({ cacheLimitMb: Number(v) }).then(() => ipc.cacheInfo().then(setCache)).catch(() => {})}

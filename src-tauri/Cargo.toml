@@ -76,6 +76,8 @@ discord-rich-presence = "1.1"
 # (nowplaying_file.rs). Used from Rust only: its JavaScript commands are
 # granted to no window.
 tauri-plugin-dialog = "2"
+# Free disk space, so the song cache never fills the disk (media.rs).
+fs4 = "1.1"
 
 [target.'cfg(windows)'.dependencies]
 windows-version = "0.101"

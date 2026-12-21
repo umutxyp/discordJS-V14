@@ -559,7 +559,7 @@
   "perkQuality": "Korkein äänenlaatu",
   "perkQualityText": "Jokainen kappale parhaalla saatavilla olevalla laadulla.",
   "perkOffline": "Suurempi offline-kirjasto",
-  "perkOfflineText": "Tallenna jopa 20 GB musiikkia tietokoneellesi (ilmaisversiossa: {free}).",
+  "perkOfflineText": "Tallenna jopa 50 GB musiikkia tietokoneellesi (ilmaisversiossa: {free}).",
   "perkSound": "Oma soundisi",
   "perkSoundText": "Mukautettava taajuuskorjain ja pehmeät ristihäivytykset kappaleiden välillä.",
   "perkPlaylists": "Enemmän soittolistoja",
