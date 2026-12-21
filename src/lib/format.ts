@@ -2,6 +2,7 @@ import { convertFileSrc } from "@tauri-apps/api/core"
 import type { Track } from "./types"
 import { localDigits } from "./i18n"
 import { bytesText, clockText, seconds } from "./format-core"
+import { artworkSize } from "./artwork-core"
 
 export { bytesText, clockText, seconds }
 
@@ -134,17 +135,8 @@ export function formatBytes(bytes: number): string {
   return localDigits(bytesText(bytes))
 }
 
-
-/** Larger artwork where the CDN allows it (YouTube thumbnails). */
-export function artworkAt(url: string | null, size: "sm" | "lg"): string | null {
-  if (!url) return null
-  // mq (320px) is too soft for the big cover; hq (480px) always exists. sd
-  // (640px), when given, is already sharper and stays.
-  if (size === "lg" && /\/vi\/[^/]+\/mqdefault\.jpg/.test(url)) {
-    return url.replace(/mqdefault\.jpg/, "hqdefault.jpg")
-  }
-  return url
-}
+/** Artwork of the size where it shows, where the CDN allows it (YouTube thumbnails; see artwork-core.ts). */
+export const artworkAt = artworkSize
 
 export function shuffle<T>(list: T[]): T[] {
   const a = list.slice()

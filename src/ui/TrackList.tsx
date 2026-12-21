@@ -465,7 +465,7 @@ const Row = memo(function Row({
       {/* The cover and title play on one click; the rest of the row on a double click. */}
       {/* e.detail: the second click of a double click must not pause what the first started. */}
       <div className="t-main" onClick={(e) => e.detail <= 1 && onPlay()}>
-        {showArt && <Art className="t-art" src={track.artwork} />}
+        {showArt && <Art className="t-art" src={track.artwork} small />}
         <div className="t-text">
           <div className="t-title">{track.title}</div>
           {track.artist && (

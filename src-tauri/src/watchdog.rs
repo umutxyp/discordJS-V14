@@ -3,7 +3,7 @@
 //! On Windows the web view's calls into the app are taken in on the main
 //! thread, so a main thread that stops answering freezes the whole app: music
 //! plays on, but no click is answered. A background thread asks the main thread
-//! for a sign of life every two seconds. When it gets none for a while it notes
+//! for a sign of life every five seconds. When it gets none for a while it notes
 //! what the main thread was busy with (see `busy`), and after ten seconds writes
 //! a report with the recent log next to the app's data. The next start puts that
 //! report into the troubleshooting log, so it can be copied and sent.
@@ -17,7 +17,9 @@ static BUSY: Mutex<Option<(String, Instant)>> = Mutex::new(None);
 
 const REPORT: &str = "freeze-report.txt";
 pub const REPORT_FILE: &str = REPORT;
-const PROBE_EVERY: Duration = Duration::from_secs(2);
+/// Each answer also rewrites the sign of life on disk (instance.rs): not more
+/// often than this, so an idle Beatra neither wakes nor writes much.
+const PROBE_EVERY: Duration = Duration::from_secs(5);
 const ANSWER_WITHIN: Duration = Duration::from_secs(5);
 const REPORT_AFTER: Duration = Duration::from_secs(10);
 

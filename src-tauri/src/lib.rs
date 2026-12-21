@@ -145,6 +145,10 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            // Minimised, restored, shown: WebView2's memory follows (Windows only).
+            if window.label() == "main" && matches!(event, WindowEvent::Resized(_) | WindowEvent::Focused(_)) {
+                windows::memory_follow(window.app_handle());
+            }
             if let WindowEvent::CloseRequested { api, .. } = event {
                 match window.label() {
                     "main" => {
@@ -152,6 +156,7 @@ pub fn run() {
                         if app.state::<AppState>().settings.get().close_to_tray && windows::can_hide() {
                             api.prevent_close();
                             let _ = window.hide();
+                            windows::memory_follow(app);
                         } else {
                             app.exit(0);
                         }
@@ -162,6 +167,7 @@ pub fn run() {
                             windows::remember_mini(window.app_handle(), &mini);
                         }
                         let _ = window.hide();
+                        windows::close_mini_later(window.app_handle());
                         controls::show_main(window.app_handle());
                     }
                     _ => {}

@@ -100,10 +100,16 @@ impl Param {
         match &mut self.ramp {
             Ramp::None => {}
             Ramp::Target { target, coef } => {
-                self.value += (*target - self.value) * *coef;
-                if (self.value - *target).abs() < 1e-6 {
+                let next = self.value + (*target - self.value) * *coef;
+                // Arrived, or so close that a step no longer changes the f32
+                // (a slow approach to 1.0 stalls some 1e-4 short, inaudible):
+                // the value is the target and the ramp ends, rather than
+                // running for ever.
+                if (next - *target).abs() < 1e-6 || next == self.value {
                     self.value = *target;
                     self.ramp = Ramp::None;
+                } else {
+                    self.value = next;
                 }
             }
             Ramp::Curve { points, start, len } => {
@@ -310,6 +316,22 @@ impl Equalizer {
         }
     }
 
+    /// Off (or every band at 0 dB), nothing moving and the filters at rest:
+    /// the chain is a pass-through, and the twenty filters are not run at all
+    /// (the usual case, most listeners leave the EQ off). What the filters
+    /// still hold after the EQ was turned off dies away first, so the switch
+    /// is seamless.
+    fn passes_through(&mut self) -> bool {
+        if self.preamp.moving() || self.preamp.value() != 1.0 || self.gains.iter().any(|g| g.moving() || g.value() != 0.0) {
+            return false;
+        }
+        let at_rest = self.state.iter().flatten().all(|s| s.z1.abs() < 1e-9 && s.z2.abs() < 1e-9);
+        if at_rest {
+            self.state = [[BiquadState::default(); 10]; 2];
+        }
+        at_rest
+    }
+
     /// A hard cut: the filters forget the music before it.
     pub fn reset_state(&mut self) {
         self.state = [[BiquadState::default(); 10]; 2];
@@ -319,6 +341,11 @@ impl Equalizer {
     pub fn process(&mut self, buf: &mut [f32]) {
         for block in buf.chunks_mut(EQ_STEP * 2) {
             let frames = block.len() / 2;
+            if self.passes_through() {
+                // Nothing to do: the music goes through as it is.
+                self.frame += frames as u64;
+                continue;
+            }
             if self.gains.iter().any(Param::moving) {
                 // Advance the smoothed gains by this block, then use their values.
                 for g in self.gains.iter_mut() {
@@ -565,6 +592,47 @@ mod tests {
         }
         // One time constant: 63 % of the way.
         assert!(close(v as f64, 1.0 - (-1f64).exp(), 0.01));
+        // A slow approach ends exactly on its target (an f32 step near 1.0
+        // stops moving short of it), so the ramp does not run for ever.
+        for (from, to) in [(0.3f32, 1.0f32), (0.0, 6.0), (12.0, 0.0), (1.0, 0.25)] {
+            let mut p = Param::new(from);
+            p.target(to, 0.03, 48000);
+            let mut f = 0;
+            while p.moving() && f < 48000 * 5 {
+                p.next(f);
+                f += 1;
+            }
+            assert!(!p.moving(), "{from} → {to} still moving at {}", p.value());
+            assert_eq!(p.value(), to);
+        }
+    }
+
+    #[test]
+    fn a_flat_eq_passes_the_music_through_untouched() {
+        let rate = 48000;
+        let tone = |n: usize| -> Vec<f32> { (0..n).flat_map(|i| [0.5 * ((i as f32) * 0.031).sin(), 0.4 * ((i as f32) * 0.017).cos()]).collect() };
+        // Off from the start: the very same samples.
+        let mut eq = Equalizer::new(rate);
+        let mut buf = tone(4800);
+        let original = buf.clone();
+        eq.process(&mut buf);
+        assert_eq!(buf, original);
+        // On: the music changes.
+        let bands = [6.0, -3.0, 4.0, 0.0, 2.0, -6.0, 3.0, 12.0, -12.0, 5.0];
+        eq.set(true, &bands, rate);
+        let mut on = tone(48000);
+        let before = on.clone();
+        eq.process(&mut on);
+        assert!(on.iter().zip(&before).any(|(a, b)| (a - b).abs() > 0.01));
+        // Off again: once the gains have glided back and the filters died
+        // away, the samples go through untouched again.
+        eq.set(false, &bands, rate);
+        let mut settle = tone(48000 * 3);
+        eq.process(&mut settle);
+        let mut buf = tone(4800);
+        let original = buf.clone();
+        eq.process(&mut buf);
+        assert_eq!(buf, original);
     }
 
     #[test]

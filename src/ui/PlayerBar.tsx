@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { useStore } from "../lib/store"
+import { useStore, useVisibleStore } from "../lib/store"
 import { formatTime } from "../lib/format"
 import { fill, formatPercent, useT } from "../lib/i18n"
 import { ipc } from "../lib/ipc"
@@ -86,7 +86,7 @@ export function PlayerBar() {
         {track && !ad && (
           <>
             <button className="np-art-btn" aria-label={t.nowPlaying} title={t.nowPlaying} aria-expanded={ui.nowPlaying} onClick={() => setNowPlaying(!ui.nowPlaying)} onContextMenu={menu}>
-              <Art className="np-art" src={track.artwork} />
+              <Art className="np-art" src={track.artwork} small />
             </button>
             <div className="np-text" onContextMenu={menu}>
               <div className="np-title">
@@ -332,10 +332,15 @@ function AdTimeline({ remaining, duration }: { remaining: number; duration: numb
   )
 }
 
-/** Separate component: re-renders four times a second without touching the rest of the bar. */
+/**
+ * Separate component: re-renders four times a second without touching the
+ * rest of the bar (the engine reports eight times a second; four steps a
+ * second still move smoothly), and not at all while the window is hidden.
+ */
 function Timeline() {
   const t = useT()
-  const { position, duration } = useStore(timeStore)
+  const position = useVisibleStore(timeStore, (s) => Math.floor(s.position * 4) / 4)
+  const duration = useVisibleStore(timeStore, (s) => s.duration)
   const downloaded = useStore(playerStore, (s) => s.downloaded)
   return (
     <div className="timeline">

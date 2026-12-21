@@ -362,6 +362,8 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "url",
+ "webview2-com",
+ "windows-core",
  "windows-version 0.101.0",
 ]
 

@@ -397,7 +397,10 @@ fn run(rx: Receiver<Msg>, connected: Arc<Mutex<bool>>) {
     let mut last_sent: Option<Instant> = None;
 
     loop {
-        match rx.recv_timeout(Duration::from_secs(1)) {
+        // Turned off, nothing happens by itself: the thread sleeps until told
+        // something (no wake-up every second for nothing).
+        let wait = if enabled { Duration::from_secs(1) } else { Duration::from_secs(3600) };
+        match rx.recv_timeout(wait) {
             Ok(Msg::Enabled(on)) => {
                 enabled = on;
                 if !on {

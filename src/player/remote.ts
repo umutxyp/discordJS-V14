@@ -117,7 +117,7 @@ export class RemoteDeck {
     if (this.timer) void ipc.fallback({ kind: "volume", value: this.volume * this.volume }).catch(() => undefined)
   }
 
-  /** Silence it and stop watching; the window stays for next time. */
+  /** Silence it and stop watching; the window stays a couple of minutes for next time (fallback.rs). */
   stop() {
     this.seq++
     this.wantPlaying = false

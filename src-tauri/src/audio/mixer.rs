@@ -34,6 +34,12 @@ const IDLE_AFTER: Duration = Duration::from_secs(30);
 const OUTPUT_LOST_AFTER: Duration = Duration::from_secs(6);
 /// The output callback has not run for this long while playing: the stream is rebuilt.
 const CALLBACK_STALL: Duration = Duration::from_secs(2);
+/// The mixer thread's pace (see `Mixer::wait_hint`): playing,
+const STEADY_PUMP: Duration = Duration::from_millis(20);
+/// at a start, a dry spell or a song's end,
+const BUSY_PUMP: Duration = Duration::from_millis(4);
+/// and paused or with nothing loaded.
+const IDLE_PUMP: Duration = Duration::from_millis(250);
 
 #[derive(Debug, Clone, Serialize, Default)]
 #[serde(rename_all = "camelCase")]
@@ -293,12 +299,22 @@ impl Mixer {
         }
     }
 
-    /// How long the thread may sleep before the next pump.
+    /// How long the thread may sleep before the next pump. A command wakes it
+    /// at once whatever this says, so this only paces what happens by itself:
+    /// the ring running down while playing (it holds RING_FILL_SEC, 300 ms or
+    /// more, so a pump every 20 ms keeps it full with room to spare), and the
+    /// moments that want a closer look (sound starting, a dry spell, a song's
+    /// last samples going out, so the next one follows without a gap). Paused,
+    /// or with nothing loaded, nothing moves but the idle timer: four looks a
+    /// second, so an idle Beatra lets the processor rest.
     pub fn wait_hint(&self) -> Duration {
-        if self.link.is_some() && self.slots[self.active].is_some() && !self.paused {
-            Duration::from_millis(4)
+        let Some(slot) = self.active_slot().filter(|_| self.link.is_some() && !self.paused) else {
+            return IDLE_PUMP;
+        };
+        if self.pending_playing || self.starving || self.waiting || slot.drained.is_some() {
+            BUSY_PUMP
         } else {
-            Duration::from_millis(40)
+            STEADY_PUMP
         }
     }
 

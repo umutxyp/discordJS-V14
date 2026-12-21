@@ -15,8 +15,11 @@
 //! Only the main window may drive it, and only with the commands below; every
 //! value is checked here and again in the page.
 
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Duration;
+
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 
 use crate::error::AppError;
 use crate::extractor::is_video_id;
@@ -25,6 +28,13 @@ use crate::AppState;
 
 const HOST_PAGE: &str = "https://beatra.app/robots.txt";
 const HOST_PATH: &str = "/robots.txt";
+/// The window (a whole web view with YouTube's player in it, which keeps
+/// running timers even with nothing to play) is closed when the player has
+/// not needed it for this long; the next last resort opens it again.
+const CLOSE_UNUSED_AFTER: Duration = Duration::from_secs(120);
+/// Bumped by each load and stop: a close planned at a stop is called off by
+/// whatever came after it.
+static USE: AtomicU64 = AtomicU64::new(0);
 
 const PAGE: YtPage = YtPage {
     label: "fallback",
@@ -113,6 +123,7 @@ pub async fn fallback_command(window: tauri::Window, app: AppHandle, _state: Sta
     // Only loading a song opens the window; the other commands go to one that is open.
     let page = match &command {
         FallbackCommand::Load { id, start, .. } => {
+            USE.fetch_add(1, Ordering::AcqRel);
             log::info!("fallback load {id} at {start:.1} s");
             match PAGE.ready(&app).await {
                 Ok(page) => Some(page),
@@ -127,6 +138,9 @@ pub async fn fallback_command(window: tauri::Window, app: AppHandle, _state: Sta
     let Some(page) = page else {
         return Ok(FallbackState { state: "idle".into(), ..Default::default() });
     };
+    if matches!(command, FallbackCommand::Stop) {
+        close_when_unused(&app);
+    }
     let json = serde_json::to_string(&serde_json::to_string(&command).map_err(|_| AppError::Internal)?).map_err(|_| AppError::Internal)?;
     let Some(answer) = YtPage::eval(&page, format!("window.__beatraFallback ? window.__beatraFallback.command({json}) : ''")).await else {
         log::warn!("fallback: the page did not answer (unavailable)");
@@ -148,6 +162,23 @@ pub async fn fallback_command(window: tauri::Window, app: AppHandle, _state: Sta
     state.position = clean(state.position);
     state.duration = clean(state.duration);
     Ok(state)
+}
+
+/// The player stopped using the embed: the window goes once it has stayed
+/// unused for CLOSE_UNUSED_AFTER (a load meanwhile keeps it).
+fn close_when_unused(app: &AppHandle) {
+    let at = USE.fetch_add(1, Ordering::AcqRel) + 1;
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(CLOSE_UNUSED_AFTER).await;
+        if USE.load(Ordering::Acquire) != at {
+            return;
+        }
+        if let Some(window) = app.get_webview_window(PAGE.label) {
+            log::info!("fallback: unused for {} s, its window is closed", CLOSE_UNUSED_AFTER.as_secs());
+            let _ = window.destroy();
+        }
+    });
 }
 
 /// Notes an error the embed reports, once (the player asks for the state many

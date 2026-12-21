@@ -444,7 +444,7 @@ function PlaylistSuggestions({ playlist, tracks }: { playlist: { id: string; nam
     return (
       <div key={`${k}:${i}`} className="suggest-row">
         <button className="s-main" onClick={() => playTracks(list, i)} aria-label={`${t.play}: ${track.title}`}>
-          <Art className="t-art" src={track.artwork} />
+          <Art className="t-art" src={track.artwork} small />
           <span className="t-text">
             <span className="t-title">{track.title}</span>
             {track.artist && <span className="t-artist">{track.artist}</span>}

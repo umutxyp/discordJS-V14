@@ -262,7 +262,10 @@ fn decode_loop(shared: &Shared, mut source: Box<dyn PcmSource>, mut reopen: Opti
                 if !finished && b.error.is_none() && room {
                     break;
                 }
-                b = match shared.cv.wait_timeout(b, Duration::from_millis(200)) {
+                // Woken by what gives it work (a pull that leaves little
+                // ahead, a seek, the end); the timeout is only a safety net,
+                // so a paused or fully decoded deck rests.
+                b = match shared.cv.wait_timeout(b, Duration::from_secs(1)) {
                     Ok((b, _)) => b,
                     Err(_) => return,
                 };

@@ -55,11 +55,17 @@ function Mini() {
     }
   }, [])
 
-  // Interpolate between broadcasts so the progress line moves smoothly.
+  // Interpolate between broadcasts so the progress line moves smoothly; not
+  // while the mini player is hidden (it catches up as it shows again).
   useEffect(() => {
     if (!s.playing) return
-    const id = setInterval(() => tick((n) => n + 1), 250)
-    return () => clearInterval(id)
+    const id = setInterval(() => !document.hidden && tick((n) => n + 1), 250)
+    const onShow = () => !document.hidden && tick((n) => n + 1)
+    document.addEventListener("visibilitychange", onShow)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener("visibilitychange", onShow)
+    }
   }, [s.playing])
 
   const position = s.playing ? at.pos + (performance.now() - at.stamp) / 1000 : at.pos

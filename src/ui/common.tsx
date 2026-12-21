@@ -2,16 +2,17 @@ import { Component, useCallback, useEffect, useLayoutEffect, useRef, useState, t
 import { ChevronLeft, ChevronRight, Note } from "./icons"
 import { localDigits, useT } from "../lib/i18n"
 import { devlog } from "../lib/devlog"
-import { cachedImage, imageUrl } from "../lib/format"
+import { artworkAt, cachedImage, imageUrl } from "../lib/format"
 import { EASE, LAYOUT_MS, reducedMotion } from "./motion"
 import { onStale, peek, subscribe } from "../lib/cache"
 
 /**
  * Remote artwork. While it loads, or when there is none, a quiet tile of the
- * same shape stands in: initials for people, a small glyph for music.
+ * same shape stands in: initials for people, a small glyph for music. `small`:
+ * a little square (a row, the player bar), loaded at a size to match.
  */
-export function Art({ src, className, alt = "", round, name }: { src: string | null | undefined; className?: string; alt?: string; round?: boolean; name?: string | null }) {
-  const url = imageUrl(src)
+export function Art({ src, className, alt = "", round, name, small }: { src: string | null | undefined; className?: string; alt?: string; round?: boolean; name?: string | null; small?: boolean }) {
+  const url = small ? artworkAt(imageUrl(src), "sm") : imageUrl(src)
   const [failed, setFailed] = useState(false)
   useEffect(() => setFailed(false), [url])
   if (!url || failed) {

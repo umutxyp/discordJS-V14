@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
-import { useStore } from "../lib/store"
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
+import { useStore, useVisibleStore } from "../lib/store"
 import { fill, langStore, useT, type Dict } from "../lib/i18n"
 import { api } from "../lib/api"
 import { authStore, navigate, type Route } from "../lib/app"
@@ -294,16 +294,21 @@ function DiscordStrip({ canPlay }: { canPlay: boolean }) {
 /** "42 min left": the rest of this song and of what is queued and listed (the radio goes on). */
 function TimeLeft({ queue, index }: { queue: QueueTrack[]; index: number }) {
   const t = useT()
-  const { position, duration } = useStore(timeStore)
-  let left = Math.max(0, (duration || queue[index]?.duration || 0) - position)
-  let more = false
-  for (let i = index + 1; i < queue.length; i++) {
-    if (queue[i].radio && !queue[i].queued) continue
-    left += queue[i].duration
-    more = true
-  }
-  if (!more) return null
-  const minutes = Math.max(1, Math.round(left / 60))
+  // What follows this song, added up once per queue (not at every tick of the clock).
+  const after = useMemo(() => {
+    let sum = 0
+    let more = false
+    for (let i = index + 1; i < queue.length; i++) {
+      if (queue[i].radio && !queue[i].queued) continue
+      sum += queue[i].duration
+      more = true
+    }
+    return more ? sum : null
+  }, [queue, index])
+  const own = queue[index]?.duration || 0
+  // Redrawn only when the minutes shown change.
+  const minutes = useVisibleStore(timeStore, (s) => (after == null ? 0 : Math.max(1, Math.round((Math.max(0, (s.duration || own) - s.position) + after) / 60))))
+  if (after == null) return null
   const text = minutes >= 60 ? fill(t.timeLeftHours, { hours: Math.floor(minutes / 60), minutes: minutes % 60 }) : fill(t.timeLeftMinutes, { minutes })
   return <span className="q-left">{text}</span>
 }
@@ -441,7 +446,7 @@ function QueueRow({
   const mark = d && !lifted && d.to === at ? (d.to > d.from ? "drop-below" : "drop-above") : ""
   const body = (
     <>
-      <Art src={track.artwork} />
+      <Art src={track.artwork} small />
       <div className="q-text">
         <div className="t-title">{track.title}</div>
         <div className="q-artist">
@@ -539,14 +544,14 @@ export function LyricsView() {
   const t = useT()
   const { lyrics, loading } = useLyrics()
   const { key: offsetKey, offset } = useLyricsOffset()
-  const position = useStore(timeStore, (s) => s.position)
   const box = useRef<HTMLDivElement>(null)
   // The listener scrolled the lyrics themselves: they stay put for a moment.
   const [paused, setPaused] = useState(false)
   const resume = useRef(0)
   const synced = lyrics?.synced
-  // A positive offset shows each line that much later.
-  const active = syncedLineAt(synced, position, offset)
+  // A positive offset shows each line that much later. Redrawn as the sung
+  // line changes, not at every tick of the clock (nor while the window is hidden).
+  const active = useVisibleStore(timeStore, (s) => syncedLineAt(synced, s.position, offset))
 
   // Keep the sung line in the upper part of the view (a third of the way down
   // in the full player, a little higher than the middle in the side panel),

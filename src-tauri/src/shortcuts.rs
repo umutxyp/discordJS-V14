@@ -117,6 +117,7 @@ fn toggle_main(app: &AppHandle) {
     let in_front = main.is_visible().unwrap_or(false) && !main.is_minimized().unwrap_or(false) && main.is_focused().unwrap_or(false);
     if in_front && crate::windows::can_hide() {
         let _ = main.hide();
+        crate::windows::memory_follow(app);
     } else {
         crate::controls::show_main(app);
     }

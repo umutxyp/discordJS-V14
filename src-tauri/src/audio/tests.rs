@@ -592,3 +592,30 @@ fn a_silent_start_is_skipped_when_the_song_starts_by_itself() {
     let (at, _) = first_sound(&[(2.0, 0.01), (68.0, 0.25)], true, 0.2);
     assert!((at as i64 - 2 * RATE as i64).abs() < 600, "{at}");
 }
+
+#[test]
+fn the_thread_rests_when_nothing_plays_and_looks_closer_at_the_moments_that_need_it() {
+    let ms = Duration::from_millis;
+    let mut h = harness();
+    // Nothing loaded: a few looks a second.
+    assert_eq!(h.mixer.wait_hint(), ms(250));
+    // A song starting: a close look until the sound is out.
+    h.load(song(Synth::new(RATE, 3.0, 0.25, false)));
+    assert_eq!(h.mixer.wait_hint(), ms(4));
+    // Playing along: the ring holds far more than a pump's gap.
+    h.run(RATE / 2);
+    assert_eq!(h.mixer.wait_hint(), ms(20));
+    // Paused: resting again.
+    h.cmd(Cmd::Pause);
+    assert_eq!(h.mixer.wait_hint(), ms(250));
+    h.cmd(Cmd::Play);
+    h.run(RATE / 2);
+    assert_eq!(h.mixer.wait_hint(), ms(20));
+    // The song's last samples are in the ring: close again, so the end is told at once.
+    h.run(RATE * 2 + RATE / 2);
+    let ended = h.edges().contains(&"ended");
+    assert!(ended || h.mixer.wait_hint() == ms(4), "near the end: {:?}", h.mixer.wait_hint());
+    h.run(RATE);
+    assert!(h.edges().contains(&"ended"));
+    assert_eq!(h.mixer.wait_hint(), ms(250));
+}

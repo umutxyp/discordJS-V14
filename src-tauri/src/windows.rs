@@ -85,10 +85,14 @@ pub fn apply_theme(app: &AppHandle, pref: &str) {
 /// With "system", the system's own switch between light and dark repaints the
 /// background of windows without glass (the glass and the page follow by themselves).
 fn follow_system_theme(window: &WebviewWindow) {
-    let w = window.clone();
+    // By label, not a handle of its own: the mini player is made again each
+    // time it opens, and a handle held here would keep the old one alive.
+    let (app, label) = (window.app_handle().clone(), window.label().to_string());
     window.on_window_event(move |event| {
         if let tauri::WindowEvent::ThemeChanged(_) = event {
-            paint_solid(&w);
+            if let Some(w) = app.get_webview_window(&label) {
+                paint_solid(&w);
+            }
         }
     });
 }
@@ -203,12 +207,69 @@ fn place_mini(app: &AppHandle, mini: &WebviewWindow) {
     }
 }
 
+/// Windows: while the main window cannot be seen (minimised, or closed to the
+/// tray, or behind the mini player) WebView2 is asked to keep its memory low:
+/// it gives back what it can, and takes it again as the window shows. Called
+/// as the window changes (lib.rs) and wherever the app hides or shows it.
+/// Elsewhere the system's web view does this by itself.
+#[cfg(target_os = "windows")]
+pub fn memory_follow(app: &AppHandle) {
+    use std::sync::atomic::{AtomicU8, Ordering};
+    // 0: not told yet, 1: normal, 2: low.
+    static TOLD: AtomicU8 = AtomicU8::new(0);
+    let Some(main) = app.get_webview_window("main") else { return };
+    let hidden = !main.is_visible().unwrap_or(true) || main.is_minimized().unwrap_or(false);
+    let level = if hidden { 2 } else { 1 };
+    if TOLD.swap(level, Ordering::AcqRel) == level {
+        return;
+    }
+    let _ = main.with_webview(move |webview| {
+        use webview2_com::Microsoft::Web::WebView2::Win32::{
+            ICoreWebView2_19, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL,
+        };
+        use windows_core::Interface;
+        let target = if hidden { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW } else { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL };
+        // SAFETY: COM calls on the web view's own thread (with_webview runs
+        // there); an older WebView2 without the interface is left as it is.
+        unsafe {
+            if let Ok(core) = webview.controller().CoreWebView2() {
+                if let Ok(core) = core.cast::<ICoreWebView2_19>() {
+                    let _ = core.SetMemoryUsageTargetLevel(target);
+                }
+            }
+        }
+    });
+}
+
+#[cfg(not(target_os = "windows"))]
+pub fn memory_follow(_app: &AppHandle) {}
+
+/// A mini player put away is closed once it has stayed hidden this long: its
+/// web view holds tens of megabytes, and making a new one takes a moment only.
+const MINI_CLOSE_AFTER: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// The mini player was just hidden: its window goes after MINI_CLOSE_AFTER,
+/// unless it was shown again meanwhile. Not at once: the call that hid it may
+/// come from the mini player itself, and its answer must still reach it.
+pub fn close_mini_later(app: &AppHandle) {
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(MINI_CLOSE_AFTER).await;
+        if let Some(mini) = app.get_webview_window("mini") {
+            if !mini.is_visible().unwrap_or(true) {
+                let _ = mini.destroy();
+            }
+        }
+    });
+}
+
 /// Show the mini player in the corner and tuck the main window away, or the reverse.
 pub fn toggle_mini(app: &AppHandle) -> AppResult<()> {
     if let Some(mini) = app.get_webview_window("mini") {
         if mini.is_visible().unwrap_or(false) {
             remember_mini(app, &mini);
             mini.hide()?;
+            close_mini_later(app);
             show_main(app);
         } else {
             place_mini(app, &mini);
@@ -216,6 +277,7 @@ pub fn toggle_mini(app: &AppHandle) -> AppResult<()> {
             if let Some(main) = app.get_webview_window("main") {
                 let _ = main.hide();
             }
+            memory_follow(app);
         }
         return Ok(());
     }
@@ -259,6 +321,7 @@ pub fn toggle_mini(app: &AppHandle) -> AppResult<()> {
     if let Some(main) = app.get_webview_window("main") {
         let _ = main.hide();
     }
+    memory_follow(app);
     Ok(())
 }
 
@@ -547,7 +610,8 @@ pub fn window_action(app: AppHandle, window: tauri::Window, state: State<'_, App
         }
         ("main", "close") => {
             if state.settings.get().close_to_tray && can_hide() {
-                window.hide()?
+                window.hide()?;
+                memory_follow(&app);
             } else {
                 app.exit(0)
             }

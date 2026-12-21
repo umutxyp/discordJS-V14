@@ -620,6 +620,8 @@ function miniLineMoved(position: number): boolean {
 
 let lastBroadcast = 0
 function broadcast(force = false) {
+  // Nothing to tell before the mini player has opened (it asks with "sync").
+  if (!miniOpened) return
   const now = performance.now()
   if (!force && now - lastBroadcast < 900) return
   lastBroadcast = now

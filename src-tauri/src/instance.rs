@@ -57,7 +57,7 @@ pub fn preflight() -> Start {
         log::info!("start-up check: process {pid} last answered {} s ago ({})", silent.as_secs(), if ours { "a copy of Beatra" } else { "not running" });
         if ours {
             // After the computer slept, a healthy copy's sign is old too: give
-            // it a moment to answer (it checks in every two seconds).
+            // it a moment to answer (it checks in every five seconds).
             if asked || (silent > STALE && !refreshes(pid, beat)) {
                 if asked {
                     log::warn!("repair: closing the running copy of Beatra (process {pid})");
@@ -86,9 +86,10 @@ pub fn preflight() -> Start {
     Start { repair: asked || requested }
 }
 
-/// Waits a few seconds for a copy's sign of life to move on.
+/// Waits a few seconds for a copy's sign of life to move on (longer than
+/// the watchdog's five seconds between checks).
 fn refreshes(pid: u32, beat: u64) -> bool {
-    for _ in 0..25 {
+    for _ in 0..40 {
         std::thread::sleep(Duration::from_millis(200));
         if read_sign().is_some_and(|(p, b)| p == pid && b != beat) {
             return true;

@@ -27,6 +27,7 @@ pub fn show_main(app: &AppHandle) {
         let _ = main.show();
         let _ = main.set_focus();
     }
+    crate::windows::memory_follow(app);
 }
 
 /// Called once from setup (main thread), after the main window exists.
