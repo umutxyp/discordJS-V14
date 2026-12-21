@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import { useStore } from "../lib/store"
 import { fill, langStore, plural, useT } from "../lib/i18n"
 import { isPlaylistLimit } from "../lib/api"
+import { isPlaylistNameRejected, tidyPlaylistName } from "../lib/playlist-name"
 import { navigate, openLink, toast } from "../lib/app"
 import { fold } from "../lib/collection-core"
 import { formatTime } from "../lib/format"
@@ -172,7 +173,7 @@ export function ImportDialog() {
       }
       setOrigin("youtube")
       setRows(list.items.map((c, i) => ({ key: i, source: { title: c.title, artist: c.artist, duration: c.duration, videoId: c.videoId, artwork: c.thumbnail }, status: "matched", candidates: [c], pick: c, removed: false })))
-      setName(list.title || t.importDefaultName)
+      setName(tidyPlaylistName(list.title) || t.importDefaultName)
       setNotes({ unavailable: list.unavailable, truncated: list.truncated })
       setFilter(null)
       setShown(PAGE)
@@ -238,7 +239,7 @@ export function ImportDialog() {
   }
 
   function listName(list: SourceList, fallback = fileName) {
-    return list.name || (list.liked ? t.likedSongs : fallback) || t.importDefaultName
+    return tidyPlaylistName(list.name) || (list.liked ? t.likedSongs : tidyPlaylistName(fallback)) || t.importDefaultName
   }
 
   function startList(list: SourceList, fallback = fileName, capped?: { count: number; service: LinkService }) {
@@ -342,7 +343,7 @@ export function ImportDialog() {
       void save({ id: created.id, name: created.name || finalName() }, 0)
     } catch (e) {
       if (isPlaylistLimit(e)) setLimitHit(true)
-      else toast(t.somethingWrong, { kind: "error" })
+      else toast(isPlaylistNameRejected(e) ? t.playlistNameRejected : t.somethingWrong, { kind: "error" })
     } finally {
       setBusy(false)
     }

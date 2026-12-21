@@ -598,6 +598,7 @@
   "playlistSaved": "Değişiklikler kaydedildi",
   "playlistDeleted": "Çalma listesi silindi",
   "playlistLimitReached": "Planındaki çalma listesi sınırına ulaştın",
+  "playlistNameRejected": "Bu ad kullanılamıyor. Bağlantı, @, emoji ve uygunsuz kelimeler olmasın.",
   "playlistsEmptyNew": "Henüz çalma listen yok. İlkini oluştur.",
   "removeFromPlaylist": "Bu listeden çıkar",
   "removedFromPlaylist": "Listeden çıkarıldı",

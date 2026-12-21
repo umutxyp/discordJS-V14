@@ -598,6 +598,7 @@
   "playlistSaved": "Ændringer gemt",
   "playlistDeleted": "Playliste slettet",
   "playlistLimitReached": "Du har nået din plans grænse for playlister",
+  "playlistNameRejected": "Det navn kan ikke bruges. Undlad links, @, emojis og stødende ord.",
   "playlistsEmptyNew": "Du har ingen playlister endnu. Opret din første.",
   "removeFromPlaylist": "Fjern fra denne playliste",
   "removedFromPlaylist": "Fjernet fra playlisten",

@@ -598,6 +598,7 @@
   "playlistSaved": "Muutokset tallennettu",
   "playlistDeleted": "Soittolista poistettu",
   "playlistLimitReached": "Olet saavuttanut tilauksesi soittolistarajan",
+  "playlistNameRejected": "Tätä nimeä ei voi käyttää. Jätä pois linkit, @-merkki, emojit ja loukkaavat sanat.",
   "playlistsEmptyNew": "Sinulla ei ole vielä soittolistoja. Luo ensimmäinen.",
   "removeFromPlaylist": "Poista tältä soittolistalta",
   "removedFromPlaylist": "Poistettu soittolistalta",

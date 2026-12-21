@@ -598,6 +598,7 @@
   "playlistSaved": "Na-save ang mga pagbabago",
   "playlistDeleted": "Na-delete ang playlist",
   "playlistLimitReached": "Naabot mo na ang limit ng playlist sa plan mo",
+  "playlistNameRejected": "Hindi puwedeng gamitin ang pangalang ito. Alisin ang mga link, @, emoji at masasamang salita.",
   "playlistsEmptyNew": "Wala ka pang playlist. Gawin ang una mo.",
   "removeFromPlaylist": "Alisin sa playlist na ito",
   "removedFromPlaylist": "Inalis sa playlist",

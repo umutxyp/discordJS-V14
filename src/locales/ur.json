@@ -598,6 +598,7 @@
   "playlistSaved": "تبدیلیاں محفوظ ہو گئیں",
   "playlistDeleted": "پلے لسٹ حذف ہو گئی",
   "playlistLimitReached": "آپ اپنے پلان کی پلے لسٹ کی حد تک پہنچ گئے ہیں",
+  "playlistNameRejected": "یہ نام استعمال نہیں کیا جا سکتا۔ لنک، @، ایموجی اور نازیبا الفاظ ہٹا دیں۔",
   "playlistsEmptyNew": "آپ کی ابھی کوئی پلے لسٹ نہیں ہے۔ اپنی پہلی پلے لسٹ بنائیں۔",
   "removeFromPlaylist": "اس پلے لسٹ سے ہٹائیں",
   "removedFromPlaylist": "پلے لسٹ سے ہٹا دیا گیا",

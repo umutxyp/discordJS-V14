@@ -600,6 +600,7 @@
   "playlistSaved": "Зміни збережено",
   "playlistDeleted": "Плейлист видалено",
   "playlistLimitReached": "Ви досягли ліміту плейлистів у вашому тарифі",
+  "playlistNameRejected": "Цю назву не можна використати. Приберіть посилання, @, емодзі й образливі слова.",
   "playlistsEmptyNew": "У вас ще немає плейлистів. Створіть перший.",
   "removeFromPlaylist": "Видалити з цього плейлиста",
   "removedFromPlaylist": "Видалено з плейлиста",

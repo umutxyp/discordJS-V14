@@ -597,6 +597,7 @@
   "playlistSaved": "Perubahan disimpan",
   "playlistDeleted": "Senarai main dipadam",
   "playlistLimitReached": "Anda telah mencapai had senarai main pelan anda",
+  "playlistNameRejected": "Nama ini tidak boleh digunakan. Buang pautan, @, emoji dan perkataan kesat.",
   "playlistsEmptyNew": "Anda belum mempunyai senarai main. Cipta yang pertama.",
   "removeFromPlaylist": "Alih keluar daripada senarai main ini",
   "removedFromPlaylist": "Dialih keluar daripada senarai main",

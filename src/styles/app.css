@@ -614,7 +614,7 @@ html[dir="rtl"] .main {
   position: fixed;
   top: 0;
   right: 0;
-  z-index: 40;
+  z-index: 300;
   display: flex;
 }
 html[dir="rtl"] .winctl {
@@ -1233,7 +1233,7 @@ html.dragging-songs .track-row:hover:not(.selected) {
   position: fixed;
   left: 0;
   top: 0;
-  z-index: 200;
+  z-index: 420;
   max-width: 280px;
   padding: 6px 12px;
   border-radius: 7px;
@@ -2022,7 +2022,7 @@ html[data-platform="windows"] .player-bar {
 /* A narrow window's volume: a small upright pop-up above the speaker button. */
 .volume-pop {
   position: fixed;
-  z-index: 100;
+  z-index: 260;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2788,7 +2788,7 @@ html[data-platform="macos"][dir="rtl"] .now-view > .close-now {
 
 .menu {
   position: fixed;
-  z-index: 100;
+  z-index: 260;
   min-width: 200px;
   padding: 5px;
   border-radius: 8px;
@@ -2961,7 +2961,7 @@ html[data-platform="macos"][dir="rtl"] .now-view > .close-now {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  z-index: 120;
+  z-index: 400;
   pointer-events: none;
 }
 .toast {
@@ -5319,16 +5319,33 @@ kbd {
   justify-content: space-between;
   padding-right: 6px;
 }
+.nav-section.with-action > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* New playlist and import: one pair, same size, side by side at the end. */
+.nav-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
 .nav-add {
-  width: 20px;
-  height: 20px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
   border-radius: 5px;
   border: 0;
   background: transparent;
   color: var(--text-2);
-  font-size: 16px;
-  line-height: 1;
+  line-height: 0;
   cursor: pointer;
+}
+.nav-add svg {
+  display: block;
 }
 .nav-add:hover {
   background: var(--fill-2);

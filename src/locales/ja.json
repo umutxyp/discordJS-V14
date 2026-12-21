@@ -597,6 +597,7 @@
   "playlistSaved": "変更を保存しました",
   "playlistDeleted": "プレイリストを削除しました",
   "playlistLimitReached": "ご利用のプランのプレイリスト上限に達しました",
+  "playlistNameRejected": "この名前は使えません。リンク、@、絵文字、不適切な言葉は入れないでください。",
   "playlistsEmptyNew": "プレイリストはまだありません。最初のプレイリストを作成しましょう。",
   "removeFromPlaylist": "このプレイリストから削除",
   "removedFromPlaylist": "プレイリストから削除しました",

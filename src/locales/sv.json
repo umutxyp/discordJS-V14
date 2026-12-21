@@ -598,6 +598,7 @@
   "playlistSaved": "Ändringarna har sparats",
   "playlistDeleted": "Spellistan har tagits bort",
   "playlistLimitReached": "Du har nått gränsen för antal spellistor i ditt abonnemang",
+  "playlistNameRejected": "Det här namnet går inte att använda. Ta bort länkar, @, emojier och stötande ord.",
   "playlistsEmptyNew": "Du har inga spellistor än. Skapa din första.",
   "removeFromPlaylist": "Ta bort från den här spellistan",
   "removedFromPlaylist": "Borttagen från spellistan",

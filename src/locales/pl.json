@@ -600,6 +600,7 @@
   "playlistSaved": "Zapisano zmiany",
   "playlistDeleted": "Usunięto playlistę",
   "playlistLimitReached": "Osiągnięto limit playlist w Twoim planie",
+  "playlistNameRejected": "Tej nazwy nie można użyć. Pomiń linki, @, emoji i obraźliwe słowa.",
   "playlistsEmptyNew": "Nie masz jeszcze playlist. Utwórz pierwszą.",
   "removeFromPlaylist": "Usuń z tej playlisty",
   "removedFromPlaylist": "Usunięto z playlisty",

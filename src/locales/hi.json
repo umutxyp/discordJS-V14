@@ -598,6 +598,7 @@
   "playlistSaved": "बदलाव सेव हो गए",
   "playlistDeleted": "प्लेलिस्ट हटा दी गई",
   "playlistLimitReached": "आप अपने प्लान की प्लेलिस्ट सीमा तक पहुँच गए हैं",
+  "playlistNameRejected": "यह नाम इस्तेमाल नहीं किया जा सकता। लिंक, @, इमोजी और आपत्तिजनक शब्द हटा दें।",
   "playlistsEmptyNew": "आपकी अभी कोई प्लेलिस्ट नहीं है। अपनी पहली प्लेलिस्ट बनाएँ।",
   "removeFromPlaylist": "इस प्लेलिस्ट से हटाएँ",
   "removedFromPlaylist": "प्लेलिस्ट से हटा दिया गया",

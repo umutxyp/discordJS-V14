@@ -597,6 +597,7 @@
   "playlistSaved": "Perubahan disimpan",
   "playlistDeleted": "Playlist dihapus",
   "playlistLimitReached": "Kamu sudah mencapai batas playlist paketmu",
+  "playlistNameRejected": "Nama ini tidak bisa dipakai. Hapus tautan, @, emoji, dan kata-kata kasar.",
   "playlistsEmptyNew": "Kamu belum punya playlist. Buat yang pertama.",
   "removeFromPlaylist": "Hapus dari playlist ini",
   "removedFromPlaylist": "Dihapus dari playlist",

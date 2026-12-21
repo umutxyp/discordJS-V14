@@ -598,6 +598,7 @@
   "playlistSaved": "تغییرات ذخیره شد",
   "playlistDeleted": "پلی‌لیست حذف شد",
   "playlistLimitReached": "به سقف پلی‌لیست‌های طرح خود رسیده‌اید",
+  "playlistNameRejected": "از این نام نمی‌شود استفاده کرد. پیوند، @، ایموجی و واژه‌های توهین‌آمیز را حذف کنید.",
   "playlistsEmptyNew": "هنوز پلی‌لیستی ندارید. اولین پلی‌لیستتان را بسازید.",
   "removeFromPlaylist": "حذف از این پلی‌لیست",
   "removedFromPlaylist": "از پلی‌لیست حذف شد",

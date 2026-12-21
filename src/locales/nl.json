@@ -598,6 +598,7 @@
   "playlistSaved": "Wijzigingen opgeslagen",
   "playlistDeleted": "Afspeellijst verwijderd",
   "playlistLimitReached": "Je hebt de afspeellijstlimiet van je abonnement bereikt",
+  "playlistNameRejected": "Deze naam kan niet. Laat links, @, emoji en grove woorden weg.",
   "playlistsEmptyNew": "Je hebt nog geen afspeellijsten. Maak je eerste.",
   "removeFromPlaylist": "Verwijderen uit deze afspeellijst",
   "removedFromPlaylist": "Verwijderd uit de afspeellijst",

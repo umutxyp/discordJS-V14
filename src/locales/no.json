@@ -598,6 +598,7 @@
   "playlistSaved": "Endringer lagret",
   "playlistDeleted": "Spilleliste slettet",
   "playlistLimitReached": "Du har nådd grensen for spillelister i abonnementet ditt",
+  "playlistNameRejected": "Dette navnet kan ikke brukes. Ta bort lenker, @, emojier og støtende ord.",
   "playlistsEmptyNew": "Du har ingen spillelister ennå. Lag din første.",
   "removeFromPlaylist": "Fjern fra denne spillelisten",
   "removedFromPlaylist": "Fjernet fra spillelisten",

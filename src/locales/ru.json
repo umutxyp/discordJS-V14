@@ -600,6 +600,7 @@
   "playlistSaved": "Изменения сохранены",
   "playlistDeleted": "Плейлист удалён",
   "playlistLimitReached": "Вы достигли лимита плейлистов на вашем тарифе",
+  "playlistNameRejected": "Это название нельзя использовать. Уберите ссылки, @, эмодзи и грубые слова.",
   "playlistsEmptyNew": "У вас пока нет плейлистов. Создайте первый.",
   "removeFromPlaylist": "Удалить из этого плейлиста",
   "removedFromPlaylist": "Удалено из плейлиста",

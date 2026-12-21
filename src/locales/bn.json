@@ -598,6 +598,7 @@
   "playlistSaved": "পরিবর্তন সেভ হয়েছে",
   "playlistDeleted": "প্লেলিস্ট মুছে ফেলা হয়েছে",
   "playlistLimitReached": "আপনার প্ল্যানের প্লেলিস্ট সীমায় পৌঁছে গেছেন",
+  "playlistNameRejected": "এই নামটি ব্যবহার করা যাবে না। লিংক, @, ইমোজি আর আপত্তিকর শব্দ বাদ দিন।",
   "playlistsEmptyNew": "আপনার এখনও কোনো প্লেলিস্ট নেই। প্রথমটি তৈরি করুন।",
   "removeFromPlaylist": "এই প্লেলিস্ট থেকে সরান",
   "removedFromPlaylist": "প্লেলিস্ট থেকে সরানো হয়েছে",

@@ -6,11 +6,12 @@ import { authStore, navStore, navigate, goBack, goForward, currentRoute, detectP
 import { myPlaylistsStore, loadMyPlaylists } from "./ui"
 import { openPlaylistMenu } from "./PlaylistMenu"
 import { api } from "../lib/api"
+import { isPlaylistNameRejected } from "../lib/playlist-name"
 import type { PlaylistSummary } from "../lib/types"
 import { Art } from "./common"
 import { planStore, showPremium } from "../lib/plan"
 import { openCreatePlaylist, openEditPlaylist } from "./Dialog"
-import { Chart, ChevronLeft, ChevronRight, Clock, Download, Gear, Heart, Home, ListMusic, Mic, Search } from "./icons"
+import { Chart, ChevronLeft, ChevronRight, Clock, Download, Gear, Heart, Home, ListMusic, Mic, Plus, Search } from "./icons"
 import { FolderIcon } from "../pages/LocalFiles"
 import { openImport } from "../lib/import/store"
 
@@ -94,12 +95,14 @@ export function Sidebar({ inert }: { inert?: boolean }) {
       <div className="nav-list scroll">
         <div className="nav-section with-action">
           <span>{t.yourPlaylists}</span>
-          <button className="nav-add" aria-label={t.newPlaylist} title={t.newPlaylist} onClick={() => openCreatePlaylist()}>
-            +
-          </button>
-          <button className="nav-add" aria-label={t.importPlaylist} title={t.importPlaylist} onClick={() => openImport()}>
-            <Download size={13} />
-          </button>
+          <span className="nav-actions">
+            <button className="nav-add" aria-label={t.newPlaylist} title={t.newPlaylist} onClick={() => openCreatePlaylist()}>
+              <Plus size={14} />
+            </button>
+            <button className="nav-add" aria-label={t.importPlaylist} title={t.importPlaylist} onClick={() => openImport()}>
+              <Download size={14} />
+            </button>
+          </span>
         </div>
         {playlists?.map((p) =>
           renaming === p.id ? (
@@ -161,7 +164,7 @@ function RenameField({ playlist, onDone }: { playlist: PlaylistSummary; onDone: 
         toast(t.playlistSaved)
         void loadMyPlaylists()
       },
-      () => toast(t.somethingWrong),
+      (e) => toast(isPlaylistNameRejected(e) ? t.playlistNameRejected : t.somethingWrong, { kind: "error" }),
     )
   }
   return (

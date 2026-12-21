@@ -599,6 +599,7 @@
   "playlistSaved": "Modificări salvate",
   "playlistDeleted": "Playlist șters",
   "playlistLimitReached": "Ai atins limita de playlisturi a planului tău",
+  "playlistNameRejected": "Acest nume nu poate fi folosit. Evită linkurile, @, emoji și cuvintele jignitoare.",
   "playlistsEmptyNew": "Încă nu ai playlisturi. Creează-l pe primul.",
   "removeFromPlaylist": "Elimină din acest playlist",
   "removedFromPlaylist": "Eliminată din playlist",

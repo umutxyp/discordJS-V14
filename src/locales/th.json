@@ -597,6 +597,7 @@
   "playlistSaved": "บันทึกการเปลี่ยนแปลงแล้ว",
   "playlistDeleted": "ลบเพลย์ลิสต์แล้ว",
   "playlistLimitReached": "คุณสร้างเพลย์ลิสต์ครบตามจำนวนที่แพ็กเกจกำหนดแล้ว",
+  "playlistNameRejected": "ใช้ชื่อนี้ไม่ได้ โปรดเอาลิงก์ @ อีโมจิ และคำหยาบออก",
   "playlistsEmptyNew": "คุณยังไม่มีเพลย์ลิสต์ มาสร้างเพลย์ลิสต์แรกกัน",
   "removeFromPlaylist": "นำออกจากเพลย์ลิสต์นี้",
   "removedFromPlaylist": "นำออกจากเพลย์ลิสต์แล้ว",

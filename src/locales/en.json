@@ -598,6 +598,7 @@
   "playlistSaved": "Changes saved",
   "playlistDeleted": "Playlist deleted",
   "playlistLimitReached": "You’ve reached your plan’s playlist limit",
+  "playlistNameRejected": "This name can’t be used. Leave out links, @, emoji and offensive words.",
   "playlistsEmptyNew": "You have no playlists yet. Create your first one.",
   "removeFromPlaylist": "Remove from this playlist",
   "removedFromPlaylist": "Removed from the playlist",

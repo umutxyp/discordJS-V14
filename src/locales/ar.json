@@ -602,6 +602,7 @@
   "playlistSaved": "تم حفظ التغييرات",
   "playlistDeleted": "تم حذف قائمة التشغيل",
   "playlistLimitReached": "لقد بلغت الحد الأقصى لقوائم التشغيل في خطتك",
+  "playlistNameRejected": "لا يمكن استخدام هذا الاسم. احذف الروابط و@ والرموز التعبيرية والكلمات المسيئة.",
   "playlistsEmptyNew": "ليست لديك قوائم تشغيل بعد. أنشئ أول قائمة لك.",
   "removeFromPlaylist": "إزالة من قائمة التشغيل هذه",
   "removedFromPlaylist": "تمت الإزالة من قائمة التشغيل",

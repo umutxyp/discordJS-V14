@@ -597,6 +597,7 @@
   "playlistSaved": "已儲存變更",
   "playlistDeleted": "已刪除播放清單",
   "playlistLimitReached": "你已達到方案的播放清單數量上限",
+  "playlistNameRejected": "無法使用這個名稱。請拿掉連結、@、表情符號和不當用語。",
   "playlistsEmptyNew": "你還沒有播放清單。來建立第一個吧。",
   "removeFromPlaylist": "從這個播放清單移除",
   "removedFromPlaylist": "已從播放清單移除",

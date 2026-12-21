@@ -597,6 +597,7 @@
   "playlistSaved": "Đã lưu thay đổi",
   "playlistDeleted": "Đã xóa danh sách phát",
   "playlistLimitReached": "Bạn đã đạt giới hạn danh sách phát của gói",
+  "playlistNameRejected": "Không thể dùng tên này. Hãy bỏ liên kết, @, biểu tượng cảm xúc và từ ngữ xúc phạm.",
   "playlistsEmptyNew": "Bạn chưa có danh sách phát nào. Hãy tạo danh sách đầu tiên.",
   "removeFromPlaylist": "Xóa khỏi danh sách phát này",
   "removedFromPlaylist": "Đã xóa khỏi danh sách phát",

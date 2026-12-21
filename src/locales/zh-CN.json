@@ -597,6 +597,7 @@
   "playlistSaved": "更改已保存",
   "playlistDeleted": "歌单已删除",
   "playlistLimitReached": "你已达到当前套餐的歌单数量上限",
+  "playlistNameRejected": "无法使用这个名称。请去掉链接、@、表情符号和不当用语。",
   "playlistsEmptyNew": "你还没有歌单。来创建第一个吧。",
   "removeFromPlaylist": "从此歌单中移除",
   "removedFromPlaylist": "已从歌单中移除",
