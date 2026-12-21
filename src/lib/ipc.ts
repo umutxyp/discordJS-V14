@@ -101,6 +101,9 @@ export const ipc = {
     trackId: string | null
     listenLabel: string
     getLabel: string
+    /** What Discord says while one of the listener's own files plays and they keep those off it. */
+    ownMusicLabel: string
+    local?: boolean
     /** For the tray: the song's heart, Shuffle and Repeat. */
     liked?: boolean | null
     shuffle?: boolean

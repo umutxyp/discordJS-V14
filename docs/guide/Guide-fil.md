@@ -129,7 +129,7 @@ Sa **Mga Setting → Mga integration**:
 - **ListenBrainz**: i-paste ang user token mo mula sa listenbrainz.org para maitala ang mga pinakikinggan mo. Sa secure credential store lang ng system mo itinatago ang token. Puwede mong i-off ang **Ipadala ang mga pinakinggan ko** anumang oras, o mag-disconnect.
 - **Last.fm** (kapag available): pindutin ang **Ikonekta**, payagan ang Beatra sa last.fm sa browser mo, at isi-scrobble ng Beatra ang mga pinakikinggan mo (mga track na mas mahaba sa 30 segundo, kapag napakinggan mo na ang kalahati nito o apat na minuto). Hindi kailanman hihingin ang Last.fm password mo; ang user name mo at isang naka-encrypt na session key lang ang itinatago ng server ng Beatra. Puwede mong i-off ang **I-scrobble ang mga pinakinggan ko** anumang oras, o mag-disconnect.
 - **File ng tumutugtog na kanta**: para sa OBS at iba pang streaming app. Pumili ng folder at laging ia-update doon ng Beatra ang `now-playing.txt` (sa format na itinakda mo, gaya ng `{artist} - {title}`), ang `now-playing.json` at ang cover.
-- **Discord**: ipinapakita ng **Ipakita sa Discord** sa **Mga Setting → Pangkalahatan** ang kanta sa Discord profile mo, may kasamang buton para makinig din ang iba sa Beatra.
+- **Discord**: ipinapakita ng **Ipakita sa Discord** sa **Mga Setting → Pangkalahatan** ang kanta sa Discord profile mo, may kasamang buton para makinig din ang iba sa Beatra. Kapag sarili mong mga music file ang pinapakinggan mo, makikita lang doon na nakikinig ka sa sarili mong musika, nang walang pangalan ng file, maliban kung i-on mo ang **Ipakita rin ang sarili kong mga file** sa ibaba lang nito.
 
 ## Offline cache
 

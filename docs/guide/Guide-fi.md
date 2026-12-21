@@ -129,7 +129,7 @@ Kohdassa **Asetukset → Integraatiot**:
 - **ListenBrainz**: liitä listenbrainz.orgista saamasi käyttäjätunniste (token), niin kuuntelemasi musiikki kirjataan talteen. Tunniste säilytetään vain järjestelmäsi suojatussa tunnistetietojen säilössä. Voit milloin tahansa poistaa **Lähetä kuunteluni** -asetuksen käytöstä tai katkaista yhteyden.
 - **Last.fm** (kun se on tarjolla): paina **Yhdistä** ja hyväksy Beatra last.fm:ssä selaimessasi, niin Beatra scrobblaa kuuntelemasi musiikin (yli 30 sekunnin kappaleet, kun olet kuullut puolet tai neljä minuuttia). Last.fm-salasanaasi ei koskaan kysytä; Beatran palvelin säilyttää vain käyttäjänimesi ja salatun istuntoavaimen. Voit milloin tahansa poistaa **Scrobblaa kuunteluni** -asetuksen käytöstä tai katkaista yhteyden.
 - **Nyt soi -tiedosto**: OBS:ää ja muita striimaussovelluksia varten. Valitse kansio, niin Beatra pitää siellä ajan tasalla tiedostot `now-playing.txt` (itse valitsemassasi muodossa, esimerkiksi `{artist} - {title}`), `now-playing.json` ja kansikuvan.
-- **Discord**: **Asetukset → Yleiset** -kohdan **Näytä Discordissa** näyttää kappaleen Discord-profiilissasi, ja painikkeella muutkin voivat kuunnella sitä Beatrassa.
+- **Discord**: **Asetukset → Yleiset** -kohdan **Näytä Discordissa** näyttää kappaleen Discord-profiilissasi, ja painikkeella muutkin voivat kuunnella sitä Beatrassa. Omista musiikkitiedostoistasi siellä näkyy vain, että kuuntelet omaa musiikkiasi, ilman tiedostonimiä, ellet ota heti alla olevaa **Näytä myös omat tiedostoni** -asetusta käyttöön.
 
 ## Offline-välimuisti
 

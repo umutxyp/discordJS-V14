@@ -129,7 +129,7 @@ Tot în **Setări → Audio**: **Dispozitiv de ieșire** alege pe unde se aude s
 - **ListenBrainz**: lipește tokenul de utilizator de pe listenbrainz.org ca să păstrezi o evidență a ceea ce asculți. Tokenul este păstrat doar în depozitul securizat de credențiale al sistemului. Poți dezactiva oricând **Trimite ascultările mele** sau poți deconecta contul.
 - **Last.fm** (când este disponibil): apasă **Conectează**, permite accesul lui Beatra pe last.fm în browser, iar Beatra face scrobbling pentru ce asculți (piese mai lungi de 30 de secunde, după ce ai ascultat jumătate din ele sau patru minute). Parola ta Last.fm nu îți este cerută niciodată; serverul Beatra păstrează doar numele tău de utilizator și o cheie de sesiune criptată. Poți dezactiva oricând **Fă scrobbling ascultărilor mele** sau poți deconecta contul.
 - **Fișier „Se redă acum”**: pentru OBS și alte aplicații de streaming. Alege un folder, iar Beatra ține actualizate acolo `now-playing.txt` (într-un format pe care îl stabilești tu, de exemplu `{artist} - {title}`), `now-playing.json` și coperta.
-- **Discord**: cu **Afișează pe Discord** din **Setări → General**, melodia apare pe profilul tău de Discord, cu un buton prin care și ceilalți o pot asculta în Beatra.
+- **Discord**: cu **Afișează pe Discord** din **Setări → General**, melodia apare pe profilul tău de Discord, cu un buton prin care și ceilalți o pot asculta în Beatra. Când asculți propriile fișiere de muzică, apare doar că asculți muzica ta, fără numele fișierelor, dacă nu activezi **Afișează și fișierele mele**, chiar dedesubt.
 
 ## Cache offline
 

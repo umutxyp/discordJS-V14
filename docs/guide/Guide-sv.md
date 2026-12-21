@@ -129,7 +129,7 @@ Under **Inställningar → Integrationer**:
 - **ListenBrainz**: klistra in din användartoken från listenbrainz.org för att spara en logg över det du lyssnar på. Token sparas bara i systemets säkra lagring för inloggningsuppgifter. Du kan när som helst stänga av **Skicka mina lyssningar** eller koppla från.
 - **Last.fm** (när det erbjuds): tryck på **Anslut** och godkänn Beatra på last.fm i webbläsaren, så scrobblar Beatra det du lyssnar på (spår längre än 30 sekunder, när du har hört hälften eller fyra minuter). Du blir aldrig ombedd att ange ditt Last.fm-lösenord; Beatras server sparar bara ditt användarnamn och en krypterad sessionsnyckel. Du kan när som helst stänga av **Scrobbla mina lyssningar** eller koppla från.
 - **Fil för Spelas nu**: för OBS och andra streamingappar. Välj en mapp, så håller Beatra `now-playing.txt` (i ett format du bestämmer, till exempel `{artist} - {title}`), `now-playing.json` och omslaget uppdaterade där.
-- **Discord**: **Visa på Discord** under **Inställningar → Allmänt** visar låten på din Discord-profil, med en knapp så att andra också kan lyssna på Beatra.
+- **Discord**: **Visa på Discord** under **Inställningar → Allmänt** visar låten på din Discord-profil, med en knapp så att andra också kan lyssna på Beatra. Dina egna musikfiler visas där bara som att du lyssnar på din egen musik, utan filnamn, om du inte slår på **Visa även mina egna filer** precis nedanför.
 
 ## Offlinecache
 

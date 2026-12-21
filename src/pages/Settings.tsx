@@ -311,6 +311,15 @@ export function Settings() {
                 <Switch label={t.discordPresence} on={s.discordPresence} onChange={(v) => void updateSettings({ discordPresence: v })} />
               </div>
             )}
+            {discord?.available && s.discordPresence && (
+              <div className="setting">
+                <div className="s-text">
+                  <div>{t.discordOwnFiles}</div>
+                  <div className="s-hint">{t.discordOwnFilesHint}</div>
+                </div>
+                <Switch label={t.discordOwnFiles} on={s.discordOwnFiles} onChange={(v) => void updateSettings({ discordOwnFiles: v })} />
+              </div>
+            )}
             <div className="setting">
               <div className="s-text">
                 <div>{t.keyboardShortcuts}</div>

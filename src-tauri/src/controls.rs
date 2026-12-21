@@ -111,25 +111,37 @@ pub struct NowPlaying {
     /// One of the listener's own files (local.rs): Discord shows it without Beatra's links.
     #[serde(default)]
     local: bool,
+    /// What Discord says, in the listener's language, while one of their own
+    /// files plays and Settings → Show my own files is off.
+    #[serde(default)]
+    own_music_label: Option<String>,
 }
 
-#[tauri::command(async)]
-pub fn controls_update(app: AppHandle, now: NowPlaying) {
-    if now.title.len() > 500
-        || now.key.len() > 200
-        || now.artwork.as_ref().is_some_and(|a| a.len() > 2048)
-        || [&now.track_id, &now.listen_label, &now.get_label].iter().any(|v| v.as_ref().is_some_and(|s| s.len() > 200))
-        || now.artist.as_ref().is_some_and(|a| a.len() > 500)
-        || now.repeat.as_ref().is_some_and(|r| r.len() > 8)
-    {
-        return;
+/// What Discord's status is told. One of the listener's own files shows its
+/// title, artist and cover only when they turned that on (`own_files`);
+/// otherwise Discord gets nothing of the file, only that they are listening
+/// to their own music. Decided here, from the app's own setting, so no page
+/// can send a file's name past it.
+fn discord_song(now: &NowPlaying, own_files: bool) -> Option<crate::discord::Song> {
+    if now.stopped || now.title.is_empty() || !now.duration.is_finite() || !now.position.is_finite() {
+        return None;
     }
-    // The tray menu's first line, its Like item and its Shuffle and Repeat ticks.
-    crate::windows::tray_now_playing(&app, &now.title, now.artist.as_deref(), now.stopped, now.liked, now.shuffle, now.repeat.as_deref());
-    // try_from: a huge (but finite) number from a page must not bring the app down.
-    let duration = (now.duration > 0.0).then(|| media_time(now.duration)).flatten();
-    // Discord's status follows the same report (it runs on a thread of its own).
-    crate::discord::now_playing((!now.stopped && !now.title.is_empty() && now.duration.is_finite() && now.position.is_finite()).then(|| crate::discord::Song {
+    if now.local && !own_files {
+        return Some(crate::discord::Song {
+            key: "own-music".into(),
+            title: now.own_music_label.clone().filter(|l| !l.trim().is_empty()).unwrap_or_else(|| "Beatra".into()),
+            artist: None,
+            artwork: None,
+            duration: now.duration,
+            position: now.position,
+            playing: now.playing,
+            track_id: None,
+            listen_label: now.listen_label.clone(),
+            get_label: now.get_label.clone(),
+            local: true,
+        });
+    }
+    Some(crate::discord::Song {
         key: now.key.clone(),
         title: now.title.clone(),
         artist: now.artist.clone(),
@@ -141,7 +153,27 @@ pub fn controls_update(app: AppHandle, now: NowPlaying) {
         listen_label: now.listen_label.clone(),
         get_label: now.get_label.clone(),
         local: now.local,
-    }));
+    })
+}
+
+#[tauri::command(async)]
+pub fn controls_update(app: AppHandle, now: NowPlaying) {
+    if now.title.len() > 500
+        || now.key.len() > 200
+        || now.artwork.as_ref().is_some_and(|a| a.len() > 2048)
+        || [&now.track_id, &now.listen_label, &now.get_label, &now.own_music_label].iter().any(|v| v.as_ref().is_some_and(|s| s.len() > 200))
+        || now.artist.as_ref().is_some_and(|a| a.len() > 500)
+        || now.repeat.as_ref().is_some_and(|r| r.len() > 8)
+    {
+        return;
+    }
+    // The tray menu's first line, its Like item and its Shuffle and Repeat ticks.
+    crate::windows::tray_now_playing(&app, &now.title, now.artist.as_deref(), now.stopped, now.liked, now.shuffle, now.repeat.as_deref());
+    // try_from: a huge (but finite) number from a page must not bring the app down.
+    let duration = (now.duration > 0.0).then(|| media_time(now.duration)).flatten();
+    // Discord's status follows the same report (it runs on a thread of its own).
+    let own_files = app.try_state::<crate::AppState>().is_some_and(|s| s.settings.get().discord_own_files);
+    crate::discord::now_playing(discord_song(&now, own_files));
     // Only the newest report is worth showing: one that waited (see
     // `with_controls`) and was overtaken is dropped.
     let seq = SEQ.fetch_add(1, Ordering::Relaxed) + 1;
@@ -295,5 +327,35 @@ mod tests {
         for bad in [-1.0, f64::NAN, f64::INFINITY, MAX_MEDIA_SECS + 1.0, 1e300] {
             assert_eq!(media_time(bad), None, "{bad}");
         }
+    }
+
+    fn now(local: bool) -> NowPlaying {
+        serde_json::from_value(json!({
+            "key": "local:9f2c", "title": "voice memo 3", "artist": "Me", "artwork": "localcover://localhost/0123456789abcdef0123456789abcdef",
+            "duration": 120.0, "position": 4.0, "playing": true, "stopped": false, "local": local,
+            "ownMusicLabel": "Listening to their own music",
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn own_files_reach_discord_only_when_allowed() {
+        let hidden = discord_song(&now(true), false).unwrap();
+        assert_eq!(hidden.title, "Listening to their own music");
+        assert_eq!((hidden.artist, hidden.artwork, hidden.track_id), (None, None, None));
+        assert_eq!(hidden.key, "own-music");
+        assert!(hidden.local);
+        let shown = discord_song(&now(true), true).unwrap();
+        assert_eq!((shown.title.as_str(), shown.artist.as_deref()), ("voice memo 3", Some("Me")));
+        // A Beatra song is not affected by the option.
+        assert_eq!(discord_song(&now(false), false).unwrap().title, "voice memo 3");
+        // Without a label from the page: still nothing of the file.
+        let mut bare = now(true);
+        bare.own_music_label = None;
+        assert_eq!(discord_song(&bare, false).unwrap().title, "Beatra");
+        // Stopped: Discord is cleared.
+        let mut stopped = now(true);
+        stopped.stopped = true;
+        assert!(discord_song(&stopped, false).is_none());
     }
 }

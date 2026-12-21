@@ -266,23 +266,24 @@ function ToastItem({ toast, leaving, onGone }: { toast: Toast; leaving: boolean;
     return () => fold.cancel()
   }, [leaving, onGone, toast.id])
   return (
-    <div ref={ref} className={`toast ${toast.kind} ${toast.action ? "with-action" : ""} ${leaving ? "leaving" : ""}`} aria-hidden={leaving || undefined}>
+    <div ref={ref} className={`toast ${toast.kind} ${toast.actions.length ? "with-action" : ""} ${leaving ? "leaving" : ""}`} aria-hidden={leaving || undefined}>
       {toast.kind === "success" && <CheckCircle size={16} className="toast-icon" />}
       {toast.kind === "error" && <AlertCircle size={16} className="toast-icon" />}
       <span className="toast-text">{toast.text}</span>
-      {toast.action && (
+      {toast.actions.map((action, i) => (
         <button
+          key={i}
           type="button"
           className="toast-action"
           tabIndex={leaving ? -1 : undefined}
           onClick={() => {
             dismissToast(toast.id)
-            toast.action?.run()
+            action.run()
           }}
         >
-          {toast.action.label}
+          {action.label}
         </button>
-      )}
+      ))}
     </div>
   )
 }

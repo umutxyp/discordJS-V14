@@ -129,7 +129,7 @@ In **Settings → Integrations**:
 - **ListenBrainz**: paste your user token from listenbrainz.org to keep a record of what you listen to. The token is kept only in your system's secure credential store. Turn off **Send my listens** at any time, or disconnect.
 - **Last.fm** (when offered): press **Connect**, allow Beatra on last.fm in your browser, and Beatra scrobbles what you listen to (tracks longer than 30 seconds, once you've heard half or four minutes). Your Last.fm password is never asked for; Beatra's server keeps only your user name and an encrypted session key. Turn off **Scrobble my listens** at any time, or disconnect.
 - **Now playing file**: for OBS and other streaming apps. Choose a folder and Beatra keeps `now-playing.txt` (in a format you set, such as `{artist} - {title}`), `now-playing.json` and the cover there up to date.
-- **Discord**: **Show on Discord** in **Settings → General** shows the song on your Discord profile, with a button for others to listen on Beatra too.
+- **Discord**: **Show on Discord** in **Settings → General** shows the song on your Discord profile, with a button for others to listen on Beatra too. Your own music files show there only as listening to your own music, without their names, unless you turn on **Show my own files too** just below it.
 
 ## Offline cache
 

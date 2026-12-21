@@ -129,7 +129,7 @@ In **Impostazioni → Integrazioni**:
 - **ListenBrainz**: incolla il tuo token utente di listenbrainz.org per tenere traccia di ciò che ascolti. Il token viene conservato solo nell'archivio sicuro delle credenziali del sistema. Puoi disattivare **Invia i miei ascolti** in qualsiasi momento, o scollegare l'account.
 - **Last.fm** (quando disponibile): premi **Collega**, autorizza Beatra su last.fm nel browser e Beatra farà lo scrobbling di ciò che ascolti (brani più lunghi di 30 secondi, dopo che ne hai ascoltato metà o quattro minuti). La password di Last.fm non ti viene mai chiesta; il server di Beatra conserva solo il tuo nome utente e una chiave di sessione cifrata. Puoi disattivare **Fai lo scrobbling dei miei ascolti** in qualsiasi momento, o scollegare l'account.
 - **File «In riproduzione»**: per OBS e altre app di streaming. Scegli una cartella e Beatra vi terrà aggiornati `now-playing.txt` (nel formato che imposti tu, per esempio `{artist} - {title}`), `now-playing.json` e la copertina.
-- **Discord**: con **Mostra su Discord**, in **Impostazioni → Generali**, il brano compare sul tuo profilo Discord, con un pulsante che permette anche agli altri di ascoltarlo su Beatra.
+- **Discord**: con **Mostra su Discord**, in **Impostazioni → Generali**, il brano compare sul tuo profilo Discord, con un pulsante che permette anche agli altri di ascoltarlo su Beatra. Quando ascolti i tuoi file musicali, si vede solo che stai ascoltando la tua musica, senza il nome dei file, a meno che non attivi **Mostra anche i miei file**, subito sotto.
 
 ## Cache offline
 

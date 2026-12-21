@@ -43,6 +43,10 @@ pub struct Settings {
     pub developer_mode: bool,
     /// Shows the song on the listener's Discord profile (discord.rs); on by default.
     pub discord_presence: bool,
+    /// Discord shows the title, artist and cover of the listener's own files
+    /// too; off by default, when Discord says only that they are listening to
+    /// their own music (controls.rs, `discord_song`).
+    pub discord_own_files: bool,
     /// Settings → Audio → Output: the device's id as cpal writes it
     /// ("<host>:<device>"). None plays on the system's default and follows it
     /// as it changes. A chosen device that is unplugged is kept: the default
@@ -130,6 +134,7 @@ impl Default for Settings {
             auto_update: true,
             developer_mode: false,
             discord_presence: true,
+            discord_own_files: false,
             output_device: None,
             global_shortcuts: false,
             settings_version: SETTINGS_VERSION,
@@ -400,6 +405,15 @@ mod crossfade_default {
         // An old file with its own choice keeps it.
         let own: Settings = serde_json::from_str(r#"{"crossfadeSec":8}"#).unwrap();
         assert_eq!(own.sanitized().crossfade_sec, 8);
+    }
+
+    #[test]
+    fn own_files_stay_off_discord_unless_turned_on() {
+        assert!(!Settings::default().discord_own_files);
+        let old: Settings = serde_json::from_str(r#"{"discordPresence":true,"settingsVersion":3}"#).unwrap();
+        assert!(!old.sanitized().discord_own_files);
+        let on: Settings = serde_json::from_str(r#"{"discordOwnFiles":true}"#).unwrap();
+        assert!(on.sanitized().discord_own_files);
     }
 
     #[test]

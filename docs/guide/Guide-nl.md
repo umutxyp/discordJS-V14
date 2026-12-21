@@ -129,7 +129,7 @@ In **Instellingen → Integraties**:
 - **ListenBrainz**: plak je gebruikerstoken van listenbrainz.org om bij te houden wat je luistert. Het token wordt alleen bewaard in de beveiligde opslag voor inloggegevens van je systeem. Je kunt **Mijn geluisterde nummers versturen** altijd uitzetten of de koppeling verbreken.
 - **Last.fm** (als het wordt aangeboden): druk op **Verbinden**, geef Beatra in je browser toestemming op last.fm, en Beatra scrobbelt wat je luistert (nummers langer dan 30 seconden, zodra je de helft of vier minuten hebt gehoord). Er wordt nooit naar je Last.fm-wachtwoord gevraagd; de server van Beatra bewaart alleen je gebruikersnaam en een versleutelde sessiesleutel. Je kunt **Mijn geluisterde nummers scrobbelen** altijd uitzetten of de koppeling verbreken.
 - **Bestand ‘Speelt nu’**: voor OBS en andere streamingapps. Kies een map en Beatra houdt daar `now-playing.txt` (in een opmaak die je zelf instelt, zoals `{artist} - {title}`), `now-playing.json` en de hoes up-to-date.
-- **Discord**: **Tonen op Discord** in **Instellingen → Algemeen** toont het nummer op je Discord-profiel, met een knop waarmee anderen ook op Beatra kunnen meeluisteren.
+- **Discord**: **Tonen op Discord** in **Instellingen → Algemeen** toont het nummer op je Discord-profiel, met een knop waarmee anderen ook op Beatra kunnen meeluisteren. Bij je eigen muziekbestanden staat daar alleen dat je naar je eigen muziek luistert, zonder bestandsnamen, tenzij je **Ook mijn eigen bestanden tonen** er direct onder aanzet.
 
 ## Offline cache
 

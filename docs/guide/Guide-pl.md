@@ -129,7 +129,7 @@ W **Ustawienia → Integracje**:
 - **ListenBrainz**: wklej swój token użytkownika z listenbrainz.org, żeby zapisywać historię słuchania. Token jest przechowywany tylko w bezpiecznym magazynie danych logowania systemu. W każdej chwili możesz wyłączyć **Wysyłaj moje odsłuchania** albo rozłączyć konto.
 - **Last.fm** (jeśli jest dostępny): naciśnij **Połącz**, zezwól Beatrze na dostęp w last.fm w przeglądarce, a Beatra będzie scrobblować to, czego słuchasz (utwory dłuższe niż 30 sekund, gdy przesłuchasz połowę lub cztery minuty). Hasło do Last.fm nigdy nie jest potrzebne; serwer Beatry przechowuje tylko Twoją nazwę użytkownika i zaszyfrowany klucz sesji. W każdej chwili możesz wyłączyć **Scrobbluj moje odsłuchania** albo rozłączyć konto.
 - **Plik „Teraz odtwarzane”**: dla OBS i innych aplikacji do streamowania. Wybierz folder, a Beatra będzie na bieżąco aktualizować w nim `now-playing.txt` (w ustalonym przez Ciebie formacie, np. `{artist} - {title}`), `now-playing.json` i okładkę.
-- **Discord**: po włączeniu **Pokazuj na Discordzie** w **Ustawienia → Ogólne** utwór pojawia się na Twoim profilu Discord, z przyciskiem, dzięki któremu inni też mogą posłuchać go w Beatra.
+- **Discord**: po włączeniu **Pokazuj na Discordzie** w **Ustawienia → Ogólne** utwór pojawia się na Twoim profilu Discord, z przyciskiem, dzięki któremu inni też mogą posłuchać go w Beatra. Gdy słuchasz własnych plików muzycznych, widać tylko, że słuchasz własnej muzyki, bez nazw plików, chyba że włączysz opcję **Pokazuj też moje pliki** tuż pod spodem.
 
 ## Pamięć offline
 

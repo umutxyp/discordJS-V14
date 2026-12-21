@@ -149,6 +149,8 @@ export interface ToastAction {
 
 export interface ToastOptions {
   action?: ToastAction
+  /** More than one button (Play now · Add to queue); `action` is the one-button form. */
+  actions?: ToastAction[]
   kind?: ToastKind
 }
 
@@ -156,7 +158,7 @@ export interface Toast {
   id: number
   text: string
   kind: ToastKind
-  action?: ToastAction
+  actions: ToastAction[]
 }
 
 export const toastStore = createStore<Toast[]>([])
@@ -185,13 +187,14 @@ function runToastTimer(id: number) {
  */
 export function toast(text: string, opts: ToastOptions = {}) {
   const id = ++toastId
-  const item: Toast = { id, text, kind: opts.kind ?? "info", action: opts.action }
+  const actions = (opts.actions ?? (opts.action ? [opts.action] : [])).slice(0, 2)
+  const item: Toast = { id, text, kind: opts.kind ?? "info", actions }
   toastStore.set((list) => {
     // Three at most: the oldest goes.
     for (const old of list.slice(0, -2)) forgetToastTimer(old.id)
     return [...list.slice(-2), item]
   })
-  toastTimers.set(id, { left: opts.action ? TOAST_ACTION_MS : TOAST_MS, since: 0 })
+  toastTimers.set(id, { left: actions.length ? TOAST_ACTION_MS : TOAST_MS, since: 0 })
   if (!toastsHeld) runToastTimer(id)
   return id
 }

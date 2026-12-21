@@ -129,7 +129,7 @@ Unter **Einstellungen → Integrationen**:
 - **ListenBrainz**: Füge dein Benutzer-Token von listenbrainz.org ein, um festzuhalten, was du hörst. Das Token wird nur im sicheren Anmeldedatenspeicher deines Systems aufbewahrt. **Meine Hörvorgänge senden** kannst du jederzeit ausschalten oder die Verbindung trennen.
 - **Last.fm** (sofern angeboten): Klick auf **Verbinden**, erlaube Beatra im Browser auf last.fm, und Beatra scrobbelt, was du hörst (Titel, die länger als 30 Sekunden sind, sobald du die Hälfte oder vier Minuten gehört hast). Nach deinem Last.fm-Passwort wird nie gefragt; der Beatra-Server speichert nur deinen Benutzernamen und einen verschlüsselten Sitzungsschlüssel. **Meine Hörvorgänge scrobbeln** kannst du jederzeit ausschalten oder die Verbindung trennen.
 - **Datei „Läuft gerade“**: für OBS und andere Streaming-Apps. Wähle einen Ordner, und Beatra hält dort `now-playing.txt` (in einem Format deiner Wahl, etwa `{artist} - {title}`), `now-playing.json` und das Cover aktuell.
-- **Discord**: **Auf Discord anzeigen** in **Einstellungen → Allgemein** zeigt den Song in deinem Discord-Profil, mit einem Button, über den andere ebenfalls auf Beatra mithören können.
+- **Discord**: **Auf Discord anzeigen** in **Einstellungen → Allgemein** zeigt den Song in deinem Discord-Profil, mit einem Button, über den andere ebenfalls auf Beatra mithören können. Bei deinen eigenen Musikdateien steht dort nur, dass du eigene Musik hörst, ohne Dateinamen, außer du schaltest direkt darunter **Auch meine eigenen Dateien anzeigen** ein.
 
 ## Offline-Cache
 

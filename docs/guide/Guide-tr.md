@@ -129,7 +129,7 @@ Yine **Ayarlar → Ses** altında: **Çıkış aygıtı**, sesin nereden çıkac
 - **ListenBrainz**: dinlediklerinin kaydını tutmak için listenbrainz.org'daki kullanıcı token'ını yapıştır. Token yalnızca sisteminin güvenli kimlik bilgisi deposunda saklanır. **Dinlediklerimi gönder**'i istediğin an kapatabilir ya da bağlantıyı kesebilirsin.
 - **Last.fm** (sunulduğunda): **Bağlan**'a bas, tarayıcında last.fm'de Beatra'ya izin ver; Beatra da dinlediklerini scrobble'lar (30 saniyeden uzun parçaları, yarısını ya da dört dakikasını dinlediğinde). Last.fm şifren asla sorulmaz; Beatra'nın sunucusu yalnızca kullanıcı adını ve şifrelenmiş bir oturum anahtarını saklar. **Dinlediklerimi scrobble'la** ayarını istediğin an kapatabilir ya da bağlantıyı kesebilirsin.
 - **Çalan şarkı dosyası**: OBS ve diğer yayın uygulamaları için. Bir klasör seç; Beatra oradaki `now-playing.txt` (belirlediğin biçimde, örneğin `{artist} - {title}`), `now-playing.json` ve kapak dosyalarını sürekli güncel tutar.
-- **Discord**: **Ayarlar → Genel** altındaki **Discord'da göster**, çalan şarkıyı Discord profilinde gösterir; profiline bakanlar bir düğmeyle Beatra'da birlikte dinleyebilir.
+- **Discord**: **Ayarlar → Genel** altındaki **Discord'da göster**, çalan şarkıyı Discord profilinde gösterir; profiline bakanlar bir düğmeyle Beatra'da birlikte dinleyebilir. Kendi müzik dosyalarının adı orada görünmez, yalnızca kendi müziğini dinlediğin yazar; adların da görünmesini istersen hemen altındaki **Kendi dosyalarımı da göster** seçeneğini aç.
 
 ## Çevrimdışı önbellek
 

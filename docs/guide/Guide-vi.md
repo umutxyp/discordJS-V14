@@ -129,7 +129,7 @@ Trong **Cài đặt → Tích hợp**:
 - **ListenBrainz**: dán mã người dùng (user token) của bạn từ listenbrainz.org để lưu lại lịch sử những gì bạn nghe. Mã này chỉ được giữ trong kho thông tin xác thực an toàn của hệ thống. Bạn có thể tắt **Gửi lượt nghe của tôi** bất cứ lúc nào, hoặc ngắt kết nối.
 - **Last.fm** (khi có): nhấn **Kết nối**, cho phép Beatra trên last.fm trong trình duyệt, và Beatra sẽ scrobble những gì bạn nghe (các bài dài hơn 30 giây, khi bạn đã nghe được một nửa hoặc bốn phút). Beatra không bao giờ hỏi mật khẩu Last.fm của bạn; máy chủ của Beatra chỉ giữ tên người dùng và một khóa phiên đã mã hóa. Bạn có thể tắt **Scrobble lượt nghe của tôi** bất cứ lúc nào, hoặc ngắt kết nối.
 - **Tệp bài đang phát**: dành cho OBS và các ứng dụng phát trực tiếp khác. Chọn một thư mục và Beatra sẽ luôn cập nhật `now-playing.txt` (theo định dạng bạn đặt, ví dụ `{artist} - {title}`), `now-playing.json` và ảnh bìa trong đó.
-- **Discord**: **Hiển thị trên Discord** trong **Cài đặt → Chung** sẽ hiện bài hát trên hồ sơ Discord của bạn, kèm một nút để người khác cùng nghe trên Beatra.
+- **Discord**: **Hiển thị trên Discord** trong **Cài đặt → Chung** sẽ hiện bài hát trên hồ sơ Discord của bạn, kèm một nút để người khác cùng nghe trên Beatra. Với các tệp nhạc của riêng bạn, ở đó chỉ hiện là bạn đang nghe nhạc của riêng mình, không kèm tên tệp, trừ khi bạn bật **Hiển thị cả tệp của tôi** ngay bên dưới.
 
 ## Bộ nhớ đệm ngoại tuyến
 

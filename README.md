@@ -167,7 +167,7 @@ What the app sends, and to whom:
 | Update check | github.com | Automatic updates, or a notice of a new version when they are off (none for Flatpak, AUR and Scoop copies) |
 | Audio requests | YouTube | Songs are fetched by the app itself, on your computer |
 | The video id of a YouTube link you paste into Search | YouTube (oEmbed) | Showing the song's title and channel before it plays |
-| The song you are playing (title, artist, cover) | The Discord app on your computer | Settings → Show on Discord (on by default; turn it off there) |
+| The song you are playing (title, artist, cover) | The Discord app on your computer | Settings → Show on Discord (on by default; turn it off there). For your own files only that you are listening to your own music, unless you turn on Show my own files too |
 | The first 4 characters of a hash of the video id | SponsorBlock (sponsor.ajay.app) | Skipping the parts of a music video that are not music |
 | The songs you listen to (title, artist, length) | ListenBrainz (api.listenbrainz.org) | Only after you connect it in Settings → Integrations and while it is on |
 | The songs you listen to (title, artist, length, when they started) | beatra.app, which passes them on to Last.fm | Only when Last.fm is offered, after you connect it in Settings → Integrations and while it is on. beatra.app keeps your Last.fm user name and an encrypted session key (never your Last.fm password) and does not keep the songs |
@@ -177,7 +177,8 @@ What the app sends, and to whom:
 | The songs you hand to Discord (their YouTube ids, titles and artists) | beatra.app, then the Beatra bot | Only when you press Play on Discord: playing them in your voice channel |
 
 Your own music files are read only on your computer: their names, tags and
-covers are never sent anywhere. The now playing file is written only to the
+covers are never sent anywhere (Discord shows them only if you turn on
+Settings → Show my own files too). The now playing file is written only to the
 folder you choose.
 
 There are no third-party analytics, ad networks or crash-reporting SDKs. Free
@@ -242,7 +243,9 @@ API paths. Each window is granted only the commands it uses
   only point to beatra.app or this repository.
 - `beatra://` links can only open a song, a playlist or an artist, by an id
   that is checked in Rust ([src-tauri/src/deeplink.rs](src-tauri/src/deeplink.rs));
-  anything else is ignored. A link never changes a setting.
+  anything else is ignored. A link never changes a setting, and a song link
+  never cuts into music that is playing: it is offered with Play now and Add
+  to queue instead.
 - System-wide keyboard shortcuts are off until you turn them on in Settings,
   and the page can't register keys of its own.
 - Folders (your music, the now playing file) are chosen only with the system's

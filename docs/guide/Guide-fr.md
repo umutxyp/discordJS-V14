@@ -129,7 +129,7 @@ Dans **Paramètres → Intégrations** :
 - **ListenBrainz** : colle ton jeton utilisateur de listenbrainz.org pour garder une trace de ce que tu écoutes. Le jeton est conservé uniquement dans le gestionnaire d'identifiants sécurisé du système. Tu peux désactiver **Envoyer mes écoutes** à tout moment, ou te déconnecter.
 - **Last.fm** (quand c'est proposé) : appuie sur **Connecter**, autorise Beatra sur last.fm dans ton navigateur, et Beatra scrobble ce que tu écoutes (les morceaux de plus de 30 secondes, une fois que tu en as écouté la moitié ou quatre minutes). Ton mot de passe Last.fm n'est jamais demandé ; le serveur de Beatra ne garde que ton nom d'utilisateur et une clé de session chiffrée. Tu peux désactiver **Scrobbler mes écoutes** à tout moment, ou te déconnecter.
 - **Fichier « En cours de lecture »** : pour OBS et les autres logiciels de streaming. Choisis un dossier et Beatra y tient à jour `now-playing.txt` (dans un format que tu définis, par exemple `{artist} - {title}`), `now-playing.json` et la pochette.
-- **Discord** : avec **Afficher sur Discord**, dans **Paramètres → Général**, le titre en cours apparaît sur ton profil Discord, avec un bouton qui permet aux autres de l'écouter aussi sur Beatra.
+- **Discord** : avec **Afficher sur Discord**, dans **Paramètres → Général**, le titre en cours apparaît sur ton profil Discord, avec un bouton qui permet aux autres de l'écouter aussi sur Beatra. Quand tu écoutes tes propres fichiers audio, on voit seulement que tu écoutes ta propre musique, sans le nom des fichiers, sauf si tu actives **Afficher aussi mes propres fichiers**, juste en dessous.
 
 ## Cache hors ligne
 

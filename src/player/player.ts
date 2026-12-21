@@ -558,6 +558,7 @@ function pushControls(playing: boolean) {
     trackId: track?.trackId ?? null,
     listenLabel: t().discordListen,
     getLabel: t().discordGet,
+    ownMusicLabel: t().discordOwnMusic,
     // For the tray's Like and its Shuffle and Repeat checkboxes.
     liked: track?.videoId ? !!playerStore.get().liked[track.videoId] : null,
     // One of the listener's own files: Discord shows it without Beatra's links (discord.rs).
@@ -565,7 +566,9 @@ function pushControls(playing: boolean) {
     shuffle: playerStore.get().shuffle,
     repeat: playerStore.get().repeat,
   }
-  const sig = JSON.stringify({ ...payload, position: Math.round(payload.position / 5) })
+  // The own-files option is decided in Rust, which reads it itself: it is in
+  // the signature only so that turning it on or off sends the song again.
+  const sig = JSON.stringify({ ...payload, position: Math.round(payload.position / 5), ownFiles: settingsStore.get()?.discordOwnFiles })
   if (sig === lastControls) return
   lastControls = sig
   void ipc.controlsUpdate(payload).catch(() => {})
@@ -1646,6 +1649,8 @@ export function applyAudioSettings() {
 }
 
 settingsStore.subscribe(applyAudioSettings)
+// Show my own files on Discord, turned on or off: Discord hears it now, not at the next song.
+settingsStore.subscribe(() => pushControls(playerStore.get().playing))
 planStore.subscribe(applyAudioSettings)
 
 // A smaller cache allowance in the plan shrinks the setting to fit it.

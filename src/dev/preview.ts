@@ -139,6 +139,7 @@ const settings = {
   autoUpdate: true,
   developerMode: false,
   discordPresence: true,
+  discordOwnFiles: false,
 }
 
 const user = { id: "1", name: "Alex Morgan", avatar: null, plan: { tier: "free", isPremium: false }, links: { premium: "", account: "" } }

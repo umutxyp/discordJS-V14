@@ -2,14 +2,16 @@ import { listen } from "@tauri-apps/api/event"
 import { ipc, type DeepLink } from "./ipc"
 import { api } from "./api"
 import { authStore, navigate, toast } from "./app"
-import { t } from "./i18n"
+import { fill, t } from "./i18n"
 import type { Track } from "./types"
-import { jumpTo, playerStore, playTracks } from "../player/player"
+import { addToQueue, jumpTo, playerStore, playTracks } from "../player/player"
+import { songLinkPlan } from "./deeplink-core"
 
 /**
  * beatra:// links (src-tauri/src/deeplink.rs checks them first): a playlist
- * or an artist opens its page, a song plays. A link does nothing else: it
- * never changes a setting or the account.
+ * or an artist opens its page, a song plays when nothing else does (while
+ * music plays it is offered in a toast instead: deeplink-core.ts). A link does
+ * nothing else: it never changes a setting or the account.
  */
 
 const SONG_ID = /^[a-f0-9]{20,24}$/i
@@ -43,8 +45,24 @@ async function open(link: DeepLink) {
       // Somewhere to go on from, and a word on why the song didn't start.
       navigate({ name: "search" })
       toast(t().deepLinkSongMissing)
-    } else if (found.queueIndex >= 0) jumpTo(found.queueIndex)
-    else playTracks([found.track], 0)
+      return
+    }
+    const { track, queueIndex } = found
+    const player = playerStore.get()
+    const plan = songLinkPlan({ playing: player.playing, currentIndex: player.index, queueIndex })
+    const start = () => {
+      // Looked up again: the queue may have changed while the toast waited.
+      const now = playerStore.get().queue.findIndex((s) => s.trackId?.toLowerCase() === id)
+      if (now >= 0) jumpTo(now)
+      else playTracks([track], 0)
+    }
+    if (plan.kind === "start") start()
+    else if (plan.kind === "offer") {
+      const playNow = { label: t().deepLinkPlayNow, run: start }
+      toast(fill(t().deepLinkSongWaiting, { title: track.title }), {
+        actions: plan.canQueue ? [playNow, { label: t().addToQueue, run: () => addToQueue(track) }] : [playNow],
+      })
+    }
   }
 }
 

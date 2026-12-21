@@ -113,6 +113,8 @@ export interface Settings {
   developerMode: boolean
   /** Shows the song on the listener's Discord profile (src-tauri/src/discord.rs). */
   discordPresence: boolean
+  /** Discord shows the listener's own files by name too (off: only "own music"; src-tauri/src/controls.rs). */
+  discordOwnFiles: boolean
   /** The chosen audio output's id (null: follow the system's default). */
   outputDevice: string | null
   /** System-wide player keys (src-tauri/src/shortcuts.rs), off by default. */

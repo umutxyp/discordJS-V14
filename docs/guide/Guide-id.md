@@ -129,7 +129,7 @@ Di **Pengaturan → Integrasi**:
 - **ListenBrainz**: tempel token pengguna Anda dari listenbrainz.org untuk mencatat lagu yang Anda dengarkan. Token hanya disimpan di penyimpanan kredensial aman milik sistem. Anda bisa menonaktifkan **Kirim riwayat dengar saya** kapan saja, atau memutuskan sambungan.
 - **Last.fm** (jika tersedia): tekan **Hubungkan**, izinkan Beatra di last.fm melalui browser, dan Beatra akan melakukan scrobble atas lagu yang Anda dengarkan (lagu yang lebih dari 30 detik, setelah Anda mendengarkan separuhnya atau empat menit). Kata sandi Last.fm Anda tidak pernah diminta; server Beatra hanya menyimpan nama pengguna Anda dan kunci sesi terenkripsi. Anda bisa menonaktifkan **Scrobble riwayat dengar saya** kapan saja, atau memutuskan sambungan.
 - **File lagu yang sedang diputar**: untuk OBS dan aplikasi streaming lainnya. Pilih sebuah folder, dan Beatra akan terus memperbarui `now-playing.txt` (dengan format yang Anda tentukan, misalnya `{artist} - {title}`), `now-playing.json`, dan gambar sampul di sana.
-- **Discord**: **Tampilkan di Discord** di **Pengaturan → Umum** menampilkan lagu yang sedang diputar di profil Discord Anda, lengkap dengan tombol agar orang lain bisa ikut mendengarkan di Beatra.
+- **Discord**: **Tampilkan di Discord** di **Pengaturan → Umum** menampilkan lagu yang sedang diputar di profil Discord Anda, lengkap dengan tombol agar orang lain bisa ikut mendengarkan di Beatra. Untuk file musik Anda sendiri, yang terlihat hanya bahwa Anda sedang mendengarkan musik sendiri, tanpa nama filenya, kecuali Anda mengaktifkan **Tampilkan juga file milikku** tepat di bawahnya.
 
 ## Cache offline
 
