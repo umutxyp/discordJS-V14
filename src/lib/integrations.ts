@@ -1,6 +1,7 @@
 import { currentTrack, playerStore, timeStore } from "../player/player"
 import { adStore } from "../player/ads"
-import { settingsStore } from "./app"
+import { api } from "./api"
+import { authStore, isOffline, settingsStore } from "./app"
 import { integrationsIpc, type LastfmTrack, type ListenBrainzTrack, type NowPlayingFileReport } from "./ipc"
 import { lastfmStore, watchLastfm } from "./lastfm"
 import { LASTFM_MIN_SEC, ListenTracker } from "./scrobble-core"
@@ -13,6 +14,10 @@ import type { Track } from "./types"
  * files (when on).
  * Both only watch the player's stores; Rust does the sending and the writing.
  * Nothing is reported while an option is off.
+ *
+ * Signed in, the song that plays also shows live on the listener's web
+ * profile, as the bot's and the web player's do; whether others see it is the
+ * profile's privacy settings' to say. The listener's own files never go.
  */
 
 let started = false
@@ -27,6 +32,15 @@ function lfTrack(track: Track, duration: number): LastfmTrack {
 
 /** The position alone goes to the files at most this often. */
 const FILE_EVERY_MS = 1000
+
+/** While a song plays the profile hears of it again this often (the server forgets it after 150 s). */
+const PROFILE_EVERY_MS = 60_000
+/** A change waits this long, so quick skipping sends only the song it stops at. */
+const PROFILE_SETTLE_MS = 1500
+/** After a failed send, the next try. */
+const PROFILE_RETRY_MS = 20_000
+/** The position moved this far from where it should be (a seek): told again. */
+const PROFILE_SEEK_SEC = 10
 
 export function startIntegrations() {
   if (started) return
@@ -101,15 +115,87 @@ export function startIntegrations() {
     void integrationsIpc.nowPlayingFileUpdate(report).catch(() => {})
   }
 
+  // ── The live card on the web profile ──
+  // What the server was last told: the song's key, or "" for nothing playing.
+  let told = ""
+  let toldAt = 0
+  let toldPos = 0
+  let nextTry = 0
+  let settle: ReturnType<typeof setTimeout> | null = null
+  let sending = false
+  const profileSong = () => {
+    const auth = authStore.get()
+    if (!auth.ready || !auth.signedIn || isOffline()) return null
+    const track = currentTrack()
+    if (!track?.videoId || track.localId || !playerStore.get().playing || adStore.get()) return null
+    const { position, duration } = timeStore.get()
+    return { videoId: track.videoId, title: track.title, artist: track.artist, duration: duration || track.duration || 0, position }
+  }
+  const profileKey = (song: ReturnType<typeof profileSong>) => (song ? song.videoId + "\n" + song.title : "")
+  const sendProfile = () => {
+    settle = null
+    // One at a time: the change that came meanwhile goes right after.
+    if (sending) {
+      settle = setTimeout(sendProfile, 500)
+      return
+    }
+    const song = profileSong()
+    const key = profileKey(song)
+    // Nothing playing and nothing told: nothing to take off. Signed out or offline, it cannot be sent anyway.
+    if (!key && !told) return
+    const auth = authStore.get()
+    if (!auth.signedIn || isOffline()) {
+      told = ""
+      return
+    }
+    sending = true
+    const at = Date.now()
+    api
+      .nowPlaying(song)
+      .then(() => {
+        told = key
+        toldAt = at
+        toldPos = song?.position ?? 0
+        nextTry = 0
+      })
+      .catch(() => {
+        nextTry = Date.now() + PROFILE_RETRY_MS
+      })
+      .finally(() => {
+        sending = false
+      })
+  }
+  const reportProfile = () => {
+    const song = profileSong()
+    const key = profileKey(song)
+    const now = Date.now()
+    let due = key !== told
+    if (!due && song) {
+      // The same song still playing: once a minute, or at once after a seek.
+      const expected = toldPos + (now - toldAt) / 1000
+      due = now - toldAt >= PROFILE_EVERY_MS || Math.abs(song.position - expected) > PROFILE_SEEK_SEC
+    }
+    if (!due || now < nextTry) {
+      if (!due && settle) {
+        clearTimeout(settle)
+        settle = null
+      }
+      return
+    }
+    if (!settle) settle = setTimeout(sendProfile, key !== told ? PROFILE_SETTLE_MS : 0)
+  }
+
   const onChange = () => {
     scrobble()
     scrobbleLastfm()
     writeFile()
+    reportProfile()
   }
   playerStore.subscribe(onChange)
   timeStore.subscribe(onChange)
   adStore.subscribe(onChange)
   settingsStore.subscribe(onChange)
   lastfmStore.subscribe(onChange)
+  authStore.subscribe(onChange)
   onChange()
 }

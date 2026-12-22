@@ -42,6 +42,8 @@ const ALLOWED_PATHS: &[&str] = &[
     "/api/desktop/v1/ad/complete",
     // Last.fm through the server: status, connect, now-playing, scrobble (lastfm.rs)
     "/api/desktop/v1/lastfm",
+    // what plays now, for the live card on the web profile (lib/integrations.ts)
+    "/api/desktop/v1/now-playing",
     // "Your recap" (live numbers), the stored Summaries (list, create, privacy, delete)
     "/api/desktop/v1/summary",
     // "Invite friends": the listener's link and counts

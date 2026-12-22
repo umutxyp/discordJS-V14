@@ -108,6 +108,17 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.18" date="2026-12-23">
+      <description>
+        <p>What you play in the app now shows live on your beatra.app profile.</p>
+        <ul>
+          <li>The song playing shows in the Now Playing card on your profile, marked Beatra Desktop</li>
+          <li>Your own music files are never sent</li>
+          <li>Who can see it follows Settings, Privacy and data, Share Listening History</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.18</url>
+    </release>
     <release version="0.3.17" date="2026-12-23">
       <description>
         <p>Lighter and steadier: less redrawing, safer saving, and a dozen player fixes.</p>

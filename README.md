@@ -164,6 +164,7 @@ What the app sends, and to whom:
 | --- | --- | --- |
 | Sign-in, your library actions and plays | beatra.app | The same as the web player |
 | Tempo and key of songs you play (numbers only, never audio) | beatra.app | Better recommendations |
+| The song you are playing (video id, title, artist, length, position) while you are signed in | beatra.app | Showing it live on your beatra.app profile, as the bot's and the web player's are. Kept only for about two minutes after the last update, never in the database; never sent for your own files. Who can see it follows Settings → Privacy & data → Share Listening History |
 | A random install ID, app version, OS family – once a minute | beatra.app | Counting installs and how many are online. Not linked to your account; the server keeps only a hash |
 | App version, OS family, language | beatra.app | Fetching service announcements (outages, important notices) |
 | Your time zone's offset from UTC (e.g. +180 minutes) | beatra.app | Showing your recap's favourite hour in your own time |

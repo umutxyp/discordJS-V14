@@ -543,6 +543,19 @@ export const api = {
       return info
     }),
 
+  /**
+   * What plays now, for the live card on the listener's web profile (as the
+   * bot's and the web player's show there). Streamed songs only, never the
+   * listener's own files; `null` takes it off. Kept on the server for a
+   * couple of minutes after the last word.
+   */
+  nowPlaying: (song: { videoId: string; title: string; artist: string | null; duration: number; position: number } | null) =>
+    call("POST", "/api/desktop/v1/now-playing", {
+      body: song
+        ? { playing: true, videoId: song.videoId, title: song.title, artist: song.artist ?? "", duration: Math.round(song.duration), position: Math.round(song.position) }
+        : { playing: false },
+    }),
+
   /** The listener's own mixes, made once a day on the server. Kept 6 hours, shown from the saved copy for 2 days. */
   mixes: (): Promise<Mix[]> => {
     const locale = langStore.get()
