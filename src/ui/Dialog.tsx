@@ -40,8 +40,8 @@ export function Dialog({ open, title, onClose, children, className }: { open: bo
       // (Now Playing, another sheet). Caught before the page's own listeners.
       if (!top()) return
       if (e.key === "Escape") {
-        // A menu opened from inside the sheet closes first, on its own.
-        if (document.querySelector("[role=menu]:not([inert])")) return
+        // A menu (or a drop-down list) opened from inside the sheet closes first, on its own.
+        if (document.querySelector(".menu:not([inert])")) return
         e.preventDefault()
         e.stopPropagation()
         closeRef.current()

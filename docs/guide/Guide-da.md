@@ -107,7 +107,7 @@ Alt dette finder du under **Indstillinger → Lyd**.
 
 - **Normaliser lydstyrken** afspiller alle sange med nogenlunde samme lydstyrke, så du ikke skal skrue op og ned mellem numrene.
 - **Crossfade** glider fra én sang over i den næste, fra 0 til 12 sekunder. Ved 0 står der **Fra (uden pauser)**: sangene følger direkte efter hinanden uden pause og uden overlap.
-- **Equalizer** har 10 bånd. Vælg en **Forudindstilling** (**Flad**, **Basforstærkning**, **Diskantforstærkning**, **Vokal**, **Elektronisk**, **Akustisk**), eller flyt selv på båndene, så skifter forudindstillingen til **Brugerdefineret**. Når du forstærker bånd, sænker Beatra automatisk det samlede niveau, så lyden ikke forvrænges.
+- **Equalizer** har 10 bånd. Vælg en **Forudindstilling** (**Flad**, **Basforstærkning**, **Diskantforstærkning**, **Vokal**, **Elektronisk**, **Akustisk**), eller flyt selv på båndene, så skifter forudindstillingen til **Brugerdefineret**. Når du forstærker bånd, sænker Beatra automatisk det samlede niveau, så lyden ikke forvrænges. Den er slået til som standard (flad, så lyden forbliver uændret), og knappen **Equalizer** i afspillerlinjen åbner den samme kontakt, forudindstillingerne og båndene lige dér, uden at du skal ind i Indstillinger.
 
 **Tempo (BPM) og toneart.** Mens en sang spiller, måler Beatra dens tempo og toneart på din computer. Analysen bruger cirka 30 sekunders lyd, med start efter de første 20 sekunder. Resultatet vises i visningen Afspilles nu (f.eks. »120 BPM · A-mol«). Kun disse tal sendes til Beatra, aldrig selve lyden, og de hjælper radioen og anbefalingerne med at vælge sange, der passer sammen.
 

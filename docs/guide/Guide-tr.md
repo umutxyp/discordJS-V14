@@ -107,7 +107,7 @@ Bunların hepsi **Ayarlar → Ses** altında.
 
 - **Ses düzeyini dengele**, her şarkıyı benzer bir ses yüksekliğinde çalar; böylece şarkılar arasında sesi açıp kısmak zorunda kalmazsın.
 - **Çapraz geçiş**, bir şarkıyı sonrakine 0 ile 12 saniye arasında karıştırarak geçirir. 0'da **Kapalı (boşluksuz)** yazar: şarkılar arada boşluk olmadan ve üst üste binmeden birbirini izler.
-- **Ekolayzır** 10 bantlıdır. Bir **Hazır ayar** seç (**Düz**, **Bas güçlendirme**, **Tiz güçlendirme**, **Vokal**, **Elektronik**, **Akustik**) ya da bantları kendin ayarla; bu durumda hazır ayar **Özel** olur. Bantları yükselttiğinde Beatra genel seviyeyi otomatik olarak düşürür, böylece ses bozulmaz.
+- **Ekolayzır** 10 bantlıdır. Bir **Hazır ayar** seç (**Düz**, **Bas güçlendirme**, **Tiz güçlendirme**, **Vokal**, **Elektronik**, **Akustik**) ya da bantları kendin ayarla; bu durumda hazır ayar **Özel** olur. Bantları yükselttiğinde Beatra genel seviyeyi otomatik olarak düşürür, böylece ses bozulmaz. Varsayılan olarak açıktır (düz ayarda, yani sesi olduğu gibi bırakır); oynatıcı çubuğundaki **Ekolayzır** düğmesi de aynı anahtarı, hazır ayarları ve bantları Ayarlar'a gitmeden orada açar.
 
 **Tempo (BPM) ve ton.** Bir şarkı çalarken Beatra temposunu ve müzikal tonunu senin bilgisayarında ölçer. İlk 20 saniyeden sonra başlayarak yaklaşık 30 saniyelik sesi dinler. Sonuç "Şu an çalıyor" görünümünde gösterilir (örneğin "120 BPM · A minör"). Beatra'ya yalnızca bu sayılar gönderilir, ses asla gönderilmez; bu sayılar radyonun ve önerilerin birbirine uyan şarkıları seçmesine yardımcı olur.
 

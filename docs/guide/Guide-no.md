@@ -107,7 +107,7 @@ Alt dette finner du under **Innstillinger → Lyd**.
 
 - **Normaliser volumet** spiller alle låter med omtrent samme lydstyrke, så du slipper å justere volumet mellom sporene.
 - **Krysstoning** glir over fra én låt til den neste, fra 0 til 12 sekunder. På 0 står det **Av (sømløs)**: låtene følger rett etter hverandre uten pause og uten overlapp.
-- **Equalizer** har 10 bånd. Velg en **Forhåndsinnstilling** (**Flat**, **Bassforsterkning**, **Diskantforsterkning**, **Vokal**, **Elektronisk**, **Akustisk**) eller juster båndene selv, så bytter forhåndsinnstillingen til **Egendefinert**. Når du forsterker bånd, senker Beatra det samlede nivået automatisk slik at lyden ikke blir forvrengt.
+- **Equalizer** har 10 bånd. Velg en **Forhåndsinnstilling** (**Flat**, **Bassforsterkning**, **Diskantforsterkning**, **Vokal**, **Elektronisk**, **Akustisk**) eller juster båndene selv, så bytter forhåndsinnstillingen til **Egendefinert**. Når du forsterker bånd, senker Beatra det samlede nivået automatisk slik at lyden ikke blir forvrengt. Den er slått på som standard (flat, så lyden forblir som den er), og **Equalizer**-knappen i spillerlinjen åpner den samme bryteren, forhåndsinnstillingene og båndene rett der, uten at du må inn i Innstillinger.
 
 **Tempo (BPM) og toneart.** Mens en låt spilles, måler Beatra tempo og toneart på datamaskinen din. Analysen bruker omtrent 30 sekunder lyd, med start etter de første 20 sekundene. Resultatet vises i Spilles nå-visningen (for eksempel «120 BPM · A-moll»). Bare disse tallene sendes til Beatra, aldri selve lyden, og de hjelper radioen og anbefalingene med å velge låter som passer sammen.
 

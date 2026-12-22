@@ -107,7 +107,7 @@ Lahat ng ito ay nasa **Mga Setting → Audio**.
 
 - Sa **I-normalize ang volume**, halos pare-pareho ang lakas ng bawat kanta, kaya hindi mo na kailangang galawin ang volume sa pagitan ng mga track.
 - Pinaghahalo ng **Crossfade** ang dulo ng isang kanta at simula ng susunod, mula 0 hanggang 12 segundo. Sa 0, makikita ang **Naka-off (gapless)**: sunud-sunod ang mga kanta nang walang puwang at walang patong.
-- May 10 band ang **Equalizer**. Pumili ng **Preset** (**Patag**, **Dagdag na bass**, **Dagdag na treble**, **Boses**, **Electronic**, **Acoustic**) o ikaw mismo ang mag-adjust ng mga band, at magiging **Sarili** ang preset. Kapag nilakasan mo ang mga band, kusang ibinababa ng Beatra ang kabuuang level para hindi pumutok ang tunog.
+- May 10 band ang **Equalizer**. Pumili ng **Preset** (**Patag**, **Dagdag na bass**, **Dagdag na treble**, **Boses**, **Electronic**, **Acoustic**) o ikaw mismo ang mag-adjust ng mga band, at magiging **Sarili** ang preset. Kapag nilakasan mo ang mga band, kusang ibinababa ng Beatra ang kabuuang level para hindi pumutok ang tunog. Naka-on ito bilang default (patag, kaya hindi nito binabago ang tunog), at binubuksan mismo roon ng button na **Equalizer** sa player bar ang parehong switch, mga preset at mga band, nang hindi na pumupunta sa Mga Setting.
 
 **Tempo (BPM) at key.** Habang tumutugtog ang isang kanta, sinusukat ng Beatra ang tempo at musical key nito sa computer mo. Mga 30 segundo ng audio ang pinakikinggan nito, simula pagkatapos ng unang 20 segundo. Lumalabas ang resulta sa now playing view (halimbawa, "120 BPM · A minor"). Ang mga numerong ito lang ang ipinapadala sa Beatra, hindi kailanman ang audio, at tumutulong ang mga ito sa radio at mga rekomendasyon na pumili ng mga kantang bagay sa isa't isa.
 

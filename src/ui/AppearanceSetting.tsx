@@ -4,6 +4,7 @@ import { useStore } from "../lib/store"
 import { settingsStore, updateSettings } from "../lib/app"
 import { ACCENTS, DEFAULT_ACCENT, THEMES, isAccentPref, isThemePref, type AccentPref, type ThemePref } from "../lib/theme-core"
 import { Switch } from "./common"
+import { radioStep } from "../lib/select-core"
 import { COVER_MOTIONS, isCoverMotion, type CoverMotion } from "./coverMotion"
 
 /**
@@ -111,12 +112,8 @@ function RadioGroup<T extends string>({
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const at = Math.max(0, options.findIndex((o) => o.id === value))
   const keys = (e: KeyboardEvent) => {
-    const rtl = document.documentElement.dir === "rtl"
-    const step = { ArrowRight: rtl ? -1 : 1, ArrowDown: 1, ArrowLeft: rtl ? 1 : -1, ArrowUp: -1 }[e.key]
-    let next = step === undefined ? -1 : (at + step + options.length) % options.length
-    if (e.key === "Home") next = 0
-    if (e.key === "End") next = options.length - 1
-    if (next < 0) return
+    const next = radioStep(e.key, at, options.length, document.documentElement.dir === "rtl")
+    if (next == null) return
     e.preventDefault()
     onChange(options[next].id)
     refs.current[next]?.focus()

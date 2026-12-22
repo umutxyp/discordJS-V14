@@ -1908,6 +1908,13 @@ html[data-density="compact"] .q-row {
   /* Its own, so its words follow its colours (under Now Playing, below). */
   color: var(--text);
   z-index: 30;
+  /* Its size never comes from what is in it (the grid row and columns give
+     it), so a change inside (the volume, the clock, a title) is laid out
+     within the bar alone. Without this every step of the volume slider or
+     tick of the clock laid out and redrew the whole window again, the page
+     too, and a busy page (Home) felt it. Not paint: the seek bar's time tip
+     shows above the bar. */
+  contain: size layout style;
   /* Into Now Playing and back: in step with the view's own fade (.now-view). */
   transition:
     background-color 0.3s ease,
@@ -2188,6 +2195,179 @@ html[data-density="compact"] .q-row {
   padding: 1px 4px;
   margin-right: 8px;
   font-variant-numeric: tabular-nums;
+}
+
+/* ── Quick equalizer (src/ui/QuickEq.tsx) ──────────────────────────────────
+   The player bar's equalizer button and its panel above the bar: the same
+   frosted sheet as the volume pop-up (solid on Linux, on a modest device and
+   with reduced transparency, through the variables). On the page itself, not
+   in the bar, so it keeps the page's theme under Now Playing too. */
+/* Changing the sound (on, and not flat): lit, and not by colour alone. */
+.icon-btn.quick-eq-btn.shaping {
+  color: var(--accent);
+}
+.icon-btn.quick-eq-btn.shaping::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.quick-eq {
+  position: fixed;
+  z-index: 260;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 292px;
+  max-width: calc(100vw - 16px);
+  padding: 12px;
+  border-radius: var(--r-lg);
+  background: var(--sheet);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--pop-ring), var(--shadow-pop);
+  color: var(--text);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: pop 0.16s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.quick-eq.leaving {
+  animation: pop-out 0.14s ease forwards;
+  pointer-events: none;
+}
+.qeq-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.qeq-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+.qeq-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: opacity 0.15s ease;
+}
+/* Off: still there to be used (a preset or a band turns it on), only faint. */
+.qeq-body.off {
+  opacity: 0.45;
+}
+.qeq-body.off:hover,
+.qeq-body.off:focus-within {
+  opacity: 0.7;
+}
+.qeq-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.qeq-chip {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--text);
+  background: rgba(var(--ink-rgb), 0.08);
+  box-shadow: inset 0 0 0 0.5px var(--hair);
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.qeq-chip:hover {
+  background: rgba(var(--ink-rgb), 0.14);
+}
+.qeq-chip.on {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: none;
+}
+.qeq-chip:focus-visible {
+  outline: 2px solid rgba(var(--accent-rgb), 0.7);
+  outline-offset: 1px;
+}
+.qeq-bands {
+  /* Low to high, left to right, in every language (as the frequencies are
+     read); this also keeps "+3" from turning into "3+" in Arabic. */
+  direction: ltr;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 2px;
+  padding: 8px 0 2px;
+  border-top: 0.5px solid var(--hair);
+}
+/* Without custom bands in the plan the presets still work; the sliders only show them. */
+.qeq-bands.locked {
+  opacity: 0.5;
+}
+.qeq-band {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: 10px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.qeq-band .v-slider {
+  width: 20px;
+  height: 92px;
+}
+.qeq-band .v-slider:focus-visible {
+  outline: 2px solid rgba(var(--accent-rgb), 0.7);
+  outline-offset: 1px;
+  border-radius: 4px;
+}
+.qeq-db {
+  min-height: 1.2em;
+  /* "+4.5" in the narrowest column. */
+  letter-spacing: -0.02em;
+}
+.qeq-hz {
+  color: var(--text-3);
+}
+.qeq-note {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text-2);
+}
+.qeq-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 0.5px solid var(--hair);
+}
+.qeq-foot .btn {
+  height: 24px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.qeq-more {
+  font-size: 12px;
+  text-align: end;
+}
+/* A narrow window: the bar's right side keeps the buttons it had before
+   (radio, lyrics, queue, sleep, volume, mini); the equalizer stays in Settings. */
+@media (max-width: 760px) {
+  .icon-btn.quick-eq-btn {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quick-eq.leaving {
+    visibility: hidden;
+  }
 }
 
 /* ── Side panel (queue / lyrics) ───────────────────────────────────────── */
@@ -3010,7 +3190,7 @@ html[data-platform="macos"][dir="rtl"] .now-view > .close-now {
   height: 24px;
   padding: 0 9px;
   border-radius: 4px;
-  text-align: left;
+  text-align: start;
   white-space: nowrap;
 }
 .menu button svg {
@@ -3051,8 +3231,23 @@ html[data-platform="macos"][dir="rtl"] .now-view > .close-now {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* The leading icons share one 16px column (a 14px glyph is centred in it),
+   so the words of every item start on the same line. */
+.menu button > svg:first-child {
+  flex: none;
+  width: 16px;
+}
 .menu .menu-back svg {
   margin-left: -3px;
+}
+/* Right to left: the back arrow and a submenu's arrow point the other way. */
+html[dir="rtl"] .menu .menu-back svg {
+  margin-left: 0;
+  margin-right: -3px;
+  transform: scaleX(-1);
+}
+html[dir="rtl"] .menu button[aria-haspopup] > svg:last-child {
+  transform: scaleX(-1);
 }
 .menu .menu-back .grow {
   font-weight: 600;
@@ -3084,6 +3279,13 @@ html[data-platform="macos"][dir="rtl"] .now-view > .close-now {
 }
 .menu .menu-search input:focus {
   box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.6);
+}
+html[dir="rtl"] .menu .menu-search svg {
+  left: auto;
+  right: 7px;
+}
+html[dir="rtl"] .menu .menu-search input {
+  padding: 0 25px 0 8px;
 }
 .menu .menu-scroll {
   max-height: 290px;
@@ -3131,7 +3333,7 @@ html[data-platform="macos"][dir="rtl"] .now-view > .close-now {
   width: auto;
   padding: 0 8px 0 6px;
   border-radius: 999px;
-  background: rgba(31, 114, 254, 0.14);
+  background: rgba(var(--accent-rgb), 0.14);
 }
 .sleep-chip {
   font-size: 11.5px;
@@ -3232,11 +3434,33 @@ html[dir="rtl"] .toast-action {
   line-height: 1.4;
   /* It opens up its room and folds away (AnnouncementBar.tsx): its content stays inside. */
   overflow: hidden;
-  /* The page under it starts 40px higher (the margin above) and is drawn
-     after it: without this the page covered its lower part, scrolled over
-     it, and took the clicks meant for its buttons. Under the top bar (20). */
+  /* Above the page, under the top bar (20): the page is drawn after it. */
   position: relative;
   z-index: 10;
+}
+/* The page under a notice starts where the notice ends, not 40px (44px) up
+   behind it: scrolled, its words showed through the notice's tinted fill. The
+   page's own top padding is that much shorter, so it sits where it did. And
+   it stays in step as the notice folds away (AnnouncementBar.tsx animates the
+   notice's margins to 0): page margin + padding is 60px throughout. */
+.announcement ~ .page {
+  margin-top: 40px;
+}
+.announcement ~ .page > .page-inner {
+  padding-top: 20px;
+}
+/* Pages without .page-inner (Page flush) open with a collection head, 64px down. */
+.announcement ~ .page > .collection-head {
+  padding-top: 24px;
+}
+.offline-banner ~ .page {
+  margin-top: 44px;
+}
+.offline-banner ~ .page > .page-inner {
+  padding-top: 16px;
+}
+.offline-banner ~ .page > .collection-head {
+  padding-top: 20px;
 }
 .announcement .a-text {
   flex: 1;
@@ -3345,7 +3569,7 @@ html[dir="rtl"] .update-card .u-close {
 
 .offline-banner {
   margin: 56px var(--pad) -44px;
-  /* Above the page that starts under it (see .announcement). */
+  /* Above the page (see .announcement). */
   position: relative;
   z-index: 10;
   padding: 8px 12px;
@@ -3900,9 +4124,6 @@ html[dir="rtl"] .mood-tile::after {
 .output-device .select {
   width: 240px;
   max-width: 45%;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  overflow: hidden;
 }
 
 /* Settings → Integrations: the ListenBrainz token and the now playing template. */
@@ -3925,7 +4146,7 @@ html[dir="rtl"] .mood-tile::after {
 .lb-token input:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(31, 114, 254, 0.25);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.25);
 }
 .lb-token input[aria-invalid="true"] {
   border-color: #ffb340;
@@ -4019,22 +4240,47 @@ html[dir="rtl"] .mood-tile::after {
   transform: translateX(14px);
 }
 
+/* ── Segmented controls (common.tsx, Segmented) ──────────────────────────
+   A row of choices on one faint track; the chosen one is a raised tab. The
+   others brighten under the pointer. Too many for the row (a narrow window),
+   they scroll sideways instead of pushing the card wider. */
 .segmented {
   display: inline-flex;
+  flex: none;
+  max-width: 100%;
   padding: 2px;
+  gap: 1px;
   border-radius: 7px;
   background: rgba(var(--ink-rgb), 0.08);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.segmented::-webkit-scrollbar {
+  display: none;
 }
 .segmented button {
+  flex: none;
   height: 20px;
   padding: 0 10px;
   border-radius: 5px;
   font-size: 12px;
+  white-space: nowrap;
+  transition:
+    background 0.12s ease,
+    box-shadow 0.12s ease;
+}
+.segmented button:hover:not(.on):not(:disabled) {
+  background: rgba(var(--ink-rgb), 0.07);
 }
 .segmented button.on {
   background: var(--seg-on);
   box-shadow: var(--seg-on-shadow);
 }
+/* Inside the track: the ring is not cut off by the track's edge. */
+.segmented button:focus-visible {
+  outline-offset: -2px;
+}
+/* ── End of segmented controls ─────────────────────────────────────────── */
 
 /* Settings → Appearance (ui/AppearanceSetting.tsx). The pickers wrap under
    their label when the card is narrow. */
@@ -4177,33 +4423,87 @@ html[dir="rtl"] .mood-tile::after {
   }
 }
 
+/* ── Drop-down choices (ui/Select.tsx) ─────────────────────────────────────
+   A pop-up button, the same on every system: the choice and a chevron on a
+   faint fill. Its list is one of the menus (.menu, frosted glass), with a tick
+   on the chosen one and the accent on the highlighted one, as in the song
+   menu. Long names end in "…" on the button and in the list. */
 .select {
-  -webkit-appearance: none;
-  appearance: none;
-  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: min(300px, 55%);
+  height: 26px;
+  padding: 0 7px 0 10px;
+  border-radius: 6px;
   font-size: var(--fs-sm);
   color: var(--text);
-  background-color: rgba(var(--ink-rgb), 0.1);
-  /* The same chevron on every system, drawn without an image. */
-  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position: calc(100% - 13px) 50%, calc(100% - 9px) 50%;
-  background-size: 4px 4px;
-  background-repeat: no-repeat;
-  border: 0;
-  border-radius: 6px;
-  height: 26px;
-  padding: 0 26px 0 10px;
-  max-width: 100%;
-  cursor: default;
+  text-align: start;
+  background: rgba(var(--ink-rgb), 0.1);
+  box-shadow: inset 0 0 0 0.5px var(--hair);
+  transition: background 0.12s ease;
 }
 html[dir="rtl"] .select {
-  background-position: 9px 50%, 13px 50%;
-  padding: 0 10px 0 26px;
+  padding: 0 10px 0 7px;
 }
-.select option {
-  background: var(--surface-2);
-  color: var(--text);
+.select:hover:not(:disabled),
+.select[aria-expanded="true"] {
+  background: rgba(var(--ink-rgb), 0.15);
 }
+.select:active:not(:disabled) {
+  background: rgba(var(--ink-rgb), 0.08);
+}
+.select[aria-busy="true"] {
+  opacity: 0.6;
+}
+.select-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.select-chevron {
+  flex: none;
+  color: var(--text-2);
+}
+.select-menu {
+  min-width: 160px;
+  max-width: min(360px, calc(100vw - 16px));
+  /* Its end reached, the wheel doesn't go on to the page under it. */
+  overscroll-behavior: contain;
+}
+.select-menu [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 12px 0 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+html[dir="rtl"] .select-menu [role="option"] {
+  padding: 0 5px 0 12px;
+}
+.select-menu [role="option"].active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.select-menu [role="option"][aria-disabled="true"] {
+  opacity: 0.4;
+}
+.select-menu [role="option"][aria-disabled="true"].active {
+  background: none;
+  color: inherit;
+}
+.select-menu .select-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* ── End of drop-down choices ──────────────────────────────────────────── */
 
 .about-mark {
   width: 40px;
@@ -5056,7 +5356,7 @@ kbd {
 }
 .imp-drop.over {
   border-color: var(--accent);
-  background: rgba(31, 114, 254, 0.1);
+  background: rgba(var(--accent-rgb), 0.1);
 }
 .imp-drop > svg {
   flex: none;
@@ -5366,7 +5666,7 @@ kbd {
 }
 .imp-choice.on {
   box-shadow: inset 0 0 0 1.5px var(--accent);
-  background: rgba(31, 114, 254, 0.1);
+  background: rgba(var(--accent-rgb), 0.1);
 }
 .imp-choice.none {
   min-height: 32px;
@@ -5394,7 +5694,7 @@ kbd {
 .imp-find input:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(31, 114, 254, 0.25);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.25);
 }
 .imp-find {
   display: flex;

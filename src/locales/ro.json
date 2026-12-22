@@ -344,6 +344,7 @@
   "autoplay": "Redă automat piese asemănătoare când se termină coada",
   "autoplayHint": "Radioul ține muzica pornită cu piese asemănătoare celor pe care le-ai ascultat.",
   "eqReset": "Resetează",
+  "eqMoreInSettings": "Mai multe în Setări",
   "clearCacheTitle": "Golești cache-ul offline?",
   "clearCacheConfirm": "Piesele salvate pe acest computer vor fi eliminate. Se vor descărca din nou data viitoare când le redai.",
   "clearCacheHint": "Eliberează spațiu. Biblioteca ta rămâne așa cum este.",
@@ -429,7 +430,11 @@
     "offlineTitle": "Merge și fără internet",
     "offlineText": "Beatra se deschide și cântă fără conexiune: piesele ascultate deja și fișierele tale se redau, iar biblioteca și playlisturile arată ca ultima dată când le-ai văzut. Ce asculți offline își păstrează data și ajunge în istoric imediat ce revii online.",
     "historyTitle": "Fiecare ascultare contează",
-    "historyText": "Piesele pe care le sari după un timp, le asculți în buclă sau care se redau când închizi aplicația contează acum în istoric și în recomandări, la fel ca pe web și pe Discord."
+    "historyText": "Piesele pe care le sari după un timp, le asculți în buclă sau care se redau când închizi aplicația contează acum în istoric și în recomandări, la fel ca pe web și pe Discord.",
+    "quickEqTitle": "Egalizatorul, în bara playerului",
+    "quickEqText": "Egalizatorul este acum pornit implicit, iar butonul lui din bara playerului îl deschide chiar acolo: comutatorul, presetările și cele zece benzi, fără să mai treci prin Setări.",
+    "fluidTitle": "Mai fluid peste tot",
+    "fluidText": "Rotița mouse-ului derulează lin pe macOS și Linux, iar Beatra redesenează doar ce se schimbă, așa că reglarea volumului sau derularea unei pagini încărcate nu mai încetinește fereastra."
   },
   "welcomeExisting": "Folosești deja botul sau playerul web Beatra? Playlisturile tale te așteaptă.",
   "offline": "Ești offline. Piesele redate anterior merg în continuare.",

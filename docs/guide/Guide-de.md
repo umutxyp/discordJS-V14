@@ -107,7 +107,7 @@ All das findest du unter **Einstellungen → Audio**.
 
 - **Lautstärke normalisieren** spielt jeden Song ungefähr gleich laut ab, sodass du zwischen den Titeln nicht nachregeln musst.
 - **Überblenden** lässt einen Song in den nächsten übergehen, von 0 bis 12 Sekunden. Bei 0 steht dort **Aus (lückenlos)**: Die Songs folgen ohne Pause und ohne Überlappung aufeinander.
-- Der **Equalizer** hat 10 Bänder. Wähle eine **Voreinstellung** (**Neutral**, **Bass-Boost**, **Höhen-Boost**, **Gesang**, **Elektronisch**, **Akustisch**) oder stell die Bänder selbst ein – dann springt die Voreinstellung auf **Benutzerdefiniert**. Wenn du Bänder anhebst, senkt Beatra den Gesamtpegel automatisch ab, damit nichts verzerrt.
+- Der **Equalizer** hat 10 Bänder. Wähle eine **Voreinstellung** (**Neutral**, **Bass-Boost**, **Höhen-Boost**, **Gesang**, **Elektronisch**, **Akustisch**) oder stell die Bänder selbst ein – dann springt die Voreinstellung auf **Benutzerdefiniert**. Wenn du Bänder anhebst, senkt Beatra den Gesamtpegel automatisch ab, damit nichts verzerrt. Er ist standardmäßig eingeschaltet (neutral, der Klang bleibt also unverändert), und die Schaltfläche **Equalizer** in der Wiedergabeleiste öffnet denselben Schalter, die Voreinstellungen und die Bänder direkt dort, ohne Umweg über die Einstellungen.
 
 **Tempo (BPM) und Tonart.** Während ein Song läuft, misst Beatra auf deinem Computer sein Tempo und seine Tonart. Dafür werden etwa 30 Sekunden Audio ausgewertet, beginnend nach den ersten 20 Sekunden. Das Ergebnis siehst du in der Ansicht „Läuft gerade“ (zum Beispiel „120 BPM · A-Moll“). An Beatra gehen nur diese Zahlen, niemals Audio. Sie helfen dem Radio und den Empfehlungen, Songs zu finden, die zueinander passen.
 

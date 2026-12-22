@@ -107,7 +107,7 @@ Allt detta finns under **Inställningar → Ljud**.
 
 - **Normalisera volymen** spelar alla låtar med ungefär samma ljudstyrka, så att du slipper ändra volymen mellan spåren.
 - **Crossfade** tonar över från en låt till nästa, mellan 0 och 12 sekunder. På 0 står det **Av (sömlöst)**: låtarna följer direkt på varandra utan paus och utan överlapp.
-- **Equalizer** har 10 band. Välj en **Förinställning** (**Platt**, **Mer bas**, **Mer diskant**, **Sång**, **Elektroniskt**, **Akustiskt**) eller dra i banden själv, så byts förinställningen till **Anpassad**. När du höjer band sänker Beatra den totala nivån automatiskt så att ljudet inte förvrängs.
+- **Equalizer** har 10 band. Välj en **Förinställning** (**Platt**, **Mer bas**, **Mer diskant**, **Sång**, **Elektroniskt**, **Akustiskt**) eller dra i banden själv, så byts förinställningen till **Anpassad**. När du höjer band sänker Beatra den totala nivån automatiskt så att ljudet inte förvrängs. Den är på som standard (platt, så ljudet lämnas som det är), och knappen **Equalizer** i spelarfältet öppnar samma reglage, förinställningar och band direkt där, utan att du behöver gå till Inställningar.
 
 **Tempo (BPM) och tonart.** Medan en låt spelas mäter Beatra dess tempo och tonart på din dator. Analysen använder ungefär 30 sekunder ljud, med start efter de första 20 sekunderna. Resultatet visas i vyn Spelas nu (till exempel ”120 BPM · A-moll”). Bara dessa siffror skickas till Beatra, aldrig något ljud, och de hjälper radion och rekommendationerna att välja låtar som passar ihop.
 

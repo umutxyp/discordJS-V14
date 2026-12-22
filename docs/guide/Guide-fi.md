@@ -107,7 +107,7 @@ Kaikki nämä löytyvät kohdasta **Asetukset → Ääni**.
 
 - **Tasoita äänenvoimakkuus** soittaa kaikki kappaleet suunnilleen samalla äänenvoimakkuudella, joten voimakkuutta ei tarvitse säätää kappaleiden välillä.
 - **Ristihäivytys** liukuu kappaleesta seuraavaan 0–12 sekunnissa. Arvolla 0 näkyy **Pois (tauoton toisto)**: kappaleet seuraavat toisiaan ilman taukoa ja ilman päällekkäisyyttä.
-- **Taajuuskorjain** on 10-kaistainen. Valitse **Esiasetus** (**Tasainen**, **Bassokorostus**, **Diskanttikorostus**, **Laulu**, **Elektroninen**, **Akustinen**) tai säädä kaistoja itse, jolloin esiasetukseksi vaihtuu **Mukautettu**. Kun korostat kaistoja, Beatra laskee kokonaistasoa automaattisesti, jottei ääni särjy.
+- **Taajuuskorjain** on 10-kaistainen. Valitse **Esiasetus** (**Tasainen**, **Bassokorostus**, **Diskanttikorostus**, **Laulu**, **Elektroninen**, **Akustinen**) tai säädä kaistoja itse, jolloin esiasetukseksi vaihtuu **Mukautettu**. Kun korostat kaistoja, Beatra laskee kokonaistasoa automaattisesti, jottei ääni särjy. Se on oletuksena päällä (tasaisena, eli se jättää äänen ennalleen), ja soitinpalkin **Taajuuskorjain**-painike avaa saman kytkimen, esiasetukset ja kaistat suoraan siihen ilman käyntiä asetuksissa.
 
 **Tempo (BPM) ja sävellaji.** Kappaleen soidessa Beatra mittaa sen tempon ja sävellajin omalla tietokoneellasi. Analyysiin käytetään noin 30 sekuntia ääntä ensimmäisten 20 sekunnin jälkeen. Tulos näkyy Nyt soi -näkymässä (esimerkiksi ”120 BPM · A-molli”). Beatraan lähetetään vain nämä luvut, ei koskaan ääntä, ja ne auttavat radiota ja suosituksia valitsemaan yhteen sopivia kappaleita.
 

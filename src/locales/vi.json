@@ -344,6 +344,7 @@
   "autoplay": "Tự động phát bài hát tương tự khi hết hàng đợi",
   "autoplayHint": "Radio sẽ phát tiếp những bài giống với các bài bạn đã nghe.",
   "eqReset": "Đặt lại",
+  "eqMoreInSettings": "Tùy chỉnh thêm trong Cài đặt",
   "clearCacheTitle": "Xóa bộ nhớ đệm ngoại tuyến?",
   "clearCacheConfirm": "Các bài hát đã lưu trên máy tính này sẽ bị xóa. Chúng sẽ được tải lại vào lần tới bạn phát.",
   "clearCacheHint": "Giải phóng dung lượng. Thư viện của bạn vẫn giữ nguyên.",
@@ -429,7 +430,11 @@
     "offlineTitle": "Dùng được cả khi không có mạng",
     "offlineText": "Beatra vẫn mở và phát nhạc khi không có kết nối: những bài bạn đã từng phát và tệp của riêng bạn vẫn nghe được, còn thư viện và danh sách phát hiển thị đúng như lần cuối bạn xem. Những gì bạn nghe khi ngoại tuyến vẫn giữ nguyên ngày giờ và được đưa vào lịch sử ngay khi bạn trực tuyến trở lại.",
     "historyTitle": "Lượt nghe nào cũng được tính",
-    "historyText": "Những bài bạn bỏ qua sau khi nghe một lúc, phát lặp lại hoặc đang phát khi bạn thoát ứng dụng giờ đều được tính vào lịch sử và gợi ý của bạn, giống như trên web và trong Discord."
+    "historyText": "Những bài bạn bỏ qua sau khi nghe một lúc, phát lặp lại hoặc đang phát khi bạn thoát ứng dụng giờ đều được tính vào lịch sử và gợi ý của bạn, giống như trên web và trong Discord.",
+    "quickEqTitle": "Bộ chỉnh âm ngay trên thanh phát nhạc",
+    "quickEqText": "Bộ chỉnh âm giờ được bật sẵn, và nút của nó trên thanh phát nhạc mở ngay tại chỗ: công tắc, các cài đặt sẵn và mười dải tần, không cần vào Cài đặt.",
+    "fluidTitle": "Mượt mà hơn ở mọi nơi",
+    "fluidText": "Con lăn chuột cuộn mượt mà trên macOS và Linux, và Beatra chỉ vẽ lại những gì thay đổi, nên chỉnh âm lượng hay cuộn một trang nhiều nội dung không còn làm cửa sổ chậm đi nữa."
   },
   "welcomeExisting": "Đã dùng bot Beatra hoặc trình phát web? Danh sách phát của bạn đang chờ.",
   "offline": "Bạn đang ngoại tuyến. Những bài đã từng phát vẫn nghe được.",

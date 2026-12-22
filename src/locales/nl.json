@@ -344,6 +344,7 @@
   "autoplay": "Automatisch vergelijkbare nummers afspelen als de wachtrij op is",
   "autoplayHint": "De radio houdt de muziek gaande met nummers zoals die je hebt afgespeeld.",
   "eqReset": "Herstellen",
+  "eqMoreInSettings": "Meer in Instellingen",
   "clearCacheTitle": "Offline cache wissen?",
   "clearCacheConfirm": "Nummers die op deze computer zijn opgeslagen, worden verwijderd. Ze worden opnieuw gedownload als je ze weer afspeelt.",
   "clearCacheHint": "Maakt ruimte vrij. Je bibliotheek blijft zoals hij is.",
@@ -429,7 +430,11 @@
     "offlineTitle": "Werkt zonder internet",
     "offlineText": "Beatra opent en speelt ook zonder verbinding: nummers die je eerder hebt afgespeeld en je eigen bestanden spelen gewoon, en je bibliotheek en afspeellijsten zie je zoals je ze het laatst zag. Wat je offline luistert, houdt zijn datum en komt in je geschiedenis zodra je weer online bent.",
     "historyTitle": "Elke luisterbeurt telt",
-    "historyText": "Nummers die je na een tijdje overslaat, op herhalen zet of die nog spelen als je afsluit, tellen nu mee in je geschiedenis en aanbevelingen, net als op het web en in Discord."
+    "historyText": "Nummers die je na een tijdje overslaat, op herhalen zet of die nog spelen als je afsluit, tellen nu mee in je geschiedenis en aanbevelingen, net als op het web en in Discord.",
+    "quickEqTitle": "De equalizer in de spelerbalk",
+    "quickEqText": "De equalizer staat nu standaard aan, en de knop in de spelerbalk opent hem meteen daar: de schakelaar, de voorinstellingen en de tien banden, zonder dat je naar Instellingen hoeft.",
+    "fluidTitle": "Overal soepeler",
+    "fluidText": "Een muiswiel scrolt soepel op macOS en Linux, en Beatra tekent alleen opnieuw wat verandert, dus het volume aanpassen of door een drukke pagina scrollen maakt het venster niet meer traag."
   },
   "welcomeExisting": "Gebruik je de Beatra-bot of webplayer al? Je afspeellijsten staan klaar.",
   "offline": "Je bent offline. Nummers die je eerder hebt afgespeeld, blijven gewoon spelen.",

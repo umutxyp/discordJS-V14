@@ -344,6 +344,7 @@
   "autoplay": "Reproducir canciones similares automáticamente cuando termine la cola",
   "autoplayHint": "La radio sigue poniendo música con canciones parecidas a las que escuchaste.",
   "eqReset": "Restablecer",
+  "eqMoreInSettings": "Más opciones en Ajustes",
   "clearCacheTitle": "¿Borrar la caché sin conexión?",
   "clearCacheConfirm": "Se eliminarán las canciones guardadas en este ordenador. Se volverán a descargar la próxima vez que las reproduzcas.",
   "clearCacheHint": "Libera espacio. Tu biblioteca se queda como está.",
@@ -429,7 +430,11 @@
     "offlineTitle": "Funciona sin internet",
     "offlineText": "Beatra se abre y reproduce sin conexión: suenan las canciones que ya escuchaste y tus propios archivos, y tu biblioteca y tus playlists aparecen tal como las viste por última vez. Lo que escuchas sin conexión conserva su fecha y llega a tu historial en cuanto vuelves a estar en línea.",
     "historyTitle": "Cada escucha cuenta",
-    "historyText": "Las canciones que saltas después de un rato, las que pones en repetición o las que están sonando cuando cierras la app ahora cuentan en tu historial y tus recomendaciones, igual que en la web y en Discord."
+    "historyText": "Las canciones que saltas después de un rato, las que pones en repetición o las que están sonando cuando cierras la app ahora cuentan en tu historial y tus recomendaciones, igual que en la web y en Discord.",
+    "quickEqTitle": "El ecualizador, en la barra de reproducción",
+    "quickEqText": "El ecualizador ahora viene activado de serie, y su botón en la barra de reproducción lo abre ahí mismo: el interruptor, los preajustes y las diez bandas, sin pasar por Ajustes.",
+    "fluidTitle": "Todo más fluido",
+    "fluidText": "La rueda del ratón se desliza con suavidad en macOS y Linux, y Beatra solo vuelve a dibujar lo que cambia, así que subir o bajar el volumen o desplazarte por una página cargada ya no ralentiza la ventana."
   },
   "welcomeExisting": "¿Ya usas el bot o el reproductor web de Beatra? Tus playlists te están esperando.",
   "offline": "Estás sin conexión. Las canciones que ya escuchaste siguen sonando.",

@@ -344,6 +344,7 @@
   "autoplay": "Awtomatikong mag-play ng mga katulad na kanta kapag naubos ang queue",
   "autoplayHint": "Itinutuloy ng radio ang musika gamit ang mga kantang kahawig ng mga pinatugtog mo.",
   "eqReset": "I-reset",
+  "eqMoreInSettings": "Higit pa sa Mga Setting",
   "clearCacheTitle": "I-clear ang offline na cache?",
   "clearCacheConfirm": "Aalisin ang mga kantang naka-save sa computer na ito. Mada-download ulit ang mga ito sa susunod na i-play mo.",
   "clearCacheHint": "Nagpapaluwag ng espasyo. Hindi magagalaw ang library mo.",
@@ -429,7 +430,11 @@
     "offlineTitle": "Gumagana kahit walang internet",
     "offlineText": "Nagbubukas at tumutugtog ang Beatra kahit walang koneksyon: mapapatugtog ang mga kantang na-play mo na at ang sarili mong mga file, at makikita ang library at mga playlist mo gaya noong huli mong tiningnan. Nananatili ang petsa ng mga pinakinggan mo habang offline, at papasok ang mga ito sa history mo pagbalik mo online.",
     "historyTitle": "Bilang ang bawat pakikinig",
-    "historyText": "Ang mga kantang nilaktawan mo pagkalipas ng ilang sandali, pinatugtog nang paulit-ulit, o tumutugtog nang isara mo ang app ay binibilang na ngayon sa history at mga rekomendasyon mo, gaya sa web at sa Discord."
+    "historyText": "Ang mga kantang nilaktawan mo pagkalipas ng ilang sandali, pinatugtog nang paulit-ulit, o tumutugtog nang isara mo ang app ay binibilang na ngayon sa history at mga rekomendasyon mo, gaya sa web at sa Discord.",
+    "quickEqTitle": "Ang equalizer, nasa player bar na",
+    "quickEqText": "Naka-on na ngayon ang equalizer bilang default, at binubuksan ito mismo roon ng button nito sa player bar: ang switch, ang mga preset at ang sampung band, nang hindi na pumupunta sa Mga Setting.",
+    "fluidTitle": "Mas smooth ang lahat",
+    "fluidText": "Dumudulas na nang smooth ang mouse wheel sa macOS at Linux, at ang nagbabago lang ang muling iginuguhit ng Beatra, kaya hindi na bumabagal ang window kapag inaayos mo ang volume o nag-i-scroll sa page na maraming laman."
   },
   "welcomeExisting": "Gumagamit ka na ba ng Beatra bot o web player? Naghihintay na ang mga playlist mo.",
   "offline": "Offline ka. Mapapatugtog pa rin ang mga kantang na-play mo na dati.",

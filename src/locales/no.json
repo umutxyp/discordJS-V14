@@ -344,6 +344,7 @@
   "autoplay": "Spill av lignende sanger automatisk når køen er tom",
   "autoplayHint": "Radioen holder musikken i gang med sanger som ligner på dem du har spilt.",
   "eqReset": "Tilbakestill",
+  "eqMoreInSettings": "Mer i Innstillinger",
   "clearCacheTitle": "Vil du tømme hurtigbufferen for frakoblet bruk?",
   "clearCacheConfirm": "Sanger som er lagret på denne datamaskinen, blir fjernet. De lastes ned på nytt neste gang du spiller dem.",
   "clearCacheHint": "Frigjør plass. Biblioteket ditt forblir som det er.",
@@ -429,7 +430,11 @@
     "offlineTitle": "Virker uten internett",
     "offlineText": "Beatra åpner og spiller uten nettforbindelse: sanger du har spilt før og dine egne filer spilles, og biblioteket og spillelistene dine ser ut slik du så dem sist. Det du hører på frakoblet, beholder datoen sin og havner i historikken din så snart du er tilkoblet igjen.",
     "historyTitle": "Hver lytt teller",
-    "historyText": "Sanger du hopper over etter en stund, spiller på gjentakelse eller som spilles når du avslutter, teller nå med i historikken og anbefalingene dine, akkurat som på nettet og i Discord."
+    "historyText": "Sanger du hopper over etter en stund, spiller på gjentakelse eller som spilles når du avslutter, teller nå med i historikken og anbefalingene dine, akkurat som på nettet og i Discord.",
+    "quickEqTitle": "Equalizeren i spillerlinjen",
+    "quickEqText": "Equalizeren er nå slått på som standard, og knappen i spillerlinjen åpner den rett der: bryteren, forhåndsinnstillingene og de ti båndene, uten at du må inn i Innstillinger.",
+    "fluidTitle": "Mykere hele veien",
+    "fluidText": "Musehjulet ruller mykt på macOS og Linux, og Beatra tegner bare på nytt det som endrer seg, så vinduet blir ikke lenger tregt når du justerer volumet eller ruller gjennom en side med mye innhold."
   },
   "welcomeExisting": "Bruker du allerede Beatra-boten eller nettspilleren? Spillelistene dine venter.",
   "offline": "Du er frakoblet. Sanger du har spilt før, kan fortsatt spilles.",

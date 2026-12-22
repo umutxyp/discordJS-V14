@@ -344,6 +344,7 @@
   "autoplay": "Automatycznie odtwarzaj podobne utwory, gdy skończy się kolejka",
   "autoplayHint": "Radio gra dalej utwory podobne do tych, których słuchasz.",
   "eqReset": "Resetuj",
+  "eqMoreInSettings": "Więcej w ustawieniach",
   "clearCacheTitle": "Wyczyścić pamięć offline?",
   "clearCacheConfirm": "Utwory zapisane na tym komputerze zostaną usunięte. Pobiorą się ponownie, gdy następnym razem je odtworzysz.",
   "clearCacheHint": "Zwalnia miejsce. Twoja biblioteka pozostaje bez zmian.",
@@ -429,7 +430,11 @@
     "offlineTitle": "Działa bez internetu",
     "offlineText": "Beatra uruchamia się i gra bez połączenia: wcześniej odtwarzane utwory i Twoje własne pliki grają, a biblioteka i playlisty wyglądają tak jak ostatnio. To, czego słuchasz offline, zachowuje swoją datę i trafia do historii, gdy tylko znów będziesz online.",
     "historyTitle": "Każde odsłuchanie się liczy",
-    "historyText": "Utwory pominięte po dłuższej chwili, odtwarzane w pętli albo grające w chwili zamknięcia aplikacji liczą się teraz do historii i rekomendacji — tak samo jak w przeglądarce i na Discordzie."
+    "historyText": "Utwory pominięte po dłuższej chwili, odtwarzane w pętli albo grające w chwili zamknięcia aplikacji liczą się teraz do historii i rekomendacji — tak samo jak w przeglądarce i na Discordzie.",
+    "quickEqTitle": "Korektor na pasku odtwarzacza",
+    "quickEqText": "Korektor jest teraz domyślnie włączony, a jego przycisk na pasku odtwarzacza otwiera go od razu na miejscu: przełącznik, gotowe ustawienia i dziesięć pasm, bez wchodzenia do Ustawień.",
+    "fluidTitle": "Płynniej pod każdym względem",
+    "fluidText": "Kółko myszy przewija płynnie na macOS i Linuksie, a Beatra przerysowuje tylko to, co się zmienia, więc regulacja głośności czy przewijanie rozbudowanej strony nie spowalniają już okna."
   },
   "welcomeExisting": "Korzystasz już z bota lub odtwarzacza internetowego Beatra? Twoje playlisty czekają.",
   "offline": "Jesteś offline. Wcześniej odtwarzane utwory nadal będą grać.",

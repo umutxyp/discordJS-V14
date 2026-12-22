@@ -107,7 +107,7 @@ Semua tetapan ini ada dalam **Tetapan → Audio**.
 
 - **Normalkan kelantangan** memainkan setiap lagu pada tahap kenyaringan yang hampir sama, jadi anda tidak perlu melaraskan kelantangan antara lagu.
 - **Crossfade** mengadunkan satu lagu ke lagu seterusnya, dari 0 hingga 12 saat. Pada 0 ia memaparkan **Mati (tanpa jeda)**: lagu bersambung tanpa jeda dan tanpa bertindih.
-- **Penyama** mempunyai 10 jalur. Pilih **Pratetap** (**Rata**, **Tingkatkan bes**, **Tingkatkan trebel**, **Vokal**, **Elektronik**, **Akustik**) atau laraskan jalur sendiri, dan pratetap akan bertukar kepada **Tersuai**. Apabila anda menaikkan jalur, Beatra merendahkan tahap keseluruhan secara automatik supaya bunyi tidak pecah.
+- **Penyama** mempunyai 10 jalur. Pilih **Pratetap** (**Rata**, **Tingkatkan bes**, **Tingkatkan trebel**, **Vokal**, **Elektronik**, **Akustik**) atau laraskan jalur sendiri, dan pratetap akan bertukar kepada **Tersuai**. Apabila anda menaikkan jalur, Beatra merendahkan tahap keseluruhan secara automatik supaya bunyi tidak pecah. Ia dihidupkan secara lalai (rata, jadi bunyi dibiarkan seperti asal), dan butang **Penyama** dalam bar pemain membuka suis, pratetap dan jalur yang sama terus di situ, tanpa perlu ke Tetapan.
 
 **Tempo (BPM) dan kunci muzik.** Semasa lagu dimainkan, Beatra mengukur tempo dan kunci muziknya dalam komputer anda. Ia mendengar kira-kira 30 saat audio, bermula selepas 20 saat pertama. Hasilnya dipaparkan dalam paparan sedang dimainkan (contohnya "120 BPM · A minor"). Hanya nombor ini dihantar kepada Beatra, bukan audio, dan nombor ini membantu radio dan cadangan memilih lagu yang sesuai antara satu sama lain.
 

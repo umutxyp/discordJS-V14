@@ -344,6 +344,7 @@
   "autoplay": "Sıra bitince benzer şarkıları otomatik çal",
   "autoplayHint": "Radyo, dinlediklerine benzer şarkılarla müziği sürdürür.",
   "eqReset": "Sıfırla",
+  "eqMoreInSettings": "Ayarlarda daha fazlası",
   "clearCacheTitle": "Çevrimdışı önbellek temizlensin mi?",
   "clearCacheConfirm": "Bu bilgisayara kaydedilen şarkılar silinir. Onları yeniden çaldığında tekrar indirilir.",
   "clearCacheHint": "Yer açar. Kitaplığın olduğu gibi kalır.",
@@ -429,7 +430,11 @@
     "offlineTitle": "İnternetsiz de çalışır",
     "offlineText": "Beatra internet yokken de açılıyor ve çalıyor: daha önce çaldığın şarkılar ve kendi dosyaların çalar, kitaplığın ve çalma listelerin de en son gördüğün haliyle karşına gelir. Çevrimdışıyken dinlediklerin tarihiyle birlikte saklanır ve yeniden bağlandığında geçmişine eklenir.",
     "historyTitle": "Her dinleme sayılır",
-    "historyText": "Bir süre dinledikten sonra atladığın, tekrar modunda çaldığın ya da uygulamadan çıkarken çalmakta olan şarkılar da artık web'de ve Discord'da olduğu gibi geçmişine ve önerilerine yansıyor."
+    "historyText": "Bir süre dinledikten sonra atladığın, tekrar modunda çaldığın ya da uygulamadan çıkarken çalmakta olan şarkılar da artık web'de ve Discord'da olduğu gibi geçmişine ve önerilerine yansıyor.",
+    "quickEqTitle": "Ekolayzır artık oynatıcı çubuğunda",
+    "quickEqText": "Ekolayzır artık varsayılan olarak açık. Oynatıcı çubuğundaki düğmesi onu hemen orada açıyor: anahtarı, hazır ayarları ve on bandı Ayarlar'a gitmeden değiştirebilirsin.",
+    "fluidTitle": "Her yerde daha akıcı",
+    "fluidText": "Fare tekerleği macOS ve Linux'ta yumuşacık kayıyor, Beatra da yalnızca değişen kısmı yeniden çiziyor. Sesi açıp kısmak ya da kalabalık bir sayfayı kaydırmak pencereyi yavaşlatmıyor."
   },
   "welcomeExisting": "Beatra botunu ya da web oynatıcısını zaten kullanıyor musun? Çalma listelerin seni bekliyor.",
   "offline": "Çevrimdışısın. Daha önce çaldığın şarkılar yine de çalar.",

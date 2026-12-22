@@ -107,7 +107,7 @@ Toate opțiunile de mai jos sunt în **Setări → Audio**.
 
 - **Normalizează volumul** redă fiecare melodie la un nivel sonor asemănător, ca să nu fie nevoie să umbli la volum între piese.
 - **Crossfade** trece treptat de la o melodie la următoarea, între 0 și 12 secunde. La 0 apare **Dezactivat (fără pauze)**: melodiile se succed fără pauză și fără suprapunere.
-- **Egalizator** are 10 benzi. Alege o **Presetare** (**Neutru**, **Bas amplificat**, **Înalte amplificate**, **Voce**, **Electronic**, **Acustic**) sau mută benzile manual, caz în care presetarea devine **Personalizat**. Când amplifici benzi, Beatra coboară automat nivelul general, ca sunetul să nu se distorsioneze.
+- **Egalizator** are 10 benzi. Alege o **Presetare** (**Neutru**, **Bas amplificat**, **Înalte amplificate**, **Voce**, **Electronic**, **Acustic**) sau mută benzile manual, caz în care presetarea devine **Personalizat**. Când amplifici benzi, Beatra coboară automat nivelul general, ca sunetul să nu se distorsioneze. Este pornit implicit (pe neutru, deci lasă sunetul neschimbat), iar butonul **Egalizator** din bara playerului deschide chiar acolo același comutator, presetările și benzile, fără să mai treci prin Setări.
 
 **Tempo (BPM) și tonalitate.** În timp ce o melodie rulează, Beatra îi măsoară tempoul și tonalitatea direct pe calculatorul tău. Analizează aproximativ 30 de secunde de audio, începând după primele 20 de secunde. Rezultatul apare în vizualizarea Se redă acum (de exemplu, „120 BPM · A minor”). Doar aceste valori numerice sunt trimise către Beatra, niciodată sunetul, și ajută radioul și recomandările să aleagă melodii care se potrivesc între ele.
 

@@ -125,12 +125,12 @@ function api(path: string): unknown {
 const settings = {
   language: "auto",
   closeToTray: true,
-  notifications: true,
+  notifications: false,
   releaseNotifications: true,
   launchAtLogin: false,
   crossfadeSec: 5,
   normalize: true,
-  eqEnabled: false,
+  eqEnabled: true,
   eqPreset: "flat",
   eqBands: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   volume: 1,
@@ -166,6 +166,16 @@ export function installPreview() {
           return Object.assign(settings, args.patch)
         case "api_request":
           return { status: 200, data: api(args.path) }
+        case "audio_devices": {
+          // A long name, to see it end in "…" on the button and in the list.
+          const devices = [
+            { id: "mac", name: "MacBook Pro Speakers", default: true },
+            { id: "airpods", name: "Alex's AirPods Pro", default: false },
+            { id: "usb", name: "USB Audio CODEC — Focusrite Scarlett 2i2 4th Gen (Line Out 1/2)", default: false },
+          ]
+          const selected = (settings as { outputDevice?: string | null }).outputDevice ?? null
+          return { devices, selected, current: selected ?? "mac", missing: false }
+        }
         case "cache_info":
           return { usedBytes: 412 * 1024 * 1024, limitBytes: 2048 * 1024 * 1024, count: 96 }
         case "plugin:app|version":

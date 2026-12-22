@@ -26,6 +26,7 @@ import { Art, Slider, useExit } from "./common"
 import { POP_EXIT_MS } from "./motion"
 import { ArtistLink } from "./Cards"
 import { SleepTimer } from "./SleepTimer"
+import { QuickEq } from "./QuickEq"
 import { contextName, contextRoute } from "./Panels"
 import { MoreButton } from "./NowPlaying"
 import { Heart, Mini, Next, Pause, Play, Prev, Quote, QueueIcon, Radio, Repeat, Shuffle, Volume } from "./icons"
@@ -44,25 +45,38 @@ const withKey = (label: string, key: keyof typeof KEYS) => `${label} (${KEYS[key
 
 export function PlayerBar() {
   const t = useT()
-  const s = useStore(playerStore)
-  const ui = useStore(uiStore)
-  const track = s.index >= 0 ? s.queue[s.index] : null
-  const liked = !!(track?.videoId && s.liked[track.videoId])
-  const ad = useStore(adStore)
-  const plan = useStore(planStore)
-  const playing = ad ? !ad.paused : s.playing
+  // Each value on its own (never the whole store): the bar redraws when what it
+  // shows changes, not for the volume, the download's progress or the clock,
+  // which their own parts follow (VolumeControl, Quality, Timeline).
+  const index = useStore(playerStore, (s) => s.index)
+  const track = useStore(playerStore, (s) => (s.index >= 0 ? s.queue[s.index] : null))
+  const liked = useStore(playerStore, (s) => {
+    const id = s.index >= 0 ? s.queue[s.index]?.videoId : null
+    return !!(id && s.liked[id])
+  })
+  const context = useStore(playerStore, (s) => s.context)
+  const shuffle = useStore(playerStore, (s) => s.shuffle)
+  const repeat = useStore(playerStore, (s) => s.repeat)
+  const waiting = useStore(playerStore, (s) => s.waiting)
+  const playingSong = useStore(playerStore, (s) => s.playing)
+  const radio = useStore(playerStore, (s) => s.radio)
+  const nowPlaying = useStore(uiStore, (u) => u.nowPlaying)
+  const openPanel = useStore(uiStore, (u) => u.panel)
+  const ad = useStore(adStore, (a) => !!a)
+  const adPaused = useStore(adStore, (a) => !!a?.paused)
+  const upsell = useStore(planStore, (p) => showPremium(p))
+  const playing = ad ? !adPaused : playingSong
   // Lit only while the panel can be seen: Now Playing covers it.
-  const panel = ui.nowPlaying ? null : ui.panel
-  const menuKey = `now:${s.index}`
+  const panel = nowPlaying ? null : openPanel
+  const menuKey = `now:${index}`
   // Above the whole bar when it does not fit below the click (it never does: the bar is at the bottom).
   const menu = (e: React.MouseEvent) => {
     const bar = (e.currentTarget as HTMLElement).closest(".player-bar")?.getBoundingClientRect()
     if (track) openTrackMenu(e, track, menuKey, bar ? bar.top - 6 : undefined)
   }
   // The title opens where the music plays from (the artist line, the artist).
-  const from = contextRoute(s.context)
-  const repeatLabel = s.repeat === "one" ? t.repeatOne : s.repeat === "all" ? t.repeatAll : t.repeat
-  const percent = Math.round(s.downloaded * 100)
+  const from = contextRoute(context)
+  const repeatLabel = repeat === "one" ? t.repeatOne : repeat === "all" ? t.repeatAll : t.repeat
 
   return (
     <footer className="player-bar">
@@ -77,7 +91,7 @@ export function PlayerBar() {
             <span className="ad-badge">{t.adLabel}</span>
             <div className="np-text">
               <div className="np-title">{t.adPlaying}</div>
-              {showPremium(plan) ? (
+              {upsell ? (
                 <button className="link-btn" onClick={() => navigate({ name: "premium" })}>
                   {t.adUpsell}
                 </button>
@@ -89,13 +103,13 @@ export function PlayerBar() {
         )}
         {track && !ad && (
           <>
-            <button className="np-art-btn" aria-label={t.nowPlaying} title={t.nowPlaying} aria-expanded={ui.nowPlaying} onClick={() => setNowPlaying(!ui.nowPlaying)} onContextMenu={menu}>
+            <button className="np-art-btn" aria-label={t.nowPlaying} title={t.nowPlaying} aria-expanded={nowPlaying} onClick={() => setNowPlaying(!nowPlaying)} onContextMenu={menu}>
               <Art className="np-art" src={track.artwork} small />
             </button>
             <div className="np-text" onContextMenu={menu}>
               <div className="np-title">
-                {from && s.context ? (
-                  <button type="button" className="np-title-link" title={`${track.title}\n${t.playingFrom}: ${contextName(s.context, t)}`} onClick={() => navigate(from)}>
+                {from && context ? (
+                  <button type="button" className="np-title-link" title={`${track.title}\n${t.playingFrom}: ${contextName(context, t)}`} onClick={() => navigate(from)}>
                     {track.title}
                   </button>
                 ) : (
@@ -127,9 +141,9 @@ export function PlayerBar() {
       <div className="transport">
         <div className="buttons">
           <button
-            className={`icon-btn dim ${s.shuffle ? "on" : ""}`}
+            className={`icon-btn dim ${shuffle ? "on" : ""}`}
             aria-label={t.shuffle}
-            aria-pressed={s.shuffle}
+            aria-pressed={shuffle}
             title={withKey(t.shuffle, "shuffle")}
             aria-keyshortcuts={KEYS.shuffle.aria}
             onClick={toggleShuffle}
@@ -139,38 +153,29 @@ export function PlayerBar() {
           <button className="icon-btn" aria-label={t.previous} title={withKey(t.previous, "previous")} aria-keyshortcuts={KEYS.previous.aria} disabled={!track || !!ad} onClick={() => void previous()}>
             <Prev size={19} />
           </button>
-          <button className={`play-btn ${s.waiting && !ad ? "loading" : ""}`} aria-label={playing ? t.pause : t.play} aria-busy={s.waiting && !ad} aria-keyshortcuts="Space" disabled={!track && !ad} onClick={toggle}>
-            {s.waiting && !ad ? <span className="spinner" /> : playing ? <Pause size={24} /> : <Play size={24} />}
+          <button className={`play-btn ${waiting && !ad ? "loading" : ""}`} aria-label={playing ? t.pause : t.play} aria-busy={waiting && !ad} aria-keyshortcuts="Space" disabled={!track && !ad} onClick={toggle}>
+            {waiting && !ad ? <span className="spinner" /> : playing ? <Pause size={24} /> : <Play size={24} />}
           </button>
           <button className="icon-btn" aria-label={t.next} title={withKey(t.next, "next")} aria-keyshortcuts={KEYS.next.aria} disabled={!track || !!ad} onClick={() => void next()}>
             <Next size={19} />
           </button>
           <button
-            className={`icon-btn dim ${s.repeat !== "off" ? "on" : ""}`}
+            className={`icon-btn dim ${repeat !== "off" ? "on" : ""}`}
             aria-label={repeatLabel}
-            aria-pressed={s.repeat !== "off"}
+            aria-pressed={repeat !== "off"}
             title={withKey(repeatLabel, "repeat")}
             aria-keyshortcuts={KEYS.repeat.aria}
             onClick={cycleRepeat}
           >
-            <Repeat size={17} one={s.repeat === "one"} />
+            <Repeat size={17} one={repeat === "one"} />
           </button>
         </div>
-        {ad ? <AdTimeline remaining={ad.remaining} duration={ad.duration} /> : <Timeline />}
+        {ad ? <AdTimeline /> : <Timeline />}
       </div>
 
       <div className="extras">
-        {track && (s.loading || s.downloaded > 0) && (
-          <span
-            className={`quality ${s.downloaded >= 1 ? "done" : ""}`}
-            title={s.downloaded >= 1 ? t.savedOffline : fill(t.downloadingPercent, { percent })}
-            role="img"
-            aria-label={s.downloaded >= 1 ? t.savedOffline : fill(t.downloadingPercent, { percent })}
-          >
-            {s.downloaded >= 1 ? "HQ" : formatPercent(percent)}
-          </span>
-        )}
-        <button className={`icon-btn ${s.radio ? "on" : ""}`} aria-label={t.autoplaySimilar} aria-pressed={s.radio} title={s.radio ? t.autoplayOn : t.autoplayOff} onClick={toggleRadio}>
+        {track && <Quality />}
+        <button className={`icon-btn ${radio ? "on" : ""}`} aria-label={t.autoplaySimilar} aria-pressed={radio} title={radio ? t.autoplayOn : t.autoplayOff} onClick={toggleRadio}>
           <Radio size={17} />
         </button>
         <button className={`icon-btn ${panel === "lyrics" ? "on" : ""}`} aria-label={t.lyrics} title={t.lyrics} aria-pressed={panel === "lyrics"} onClick={() => togglePanel("lyrics")}>
@@ -179,6 +184,7 @@ export function PlayerBar() {
         <button className={`icon-btn ${panel === "queue" ? "on" : ""}`} aria-label={t.queue} title={t.queue} aria-pressed={panel === "queue"} onClick={() => togglePanel("queue")}>
           <QueueIcon size={17} />
         </button>
+        <QuickEq />
         <SleepTimer />
         <VolumeControl />
         <button className="icon-btn" aria-label={t.miniPlayer} title={t.miniPlayer} onClick={() => void ipc.miniToggle()}>
@@ -321,9 +327,26 @@ function VolumeControl() {
   )
 }
 
-/** The ad's progress: it cannot be skipped or seeked. */
-function AdTimeline({ remaining, duration }: { remaining: number; duration: number }) {
+/** How much of the song is saved, while it downloads; HQ once it all is. Its own part: the bar does not redraw at each step. */
+function Quality() {
   const t = useT()
+  const shown = useStore(playerStore, (s) => s.loading || s.downloaded > 0)
+  const done = useStore(playerStore, (s) => s.downloaded >= 1)
+  const percent = useStore(playerStore, (s) => Math.round(s.downloaded * 100))
+  if (!shown) return null
+  const label = done ? t.savedOffline : fill(t.downloadingPercent, { percent })
+  return (
+    <span className={`quality ${done ? "done" : ""}`} title={label} role="img" aria-label={label}>
+      {done ? "HQ" : formatPercent(percent)}
+    </span>
+  )
+}
+
+/** The ad's progress: it cannot be skipped or seeked. */
+function AdTimeline() {
+  const t = useT()
+  const remaining = useStore(adStore, (a) => a?.remaining ?? 0)
+  const duration = useStore(adStore, (a) => a?.duration ?? 0)
   const elapsed = Math.max(0, duration - remaining)
   return (
     <div className="timeline ad">
@@ -345,7 +368,8 @@ function Timeline() {
   const t = useT()
   const position = useVisibleStore(timeStore, (s) => Math.floor(s.position * 4) / 4)
   const duration = useVisibleStore(timeStore, (s) => s.duration)
-  const downloaded = useStore(playerStore, (s) => s.downloaded)
+  // To the percent: the download reports far more often than the bar can show.
+  const downloaded = useStore(playerStore, (s) => Math.round(s.downloaded * 100) / 100)
   return (
     <div className="timeline">
       <span>{formatTime(position)}</span>

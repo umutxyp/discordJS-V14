@@ -233,3 +233,12 @@ export const UserPlus = (p: P) => (
     <path d="M3.5 19.5a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6" />
   </Svg>
 )
+/** The equalizer: three upright sliders, their knobs at different heights. */
+export const Sliders = (p: P) => (
+  <Svg {...p}>
+    <path d="M6 4v8.5M6 16.5V20M12 4v2.5M12 10.5V20M18 4v6.5M18 14.5V20" />
+    <circle cx="6" cy="14.5" r="2" />
+    <circle cx="12" cy="8.5" r="2" />
+    <circle cx="18" cy="12.5" r="2" />
+  </Svg>
+)

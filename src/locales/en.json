@@ -344,6 +344,7 @@
   "autoplay": "Autoplay similar songs when the queue ends",
   "autoplayHint": "The radio keeps the music going with songs like the ones you played.",
   "eqReset": "Reset",
+  "eqMoreInSettings": "More in Settings",
   "clearCacheTitle": "Clear the offline cache?",
   "clearCacheConfirm": "Songs saved on this computer will be removed. They download again the next time you play them.",
   "clearCacheHint": "Frees up space. Your library stays as it is.",
@@ -429,7 +430,11 @@
     "offlineTitle": "Works without the internet",
     "offlineText": "Beatra opens and plays without a connection: songs you have played, your own files, and your library and playlists as you last saw them. What you listen to offline keeps its date and reaches your history once you are back online.",
     "historyTitle": "Every listen counts",
-    "historyText": "Songs you skip after a while, play on repeat or are playing when you quit now count in your history and recommendations, just as on the web and in Discord."
+    "historyText": "Songs you skip after a while, play on repeat or are playing when you quit now count in your history and recommendations, just as on the web and in Discord.",
+    "quickEqTitle": "The equalizer, in the player bar",
+    "quickEqText": "The equalizer is now on by default, and its button in the player bar opens it right there: the switch, the presets and the ten bands, without going to Settings.",
+    "fluidTitle": "Smoother all round",
+    "fluidText": "A mouse wheel glides on macOS and Linux, and Beatra redraws only what changes, so turning the volume or scrolling a busy page no longer slows the window down."
   },
   "welcomeExisting": "Already use the Beatra bot or web player? Your playlists are waiting.",
   "offline": "You're offline. Songs you've played before still play.",

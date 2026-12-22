@@ -3,6 +3,7 @@ import { fill, useT } from "../lib/i18n"
 import { ipc, type AudioDevices } from "../lib/ipc"
 import { settingsStore, toast } from "../lib/app"
 import type { Settings } from "../lib/types"
+import { Select } from "./Select"
 
 /**
  * Settings → Audio → Output: where the music comes out. "System default"
@@ -82,30 +83,24 @@ export function OutputDevicePicker() {
           {t.retry}
         </button>
       ) : (
-        <select
-          className="select"
-          aria-labelledby="output-device-label"
-          disabled={!list || busy}
-          aria-busy={!list || busy}
+        <Select
+          labelledBy="output-device-label"
+          disabled={!list}
+          busy={busy}
           value={list?.selected ?? ""}
-          onChange={(e) => void choose(e.target.value)}
+          options={
+            !list
+              ? [{ value: "", label: t.loading }]
+              : [
+                  { value: "", label: defaultLabel },
+                  ...list.devices.map((d) => ({ value: d.id, label: d.name })),
+                  ...(list.missing && list.selected ? [{ value: list.selected, label: t.outputDeviceDisconnected }] : []),
+                ]
+          }
+          onChange={(v) => void choose(v)}
           // Opening the list reads it again: a device plugged in a moment ago is there.
-          onFocus={() => void load()}
-        >
-          {!list ? (
-            <option value="">{t.loading}</option>
-          ) : (
-            <>
-              <option value="">{defaultLabel}</option>
-              {list.devices.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
-              ))}
-              {list.missing && list.selected && <option value={list.selected}>{t.outputDeviceDisconnected}</option>}
-            </>
-          )}
-        </select>
+          onOpen={() => void load()}
+        />
       )}
     </div>
   )

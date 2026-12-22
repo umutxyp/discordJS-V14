@@ -344,6 +344,7 @@
   "autoplay": "Lire automatiquement des titres similaires à la fin de la file d'attente",
   "autoplayHint": "La radio prend le relais avec des titres proches de ceux que tu as écoutés.",
   "eqReset": "Réinitialiser",
+  "eqMoreInSettings": "Plus d’options dans les paramètres",
   "clearCacheTitle": "Vider le cache hors ligne ?",
   "clearCacheConfirm": "Les titres enregistrés sur cet ordinateur seront supprimés. Ils seront de nouveau téléchargés la prochaine fois que tu les écouteras.",
   "clearCacheHint": "Libère de l'espace. Ta bibliothèque reste intacte.",
@@ -429,7 +430,11 @@
     "offlineTitle": "Fonctionne sans internet",
     "offlineText": "Beatra s'ouvre et joue sans connexion : les titres déjà écoutés et tes propres fichiers, avec ta bibliothèque et tes playlists telles que tu les as vues la dernière fois. Ce que tu écoutes hors ligne garde sa date et rejoint ton historique dès que tu es de nouveau en ligne.",
     "historyTitle": "Chaque écoute compte",
-    "historyText": "Les titres que tu passes au bout d'un moment, que tu écoutes en boucle ou qui jouent quand tu quittes l'app comptent désormais dans ton historique et tes recommandations, comme sur le web et dans Discord."
+    "historyText": "Les titres que tu passes au bout d'un moment, que tu écoutes en boucle ou qui jouent quand tu quittes l'app comptent désormais dans ton historique et tes recommandations, comme sur le web et dans Discord.",
+    "quickEqTitle": "L'égaliseur dans la barre de lecture",
+    "quickEqText": "L'égaliseur est désormais activé par défaut, et son bouton dans la barre de lecture l'ouvre sur place : l'interrupteur, les préréglages et les dix bandes, sans passer par les Paramètres.",
+    "fluidTitle": "Plus fluide partout",
+    "fluidText": "La molette de la souris défile en douceur sur macOS et Linux, et Beatra ne redessine que ce qui change : régler le volume ou faire défiler une page chargée ne ralentit plus la fenêtre."
   },
   "welcomeExisting": "Tu utilises déjà le bot Beatra ou le lecteur web ? Tes playlists t'attendent.",
   "offline": "Tu es hors ligne. Les titres déjà écoutés restent disponibles.",

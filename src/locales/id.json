@@ -344,6 +344,7 @@
   "autoplay": "Putar otomatis lagu serupa saat antrean habis",
   "autoplayHint": "Radio terus memutar musik dengan lagu yang mirip dengan yang kamu dengarkan.",
   "eqReset": "Atur ulang",
+  "eqMoreInSettings": "Selengkapnya di Pengaturan",
   "clearCacheTitle": "Hapus cache offline?",
   "clearCacheConfirm": "Lagu yang tersimpan di komputer ini akan dihapus. Lagu akan diunduh lagi saat kamu memutarnya nanti.",
   "clearCacheHint": "Mengosongkan ruang penyimpanan. Koleksimu tidak berubah.",
@@ -429,7 +430,11 @@
     "offlineTitle": "Tetap jalan tanpa internet",
     "offlineText": "Beatra tetap terbuka dan memutar musik tanpa koneksi: lagu yang pernah kamu putar dan file milikmu sendiri tetap bisa didengarkan, sementara koleksi dan playlist-mu tampil seperti terakhir kali kamu lihat. Lagu yang kamu dengarkan saat offline tetap tercatat tanggalnya dan masuk ke riwayatmu begitu kamu kembali online.",
     "historyTitle": "Semua yang kamu dengar tercatat",
-    "historyText": "Lagu yang kamu lewati setelah beberapa saat, putar berulang, atau sedang diputar saat kamu keluar kini masuk ke riwayat dan rekomendasimu, sama seperti di web dan Discord."
+    "historyText": "Lagu yang kamu lewati setelah beberapa saat, putar berulang, atau sedang diputar saat kamu keluar kini masuk ke riwayat dan rekomendasimu, sama seperti di web dan Discord.",
+    "quickEqTitle": "Equalizer di bilah pemutar",
+    "quickEqText": "Equalizer kini aktif secara default, dan tombolnya di bilah pemutar langsung membukanya di situ: sakelar, preset, dan sepuluh band, tanpa perlu ke Pengaturan.",
+    "fluidTitle": "Lebih mulus di mana-mana",
+    "fluidText": "Roda mouse kini menggulir dengan mulus di macOS dan Linux, dan Beatra hanya menggambar ulang bagian yang berubah, jadi mengatur volume atau menggulir halaman yang padat tidak lagi membuat jendela melambat."
   },
   "welcomeExisting": "Sudah pakai bot atau pemutar web Beatra? Playlist kamu sudah menunggu.",
   "offline": "Kamu sedang offline. Lagu yang pernah diputar tetap bisa didengarkan.",

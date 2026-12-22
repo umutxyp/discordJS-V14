@@ -6,6 +6,7 @@ import { artworkAt, cachedImage, imageUrl } from "../lib/format"
 import { EASE, LAYOUT_MS, reducedMotion } from "./motion"
 import { onStale, peek, subscribe } from "../lib/cache"
 import { appVisibility } from "../lib/visibility"
+import { radioStep } from "../lib/select-core"
 import { onBackOnline } from "../lib/app"
 
 /**
@@ -227,11 +228,34 @@ export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boo
   return <button type="button" className={`switch ${on ? "on" : ""}`} role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} />
 }
 
-export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
+/**
+ * A segmented control: one tab stop for the group, the arrow keys move the
+ * choice (and the focus) along, Home and End to the ends (radio buttons, as
+ * the theme picker in Settings → Appearance).
+ */
+export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label?: string }) {
+  const box = useRef<HTMLDivElement>(null)
+  const at = options.findIndex((o) => o.value === value)
+  const keys = (e: React.KeyboardEvent) => {
+    const next = radioStep(e.key, at, options.length, getComputedStyle(e.currentTarget).direction === "rtl")
+    if (next == null) return
+    e.preventDefault()
+    if (next !== at) onChange(options[next].value)
+    box.current?.querySelectorAll<HTMLElement>("[role=radio]")[next]?.focus()
+  }
   return (
-    <div className="segmented" role="radiogroup">
-      {options.map((o) => (
-        <button type="button" key={o.value} role="radio" aria-checked={o.value === value} className={o.value === value ? "on" : ""} onClick={() => onChange(o.value)}>
+    <div ref={box} className="segmented" role="radiogroup" aria-label={label} onKeyDown={keys}>
+      {options.map((o, i) => (
+        <button
+          type="button"
+          key={o.value}
+          role="radio"
+          aria-checked={o.value === value}
+          // Nothing chosen yet: the first one takes the tab stop.
+          tabIndex={o.value === value || (at < 0 && i === 0) ? 0 : -1}
+          className={o.value === value ? "on" : ""}
+          onClick={() => onChange(o.value)}
+        >
           {o.label}
         </button>
       ))}
@@ -253,8 +277,10 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[], key?: string,
     const saved = key ? (peek<T>(key) ?? null) : null
     return { data: saved, error: null, loading: saved == null }
   })
-  const [nonce, setNonce] = useState(0)
   const shown = useRef<string | null>(null)
+  // Loads again in place (a refresh, a retry): the page draws again only if
+  // what it shows changed. Set by the effect below for its deps.
+  const reload = useRef<() => void>(() => {})
   useEffect(() => {
     let alive = true
     // A refresh of the same thing keeps it on screen; something else (other
@@ -264,22 +290,35 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[], key?: string,
     shown.current = what
     if (!same) {
       const saved = key ? (peek<T>(key) ?? null) : null
-      setState({ data: saved, error: null, loading: saved == null })
+      // (On mounting this is what the state already holds: no second render for it.)
+      setState((s) => (s.data === saved && s.error == null && s.loading === (saved == null) ? s : { data: saved, error: null, loading: saved == null }))
     } else {
-      setState((s) => (s.data == null ? { data: null, error: null, loading: true } : s))
+      setState((s) => (s.data == null && !s.loading ? { data: null, error: null, loading: true } : s))
     }
-    const off = key ? subscribe(key, (v) => alive && setState({ data: v as T, error: null, loading: false })) : undefined
-    fn().then(
-      (data) => alive && setState({ data, error: null, loading: false }),
-      // A failed refresh leaves what is shown; only a first load shows the error.
-      (error) => alive && setState((s) => (s.data != null ? { ...s, loading: false } : { data: null, error, loading: false })),
-    )
+    // The same answer again (a refresh that found nothing new, the cache saying
+    // it back) leaves the state as it is: no redraw of the whole page.
+    const show = (data: T) => alive && setState((s) => (s.data === data || (!s.loading && s.error == null && sameData(s.data, data)) ? s : { data, error: null, loading: false }))
+    const off = key ? subscribe(key, (v) => show(v as T)) : undefined
+    const run = () =>
+      fn().then(
+        show,
+        // A failed refresh leaves what is shown; only a first load shows the error.
+        (error) => alive && setState((s) => (s.data != null ? (s.loading ? { ...s, loading: false } : s) : { data: null, error, loading: false })),
+      )
+    run()
+    reload.current = () => {
+      if (!alive) return
+      // After an error the spinner shows while it tries again; data stays as it is.
+      setState((s) => (s.data == null && !s.loading ? { data: null, error: null, loading: true } : s))
+      run()
+    }
     return () => {
       alive = false
       off?.()
+      reload.current = () => {}
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...deps, key, nonce])
+  }, [...deps, key])
 
   // An open page keeps itself current, quietly (what is on screen stays):
   // when the window comes back, every few minutes while it is visible, and at
@@ -290,7 +329,7 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[], key?: string,
     const again = () => {
       if (appVisibility.hidden || Date.now() - last < 15_000) return
       last = Date.now()
-      setNonce((n) => n + 1)
+      reload.current()
     }
     const onVisible = () => !appVisibility.hidden && again()
     const timer = window.setInterval(again, REVALIDATE_MS)
@@ -301,7 +340,7 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[], key?: string,
       ? onStale((prefix) => {
           if (!watched.startsWith(prefix) && !prefix.startsWith(watched)) return
           last = Date.now()
-          setNonce((n) => n + 1)
+          reload.current()
         })
       : undefined
     return () => {
@@ -312,7 +351,18 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[], key?: string,
     }
   }, [key, watch])
 
-  return { ...state, retry: () => setNonce((n) => n + 1) }
+  return { ...state, retry: () => reload.current() }
+}
+
+/** Whether two answers say the same (they arrive as new objects each time: from the server, the disk or the cache). */
+function sameData(a: unknown, b: unknown): boolean {
+  if (a === b) return true
+  if (a == null || b == null || typeof a !== "object" || typeof b !== "object") return false
+  try {
+    return JSON.stringify(a) === JSON.stringify(b)
+  } catch {
+    return false
+  }
 }
 
 const REVALIDATE_MS = 3 * 60_000

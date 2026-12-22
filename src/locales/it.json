@@ -344,6 +344,7 @@
   "autoplay": "Riproduci automaticamente brani simili quando la coda finisce",
   "autoplayHint": "La radio fa continuare la musica con brani simili a quelli che hai ascoltato.",
   "eqReset": "Ripristina",
+  "eqMoreInSettings": "Altre opzioni nelle Impostazioni",
   "clearCacheTitle": "Svuotare la cache offline?",
   "clearCacheConfirm": "I brani salvati su questo computer verranno rimossi. Verranno scaricati di nuovo la prossima volta che li ascolti.",
   "clearCacheHint": "Libera spazio. La tua libreria resta così com'è.",
@@ -429,7 +430,11 @@
     "offlineTitle": "Funziona senza internet",
     "offlineText": "Beatra si apre e suona anche senza connessione: i brani che hai già ascoltato e i tuoi file, con la libreria e le playlist come le hai viste l'ultima volta. Quello che ascolti offline mantiene la sua data e finisce nella cronologia appena torni online.",
     "historyTitle": "Ogni ascolto conta",
-    "historyText": "I brani che salti dopo un po', che ascolti in ripetizione o che stanno suonando quando chiudi l'app ora contano nella cronologia e nei consigli, proprio come sul web e su Discord."
+    "historyText": "I brani che salti dopo un po', che ascolti in ripetizione o che stanno suonando quando chiudi l'app ora contano nella cronologia e nei consigli, proprio come sul web e su Discord.",
+    "quickEqTitle": "L'equalizzatore nella barra del player",
+    "quickEqText": "L'equalizzatore ora è attivo di default, e il suo pulsante nella barra del player lo apre lì dove sei: l'interruttore, i preset e le dieci bande, senza passare dalle Impostazioni.",
+    "fluidTitle": "Più fluida in tutto",
+    "fluidText": "La rotellina del mouse scorre in modo fluido su macOS e Linux, e Beatra ridisegna solo ciò che cambia: regolare il volume o scorrere una pagina piena di contenuti non rallenta più la finestra."
   },
   "welcomeExisting": "Usi già il bot o il web player di Beatra? Le tue playlist ti aspettano.",
   "offline": "Sei offline. I brani che hai già ascoltato funzionano comunque.",

@@ -14,6 +14,36 @@ export const EQ_PRESETS: Record<string, number[]> = {
   acoustic: [4, 3, 2, 1, 1, 1, 2, 3, 3, 2],
 }
 
+/** Each band's range, in dB (the sliders', the engine's and Rust's). */
+export const EQ_MAX_DB = 12
+
+/**
+ * The preset the equalizer shows as chosen: its name, or "custom" for bands
+ * set by hand (or a name this version does not know). Own keys only: "toString"
+ * is not a preset.
+ */
+export function eqPresetShown(preset: string): string {
+  return Object.prototype.hasOwnProperty.call(EQ_PRESETS, preset) ? preset : "custom"
+}
+
+/** Every band at 0 dB: the equalizer passes the sound unchanged. */
+export function eqFlat(bands: readonly number[]): boolean {
+  return bands.every((v) => !v)
+}
+
+/** The bands with band `i` set to `v`, kept within ±12 dB in half-decibel steps. */
+export function eqWithBand(bands: readonly number[], i: number, v: number): number[] {
+  const next = EQ_FREQUENCIES.map((_, k) => bands[k] ?? 0)
+  const value = Number.isFinite(v) ? Math.round(Math.max(-EQ_MAX_DB, Math.min(EQ_MAX_DB, v)) * 2) / 2 : 0
+  if (i >= 0 && i < next.length) next[i] = value || 0
+  return next
+}
+
+/** A band's frequency as its slider is labelled: 32 … 500, then 1k … 16k. */
+export function eqBandLabel(f: number): string {
+  return f >= 1000 ? `${f / 1000}k` : String(f)
+}
+
 /** dB → linear gain. */
 export const db = (v: number) => Math.pow(10, v / 20)
 

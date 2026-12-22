@@ -344,6 +344,7 @@
   "autoplay": "Mainkan lagu serupa secara automatik apabila baris gilir tamat",
   "autoplayHint": "Radio meneruskan muzik dengan lagu yang serupa dengan lagu yang anda mainkan.",
   "eqReset": "Tetapkan semula",
+  "eqMoreInSettings": "Lagi dalam Tetapan",
   "clearCacheTitle": "Kosongkan cache luar talian?",
   "clearCacheConfirm": "Lagu yang disimpan pada komputer ini akan dialih keluar. Lagu itu akan dimuat turun semula apabila anda memainkannya lain kali.",
   "clearCacheHint": "Mengosongkan ruang. Pustaka anda kekal seperti sedia ada.",
@@ -429,7 +430,11 @@
     "offlineTitle": "Berfungsi tanpa internet",
     "offlineText": "Beatra tetap dibuka dan memainkan muzik tanpa sambungan: lagu yang pernah anda mainkan dan fail anda sendiri boleh dimainkan, manakala pustaka dan senarai main anda dipaparkan seperti kali terakhir anda melihatnya. Apa yang anda dengar di luar talian kekal dengan tarikhnya dan masuk ke sejarah anda sebaik sahaja anda kembali dalam talian.",
     "historyTitle": "Setiap pendengaran dikira",
-    "historyText": "Lagu yang anda langkau selepas seketika, mainkan berulang atau sedang dimainkan semasa anda keluar kini dikira dalam sejarah dan cadangan anda, sama seperti di web dan Discord."
+    "historyText": "Lagu yang anda langkau selepas seketika, mainkan berulang atau sedang dimainkan semasa anda keluar kini dikira dalam sejarah dan cadangan anda, sama seperti di web dan Discord.",
+    "quickEqTitle": "Penyama, terus dalam bar pemain",
+    "quickEqText": "Penyama kini dihidupkan secara lalai, dan butangnya dalam bar pemain membukanya terus di situ: suis, pratetap dan sepuluh jalur, tanpa perlu ke Tetapan.",
+    "fluidTitle": "Lebih lancar di mana-mana",
+    "fluidText": "Roda tetikus kini menatal dengan licin di macOS dan Linux, dan Beatra hanya melukis semula apa yang berubah, jadi melaraskan kelantangan atau menatal halaman yang padat tidak lagi melambatkan tetingkap."
   },
   "welcomeExisting": "Sudah menggunakan bot atau pemain web Beatra? Senarai main anda sedang menunggu.",
   "offline": "Anda di luar talian. Lagu yang pernah dimainkan masih boleh dimainkan.",

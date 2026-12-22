@@ -107,7 +107,7 @@ Tất cả các tùy chọn này nằm trong **Cài đặt → Âm thanh**.
 
 - **Chuẩn hóa âm lượng** phát mọi bài ở độ to gần như nhau, nên bạn không phải chỉnh âm lượng giữa các bài.
 - **Chuyển tiếp mượt** hòa bài này sang bài kế tiếp, từ 0 đến 12 giây. Ở mức 0, ứng dụng hiện **Tắt (liền mạch)**: các bài nối tiếp nhau không có khoảng lặng và không chồng lên nhau.
-- **Bộ chỉnh âm** có 10 dải tần. Chọn một **Cài đặt sẵn** (**Phẳng**, **Tăng bass**, **Tăng treble**, **Giọng hát**, **Điện tử**, **Acoustic**) hoặc tự kéo các dải tần, khi đó cài đặt sẵn chuyển thành **Tùy chỉnh**. Khi bạn tăng các dải tần, Beatra tự hạ mức tổng để âm thanh không bị rè.
+- **Bộ chỉnh âm** có 10 dải tần. Chọn một **Cài đặt sẵn** (**Phẳng**, **Tăng bass**, **Tăng treble**, **Giọng hát**, **Điện tử**, **Acoustic**) hoặc tự kéo các dải tần, khi đó cài đặt sẵn chuyển thành **Tùy chỉnh**. Khi bạn tăng các dải tần, Beatra tự hạ mức tổng để âm thanh không bị rè. Bộ chỉnh âm được bật sẵn (ở chế độ phẳng, nên âm thanh vẫn giữ nguyên), và nút **Bộ chỉnh âm** trên thanh phát nhạc mở ngay tại chỗ chính công tắc, các cài đặt sẵn và các dải tần ấy, không cần vào Cài đặt.
 
 **Nhịp độ (BPM) và giọng (key).** Khi một bài đang phát, Beatra đo nhịp độ và giọng của bài đó ngay trên máy bạn. Ứng dụng nghe khoảng 30 giây âm thanh, bắt đầu sau 20 giây đầu tiên. Kết quả hiển thị trong màn hình đang phát (ví dụ "120 BPM · A thứ"). Chỉ những con số này được gửi đến Beatra, không bao giờ gửi âm thanh, và chúng giúp radio và phần gợi ý chọn những bài hợp nhau.
 

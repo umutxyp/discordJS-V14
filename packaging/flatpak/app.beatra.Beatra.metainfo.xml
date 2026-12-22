@@ -108,6 +108,19 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.16" date="2026-12-23">
+      <description>
+        <p>Smooth scrolling, a quick equalizer in the player bar, and a lighter window.</p>
+        <ul>
+          <li>An equalizer button in the player bar; the equalizer is on by default (flat, it changes nothing)</li>
+          <li>Drop-down lists styled like the app's menus, usable with the keyboard</li>
+          <li>Song notifications are off by default</li>
+          <li>A mouse wheel scrolls smoothly, and the volume or the clock no longer redraw the whole window</li>
+          <li>Scrolled pages no longer show through the announcement bar</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.16</url>
+    </release>
     <release version="0.3.15" date="2026-12-23">
       <description>
         <p>Songs play on Linux, menus fit, and scrolling is smooth.</p>

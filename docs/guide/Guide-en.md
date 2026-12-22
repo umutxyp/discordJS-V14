@@ -107,7 +107,7 @@ All of these are in **Settings → Audio**.
 
 - **Normalize volume** plays every song at a similar loudness, so you don't have to reach for the volume between tracks.
 - **Crossfade** blends one song into the next, from 0 to 12 seconds. At 0 it shows **Off (gapless)**: songs follow each other with no gap and no overlap.
-- **Equalizer** has 10 bands. Pick a **Preset** (**Flat**, **Bass boost**, **Treble boost**, **Vocal**, **Electronic**, **Acoustic**) or move the bands yourself, which switches the preset to **Custom**. When you boost bands, Beatra lowers the overall level automatically so the sound doesn't distort.
+- **Equalizer** has 10 bands. Pick a **Preset** (**Flat**, **Bass boost**, **Treble boost**, **Vocal**, **Electronic**, **Acoustic**) or move the bands yourself, which switches the preset to **Custom**. When you boost bands, Beatra lowers the overall level automatically so the sound doesn't distort. It is on by default (flat, it leaves the sound as it is), and the **Equalizer** button in the player bar opens the same switch, presets and bands right there, without going to Settings.
 
 **Tempo (BPM) and key.** While a song plays, Beatra measures its tempo and musical key on your computer. It listens to about 30 seconds of audio, starting after the first 20 seconds. The result is shown in the now playing view (for example, "120 BPM · A minor"). Only these numbers are sent to Beatra, never any audio, and they help the radio and recommendations pick songs that fit together.
 

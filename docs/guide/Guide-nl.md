@@ -107,7 +107,7 @@ Dit alles staat in **Instellingen → Audio**.
 
 - **Volume normaliseren** speelt elk nummer op een vergelijkbaar volume af, zodat je niet tussen nummers aan de volumeknop hoeft te zitten.
 - **Crossfade** laat het ene nummer overvloeien in het volgende, van 0 tot 12 seconden. Bij 0 staat er **Uit (naadloos)**: nummers volgen elkaar op zonder pauze en zonder overlap.
-- **Equalizer** heeft 10 banden. Kies een **Voorinstelling** (**Vlak**, **Meer bas**, **Meer hoge tonen**, **Zang**, **Elektronisch**, **Akoestisch**) of verschuif de banden zelf; de voorinstelling wordt dan **Aangepast**. Als je banden versterkt, verlaagt Beatra automatisch het totale niveau zodat het geluid niet vervormt.
+- **Equalizer** heeft 10 banden. Kies een **Voorinstelling** (**Vlak**, **Meer bas**, **Meer hoge tonen**, **Zang**, **Elektronisch**, **Akoestisch**) of verschuif de banden zelf; de voorinstelling wordt dan **Aangepast**. Als je banden versterkt, verlaagt Beatra automatisch het totale niveau zodat het geluid niet vervormt. Hij staat standaard aan (vlak, dus het geluid blijft zoals het is), en de knop **Equalizer** in de spelerbalk opent dezelfde schakelaar, voorinstellingen en banden meteen daar, zonder dat je naar Instellingen hoeft.
 
 **Tempo (BPM) en toonsoort.** Terwijl een nummer speelt, meet Beatra het tempo en de toonsoort op je eigen computer. Daarvoor wordt ongeveer 30 seconden audio geanalyseerd, vanaf na de eerste 20 seconden. Het resultaat zie je in de weergave Speelt nu (bijvoorbeeld "120 BPM · A mineur"). Alleen deze getallen gaan naar Beatra, nooit audio, en ze helpen de radio en aanbevelingen om nummers te kiezen die bij elkaar passen.
 

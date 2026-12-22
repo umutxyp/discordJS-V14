@@ -17,6 +17,9 @@ pub struct Settings {
     /// "auto" follows the system language.
     pub language: String,
     pub close_to_tray: bool,
+    /// A notification for each song that starts (while the window is not in
+    /// front); off by default since 0.3.16 (settings_version 5): a pop-up at
+    /// every song is more than most listeners want.
     pub notifications: bool,
     /// A notification when artists the listener follows put out something new
     /// (src/lib/releases.ts); on by default.
@@ -26,6 +29,9 @@ pub struct Settings {
     pub crossfade_sec: u8,
     /// Turn loud songs down to a common level, like YouTube does.
     pub normalize: bool,
+    /// On by default since 0.3.16 (settings_version 4; an equalizer that is on
+    /// but flat changes nothing: src/player/dsp.ts, eqPreampDb); the player bar's quick
+    /// equalizer (src/ui/QuickEq.tsx) and Settings → Audio both set it.
     pub eq_enabled: bool,
     pub eq_preset: String,
     /// Gain in dB for 32, 64, 125, 250, 500, 1k, 2k, 4k, 8k, 16k Hz.
@@ -111,8 +117,9 @@ pub const COVER_MOTIONS: &[&str] = &["still", "pulse", "glow", "vinyl"];
 pub const MAX_DEVICE_ID: usize = 512;
 
 /// The current settings_version: 1 made 5 s of crossfade the default, 2
-/// turned Show on Discord on, 3 made full volume the default.
-const SETTINGS_VERSION: u32 = 3;
+/// turned Show on Discord on, 3 made full volume the default, 4 turned the
+/// equalizer on, 5 turned the song notifications off.
+const SETTINGS_VERSION: u32 = 5;
 
 /// The volume of new installs.
 const DEFAULT_VOLUME: f32 = 1.0;
@@ -126,12 +133,12 @@ impl Default for Settings {
             // Many Linux desktops (stock GNOME) show no tray icon: there, closing
             // to the tray would leave no way back to the window.
             close_to_tray: !cfg!(target_os = "linux"),
-            notifications: true,
+            notifications: false,
             release_notifications: true,
             launch_at_login: false,
             crossfade_sec: 5,
             normalize: true,
-            eq_enabled: false,
+            eq_enabled: true,
             eq_preset: "flat".into(),
             eq_bands: [0.0; 10],
             volume: DEFAULT_VOLUME,
@@ -185,6 +192,26 @@ impl Settings {
                 self.volume = DEFAULT_VOLUME;
             }
             self.settings_version = 3;
+        }
+        // The equalizer was off by default until 0.3.15. Every file writes the
+        // switch (serde writes every field), so a default "off" cannot be told
+        // from a chosen one by the key alone; the bands can: a file still flat
+        // (the bands never moved, or put back to flat) gets it on once, which
+        // sounds exactly the same (every band at 0 dB and no preamp pass the
+        // sound unchanged, as when it is off). A curve that was shaped and then switched off is the
+        // listener's choice and stays off; so does "off" chosen afterwards.
+        if self.settings_version < 4 {
+            if !self.eq_enabled && self.eq_bands.iter().all(|b| *b == 0.0) {
+                self.eq_enabled = true;
+            }
+            self.settings_version = 4;
+        }
+        // A notification at every song was on by default until 0.3.15, and
+        // nearly everyone had it on only because of that: it goes off once.
+        // Turned on again afterwards, it stays on.
+        if self.settings_version < 5 {
+            self.notifications = false;
+            self.settings_version = 5;
         }
         // The 30 languages of the Beatra website and bot (src/lib/i18n.ts).
         let languages = [
@@ -528,5 +555,43 @@ mod crossfade_default {
         // A broken value falls back to the default.
         let broken = Settings { volume: f32::NAN, ..Settings::default() };
         assert_eq!(broken.sanitized().volume, 1.0);
+    }
+
+    #[test]
+    fn song_notifications_are_off_unless_turned_on_again() {
+        assert!(!Settings::default().sanitized().notifications);
+        let old: Settings = serde_json::from_str(r#"{"notifications":true,"settingsVersion":4}"#).unwrap();
+        assert!(!old.sanitized().notifications);
+        let chosen: Settings = serde_json::from_str(r#"{"notifications":true,"settingsVersion":5}"#).unwrap();
+        assert!(chosen.sanitized().notifications);
+    }
+
+    #[test]
+    fn equalizer_is_on_unless_a_curve_was_turned_off() {
+        // New installs, and files from before the switch existed.
+        assert!(Settings::default().sanitized().eq_enabled);
+        let none: Settings = serde_json::from_str(r#"{"volume":0.5,"settingsVersion":3}"#).unwrap();
+        assert!(none.sanitized().eq_enabled);
+        // Off and flat, as every file until 0.3.15 had it: on, once (it sounds the same).
+        for file in [
+            r#"{"eqEnabled":false,"eqPreset":"flat","eqBands":[0,0,0,0,0,0,0,0,0,0],"settingsVersion":3}"#,
+            r#"{"eqEnabled":false,"settingsVersion":1}"#,
+            r#"{"eqEnabled":false}"#,
+        ] {
+            let old: Settings = serde_json::from_str(file).unwrap();
+            let old = old.sanitized();
+            assert_eq!((old.eq_enabled, old.settings_version), (true, SETTINGS_VERSION), "{file}");
+        }
+        // A curve shaped and then switched off: stays off, and the curve is kept.
+        let shaped: Settings =
+            serde_json::from_str(r#"{"eqEnabled":false,"eqPreset":"bass","eqBands":[6,5,4,2,0,0,0,0,0,0],"settingsVersion":3}"#).unwrap();
+        let shaped = shaped.sanitized();
+        assert_eq!((shaped.eq_enabled, shaped.eq_preset.as_str(), shaped.eq_bands[0]), (false, "bass", 6.0));
+        // Turned off after the change: stays off, flat or not.
+        let off: Settings = serde_json::from_str(r#"{"eqEnabled":false,"settingsVersion":4}"#).unwrap();
+        assert!(!off.sanitized().eq_enabled);
+        // The file as 0.3.15 wrote it, round-tripped through JSON: on.
+        let written = serde_json::to_string(&Settings { eq_enabled: false, settings_version: 3, ..Settings::default() }).unwrap();
+        assert!(serde_json::from_str::<Settings>(&written).unwrap().sanitized().eq_enabled);
     }
 }

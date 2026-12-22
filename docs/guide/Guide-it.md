@@ -107,7 +107,7 @@ Tutto questo si trova in **Impostazioni → Audio**.
 
 - **Normalizza volume** riproduce ogni brano a un volume simile, così non devi regolarlo da un brano all'altro.
 - **Dissolvenza incrociata** fonde un brano con il successivo, da 0 a 12 secondi. A 0 compare **Disattivata (senza pause)**: i brani si susseguono senza silenzi e senza sovrapporsi.
-- L'**Equalizzatore** ha 10 bande. Scegli un **Preset** (**Neutro**, **Bassi potenziati**, **Alti potenziati**, **Voce**, **Elettronica**, **Acustica**) oppure regola tu le bande: in quel caso il preset diventa **Personalizzato**. Quando alzi delle bande, Beatra abbassa automaticamente il livello generale per evitare distorsioni.
+- L'**Equalizzatore** ha 10 bande. Scegli un **Preset** (**Neutro**, **Bassi potenziati**, **Alti potenziati**, **Voce**, **Elettronica**, **Acustica**) oppure regola tu le bande: in quel caso il preset diventa **Personalizzato**. Quando alzi delle bande, Beatra abbassa automaticamente il livello generale per evitare distorsioni. È attivo di default (neutro, quindi lascia il suono com'è), e il pulsante **Equalizzatore** nella barra del player apre direttamente lì lo stesso interruttore, i preset e le bande, senza passare dalle Impostazioni.
 
 **Tempo (BPM) e tonalità.** Mentre un brano è in riproduzione, Beatra ne misura il tempo e la tonalità sul tuo computer. Analizza circa 30 secondi di audio, a partire dal ventesimo secondo. Il risultato compare nella vista In riproduzione (per esempio "120 BPM · A minore"). A Beatra vengono inviati solo questi numeri, mai l'audio, e servono alla radio e ai consigli per scegliere brani che stanno bene insieme.
 

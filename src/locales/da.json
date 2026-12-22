@@ -344,6 +344,7 @@
   "autoplay": "Afspil automatisk lignende sange, når køen slutter",
   "autoplayHint": "Radioen holder musikken kørende med sange, der ligner dem, du har afspillet.",
   "eqReset": "Nulstil",
+  "eqMoreInSettings": "Mere i Indstillinger",
   "clearCacheTitle": "Ryd offline-cachen?",
   "clearCacheConfirm": "Sange, der er gemt på denne computer, fjernes. De downloades igen, næste gang du afspiller dem.",
   "clearCacheHint": "Frigør plads. Dit bibliotek forbliver, som det er.",
@@ -429,7 +430,11 @@
     "offlineTitle": "Virker uden internet",
     "offlineText": "Beatra åbner og spiller uden forbindelse: sange, du har afspillet før, og dine egne filer spiller, og dit bibliotek og dine playlister ser ud, som da du sidst så dem. Det, du lytter til offline, beholder sin dato og kommer med i din historik, så snart du er online igen.",
     "historyTitle": "Hver lytning tæller",
-    "historyText": "Sange, du springer over efter et stykke tid, afspiller på gentagelse, eller som spiller, når du lukker appen, tæller nu med i din historik og dine anbefalinger, ligesom på nettet og i Discord."
+    "historyText": "Sange, du springer over efter et stykke tid, afspiller på gentagelse, eller som spiller, når du lukker appen, tæller nu med i din historik og dine anbefalinger, ligesom på nettet og i Discord.",
+    "quickEqTitle": "Equalizeren i afspillerlinjen",
+    "quickEqText": "Equalizeren er nu slået til som standard, og dens knap i afspillerlinjen åbner den lige dér: kontakten, forudindstillingerne og de ti bånd, uden at du skal ind i Indstillinger.",
+    "fluidTitle": "Mere flydende overalt",
+    "fluidText": "Et musehjul glider blødt på macOS og Linux, og Beatra tegner kun det, der ændrer sig, så vinduet ikke længere bliver langsomt, når du skruer op og ned for lydstyrken eller ruller på en side med meget indhold."
   },
   "welcomeExisting": "Bruger du allerede Beatra-botten eller webafspilleren? Dine playlister venter.",
   "offline": "Du er offline. Sange, du har afspillet før, kan stadig afspilles.",

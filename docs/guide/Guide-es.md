@@ -107,7 +107,7 @@ Todo esto está en **Ajustes → Audio**.
 
 - **Normalizar volumen** reproduce todas las canciones a un volumen parecido, para que no tengas que tocar el volumen entre una y otra.
 - **Fundido** mezcla el final de una canción con el principio de la siguiente, de 0 a 12 segundos. En 0 aparece **Desactivado (sin pausas)**: las canciones se suceden sin silencio y sin solaparse.
-- El **Ecualizador** tiene 10 bandas. Elige un **Preajuste** (**Plano**, **Refuerzo de graves**, **Refuerzo de agudos**, **Voces**, **Electrónica**, **Acústica**) o mueve las bandas tú mismo; entonces el preajuste pasa a **Personalizado**. Cuando subes bandas, Beatra baja automáticamente el nivel general para que el sonido no se distorsione.
+- El **Ecualizador** tiene 10 bandas. Elige un **Preajuste** (**Plano**, **Refuerzo de graves**, **Refuerzo de agudos**, **Voces**, **Electrónica**, **Acústica**) o mueve las bandas tú mismo; entonces el preajuste pasa a **Personalizado**. Cuando subes bandas, Beatra baja automáticamente el nivel general para que el sonido no se distorsione. Viene activado de serie (en plano, así que deja el sonido tal cual), y el botón **Ecualizador** de la barra de reproducción abre ahí mismo ese interruptor, los preajustes y las bandas, sin tener que ir a Ajustes.
 
 **Tempo (BPM) y tonalidad.** Mientras suena una canción, Beatra mide su tempo y su tonalidad en tu ordenador. Analiza unos 30 segundos de audio a partir del segundo 20. El resultado se muestra en la vista Reproduciendo ahora (por ejemplo, «120 BPM · A menor»). A Beatra solo se envían esos números, nunca el audio, y sirven para que la radio y las recomendaciones elijan canciones que encajen entre sí.
 

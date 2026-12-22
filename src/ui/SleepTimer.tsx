@@ -10,6 +10,7 @@ import { SLEEP_MINUTES, setSleepTimer, sleepRemaining, sleepStore, type SleepCho
 import { Check, Moon } from "./icons"
 import { useExit } from "./common"
 import { POP_EXIT_MS } from "./motion"
+import { useMenuBehaviour } from "./menu"
 
 /** The player bar's sleep timer: a button, and the menu of choices above it. */
 export function SleepTimer() {
@@ -23,6 +24,7 @@ export function SleepTimer() {
   const button = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<MenuPlace>({ x: 0, y: 0, up: true })
+  const [rtl, setRtl] = useState(false)
   const active = sleep.mode !== "off"
 
   // The time left, kept current while it shows.
@@ -37,23 +39,15 @@ export function SleepTimer() {
     }
   }, [active])
 
+  // A click outside, Escape, Tab, the wheel, resizing or leaving the window
+  // closes it, as the other menus (Escape and Tab back on the moon).
+  useMenuBehaviour(open, menu, () => setOpen(false), undefined, button)
+  // The keyboard lands on the current choice.
   useEffect(() => {
     if (!open) return
     const items = menu.current?.querySelectorAll<HTMLElement>("[role=menuitemradio]:not(:disabled)")
     const checked = menu.current?.querySelector<HTMLElement>("[aria-checked=true]:not(:disabled)")
     ;(checked ?? items?.[0])?.focus({ preventScroll: true })
-    const close = (e: Event) => {
-      if (e.type === "pointerdown" && (menu.current?.contains(e.target as Node) || button.current?.contains(e.target as Node))) return
-      setOpen(false)
-    }
-    window.addEventListener("pointerdown", close, true)
-    window.addEventListener("blur", close)
-    window.addEventListener("resize", close)
-    return () => {
-      window.removeEventListener("pointerdown", close, true)
-      window.removeEventListener("blur", close)
-      window.removeEventListener("resize", close)
-    }
   }, [open])
 
   // Above the button (the player bar is at the bottom), kept inside the
@@ -61,11 +55,15 @@ export function SleepTimer() {
   useLayoutEffect(() => {
     if (!open || !menu.current || !button.current) return
     const b = button.current.getBoundingClientRect()
-    const m = menu.current.getBoundingClientRect()
-    const h = Math.max(m.height, menu.current.scrollHeight)
-    // Above the whole player bar, not over it.
+    // Its size without the opening animation's scale.
+    const w = menu.current.offsetWidth
+    const h = Math.max(menu.current.offsetHeight, menu.current.scrollHeight)
+    // Above the whole player bar, not over it; lined up with the moon's outer
+    // edge (its left one in a right-to-left language).
     const top = button.current.closest(".player-bar")?.getBoundingClientRect().top ?? b.top
-    setPos(placeMenu(b.right - m.width, b.bottom + 8, top - 6, m.width, h, window.innerWidth, window.innerHeight))
+    const rtl = getComputedStyle(button.current).direction === "rtl"
+    setRtl(rtl)
+    setPos(placeMenu(rtl ? b.left : b.right - w, b.bottom + 8, top - 6, w, h, window.innerWidth, window.innerHeight))
   }, [open])
 
   const left = sleepRemaining(sleep)
@@ -77,22 +75,6 @@ export function SleepTimer() {
     setSleepTimer(choice)
     setOpen(false)
     button.current?.focus()
-  }
-
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") {
-      e.preventDefault()
-      setOpen(false)
-      button.current?.focus()
-      return
-    }
-    if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Home" && e.key !== "End") return
-    e.preventDefault()
-    const items = [...(menu.current?.querySelectorAll<HTMLElement>("[role=menuitemradio]:not(:disabled)") ?? [])]
-    const at = items.indexOf(document.activeElement as HTMLElement)
-    const next =
-      e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : e.key === "ArrowDown" ? (at + 1) % items.length : (at - 1 + items.length) % items.length
-    items[next]?.focus()
   }
 
   const item = (choice: SleepChoice | null, text: string, checked: boolean, disabled = false) => (
@@ -123,7 +105,7 @@ export function SleepTimer() {
       {/* On the page itself: the player bar's blur would hold (and clip) a fixed menu. */}
       {drawn &&
         createPortal(
-          <div ref={menu} className={`menu up ${leaving ? "leaving" : ""}`} role="menu" aria-label={t.sleepTimer} style={{ left: pos.x, top: pos.y, maxHeight: pos.maxHeight }} onKeyDown={onKeyDown} inert={leaving}>
+          <div ref={menu} className={`menu up ${leaving ? "leaving" : ""}`} role="menu" aria-label={t.sleepTimer} style={{ left: pos.x, top: pos.y, maxHeight: pos.maxHeight, transformOrigin: `${pos.up ? "bottom" : "top"} ${rtl ? "left" : "right"}` }} inert={leaving}>
             <div className="sub-title">{t.sleepTimer}</div>
             {status && <div className="sub-title sleep-left">{status}</div>}
             {item(null, t.sleepOff, !active)}

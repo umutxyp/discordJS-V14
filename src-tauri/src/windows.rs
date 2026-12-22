@@ -153,6 +153,16 @@ pub fn create_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     let builder = builder.decorations(false).background_color(solid(theme.unwrap_or(tauri::Theme::Dark)));
 
     let window = builder.build()?;
+    // A mouse wheel glides on Linux too, as WebView2 does on Windows (and
+    // src/lib/wheel.ts on macOS): WebKitGTK's own smooth scrolling, which some
+    // versions and distributions leave off.
+    #[cfg(target_os = "linux")]
+    let _ = window.with_webview(|webview| {
+        use webkit2gtk::{SettingsExt, WebViewExt};
+        if let Some(settings) = webview.inner().settings() {
+            settings.set_enable_smooth_scrolling(true);
+        }
+    });
     // "system": the colour the system is in now, and whenever it changes.
     paint_solid(&window);
     follow_system_theme(&window);

@@ -344,6 +344,7 @@
   "autoplay": "Soita samankaltaisia kappaleita automaattisesti, kun jono loppuu",
   "autoplayHint": "Radio pitää musiikin soimassa kappaleilla, jotka muistuttavat soittamiasi.",
   "eqReset": "Palauta",
+  "eqMoreInSettings": "Lisää asetuksissa",
   "clearCacheTitle": "Tyhjennetäänkö offline-välimuisti?",
   "clearCacheConfirm": "Tälle tietokoneelle tallennetut kappaleet poistetaan. Ne ladataan uudelleen, kun soitat ne seuraavan kerran.",
   "clearCacheHint": "Vapauttaa tilaa. Kirjastosi pysyy ennallaan.",
@@ -429,7 +430,11 @@
     "offlineTitle": "Toimii ilman internetiä",
     "offlineText": "Beatra käynnistyy ja soi ilman yhteyttä: aiemmin soittamasi kappaleet ja omat tiedostosi soivat, ja kirjasto ja soittolistat näkyvät sellaisina kuin näit ne viimeksi. Offline-tilassa kuuntelemasi kappaleet säilyttävät päivämääränsä ja päätyvät historiaasi heti, kun olet taas verkossa.",
     "historyTitle": "Jokainen kuuntelu lasketaan",
-    "historyText": "Kappaleet, jotka ohitat hetken kuuntelun jälkeen, soitat toistolla tai jotka soivat, kun suljet sovelluksen, lasketaan nyt historiaasi ja suosituksiisi aivan kuten verkossa ja Discordissa."
+    "historyText": "Kappaleet, jotka ohitat hetken kuuntelun jälkeen, soitat toistolla tai jotka soivat, kun suljet sovelluksen, lasketaan nyt historiaasi ja suosituksiisi aivan kuten verkossa ja Discordissa.",
+    "quickEqTitle": "Taajuuskorjain soitinpalkissa",
+    "quickEqText": "Taajuuskorjain on nyt oletuksena päällä, ja sen painike soitinpalkissa avaa sen suoraan siihen: kytkin, esiasetukset ja kymmenen kaistaa ilman käyntiä asetuksissa.",
+    "fluidTitle": "Kaikin puolin sulavampi",
+    "fluidText": "Hiiren rulla vierittää macOS:ssä ja Linuxissa nyt pehmeästi, ja Beatra piirtää uudelleen vain sen, mikä muuttuu, joten äänenvoimakkuuden säätäminen tai täyden sivun vierittäminen ei enää hidasta ikkunaa."
   },
   "welcomeExisting": "Käytätkö jo Beatra-bottia tai verkkosoitinta? Soittolistasi odottavat.",
   "offline": "Olet offline-tilassa. Aiemmin soittamasi kappaleet soivat silti.",

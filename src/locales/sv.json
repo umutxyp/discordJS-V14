@@ -344,6 +344,7 @@
   "autoplay": "Spela liknande låtar automatiskt när kön tar slut",
   "autoplayHint": "Radion håller musiken igång med låtar som liknar dem du har spelat.",
   "eqReset": "Återställ",
+  "eqMoreInSettings": "Mer i Inställningar",
   "clearCacheTitle": "Rensa offlinecachen?",
   "clearCacheConfirm": "Låtar som sparats på den här datorn tas bort. De laddas ned igen nästa gång du spelar dem.",
   "clearCacheHint": "Frigör utrymme. Ditt bibliotek påverkas inte.",
@@ -429,7 +430,11 @@
     "offlineTitle": "Fungerar utan internet",
     "offlineText": "Beatra startar och spelar utan anslutning: låtar du har spelat tidigare och dina egna filer spelas, och ditt bibliotek och dina spellistor ser ut som när du såg dem senast. Det du lyssnar på offline behåller sitt datum och hamnar i din historik så snart du är online igen.",
     "historyTitle": "Varje lyssning räknas",
-    "historyText": "Låtar du hoppar över efter en stund, spelar på repeat eller som spelas när du avslutar räknas nu i din historik och dina rekommendationer, precis som på webben och i Discord."
+    "historyText": "Låtar du hoppar över efter en stund, spelar på repeat eller som spelas när du avslutar räknas nu i din historik och dina rekommendationer, precis som på webben och i Discord.",
+    "quickEqTitle": "Equalizern i spelarfältet",
+    "quickEqText": "Equalizern är nu på som standard, och knappen i spelarfältet öppnar den direkt där: reglaget, förinställningarna och de tio banden, utan att du behöver gå till Inställningar.",
+    "fluidTitle": "Mjukare rakt igenom",
+    "fluidText": "Mushjulet scrollar mjukt på macOS och Linux, och Beatra ritar bara om det som ändras, så att ändra volymen eller scrolla på en sida med mycket innehåll gör inte längre fönstret segt."
   },
   "welcomeExisting": "Använder du redan Beatra-boten eller webbspelaren? Dina spellistor väntar.",
   "offline": "Du är offline. Låtar du har spelat tidigare fungerar fortfarande.",

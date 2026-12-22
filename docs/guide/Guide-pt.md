@@ -107,7 +107,7 @@ Tudo isto fica em **Configurações → Áudio**.
 
 - **Normalizar volume** toca todas as músicas com um volume parecido, para você não precisar mexer no volume entre uma faixa e outra.
 - **Crossfade** mistura o fim de uma música com o começo da próxima, de 0 a 12 segundos. No 0 aparece **Desativado (sem pausas)**: as músicas se seguem sem intervalo e sem sobreposição.
-- O **Equalizador** tem 10 bandas. Escolha uma **Predefinição** (**Plano**, **Reforço de graves**, **Reforço de agudos**, **Vocal**, **Eletrônica**, **Acústica**) ou ajuste as bandas você mesmo, o que muda a predefinição para **Personalizado**. Quando você aumenta bandas, o Beatra reduz o nível geral automaticamente para que o som não distorça.
+- O **Equalizador** tem 10 bandas. Escolha uma **Predefinição** (**Plano**, **Reforço de graves**, **Reforço de agudos**, **Vocal**, **Eletrônica**, **Acústica**) ou ajuste as bandas você mesmo, o que muda a predefinição para **Personalizado**. Quando você aumenta bandas, o Beatra reduz o nível geral automaticamente para que o som não distorça. Ele vem ligado por padrão (no plano, ou seja, deixa o som como está), e o botão **Equalizador** na barra do player abre ali mesmo esse interruptor, as predefinições e as bandas, sem precisar ir às Configurações.
 
 **Andamento (BPM) e tom.** Enquanto uma música toca, o Beatra mede o andamento e o tom musical no seu computador. Ele analisa cerca de 30 segundos de áudio, a partir dos primeiros 20 segundos. O resultado aparece na tela Tocando agora (por exemplo, "120 BPM · A menor"). Só esses números são enviados ao Beatra, nunca o áudio, e eles ajudam o rádio e as recomendações a escolher músicas que combinam entre si.
 

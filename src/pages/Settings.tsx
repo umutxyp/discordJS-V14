@@ -6,7 +6,7 @@ import { fill, formatPercent, langStore, useT, LANGUAGES } from "../lib/i18n"
 import { ipc, type AudioStatus } from "../lib/ipc"
 import { formatBytes } from "../lib/format"
 import { copyText } from "../lib/clipboard"
-import { authStore, detectPlatform, loadSettings, navigate, settingsStore, updateSettings, toast, openLink } from "../lib/app"
+import { authStore, detectPlatform, loadSettings, navigate, settingsStore, settingsTargetStore, updateSettings, toast, openLink } from "../lib/app"
 import { planStore, showPremium } from "../lib/plan"
 import type { CacheInfo } from "../lib/types"
 import { EQ_FREQUENCIES, EQ_PRESETS } from "../player/engine"
@@ -15,6 +15,7 @@ import { confirmStore } from "../ui/Dialog"
 import { openShortcuts, shortcutsKeys } from "../ui/Shortcuts"
 import { Page } from "../ui/Shell"
 import { OutputDevicePicker } from "../ui/OutputDevicePicker"
+import { Select } from "../ui/Select"
 import { GlobalShortcutsSetting } from "../ui/GlobalShortcutsSetting"
 import { AppearanceSetting } from "../ui/AppearanceSetting"
 import { ImportSetting } from "../ui/ImportDialog"
@@ -46,6 +47,7 @@ export function Settings() {
   const update = useStore(updateStore)
   const discord = useDiscordStatus(!!s?.discordPresence)
   const radio = useStore(playerStore, (p) => p.radio)
+  useSettingsTarget(!!s)
 
   useEffect(() => {
     void ipc.cacheInfo().then(setCache, () => {})
@@ -181,7 +183,7 @@ export function Settings() {
               </div>
               <Switch label={t.normalize} on={s.normalize} onChange={(v) => void updateSettings({ normalize: v })} />
             </div>
-            <div className="setting">
+            <div className="setting" id="settings-equalizer">
               <div className="s-text">{t.equalizer}</div>
               <Switch label={t.equalizer} on={s.eqEnabled} onChange={(v) => void updateSettings({ eqEnabled: v })} />
             </div>
@@ -190,22 +192,15 @@ export function Settings() {
               <div className="eq-block">
                 <div className="setting">
                   <div className="s-text">{t.preset}</div>
-                  <select
+                  <Select
                     value={s.eqPreset in EQ_PRESETS ? s.eqPreset : "custom"}
-                    aria-label={t.preset}
-                    onChange={(e) => {
-                      const bands = EQ_PRESETS[e.target.value]
-                      if (bands) void updateSettings({ eqPreset: e.target.value, eqBands: bands.slice() })
+                    label={t.preset}
+                    options={s.eqPreset in EQ_PRESETS ? presetOptions : [...presetOptions, { value: "custom", label: t.presets.custom }]}
+                    onChange={(v) => {
+                      const bands = EQ_PRESETS[v]
+                      if (bands) void updateSettings({ eqPreset: v, eqBands: bands.slice() })
                     }}
-                    className="select"
-                  >
-                    {presetOptions.map((o) => (
-                      <option key={o.value} value={o.value}>
-                        {o.label}
-                      </option>
-                    ))}
-                    {!(s.eqPreset in EQ_PRESETS) && <option value="custom">{t.presets.custom}</option>}
-                  </select>
+                  />
                   <button type="button" className="btn" disabled={flat && s.eqPreset === "flat"} onClick={() => void updateSettings({ eqPreset: "flat", eqBands: EQ_PRESETS.flat.slice() })}>
                     {t.eqReset}
                   </button>
@@ -237,6 +232,7 @@ export function Settings() {
                 {cache && <div className="s-hint">{fill(t.cacheUsed, { used: formatBytes(cache.usedBytes), limit: formatBytes(cache.limitBytes), count: cache.count })}</div>}
               </div>
               <Segmented
+                label={t.cacheSize}
                 value={String(s.cacheLimitMb)}
                 options={[1024, 2048, 5120, 10240, 20480, 51200]
                   .filter((mb) => mb <= Math.max(limits.cacheLimitMb, 1024))
@@ -266,14 +262,12 @@ export function Settings() {
           <Section id="general" title={t.general}>
             <div className="setting">
               <div className="s-text">{t.language}</div>
-              <select className="select" value={s.language} aria-label={t.language} onChange={(e) => void updateSettings({ language: e.target.value })}>
-                <option value="auto">{t.languageAuto}</option>
-                {LANGUAGES.map((l) => (
-                  <option key={l.code} value={l.code}>
-                    {l.name}
-                  </option>
-                ))}
-              </select>
+              <Select
+                value={s.language}
+                label={t.language}
+                options={[{ value: "auto", label: t.languageAuto }, ...LANGUAGES.map((l) => ({ value: l.code, label: l.name }))]}
+                onChange={(v) => void updateSettings({ language: v })}
+              />
             </div>
             <div className="setting">
               <div className="s-text">
@@ -435,6 +429,30 @@ export function Settings() {
       </div>
     </Page>
   )
+}
+
+/**
+ * Brings the part of Settings asked for (openSettingsAt: the player bar's
+ * quick equalizer) into view once the page is drawn, and gives its switch the
+ * focus, so the keyboard goes on from there.
+ */
+function useSettingsTarget(ready: boolean) {
+  const target = useStore(settingsTargetStore)
+  useEffect(() => {
+    if (!target || !ready) return
+    // After the page's own scroll back to the top (Page, on navigating).
+    const frame = requestAnimationFrame(() => {
+      settingsTargetStore.set(null)
+      const el = document.getElementById(`settings-${target}`)
+      const scroller = el?.closest<HTMLElement>(".page")
+      if (!el || !scroller) return
+      const top = scroller.scrollTop + el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 96
+      const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches
+      scroller.scrollTo({ top, behavior: smooth ? "smooth" : "auto" })
+      el.querySelector<HTMLElement>("[role=switch]")?.focus({ preventScroll: true })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [target, ready])
 }
 
 type SectionId = "account" | "playback" | "audio" | "storage" | "localFiles" | "appearance" | "general" | "integrations" | "updates" | "troubleshooting" | "about"

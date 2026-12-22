@@ -344,6 +344,7 @@
   "autoplay": "Ähnliche Songs automatisch abspielen, wenn die Warteschlange endet",
   "autoplayHint": "Das Radio spielt weiter – mit Songs wie denen, die du gehört hast.",
   "eqReset": "Zurücksetzen",
+  "eqMoreInSettings": "Mehr in den Einstellungen",
   "clearCacheTitle": "Offline-Cache leeren?",
   "clearCacheConfirm": "Auf diesem Computer gespeicherte Songs werden entfernt. Beim nächsten Abspielen werden sie erneut heruntergeladen.",
   "clearCacheHint": "Gibt Speicherplatz frei. Deine Bibliothek bleibt, wie sie ist.",
@@ -429,7 +430,11 @@
     "offlineTitle": "Funktioniert auch ohne Internet",
     "offlineText": "Beatra startet und spielt auch ohne Verbindung: Songs, die du schon gehört hast, und deine eigenen Dateien laufen, und deine Bibliothek und Playlists sind so da, wie du sie zuletzt gesehen hast. Was du offline hörst, behält sein Datum und landet in deinem Verlauf, sobald du wieder online bist.",
     "historyTitle": "Jedes Hören zählt",
-    "historyText": "Songs, die du nach einer Weile überspringst, in Dauerschleife hörst oder die beim Beenden gerade laufen, zählen jetzt für deinen Verlauf und deine Empfehlungen – genau wie im Web und auf Discord."
+    "historyText": "Songs, die du nach einer Weile überspringst, in Dauerschleife hörst oder die beim Beenden gerade laufen, zählen jetzt für deinen Verlauf und deine Empfehlungen – genau wie im Web und auf Discord.",
+    "quickEqTitle": "Der Equalizer in der Wiedergabeleiste",
+    "quickEqText": "Der Equalizer ist jetzt standardmäßig an, und seine Schaltfläche in der Wiedergabeleiste öffnet ihn direkt dort: Schalter, Voreinstellungen und die zehn Bänder, ohne Umweg über die Einstellungen.",
+    "fluidTitle": "Rundum flüssiger",
+    "fluidText": "Das Mausrad scrollt auf macOS und Linux jetzt sanft, und Beatra zeichnet nur noch neu, was sich ändert – Lautstärke regeln oder durch eine volle Seite scrollen bremst das Fenster nicht mehr aus."
   },
   "welcomeExisting": "Du nutzt schon den Beatra-Bot oder den Web-Player? Deine Playlists warten auf dich.",
   "offline": "Du bist offline. Songs, die du schon gehört hast, laufen trotzdem.",

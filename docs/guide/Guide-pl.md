@@ -107,7 +107,7 @@ Wszystko to znajdziesz w **Ustawienia → Dźwięk**.
 
 - **Normalizuj głośność** sprawia, że każdy utwór gra z podobną głośnością, więc nie trzeba poprawiać głośności między utworami.
 - **Płynne przejścia** łączą koniec jednego utworu z początkiem następnego, od 0 do 12 sekund. Przy 0 widać **Wył. (bez przerw)**: utwory następują po sobie bez przerwy i bez nakładania się.
-- **Korektor** ma 10 pasm. Wybierz **Ustawienie** (**Płaski**, **Wzmocnienie basów**, **Wzmocnienie sopranów**, **Wokal**, **Elektroniczny**, **Akustyczny**) albo przesuń pasma samodzielnie, co zmieni ustawienie na **Własny**. Gdy podbijasz pasma, aplikacja automatycznie obniża ogólny poziom, żeby dźwięk nie przesterowywał.
+- **Korektor** ma 10 pasm. Wybierz **Ustawienie** (**Płaski**, **Wzmocnienie basów**, **Wzmocnienie sopranów**, **Wokal**, **Elektroniczny**, **Akustyczny**) albo przesuń pasma samodzielnie, co zmieni ustawienie na **Własny**. Gdy podbijasz pasma, aplikacja automatycznie obniża ogólny poziom, żeby dźwięk nie przesterowywał. Domyślnie jest włączony (w trybie płaskim, więc nie zmienia brzmienia), a przycisk **Korektor** na pasku odtwarzacza otwiera ten sam przełącznik, gotowe ustawienia i pasma od razu na miejscu, bez wchodzenia do Ustawień.
 
 **Tempo (BPM) i tonacja.** Podczas odtwarzania Beatra mierzy tempo i tonację utworu na Twoim komputerze. Analizuje około 30 sekund dźwięku, zaczynając po pierwszych 20 sekundach. Wynik widać w widoku Teraz odtwarzane (np. „120 BPM · A-moll”). Do Beatra wysyłane są tylko te liczby, nigdy dźwięk. Pomagają radiu i rekomendacjom dobierać utwory, które do siebie pasują.
 

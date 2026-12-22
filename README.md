@@ -68,8 +68,9 @@ idles at a fraction of the memory of an Electron app.
   and shown in Now Playing (BPM, key, Camelot). Only the numbers are shared, to
   improve recommendations for everyone.
 - **Sound** – loudness normalization, crossfade (0–12 s, or gapless), a 10-band
-  equalizer with presets. Boosting a band automatically lowers the level just
-  enough, and a limiter at the end keeps anything from clipping.
+  equalizer with presets, on by default and one click away in the player bar.
+  Boosting a band automatically lowers the level just enough, and a limiter at
+  the end keeps anything from clipping.
 - **Lyrics** – time-synced where available, in a full-window Now Playing view;
   click a line to jump there, and shift the timing per song if it is off. Its
   big cover can stay still, pulse or glow with the beat, or spin like a record.
@@ -79,8 +80,8 @@ idles at a fraction of the memory of an Electron app.
   library as you last saw it; what you play offline reaches your history once you
   are back online.
 - **Desktop integration** – media keys and the system's now-playing controls
-  (Now Playing on macOS, SMTC on Windows, MPRIS on Linux), tray menu, song
-  notifications, mini player (with the lyric line), launch at login, a choice
+  (Now Playing on macOS, SMTC on Windows, MPRIS on Linux), tray menu, optional
+  song notifications, mini player (with the lyric line), launch at login, a choice
   of audio output device, optional system-wide shortcuts, `beatra://` links
   that open songs, playlists and artists from the website.
 - **Look** – dark, light or following the system (the default), eight accent

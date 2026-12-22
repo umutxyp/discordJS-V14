@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { useStore } from "./lib/store"
 import { useT } from "./lib/i18n"
 import { authStore, navStore, toastStore, goBack, goForward, navigate, currentRoute, dismissToast, holdToasts, type Toast } from "./lib/app"
@@ -57,12 +57,33 @@ export function App() {
 }
 
 function Root() {
-  const auth = useStore(authStore)
+  // Only what decides the screen: a refreshed session or the network coming
+  // and going must not draw the whole app again.
+  const ready = useStore(authStore, (a) => a.ready)
+  const signedIn = useStore(authStore, (a) => a.signedIn)
   useEffect(startAnnouncements, [])
-  if (!auth.ready) return null
-  if (!auth.signedIn) return <Welcome />
+  if (!ready) return null
+  if (!signedIn) return <Welcome />
   return <Main />
 }
+
+// The parts around the page draw from their own stores. Memoised, they sit
+// still when Main draws again (every page change), instead of all being
+// redrawn with it: the player bar, Now Playing, the menus and dialogs.
+const SidebarPart = memo(Sidebar)
+const PlayerBarPart = memo(PlayerBar)
+const SidePanelPart = memo(SidePanel)
+const NowPlayingPart = memo(NowPlaying)
+const TrackMenuPart = memo(TrackMenu)
+const PlaylistDialogPart = memo(PlaylistDialog)
+const ConfirmDialogPart = memo(ConfirmDialog)
+const ImportDialogPart = memo(ImportDialog)
+const WindowControlsPart = memo(WindowControls)
+const UpdateCardPart = memo(UpdateCard)
+const ShortcutsSheetPart = memo(ShortcutsSheet)
+const WhatsNewPart = memo(WhatsNew)
+const AnnouncementBarPart = memo(AnnouncementBar)
+const ToastsPart = memo(Toasts)
 
 function Main() {
   const t = useT()
@@ -152,27 +173,27 @@ function Main() {
 
   return (
     <div className="shell">
-      <Sidebar inert={covered} />
+      <SidebarPart inert={covered} />
       <main className="main" ref={mainRef} inert={covered}>
-        <AnnouncementBar />
+        <AnnouncementBarPart />
         {offline && <div className="offline-banner">{t.offline}</div>}
         {/* A page that fails leaves the rest of the window (and the music) alone; another page starts afresh. */}
         <ErrorBoundary reset={route} where={`page ${route.name}`}>
           {page}
         </ErrorBoundary>
       </main>
-      <SidePanel />
-      <PlaylistDialog />
-      <ConfirmDialog />
-      <ImportDialog />
-      <NowPlaying />
-      <WindowControls />
-      <PlayerBar />
-      <TrackMenu />
-      <UpdateCard />
-      <ShortcutsSheet />
-      <WhatsNew />
-      <Toasts />
+      <SidePanelPart />
+      <PlaylistDialogPart />
+      <ConfirmDialogPart />
+      <ImportDialogPart />
+      <NowPlayingPart />
+      <WindowControlsPart />
+      <PlayerBarPart />
+      <TrackMenuPart />
+      <UpdateCardPart />
+      <ShortcutsSheetPart />
+      <WhatsNewPart />
+      <ToastsPart />
     </div>
   )
 }
@@ -310,7 +331,8 @@ function useShortcuts() {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return
       const target = e.target instanceof Element ? e.target : document.body
-      if (target.closest("input, textarea, select, [contenteditable]")) return
+      // A drop-down list (ui/Select.tsx) keeps its keys, as a <select> does.
+      if (target.closest("input, textarea, select, [contenteditable], [role=combobox]")) return
       // Space and the arrows belong to a focused control (a button, a slider…).
       const onControl = !!target.closest("button, a, [role=button], [role=switch], [role=slider], [role=menuitem], [role=radio], [role=option], [role=tab], [role=menu]")
       const onSlider = !!target.closest("[role=slider], [role=radiogroup], [role=menu]")

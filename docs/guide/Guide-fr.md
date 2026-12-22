@@ -107,7 +107,7 @@ Tout se trouve dans **Paramètres → Audio**.
 
 - **Normaliser le volume** joue chaque titre à un niveau sonore comparable, pour ne pas avoir à toucher au volume entre deux morceaux.
 - **Fondu enchaîné** fait passer un titre au suivant en douceur, de 0 à 12 secondes. À 0, l'option affiche **Désactivé (sans blanc)** : les titres s'enchaînent sans silence et sans chevauchement.
-- L'**Égaliseur** a 10 bandes. Choisis un **Préréglage** (**Neutre**, **Basses renforcées**, **Aigus renforcés**, **Voix**, **Électronique**, **Acoustique**) ou règle les bandes toi-même, ce qui fait passer le préréglage sur **Personnalisé**. Quand tu montes des bandes, Beatra baisse automatiquement le niveau général pour éviter la distorsion.
+- L'**Égaliseur** a 10 bandes. Choisis un **Préréglage** (**Neutre**, **Basses renforcées**, **Aigus renforcés**, **Voix**, **Électronique**, **Acoustique**) ou règle les bandes toi-même, ce qui fait passer le préréglage sur **Personnalisé**. Quand tu montes des bandes, Beatra baisse automatiquement le niveau général pour éviter la distorsion. Il est activé par défaut (en neutre, il laisse donc le son tel quel), et le bouton **Égaliseur** de la barre de lecture ouvre directement le même interrupteur, les préréglages et les bandes, sans passer par les Paramètres.
 
 **Tempo (BPM) et tonalité.** Pendant la lecture d'un titre, Beatra mesure son tempo et sa tonalité sur ton ordinateur. Il analyse environ 30 secondes d'audio, à partir de la 20e seconde. Le résultat s'affiche dans la vue En cours de lecture (par exemple « 120 BPM · A mineur »). Seuls ces chiffres sont envoyés à Beatra, jamais l'audio ; ils aident la radio et les recommandations à choisir des titres qui vont bien ensemble.
 

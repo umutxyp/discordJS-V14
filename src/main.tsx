@@ -61,6 +61,11 @@ async function start() {
   // Scrolling is heard from the start: hover rests while the listener scrolls (src/lib/scrolling.ts).
   const { installScrollWatch } = await import("./lib/scrolling")
   installScrollWatch()
+  // A clicking mouse wheel glides on macOS, as it does on the other systems (src/lib/wheel.ts).
+  if (document.documentElement.dataset.platform === "macos") {
+    const { installSmoothWheel } = await import("./lib/wheel")
+    installSmoothWheel()
+  }
 
   // The web view's own context menu (Reload, Inspect…) has no place in the app.
   // No browser menu on the app's own surfaces; text fields keep Copy and Paste.

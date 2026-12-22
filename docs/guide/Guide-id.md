@@ -107,7 +107,7 @@ Semua pengaturan ini ada di **Pengaturan → Audio**.
 
 - **Normalisasi volume** memutar setiap lagu dengan tingkat kekerasan yang mirip, jadi Anda tidak perlu mengatur volume di setiap pergantian lagu.
 - **Crossfade** menyambungkan satu lagu ke lagu berikutnya secara bertahap, dari 0 hingga 12 detik. Pada 0 akan tertulis **Mati (tanpa jeda)**: lagu berganti tanpa jeda dan tanpa tumpang tindih.
-- **Equalizer** memiliki 10 band. Pilih **Preset** (**Datar**, **Penguat bass**, **Penguat treble**, **Vokal**, **Elektronik**, **Akustik**) atau geser band sendiri, dan preset akan berubah menjadi **Kustom**. Saat Anda menaikkan band, Beatra otomatis menurunkan level keseluruhan agar suara tidak pecah.
+- **Equalizer** memiliki 10 band. Pilih **Preset** (**Datar**, **Penguat bass**, **Penguat treble**, **Vokal**, **Elektronik**, **Akustik**) atau geser band sendiri, dan preset akan berubah menjadi **Kustom**. Saat Anda menaikkan band, Beatra otomatis menurunkan level keseluruhan agar suara tidak pecah. Fitur ini aktif secara default (datar, jadi suara dibiarkan apa adanya), dan tombol **Equalizer** di bilah pemutar membuka sakelar, preset, dan band yang sama langsung di sana, tanpa perlu ke Pengaturan.
 
 **Tempo (BPM) dan nada dasar.** Saat lagu diputar, Beatra mengukur tempo dan nada dasarnya di komputer Anda. Yang dianalisis sekitar 30 detik audio, dimulai setelah 20 detik pertama. Hasilnya tampil di tampilan sedang diputar (misalnya "120 BPM · A minor"). Hanya angka-angka ini yang dikirim ke Beatra, tidak pernah audionya, dan angka ini membantu radio dan rekomendasi memilih lagu yang cocok satu sama lain.
 
