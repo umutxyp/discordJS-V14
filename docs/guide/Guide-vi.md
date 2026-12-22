@@ -65,7 +65,6 @@ Nếu bạn đóng thẻ trình duyệt hoặc bấm Hủy trên trang web, Beat
 - **Hẹn giờ ngủ**: nút hình mặt trăng trên thanh phát nhạc sẽ dừng nhạc sau 15 đến 90 phút hoặc khi hết bài, âm lượng nhỏ dần một cách nhẹ nhàng.
 - **Phím tắt**: nhấn ⌘/ (macOS) hoặc Ctrl+/ (Windows, Linux) để xem tất cả. **Phím tắt toàn cục** trong **Cài đặt → Chung** cho phép bạn phát, tạm dừng và chuyển bài ngay cả khi đang dùng ứng dụng khác.
 - **Theo dõi nghệ sĩ**: nhấn **Theo dõi** trên trang của nghệ sĩ. **Đang theo dõi** ở thanh bên liệt kê các nghệ sĩ đó cùng album, đĩa đơn và EP mới của họ, **Mới từ nghệ sĩ bạn theo dõi** xuất hiện ở Trang chủ, và Beatra hiện một thông báo khi có bài mới phát hành (tắt trong **Cài đặt → Chung**: **Hiện thông báo khi nghệ sĩ bạn theo dõi phát hành bài mới**).
-- **Phát trên Discord**: trong menu của bài hát hoặc ở đầu hàng đợi, **Phát trên Discord** chuyển bài đó cùng các bài tiếp theo cho Beatra trong kênh thoại bạn đang ở, để mọi người trong đó cùng nghe (nếu Beatra đang phát ở đó, bài sẽ được xếp sau bài hiện tại). **Nghe cùng** làm điều ngược lại: phát những gì Beatra đang phát trong kênh của bạn, từ đúng đoạn đang phát. Bạn cần ở trong kênh thoại của một máy chủ có Beatra; tệp nhạc của riêng bạn vẫn ở trên máy tính của bạn.
 - **Liên kết từ trang web**: trên beatra.app, nút **Mở trong Beatra Desktop** ở trang bài hát, nghệ sĩ hoặc danh sách phát sẽ mở nội dung đó ngay trong ứng dụng.
 - **Phím đa phương tiện** trên bàn phím đều dùng được, cũng như các nút điều khiển phát nhạc của hệ thống (ví dụ Trung tâm điều khiển trên macOS hoặc bảng điều khiển media trên Windows).
 - **Biểu tượng khay hệ thống / thanh menu**: khi bật **Tiếp tục phát khi đóng cửa sổ**, đóng cửa sổ vẫn không dừng nhạc và Beatra nằm lại trong khay hệ thống hoặc thanh menu. Chọn **Hiện Beatra** hoặc **Thoát Beatra** từ biểu tượng đó.
@@ -170,7 +169,6 @@ Những gì rời khỏi máy tính của bạn:
 
 - Chỉ khi bạn bật: những bài bạn nghe, gửi tới ListenBrainz.
 - Khi bạn theo dõi nghệ sĩ: những nghệ sĩ nào, gửi tới beatra.app, để hiện các bản phát hành mới của họ.
-- Chỉ khi bạn nhấn **Phát trên Discord**: những bài hát đó, qua beatra.app tới bot Beatra trong kênh thoại của bạn.
 - Chỉ khi bạn kết nối Last.fm: những bài bạn nghe, qua beatra.app tới Last.fm.
 - Khi bạn nhập danh sách phát: tên bài và nghệ sĩ của các bài trong đó, gửi tới YouTube để tìm bài hát. Khi bạn nhập từ liên kết Spotify, Deezer hoặc Apple Music, ứng dụng đọc danh sách trực tiếp từ dịch vụ đó, không cần tài khoản.
 

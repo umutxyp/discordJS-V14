@@ -65,7 +65,6 @@ To sign out, open **Settings → Account** and click **Sign out**. If you sign o
 - **Sleep timer**: the moon button in the player bar stops the music after 15 to 90 minutes or at the end of the song, fading out gently.
 - **Keyboard shortcuts**: press ⌘/ (macOS) or Ctrl+/ (Windows, Linux) to see them all. **Global shortcuts** in **Settings → General** lets you play, pause and skip while another app is in front.
 - **Follow artists**: press **Follow** on an artist's page. **Following** in the sidebar lists them with their new albums, singles and EPs, **New from artists you follow** appears on Home, and Beatra shows one notification when something new comes out (turn it off in **Settings → General**: **Show a notification when artists you follow release something new**).
-- **Play on Discord**: in a song's menu or at the top of the queue, **Play on Discord** hands the song and what follows it to Beatra in the voice channel you are in, so everyone there hears it (it goes after the current song if Beatra is already playing there). **Listen along** does the reverse: it picks up what Beatra is playing in your channel, at the same point. You need to be in a voice channel of a server that has Beatra; your own music files stay on your computer.
 - **Links from the website**: on beatra.app, **Open in Beatra Desktop** on a song, artist or playlist page opens it in the app.
 - **Media keys** on your keyboard work, and so do your system's now-playing controls (for example, Control Center on macOS or the media overlay on Windows).
 - **Tray / menu bar icon**: with **Keep playing when the window is closed** on, closing the window keeps the music playing and Beatra stays in the system tray or menu bar. Use **Show Beatra** or **Quit Beatra** from the icon.
@@ -170,7 +169,6 @@ What leaves your computer:
 
 - Only if you turn it on: the songs you listen to, to ListenBrainz.
 - When you follow artists: which ones, to beatra.app, to show their new releases.
-- Only when you press **Play on Discord**: those songs, through beatra.app to the Beatra bot in your voice channel.
 - Only if you connect Last.fm: the songs you listen to, through beatra.app to Last.fm.
 - When you import a playlist: its song titles and artists, to YouTube, to find the songs. When you import from a Spotify, Deezer or Apple Music link, the app reads the list from that service directly, without an account.
 

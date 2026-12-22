@@ -65,7 +65,6 @@ Untuk keluar, buka **Pengaturan → Akun** lalu klik **Keluar**. Jika Anda kelua
 - **Timer tidur**: tombol bulan di bilah pemutar menghentikan musik setelah 15 hingga 90 menit atau di akhir lagu, dengan suara yang memudar perlahan.
 - **Pintasan keyboard**: tekan ⌘/ (macOS) atau Ctrl+/ (Windows, Linux) untuk melihat semuanya. Dengan **Pintasan global** di **Pengaturan → Umum**, Anda bisa memutar, menjeda, dan melewati lagu meskipun aplikasi lain sedang aktif.
 - **Mengikuti artis**: tekan **Ikuti** di halaman artis. **Diikuti** di bilah samping menampilkan artis-artis tersebut beserta album, single, dan EP baru mereka, **Baru dari artis yang kamu ikuti** muncul di Beranda, dan Beatra menampilkan satu notifikasi saat ada rilisan baru (matikan di **Pengaturan → Umum**: **Tampilkan notifikasi saat artis yang kamu ikuti merilis sesuatu yang baru**).
-- **Putar di Discord**: di menu lagu atau di bagian atas antrean, **Putar di Discord** menyerahkan lagu itu beserta lagu-lagu berikutnya ke Beatra di saluran suara tempat Anda berada, sehingga semua orang di sana ikut mendengarnya (lagu itu masuk setelah lagu yang sedang diputar jika Beatra sudah memutar musik di sana). **Dengarkan bersama** melakukan kebalikannya: memutar apa yang sedang diputar Beatra di saluran Anda, dari titik yang sama. Anda harus berada di saluran suara di server yang memiliki Beatra; file musik Anda sendiri tetap di komputer Anda.
 - **Tautan dari situs web**: di beatra.app, tombol **Buka di Beatra Desktop** pada halaman lagu, artis, atau playlist akan membukanya langsung di aplikasi.
 - **Tombol media** di keyboard berfungsi, begitu juga kontrol pemutaran bawaan sistem (misalnya Pusat Kontrol di macOS atau panel media di Windows).
 - **Ikon baki sistem / bilah menu**: jika **Tetap memutar saat jendela ditutup** aktif, menutup jendela tidak menghentikan musik dan Beatra tetap ada di baki sistem atau bilah menu. Pilih **Tampilkan Beatra** atau **Keluar dari Beatra** dari ikon tersebut.
@@ -170,7 +169,6 @@ Data yang keluar dari komputer Anda:
 
 - Hanya jika Anda mengaktifkannya: lagu yang Anda dengarkan, ke ListenBrainz.
 - Saat Anda mengikuti artis: artis mana saja, ke beatra.app, untuk menampilkan rilisan baru mereka.
-- Hanya saat Anda menekan **Putar di Discord**: lagu-lagu tersebut, melalui beatra.app ke bot Beatra di saluran suara Anda.
 - Hanya jika Anda menghubungkan Last.fm: lagu yang Anda dengarkan, melalui beatra.app ke Last.fm.
 - Saat Anda mengimpor playlist: judul lagu dan nama artisnya, ke YouTube, untuk menemukan lagu-lagunya. Saat Anda mengimpor dari tautan Spotify, Deezer, atau Apple Music, aplikasi membaca daftarnya langsung dari layanan tersebut, tanpa akun.
 

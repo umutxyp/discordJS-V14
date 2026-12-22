@@ -65,7 +65,6 @@ Per uscire, apri **Impostazioni → Account** e fai clic su **Esci**. Se dal sit
 - **Timer di spegnimento**: il pulsante con la luna nella barra del player ferma la musica dopo un tempo da 15 a 90 minuti o alla fine del brano, abbassando il volume gradualmente.
 - **Scorciatoie da tastiera**: premi ⌘/ (macOS) o Ctrl+/ (Windows, Linux) per vederle tutte. Con **Scorciatoie globali**, in **Impostazioni → Generali**, puoi avviare, mettere in pausa e saltare i brani anche mentre stai usando un'altra app.
 - **Seguire gli artisti**: premi **Segui** nella pagina di un artista. **Seguiti**, nella barra laterale, li elenca con i loro nuovi album, singoli ed EP, **Nuove uscite degli artisti che segui** compare nella Home e Beatra mostra una sola notifica quando esce qualcosa di nuovo (puoi disattivarla in **Impostazioni → Generali**: **Mostra una notifica quando un artista che segui pubblica qualcosa di nuovo**).
-- **Riproduci su Discord**: nel menu di un brano o in cima alla coda, **Riproduci su Discord** passa il brano e quelli che seguono a Beatra nel canale vocale in cui ti trovi, così lo sentono tutti i presenti (va dopo il brano in corso se Beatra sta già suonando lì). **Ascolta insieme** fa il contrario: riprende quello che Beatra sta suonando nel tuo canale, dallo stesso punto. Devi trovarti in un canale vocale di un server che ha Beatra; i tuoi file musicali restano sul tuo computer.
 - **Link dal sito**: su beatra.app, il pulsante **Apri in Beatra Desktop** nella pagina di un brano, di un artista o di una playlist apre lo stesso contenuto nell'app.
 - I **tasti multimediali** della tastiera funzionano, così come i controlli di riproduzione del sistema (per esempio il Centro di Controllo su macOS o il pannello multimediale su Windows).
 - **Icona nell'area di notifica / barra dei menu**: con **Continua la riproduzione quando chiudi la finestra** attivo, chiudendo la finestra la musica continua e Beatra resta nell'area di notifica o nella barra dei menu. Dall'icona puoi scegliere **Mostra Beatra** o **Esci da Beatra**.
@@ -170,7 +169,6 @@ Cosa esce dal tuo computer:
 
 - Solo se lo attivi: i brani che ascolti, a ListenBrainz.
 - Quando segui degli artisti: quali, a beatra.app, per mostrarti le loro nuove uscite.
-- Solo quando premi **Riproduci su Discord**: quei brani, tramite beatra.app, al bot Beatra nel tuo canale vocale.
 - Solo se colleghi Last.fm: i brani che ascolti, tramite beatra.app, a Last.fm.
 - Quando importi una playlist: titoli e artisti dei suoi brani, a YouTube, per trovarli. Quando importi da un link di Spotify, Deezer o Apple Music, l'app legge l'elenco direttamente da quel servizio, senza account.
 

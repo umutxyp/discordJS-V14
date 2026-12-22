@@ -65,7 +65,6 @@ Kirjaudu ulos avaamalla **Asetukset → Tili** ja valitsemalla **Kirjaudu ulos**
 - **Uniajastin**: soitinpalkin kuupainikkeella musiikki pysähtyy 15–90 minuutin kuluttua tai kappaleen lopussa, ja ääni hiljenee pehmeästi.
 - **Pikanäppäimet**: paina ⌘/ (macOS) tai Ctrl+/ (Windows, Linux), niin näet ne kaikki. **Asetukset → Yleiset** -kohdan **Yleiset pikanäppäimet** -asetuksella voit toistaa, keskeyttää ja ohittaa kappaleita, vaikka toinen sovellus olisi edessä.
 - **Artistien seuraaminen**: paina artistin sivulla **Seuraa**. Sivupalkin **Seuratut** näyttää seuraamasi artistit ja heidän uudet albuminsa, singlensä ja EP:nsä, etusivulle ilmestyy **Uutta seuraamiltasi artisteilta**, ja Beatra näyttää yhden ilmoituksen, kun jotain uutta julkaistaan (voit poistaa sen käytöstä kohdassa **Asetukset → Yleiset**: **Näytä ilmoitus, kun seuraamasi artistit julkaisevat jotain uutta**).
-- **Soita Discordissa**: kappaleen valikossa tai jonon yläosassa oleva **Soita Discordissa** antaa kappaleen ja sitä seuraavat kappaleet Beatralle puhekanavalla, jolla olet, joten kaikki siellä kuulevat sen (jos Beatra soittaa siellä jo, kappale tulee nykyisen kappaleen jälkeen). **Kuuntele mukana** toimii toisin päin: se poimii sen, mitä Beatra soittaa kanavallasi, samasta kohdasta. Sinun on oltava puhekanavalla palvelimella, jolla Beatra on; omat musiikkitiedostosi pysyvät tietokoneellasi.
 - **Linkit verkkosivustolta**: beatra.appin kappale-, artisti- tai soittolistasivulla **Avaa Beatra Desktopissa** avaa kyseisen sivun sovelluksessa.
 - **Näppäimistön mediapainikkeet** toimivat, samoin järjestelmän omat toistosäätimet (esimerkiksi Ohjauskeskus macOS:ssä tai Windowsin mediapaneeli).
 - **Ilmaisinalueen / valikkorivin kuvake**: kun **Jatka toistoa, kun ikkuna suljetaan** on päällä, musiikki jatkuu ikkunan sulkemisen jälkeen ja Beatra jää ilmaisinalueelle tai valikkoriville. Kuvakkeesta voit valita **Näytä Beatra** tai **Lopeta Beatra**.
@@ -170,7 +169,6 @@ Tietokoneeltasi lähtee:
 
 - Vain jos otat sen käyttöön: kuuntelemasi kappaleet ListenBrainziin.
 - Kun seuraat artisteja: tieto siitä, keitä seuraat, beatra.appiin heidän uusien julkaisujensa näyttämiseksi.
-- Vain kun painat **Soita Discordissa**: ne kappaleet beatra.appin kautta puhekanavasi Beatra-botille.
 - Vain jos yhdistät Last.fm:n: kuuntelemasi kappaleet beatra.appin kautta Last.fm:ään.
 - Kun tuot soittolistan: sen kappaleiden nimet ja artistit YouTubeen kappaleiden löytämiseksi. Kun tuot Spotifyn, Deezerin tai Apple Musicin linkistä, sovellus lukee listan suoraan kyseisestä palvelusta ilman tiliä.
 

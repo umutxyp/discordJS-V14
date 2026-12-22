@@ -65,7 +65,6 @@ Para mag-log out, buksan ang **Mga Setting → Account** at i-click ang **Mag-lo
 - **Sleep timer**: gamit ang buton na hugis-buwan sa player bar, mapapahinto ang musika pagkalipas ng 15 hanggang 90 minuto o pagkatapos ng kanta, habang dahan-dahang humihina ang tunog.
 - **Mga keyboard shortcut**: pindutin ang ⌘/ (macOS) o Ctrl+/ (Windows, Linux) para makita ang lahat. Sa **Mga global shortcut** sa **Mga Setting → Pangkalahatan**, puwede kang mag-play, mag-pause at mag-skip kahit ibang app ang nasa harap.
 - **Pag-follow ng mga artist**: pindutin ang **I-follow** sa page ng isang artist. Nakalista sila sa **Sinusundan** sa sidebar kasama ang mga bago nilang album, single at EP, lumalabas sa Home ang **Bago mula sa mga artist na sinusundan mo**, at isang notification ang ipinapakita ng Beatra kapag may bagong labas (i-off ito sa **Mga Setting → Pangkalahatan**: **Magpakita ng notification kapag may bagong labas ang mga artist na sinusundan mo**).
-- **I-play sa Discord**: sa menu ng isang kanta o sa itaas ng queue, ipinapasa ng **I-play sa Discord** ang kanta at ang mga kasunod nito sa Beatra sa voice channel kung nasaan ka, para marinig ito ng lahat doon (ilalagay ito pagkatapos ng kasalukuyang kanta kung tumutugtog na roon ang Beatra). Kabaligtaran naman ang **Makinig kasabay**: pine-play nito ang tinutugtog ng Beatra sa channel mo, sa parehong bahagi. Kailangang nasa voice channel ka ng server na may Beatra; nananatili sa computer mo ang sarili mong mga music file.
 - **Mga link mula sa website**: sa beatra.app, ang buton na **Buksan sa Beatra Desktop** sa page ng kanta, artist o playlist ay magbubukas nito sa app.
 - Gumagana ang **media keys** sa keyboard mo, pati ang now-playing controls ng system (halimbawa, ang Control Center sa macOS o ang media overlay sa Windows).
 - **Icon sa tray / menu bar**: kapag naka-on ang **Patuloy na tumugtog kapag isinara ang window**, tuloy ang musika kahit isara mo ang window at mananatili ang Beatra sa system tray o menu bar. Gamitin ang **Ipakita ang Beatra** o **Isara ang Beatra** mula sa icon.
@@ -170,7 +169,6 @@ Ang mga lumalabas mula sa computer mo:
 
 - Kung i-on mo lang: ang mga kantang pinakikinggan mo, papunta sa ListenBrainz.
 - Kapag nag-follow ka ng mga artist: kung sino-sino sila, papunta sa beatra.app, para maipakita ang mga bago nilang labas.
-- Kapag pinindot mo lang ang **I-play sa Discord**: ang mga kantang iyon, sa pamamagitan ng beatra.app papunta sa Beatra bot sa voice channel mo.
 - Kung ikonekta mo lang ang Last.fm: ang mga kantang pinakikinggan mo, sa pamamagitan ng beatra.app papunta sa Last.fm.
 - Kapag nag-import ka ng playlist: ang mga pamagat at artist ng mga kanta nito, papunta sa YouTube, para mahanap ang mga kanta. Kapag nag-import ka mula sa link ng Spotify, Deezer o Apple Music, direktang binabasa ng app ang listahan mula sa serbisyong iyon, nang walang account.
 

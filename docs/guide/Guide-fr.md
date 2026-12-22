@@ -65,7 +65,6 @@ Pour te déconnecter, ouvre **Paramètres → Compte** et clique sur **Se décon
 - **Minuteur de mise en veille** : le bouton en forme de lune, dans la barre de lecture, arrête la musique au bout de 15 à 90 minutes ou à la fin du titre, avec un fondu en douceur.
 - **Raccourcis clavier** : appuie sur ⌘/ (macOS) ou Ctrl+/ (Windows, Linux) pour les voir tous. Avec **Raccourcis globaux**, dans **Paramètres → Général**, tu peux lancer la lecture, mettre en pause et passer au titre suivant même quand une autre application est au premier plan.
 - **Suivre des artistes** : appuie sur **Suivre** sur la page d'un artiste. **Artistes suivis**, dans la barre latérale, les liste avec leurs nouveaux albums, singles et EP, **Nouveautés des artistes que tu suis** apparaît sur l'Accueil, et Beatra affiche une seule notification quand quelque chose de nouveau sort (tu peux la désactiver dans **Paramètres → Général** : **Afficher une notification quand un artiste que tu suis sort quelque chose de nouveau**).
-- **Lire sur Discord** : dans le menu d'un titre ou en haut de la file d'attente, **Lire sur Discord** confie le titre et ce qui suit à Beatra dans le salon vocal où tu te trouves, pour que tout le monde l'entende (il passe après le titre en cours si Beatra joue déjà dans ce salon). **Écouter en même temps** fait l'inverse : il reprend ce que Beatra joue dans ton salon, au même moment. Tu dois être dans un salon vocal d'un serveur où se trouve Beatra ; tes propres fichiers musicaux restent sur ton ordinateur.
 - **Liens depuis le site** : sur beatra.app, le bouton **Ouvrir dans Beatra Desktop** de la page d'un titre, d'un artiste ou d'une playlist l'ouvre directement dans l'application.
 - Les **touches multimédias** du clavier fonctionnent, tout comme les commandes de lecture du système (par exemple le Centre de contrôle sur macOS ou l'overlay multimédia sur Windows).
 - **Icône dans la zone de notification / barre des menus** : si **Continuer la lecture quand la fenêtre est fermée** est activé, fermer la fenêtre n'arrête pas la musique et Beatra reste dans la zone de notification ou la barre des menus. Depuis l'icône, tu peux choisir **Afficher Beatra** ou **Quitter Beatra**.
@@ -170,7 +169,6 @@ Ce qui quitte ton ordinateur :
 
 - Uniquement si tu l'actives : les titres que tu écoutes, transmis à ListenBrainz.
 - Quand tu suis des artistes : lesquels, transmis à beatra.app, pour afficher leurs nouveautés.
-- Uniquement quand tu appuies sur **Lire sur Discord** : ces titres, transmis via beatra.app au bot Beatra de ton salon vocal.
 - Uniquement si tu connectes Last.fm : les titres que tu écoutes, transmis à Last.fm via beatra.app.
 - Quand tu importes une playlist : les titres et les artistes de ses morceaux, transmis à YouTube pour les retrouver. Quand tu importes depuis un lien Spotify, Deezer ou Apple Music, l'application lit la liste directement auprès de ce service, sans compte.
 

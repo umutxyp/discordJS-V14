@@ -65,7 +65,6 @@ Aby się wylogować, otwórz **Ustawienia → Konto** i kliknij **Wyloguj się**
 - **Wyłącznik czasowy**: przycisk z księżycem na pasku odtwarzacza zatrzymuje muzykę po 15–90 minutach albo na końcu utworu, łagodnie ją wyciszając.
 - **Skróty klawiszowe**: naciśnij ⌘/ (macOS) albo Ctrl+/ (Windows, Linux), żeby zobaczyć wszystkie. Włącz **Skróty globalne** w **Ustawienia → Ogólne**, żeby odtwarzać, wstrzymywać i przełączać utwory, nawet gdy na wierzchu jest inna aplikacja.
 - **Obserwowanie wykonawców**: naciśnij **Obserwuj** na stronie wykonawcy. **Obserwowani** na pasku bocznym pokazuje ich razem z nowymi albumami, singlami i EP-kami, na stronie głównej pojawia się **Nowości od obserwowanych wykonawców**, a gdy wyjdzie coś nowego, Beatra pokazuje jedno powiadomienie (możesz je wyłączyć w **Ustawienia → Ogólne**: **Pokazuj powiadomienie, gdy obserwowani wykonawcy wydadzą coś nowego**).
-- **Odtwórz na Discordzie**: w menu utworu albo na górze kolejki **Odtwórz na Discordzie** przekazuje utwór i to, co po nim następuje, Beatrze na kanale głosowym, na którym jesteś, żeby słyszeli go wszyscy obecni (trafia po bieżącym utworze, jeśli Beatra już tam gra). **Słuchaj razem** działa odwrotnie: włącza u Ciebie to, co Beatra gra na Twoim kanale, od tego samego miejsca. Musisz być na kanale głosowym serwera, na którym jest Beatra; Twoje własne pliki muzyczne zostają na Twoim komputerze.
 - **Linki ze strony**: na beatra.app przycisk **Otwórz w Beatra Desktop** na stronie utworu, wykonawcy lub playlisty otwiera to samo w aplikacji.
 - Działają **klawisze multimedialne** na klawiaturze i systemowe sterowanie odtwarzaniem (np. Centrum sterowania w macOS albo panel multimediów w Windows).
 - **Ikona w zasobniku / na pasku menu**: przy włączonym **Odtwarzaj dalej po zamknięciu okna** zamknięcie okna nie zatrzymuje muzyki, a Beatra zostaje w zasobniku systemowym lub na pasku menu. Z ikony możesz wybrać **Pokaż Beatra** albo **Zakończ Beatra**.
@@ -170,7 +169,6 @@ Co opuszcza Twój komputer:
 
 - Tylko jeśli to włączysz: utwory, których słuchasz, do ListenBrainz.
 - Gdy obserwujesz wykonawców: których, do beatra.app, żeby pokazać ich nowe wydania.
-- Tylko gdy naciśniesz **Odtwórz na Discordzie**: te utwory, przez beatra.app, do bota Beatra na Twoim kanale głosowym.
 - Tylko jeśli połączysz Last.fm: utwory, których słuchasz, przez beatra.app do Last.fm.
 - Gdy importujesz playlistę: tytuły i wykonawcy jej utworów, do YouTube, żeby je znaleźć. Gdy importujesz z linku Spotify, Deezera lub Apple Music, aplikacja odczytuje listę bezpośrednio z tego serwisu, bez konta.
 

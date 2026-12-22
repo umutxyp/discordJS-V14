@@ -65,7 +65,6 @@ Para sair da conta, abra **Configurações → Conta** e clique em **Sair**. Se 
 - **Timer de sono**: o botão de lua na barra do player para a música depois de 15 a 90 minutos ou no fim da música, diminuindo o volume suavemente.
 - **Atalhos de teclado**: pressione ⌘/ (macOS) ou Ctrl+/ (Windows, Linux) para ver todos. Com **Atalhos globais**, em **Configurações → Geral**, você pode tocar, pausar e pular músicas mesmo com outro app em primeiro plano.
 - **Seguir artistas**: clique em **Seguir** na página de um artista. **Seguindo**, na barra lateral, mostra esses artistas com os novos álbuns, singles e EPs deles, **Lançamentos de quem você segue** aparece no Início e o Beatra mostra uma única notificação quando sai algo novo (desative em **Configurações → Geral**: **Mostrar uma notificação quando artistas que você segue lançarem algo novo**).
-- **Tocar no Discord**: no menu de uma música ou no topo da fila, **Tocar no Discord** passa a música e o que vem depois para o Beatra no canal de voz em que você está, para todo mundo ali ouvir (ela entra depois da música atual se o Beatra já estiver tocando lá). **Ouvir junto** faz o contrário: pega o que o Beatra está tocando no seu canal, no mesmo ponto. Você precisa estar em um canal de voz de um servidor que tenha o Beatra; seus próprios arquivos de música ficam no seu computador.
 - **Links do site**: no beatra.app, o botão **Abrir no Beatra Desktop** na página de uma música, de um artista ou de uma playlist abre esse conteúdo no app.
 - As **teclas de mídia** do teclado funcionam, assim como os controles de reprodução do sistema (por exemplo, a Central de Controle no macOS ou o painel de mídia no Windows).
 - **Ícone na bandeja / barra de menus**: com **Continuar tocando ao fechar a janela** ativado, fechar a janela não interrompe a música, e o Beatra fica na bandeja do sistema ou na barra de menus. Pelo ícone, use **Mostrar o Beatra** ou **Sair do Beatra**.
@@ -170,7 +169,6 @@ O que sai do seu computador:
 
 - Só se você ativar: as músicas que você ouve, para o ListenBrainz.
 - Quando você segue artistas: quais são, para o beatra.app, para mostrar os lançamentos deles.
-- Só quando você clica em **Tocar no Discord**: essas músicas, pelo beatra.app, para o bot do Beatra no seu canal de voz.
 - Só se você conectar o Last.fm: as músicas que você ouve, pelo beatra.app, para o Last.fm.
 - Quando você importa uma playlist: os títulos e artistas das músicas, para o YouTube, para encontrá-las. Quando você importa de um link do Spotify, Deezer ou Apple Music, o app lê a lista direto desse serviço, sem conta.
 

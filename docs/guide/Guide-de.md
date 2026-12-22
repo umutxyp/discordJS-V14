@@ -65,7 +65,6 @@ Zum Abmelden öffnest du **Einstellungen → Konto** und klickst auf **Abmelden*
 - **Sleep-Timer**: Über die Mond-Taste in der Wiedergabeleiste hört die Musik nach 15 bis 90 Minuten oder am Ende des Songs auf und wird dabei sanft ausgeblendet.
 - **Tastenkürzel**: Drück ⌘/ (macOS) bzw. Strg+/ (Windows, Linux), um alle zu sehen. Mit **Globale Tastenkürzel** in **Einstellungen → Allgemein** kannst du abspielen, pausieren und Songs überspringen, während eine andere App im Vordergrund ist.
 - **Künstlern folgen**: Drück auf der Seite eines Künstlers auf **Folgen**. **Gefolgte Künstler** in der Seitenleiste listet sie mit ihren neuen Alben, Singles und EPs auf, auf der Startseite erscheint **Neu von Künstlern, denen du folgst**, und Beatra zeigt eine einzige Benachrichtigung, wenn etwas Neues herauskommt (ausschalten kannst du das in **Einstellungen → Allgemein**: **Benachrichtigung anzeigen, wenn Künstler, denen du folgst, etwas Neues veröffentlichen**).
-- **Auf Discord abspielen**: Im Menü eines Songs oder oben in der Warteschlange übergibt **Auf Discord abspielen** den Song und alles, was danach kommt, an Beatra in dem Sprachkanal, in dem du bist – so hören alle dort mit (spielt Beatra dort schon, kommt er nach dem aktuellen Song). **Mithören** funktioniert umgekehrt: Es übernimmt, was Beatra in deinem Kanal spielt, an genau derselben Stelle. Dafür musst du in einem Sprachkanal auf einem Server sein, auf dem Beatra ist; deine eigenen Musikdateien bleiben auf deinem Computer.
 - **Links von der Website**: Auf beatra.app öffnet **In Beatra Desktop öffnen** auf der Seite eines Songs, Künstlers oder einer Playlist diese direkt in der App.
 - Die **Medientasten** deiner Tastatur funktionieren, ebenso die Wiedergabesteuerung deines Systems (zum Beispiel das Kontrollzentrum unter macOS oder das Medien-Overlay unter Windows).
 - **Symbol in Taskleiste / Menüleiste**: Ist **Weiterspielen, wenn das Fenster geschlossen ist** aktiv, läuft die Musik nach dem Schließen des Fensters weiter und Beatra bleibt im Infobereich bzw. in der Menüleiste. Über das Symbol erreichst du **Beatra anzeigen** und **Beatra beenden**.
@@ -170,7 +169,6 @@ Was deinen Computer verlässt:
 
 - Nur wenn du es einschaltest: die Songs, die du hörst, an ListenBrainz.
 - Wenn du Künstlern folgst: welchen, an beatra.app, um ihre Neuerscheinungen anzuzeigen.
-- Nur wenn du auf **Auf Discord abspielen** drückst: diese Songs, über beatra.app an den Beatra-Bot in deinem Sprachkanal.
 - Nur wenn du Last.fm verbindest: die Songs, die du hörst, über beatra.app an Last.fm.
 - Wenn du eine Playlist importierst: ihre Songtitel und Künstler an YouTube, um die Songs zu finden. Beim Import über einen Spotify-, Deezer- oder Apple-Music-Link liest die App die Liste direkt bei diesem Dienst, ganz ohne Konto.
 

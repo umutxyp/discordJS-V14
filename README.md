@@ -54,9 +54,6 @@ idles at a fraction of the memory of an Electron app.
 - **Follow artists** – follow from an artist's page; their new albums, singles
   and EPs show on Home and on the Following page, with one grouped notification
   when something comes out (can be turned off).
-- **Play on Discord** – hand the song playing and what follows to Beatra in your
-  voice channel, so everyone there hears it; **Listen along** picks up what
-  Beatra plays in your channel.
 - **Your recap** – your minutes, plays, different songs, favourite hour, top
   artists and top songs over the last 30 days or 12 months, all playable; and
   the website's Summaries (a 90-day story with an AI-written note) to create,
@@ -176,7 +173,6 @@ What the app sends, and to whom:
 | Song titles and artists from a playlist you import | YouTube | Finding each song; done by the app on your computer |
 | The playlist or album id of a link you import | Spotify, Deezer or Apple Music (the one the link is from) | Reading its songs; done by the app on your computer, no account needed |
 | The artists you follow | beatra.app | Showing their new releases and notifying you; removed when you unfollow or delete your account |
-| The songs you hand to Discord (their YouTube ids, titles and artists) | beatra.app, then the Beatra bot | Only when you press Play on Discord: playing them in your voice channel |
 
 Your own music files are read only on your computer: their names, tags and
 covers are never sent anywhere (Discord shows them only if you turn on

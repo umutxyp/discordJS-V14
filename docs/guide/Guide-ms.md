@@ -65,7 +65,6 @@ Untuk log keluar, buka **Tetapan → Akaun** dan klik **Log keluar**. Jika anda 
 - **Pemasa tidur**: butang bulan pada bar pemain menghentikan muzik selepas 15 hingga 90 minit atau pada hujung lagu, dengan bunyi yang beransur-ansur perlahan.
 - **Pintasan papan kekunci**: tekan ⌘/ (macOS) atau Ctrl+/ (Windows, Linux) untuk melihat semuanya. **Pintasan global** dalam **Tetapan → Umum** membolehkan anda memainkan, menjeda dan melangkau lagu walaupun aplikasi lain berada di hadapan.
 - **Ikuti artis**: tekan **Ikut** pada halaman artis. **Diikuti** dalam bar sisi menyenaraikan mereka bersama album, single dan EP baharu mereka, **Baharu daripada artis yang anda ikuti** muncul di Utama, dan Beatra menunjukkan satu pemberitahuan apabila ada keluaran baharu (matikannya dalam **Tetapan → Umum**: **Tunjukkan pemberitahuan apabila artis yang anda ikuti mengeluarkan sesuatu yang baharu**).
-- **Main di Discord**: dalam menu lagu atau di bahagian atas baris gilir, **Main di Discord** menyerahkan lagu itu dan lagu-lagu seterusnya kepada Beatra dalam saluran suara yang anda sertai, supaya semua orang di situ dapat mendengarnya (lagu itu dimainkan selepas lagu semasa jika Beatra sudah bermain di situ). **Dengar bersama** melakukan sebaliknya: ia memainkan apa yang sedang dimainkan oleh Beatra dalam saluran anda, pada titik yang sama. Anda perlu berada dalam saluran suara pelayan yang ada Beatra; fail muzik anda sendiri kekal pada komputer anda.
 - **Pautan dari laman web**: di beatra.app, butang **Buka dalam Beatra Desktop** pada halaman lagu, artis atau senarai main akan membukanya dalam aplikasi.
 - **Kekunci media** pada papan kekunci berfungsi, begitu juga kawalan main semasa sistem anda (contohnya Control Center pada macOS atau paparan media pada Windows).
 - **Ikon dulang sistem / bar menu**: jika **Terus bermain apabila tetingkap ditutup** dihidupkan, menutup tetingkap tidak menghentikan muzik dan Beatra kekal dalam dulang sistem atau bar menu. Pilih **Tunjukkan Beatra** atau **Keluar Beatra** daripada ikon itu.
@@ -170,7 +169,6 @@ Apa yang keluar dari komputer anda:
 
 - Hanya jika anda menghidupkannya: lagu yang anda dengar, kepada ListenBrainz.
 - Apabila anda mengikuti artis: artis yang mana, kepada beatra.app, untuk menunjukkan keluaran baharu mereka.
-- Hanya apabila anda menekan **Main di Discord**: lagu-lagu itu, melalui beatra.app kepada bot Beatra dalam saluran suara anda.
 - Hanya jika anda menyambungkan Last.fm: lagu yang anda dengar, melalui beatra.app kepada Last.fm.
 - Apabila anda mengimport senarai main: tajuk lagu dan nama artisnya, kepada YouTube, untuk mencari lagu-lagu itu. Apabila anda mengimport daripada pautan Spotify, Deezer atau Apple Music, aplikasi membaca senarai itu terus daripada perkhidmatan tersebut, tanpa akaun.
 

@@ -65,7 +65,6 @@ Om uit te loggen open je **Instellingen → Account** en klik je op **Uitloggen*
 - **Slaaptimer**: met de maanknop in de spelerbalk stopt de muziek na 15 tot 90 minuten of aan het einde van het nummer, met een rustige fade-out.
 - **Sneltoetsen**: druk op ⌘/ (macOS) of Ctrl+/ (Windows, Linux) om ze allemaal te zien. Met **Globale sneltoetsen** in **Instellingen → Algemeen** kun je afspelen, pauzeren en nummers overslaan terwijl een andere app op de voorgrond staat.
 - **Artiesten volgen**: druk op **Volgen** op de pagina van een artiest. **Gevolgd** in de zijbalk toont ze met hun nieuwe albums, singles en ep's, op Home verschijnt **Nieuw van artiesten die je volgt**, en Beatra toont één melding zodra er iets nieuws uitkomt (zet dat uit in **Instellingen → Algemeen**: **Melding tonen als artiesten die je volgt iets nieuws uitbrengen**).
-- **Afspelen op Discord**: in het menu van een nummer of bovenaan de wachtrij geeft **Afspelen op Discord** het nummer en wat erna komt door aan Beatra in het spraakkanaal waar je in zit, zodat iedereen daar het hoort (speelt Beatra daar al, dan komt het na het huidige nummer). **Meeluisteren** doet het omgekeerde: het neemt over wat Beatra in je kanaal draait, op precies hetzelfde punt. Je moet in een spraakkanaal zitten van een server waarop Beatra staat; je eigen muziekbestanden blijven op je computer.
 - **Links vanaf de website**: op beatra.app opent **Openen in Beatra Desktop** op de pagina van een nummer, artiest of afspeellijst die pagina in de app.
 - De **mediatoetsen** op je toetsenbord werken, net als de afspeelbediening van je systeem (bijvoorbeeld het Bedieningspaneel op macOS of de media-overlay op Windows).
 - **Pictogram in systeemvak / menubalk**: met **Blijven afspelen als het venster gesloten is** aan blijft de muziek spelen als je het venster sluit, en blijft Beatra in het systeemvak of de menubalk staan. Via het pictogram kies je **Beatra tonen** of **Beatra afsluiten**.
@@ -170,7 +169,6 @@ Wat je computer verlaat:
 
 - Alleen als je het aanzet: de nummers die je beluistert, naar ListenBrainz.
 - Als je artiesten volgt: welke, naar beatra.app, om hun nieuwe releases te tonen.
-- Alleen als je op **Afspelen op Discord** drukt: die nummers, via beatra.app naar de Beatra-bot in je spraakkanaal.
 - Alleen als je Last.fm koppelt: de nummers die je beluistert, via beatra.app naar Last.fm.
 - Als je een afspeellijst importeert: de titels en artiesten van de nummers, naar YouTube, om de nummers te vinden. Importeer je via een link van Spotify, Deezer of Apple Music, dan leest de app de lijst rechtstreeks bij die dienst, zonder account.
 

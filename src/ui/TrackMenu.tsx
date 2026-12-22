@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { useStore } from "../lib/store"
 import { useT } from "../lib/i18n"
 import { api } from "../lib/api"
-import { authStore, toast } from "../lib/app"
-import { discordBusyStore, playOnDiscord } from "../lib/discord"
+import { toast } from "../lib/app"
 import { songLink } from "../lib/collection-core"
 import { addToQueue, playNext, startRadio, like, notForMe, playerStore, removeFromQueue } from "../player/player"
 import { menuStore, loadMyPlaylists } from "./ui"
@@ -12,7 +11,7 @@ import { PlaylistChoices, PlaylistMenus, copyLink } from "./PlaylistMenu"
 import { useMenuBehaviour, useMenuPosition } from "./menu"
 import { useExit } from "./common"
 import { POP_EXIT_MS } from "./motion"
-import { Close, Discord, Heart, LinkIcon, ListMusic, Plus, QueueIcon, Radio, ThumbDown, ChevronRight, Note } from "./icons"
+import { Close, Heart, LinkIcon, ListMusic, Plus, QueueIcon, Radio, ThumbDown, ChevronRight, Note } from "./icons"
 
 /** The right-click menu for a song, and the playlists' own menus next to it. */
 export function TrackMenu() {
@@ -31,8 +30,6 @@ function SongMenu() {
   const { value: menu, leaving } = useExit(live, POP_EXIT_MS)
   const liked = useStore(playerStore, (s) => s.liked)
   const queueIndex = useStore(playerStore, (s) => s.index)
-  const signedIn = useStore(authStore, (s) => s.signedIn && !s.offline)
-  const discordBusy = useStore(discordBusyStore)
   const ref = useRef<HTMLDivElement>(null)
   const [sub, setSub] = useState(false)
   // Moved between its two pages (the song's actions, the playlists): the new page fades in.
@@ -89,9 +86,6 @@ function SongMenu() {
   const local = !!track.localId
   const link = local ? null : songLink(track.trackId)
   const artist = mainArtist(track.artist)
-  // The song playing (the player bar, Now Playing, the queue's first row): it
-  // goes to Discord with what is still to come after it. Any other song alone.
-  const isCurrent = menu.key.startsWith("now:") || (queued !== null && queuedAt === queueIndex)
   const run = (fn: () => void) => () => {
     menuStore.set(null)
     fn()
@@ -117,11 +111,6 @@ function SongMenu() {
               <button role="menuitem" onClick={run(() => startRadio(track))}>
                 <Radio size={16} /> {t.startRadio}
               </button>
-              {signedIn && (
-                <button role="menuitem" disabled={!!discordBusy} onClick={run(() => void playOnDiscord(isCurrent ? "current" : track))}>
-                  <Discord size={16} /> {t.onDiscord.play}
-                </button>
-              )}
               <hr />
               <button role="menuitem" className="to-playlists" aria-haspopup="menu" onClick={openSub}>
                 <ListMusic size={16} /> <span className="grow">{t.addToPlaylist}</span> <ChevronRight size={14} />

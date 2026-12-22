@@ -2,8 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 import { useStore, useVisibleStore } from "../lib/store"
 import { fill, langStore, useT, type Dict } from "../lib/i18n"
 import { api } from "../lib/api"
-import { authStore, navigate, type Route } from "../lib/app"
-import { discordBusyStore, listenAlong, playOnDiscord } from "../lib/discord"
+import { navigate, type Route } from "../lib/app"
 import { trackKey } from "../lib/format"
 import type { Lyrics } from "../lib/types"
 import {
@@ -21,7 +20,7 @@ import {
 } from "../player/player"
 import { uiStore, openTrackMenu } from "./ui"
 import { Art, Collapse, usePresence } from "./common"
-import { ChevronDown, Close, Discord, Plus, Radio } from "./icons"
+import { ChevronDown, Close, Plus, Radio } from "./icons"
 import { reflowMain } from "./reflow"
 import { LAYOUT_MS, NOW_PLAYING_MS } from "./motion"
 import {
@@ -209,7 +208,6 @@ function QueueList() {
 
   return (
     <div className={`queue ${drag.state ? "reordering" : ""}`} ref={drag.list}>
-      <DiscordStrip canPlay={!!current && !current.localId} />
       {current && (
         <>
           <div className="side-label">
@@ -265,31 +263,6 @@ function QueueList() {
           <QueueRow key={`h:${trackKey(track)}:${i}`} track={track} at={-1} menuKey={`hist:${i}`} onClick={() => playNow(track)} />
         ))}
       </Collapse>
-    </div>
-  )
-}
-
-/**
- * Beatra on Discord, at the top of the queue: this queue to the voice channel
- * the listener is in, or what Beatra plays there to here. Each press is one
- * request; nothing is asked while it just sits here.
- */
-function DiscordStrip({ canPlay }: { canPlay: boolean }) {
-  const t = useT()
-  const busy = useStore(discordBusyStore)
-  const signedIn = useStore(authStore, (s) => s.signedIn && !s.offline)
-  if (!signedIn) return null
-  return (
-    <div className="q-discord" role="group" aria-label={t.onDiscord.section}>
-      <Discord size={15} />
-      <button type="button" className="q-discord-btn" disabled={!canPlay || !!busy} aria-busy={busy === "play"} title={t.onDiscord.playHint} onClick={() => void playOnDiscord("current")}>
-        {busy === "play" && <span className="spinner" aria-hidden="true" />}
-        <span className="q-discord-label">{t.onDiscord.play}</span>
-      </button>
-      <button type="button" className="q-discord-btn" disabled={!!busy} aria-busy={busy === "listen"} title={t.onDiscord.listenAlongHint} onClick={() => void listenAlong()}>
-        {busy === "listen" && <span className="spinner" aria-hidden="true" />}
-        <span className="q-discord-label">{t.onDiscord.listenAlong}</span>
-      </button>
     </div>
   )
 }

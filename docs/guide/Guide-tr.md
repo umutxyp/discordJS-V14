@@ -65,7 +65,6 @@ Tarayıcı sekmesini kapatırsan ya da web sitesinde İptal'e basarsan Beatra be
 - **Uyku zamanlayıcısı**: oynatıcı çubuğundaki ay düğmesi, müziği 15 ila 90 dakika sonra ya da şarkı bitince sesi yavaşça kısarak durdurur.
 - **Klavye kısayolları**: hepsini görmek için ⌘/ (macOS) ya da Ctrl+/ (Windows, Linux) tuşlarına bas. **Ayarlar → Genel** altındaki **Sistem genelinde kısayollar**, önde başka bir uygulama varken de müziği çalıp duraklatmanı ve şarkı atlamanı sağlar.
 - **Sanatçı takibi**: bir sanatçının sayfasında **Takip et**'e bas. Kenar çubuğundaki **Takip ettiklerin**, takip ettiğin sanatçıları yeni albümleri, single'ları ve EP'leriyle listeler; ana sayfada **Takip ettiklerinden yeni çıkanlar** görünür. Yeni bir şey çıktığında Beatra tek bir bildirim gösterir (kapatmak için **Ayarlar → Genel** altında **Takip ettiğin sanatçılar yeni bir şey yayınladığında bildirim göster**'i kapat).
-- **Discord'da çal**: bir şarkının menüsünde ya da sıranın üstünde bulunan **Discord'da çal**, şarkıyı ve ardından gelenleri bulunduğun ses kanalındaki Beatra'ya devreder; böylece kanaldaki herkes dinler (Beatra orada zaten çalıyorsa şarkılar çalan şarkının ardından gelir). **Birlikte dinle** bunun tersini yapar: Beatra'nın kanalında çaldığı şarkıyı aynı noktadan burada çalar. Bunun için Beatra'nın bulunduğu bir sunucunun ses kanalında olman gerekir; kendi müzik dosyaların bilgisayarında kalır.
 - **Web sitesinden bağlantılar**: beatra.app'te bir şarkı, sanatçı ya da çalma listesi sayfasındaki **Beatra Desktop'ta aç**, o sayfayı uygulamada açar.
 - Klavyendeki **medya tuşları** çalışır; sistemin "şu an çalıyor" denetimleri de (örneğin macOS'ta Denetim Merkezi, Windows'ta medya katmanı) çalışır.
 - **Sistem tepsisi / menü çubuğu simgesi**: **Pencere kapatıldığında çalmaya devam et** açıksa pencereyi kapattığında müzik çalmaya devam eder ve Beatra sistem tepsisinde ya da menü çubuğunda kalır. Simgeden **Beatra'yı göster** veya **Beatra'dan çık**'ı seçebilirsin.
@@ -170,7 +169,6 @@ Bilgisayarından dışarı çıkanlar:
 
 - Yalnızca sen açarsan: ListenBrainz'e gönderilen, dinlediğin şarkılar.
 - Sanatçı takip ettiğinde: yeni çıkanlarını göstermek için beatra.app'e gönderilen, takip ettiğin sanatçılar.
-- Yalnızca **Discord'da çal**'a bastığında: beatra.app üzerinden ses kanalındaki Beatra botuna gönderilen o şarkılar.
 - Yalnızca Last.fm'i bağlarsan: beatra.app üzerinden Last.fm'e gönderilen, dinlediğin şarkılar.
 - Bir çalma listesi aktardığında: şarkıları bulmak için YouTube'a gönderilen şarkı adları ve sanatçılar. Spotify, Deezer ya da Apple Music bağlantısından aktardığında uygulama listeyi hesap gerektirmeden doğrudan o servisten okur.
 

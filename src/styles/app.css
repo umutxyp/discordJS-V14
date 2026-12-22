@@ -2277,54 +2277,6 @@ html[dir="rtl"] .side-panel.open .side-inner {
 .q-empty {
   padding: 24px 8px;
 }
-/* Beatra on Discord: two small buttons at the top of the queue. */
-.q-discord {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 8px 2px;
-  color: var(--text-2);
-  min-width: 0;
-}
-.q-discord > svg {
-  flex-shrink: 0;
-}
-.q-discord-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: var(--fill-2);
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 500;
-  transition: background-color 0.15s ease, opacity 0.15s ease;
-}
-.q-discord-btn:hover:not(:disabled) {
-  background: var(--fill-3);
-}
-.q-discord-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.q-discord-btn[aria-busy="true"] {
-  opacity: 0.85;
-}
-.q-discord-btn .spinner {
-  width: 11px;
-  height: 11px;
-  border-width: 1.5px;
-  flex-shrink: 0;
-}
-.q-discord-label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .q-history-toggle {
   width: 100%;
   margin-top: 8px;

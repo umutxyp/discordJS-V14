@@ -65,7 +65,6 @@ For å logge ut åpner du **Innstillinger → Konto** og klikker på **Logg ut**
 - **Sovetimer**: måneknappen i spillerlinjen stopper musikken etter 15 til 90 minutter eller når låten er ferdig, og toner den mykt ut.
 - **Hurtigtaster**: trykk ⌘/ (macOS) eller Ctrl+/ (Windows, Linux) for å se alle. Med **Globale hurtigtaster** under **Innstillinger → Generelt** kan du spille av, pause og hoppe over låter mens en annen app ligger i forgrunnen.
 - **Følg artister**: trykk på **Følg** på en artists side. **Følger** i sidepanelet viser dem med nye album, singler og EP-er, **Nytt fra artister du følger** vises på Hjem, og Beatra viser ett samlet varsel når noe nytt kommer ut (slå det av under **Innstillinger → Generelt**: **Vis et varsel når artister du følger gir ut noe nytt**).
-- **Spill på Discord**: i menyen til en låt eller øverst i køen gir **Spill på Discord** låten og det som kommer etter, videre til Beatra i talekanalen du er i, slik at alle der hører den (spiller Beatra allerede der, kommer den etter låten som spilles nå). **Lytt med** gjør det motsatte: den plukker opp det Beatra spiller i kanalen din, på samme sted. Du må være i en talekanal på en server som har Beatra; dine egne musikkfiler blir på datamaskinen din.
 - **Lenker fra nettstedet**: på beatra.app åpner **Åpne i Beatra Desktop** på en låt-, artist- eller spillelisteside den i appen.
 - **Medietastene** på tastaturet fungerer, og det samme gjør systemets egne avspillingskontroller (for eksempel Kontrollsenter på macOS eller mediepanelet i Windows).
 - **Ikon i systemstatusfeltet / menylinjen**: når **Fortsett avspillingen når vinduet lukkes** er på, fortsetter musikken når du lukker vinduet, og Beatra blir liggende i systemstatusfeltet eller menylinjen. Bruk **Vis Beatra** eller **Avslutt Beatra** fra ikonet.
@@ -170,7 +169,6 @@ Dette forlater datamaskinen din:
 
 - Bare hvis du slår det på: låtene du lytter til, til ListenBrainz.
 - Når du følger artister: hvilke, til beatra.app, for å vise nye utgivelser fra dem.
-- Bare når du trykker på **Spill på Discord**: de låtene, via beatra.app til Beatra-boten i talekanalen din.
 - Bare hvis du kobler til Last.fm: låtene du lytter til, via beatra.app til Last.fm.
 - Når du importerer en spilleliste: låttitlene og artistene i den, til YouTube, for å finne låtene. Når du importerer fra en lenke fra Spotify, Deezer eller Apple Music, leser appen listen direkte fra tjenesten, uten konto.
 
