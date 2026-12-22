@@ -152,6 +152,10 @@ jobs:
           tail -20 app.log
           # 124: still running when the timeout stopped it, which is the pass.
           test "$code" = 124 || { echo "Beatra exited early with $code"; exit 1; }
+          # The hidden page that finds a song's audio must come up (it came up
+          # blank on Linux until 0.3.15, and no song played).
+          log=~/.local/share/app.beatra.desktop/beatra.log
+          grep -q "resolver ready" "$log" || { echo "The resolver never became ready:"; grep -v "no output (Default" "$log" | tail -30; exit 1; }
           sudo apt-get remove -y "$pkg"
       - name: AppImage starts
         run: |
