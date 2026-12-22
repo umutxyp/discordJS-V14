@@ -6,6 +6,7 @@ import { artworkAt, cachedImage, imageUrl } from "../lib/format"
 import { EASE, LAYOUT_MS, reducedMotion } from "./motion"
 import { onStale, peek, subscribe } from "../lib/cache"
 import { appVisibility } from "../lib/visibility"
+import { onBackOnline } from "../lib/app"
 
 /**
  * Remote artwork. While it loads, or when there is none, a quiet tile of the
@@ -16,6 +17,8 @@ export function Art({ src, className, alt = "", round, name, small }: { src: str
   const url = small ? artworkAt(imageUrl(src), "sm") : imageUrl(src)
   const [failed, setFailed] = useState(false)
   useEffect(() => setFailed(false), [url])
+  // A cover that failed offline is tried again once the network is back.
+  useEffect(() => (failed ? onBackOnline(() => setFailed(false)) : undefined), [failed])
   if (!url || failed) {
     const initial = name?.trim().charAt(0).toUpperCase()
     return (

@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core"
 import { createStore } from "./store"
 import { langStore } from "./i18n"
+import { isOffline, onBackOnline } from "./app"
 
 /** A service announcement from Beatra (src-tauri/src/announcements.rs checks it). */
 export interface Announcement {
@@ -38,6 +39,8 @@ export function dismissAnnouncement(id: string) {
 }
 
 async function refresh() {
+  // Offline: what is shown stays, and the look waits for the network (onBackOnline below).
+  if (isOffline()) return
   try {
     const list = await invoke<Announcement[]>("announcements_fetch", { lang: langStore.get() })
     announcementsStore.set(Array.isArray(list) ? list : [])
@@ -54,4 +57,5 @@ export function startAnnouncements() {
   void refresh()
   window.setInterval(() => void refresh(), EVERY_MS)
   langStore.subscribe(() => void refresh())
+  onBackOnline(() => void refresh())
 }

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { useStore } from "../lib/store"
 import { fill, useT } from "../lib/i18n"
 import { ipc } from "../lib/ipc"
-import { api, ApiError } from "../lib/api"
+import { api, ApiError, failText } from "../lib/api"
 import { authStore, navigate, signIn, toast } from "../lib/app"
 import { Page } from "../ui/Shell"
 import { Switch } from "../ui/common"
@@ -40,9 +40,9 @@ export function PrivacyPage() {
     setBusy(what)
     try {
       setPrivacy(await api.setPrivacy(patch))
-    } catch {
+    } catch (e) {
       setPrivacy(before)
-      toast(t.privacySaveFailed)
+      toast(failText(e, t.privacySaveFailed))
     } finally {
       setBusy(null)
     }

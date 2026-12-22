@@ -135,6 +135,8 @@ In **Instellingen → Integraties**:
 
 Nummers die je afspeelt, worden op je computer bewaard zodat ze meteen starten en offline spelen. In **Instellingen → Opslag → Offline cache** kies je hoeveel ruimte dat mag innemen: 1, 2, 5, 10, 20 of 50 GB (de grootste formaten hangen af van je abonnement). Is de limiet bereikt, dan worden de nummers die je het langst geleden hebt afgespeeld als eerste verwijderd. Welke grootte je ook kiest, Beatra laat altijd minstens 2 GB vrij op de schijf.
 
+Zonder internetverbinding opent Beatra gewoon, nog steeds ingelogd, en staat bovenaan **Je bent offline**. Nummers die je eerder hebt afgespeeld en je eigen bestanden spelen; nummers die niet zijn opgeslagen, worden overgeslagen. Je bibliotheek, afspeellijsten en de pagina's die je hebt bezocht, zie je zoals je ze het laatst zag, en zoeken gebeurt daarin en in je eigen bestanden. Wat je offline afspeelt, wordt bewaard met het tijdstip waarop je het afspeelde en toegevoegd aan je geschiedenis en aan Last.fm of ListenBrainz zodra de verbinding terug is (tot een week). Voor nummers liken en afspeellijsten wijzigen heb je verbinding nodig.
+
 Hetzelfde onderdeel laat zien hoeveel ruimte in gebruik is en hoeveel nummers er bewaard zijn. **Cache wissen** verwijdert alle bewaarde nummers in één keer. Verder verandert er niets; nummers worden gewoon opnieuw gedownload als je ze weer afspeelt.
 
 ## Updates

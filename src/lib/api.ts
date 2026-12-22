@@ -1,4 +1,5 @@
-import { ipc } from "./ipc"
+import { ipc, errorCode } from "./ipc"
+import { isOffline, networkFailed } from "./app"
 import { lower } from "./text"
 import { adRequired } from "../player/ads"
 import { imageUrl, normalizeTrack, normalizeTracks, trackKey } from "./format"
@@ -6,7 +7,7 @@ import { LIKED_MAX_PAGES, LIKED_PAGE, nextLikedPage, type PageCursor } from "./c
 import { createStore } from "./store"
 import type { UserProfile, ArtistDetail, ArtistSummary, FollowedArtist, HomeData, Lyrics, Mix, MixKind, PlaylistDetail, PlaylistSummary, Release, ReleaseDetail, SearchResults, Track, User } from "./types"
 import { FOLLOWABLE_ID, RELEASE_ID, isoTime, parseRelease, parseReleases } from "./releases-core"
-import { langStore } from "./i18n"
+import { langStore, t as dict } from "./i18n"
 import { ageOf, cached, invalidate, markStale, onStale, peek, DAY, HOUR, MINUTE } from "./cache"
 import { parseRecap, parseReferral, parseSummaryItem, parseSummaryList, parseUsage, tzOffsetMinutes, type RecapData, type RecapWindow, type ReferralInfo, type SummaryItem, type SummaryList, type SummaryUsage } from "./recap-core"
 import { createSuggestCache, parseSuggestions, suggestKey } from "./suggest-core"
@@ -22,12 +23,44 @@ export class ApiError extends Error {
   }
 }
 
+/** One request through Rust; a failure for want of a network has the app look whether it is offline. */
+async function send<T = any>(...args: Parameters<typeof ipc.api>): Promise<Awaited<ReturnType<typeof ipc.api<T>>>> {
+  try {
+    return await ipc.api<T>(...args)
+  } catch (e) {
+    const code = errorCode(e)
+    if (code === "network" || code === "timeout") networkFailed()
+    throw e
+  }
+}
+
+/** POSTs that only ask (they change nothing the listener did): not held back offline. */
+const ASKING_POSTS = new Set(["/api/desktop/v1/radio", "/api/web-player/resolve", "/api/desktop/v1/search/click"])
+
+/**
+ * A change could not be made for want of a network: held back at once when
+ * the app knows it is offline (status 0), or a request that failed on the way.
+ */
+export function isOfflineError(e: unknown): boolean {
+  if (e instanceof ApiError) return e.status === 0
+  const code = errorCode(e)
+  return code === "network" || code === "timeout"
+}
+
+/** What to tell the listener when a change failed: that they are offline, when that is why. */
+export function failText(e: unknown, otherwise: string): string {
+  return isOfflineError(e) ? dict().offlineAction : otherwise
+}
+
 async function call<T = any>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, opts: { query?: Record<string, string>; body?: unknown } = {}): Promise<T> {
-  let res = await ipc.api<T>(method, path, opts)
+  // Offline a change (a like, a playlist edit, a follow) fails at once and
+  // says why, rather than after a wait on a request that cannot get through.
+  if (method !== "GET" && !ASKING_POSTS.has(path) && isOffline()) throw new ApiError(0, { error: "offline" })
+  let res = await send<T>(method, path, opts)
   // Ads were missed: the server wants one heard first. Play it, then ask once more.
   if (res.status === 402 && (res.data as any)?.error === "ad_required") {
     await adRequired()
-    res = await ipc.api<T>(method, path, opts)
+    res = await send<T>(method, path, opts)
   }
   if (res.status < 200 || res.status >= 300) throw new ApiError(res.status, res.data)
   return res.data
@@ -78,7 +111,7 @@ function parseMix(m: any): Mix | null {
 async function loadSearchAll(q: string, retried = false, quick = false): Promise<SearchResults> {
   const query: Record<string, string> = { q, locale: langStore.get() }
   if (quick) query.quick = "1"
-  const res = await ipc.api("GET", "/api/desktop/v1/search", { query })
+  const res = await send("GET", "/api/desktop/v1/search", { query })
   if (quick && (res.status < 200 || res.status >= 300)) throw new ApiError(res.status, res.data)
   if (res.status === 404) {
     // Server without the unified search yet: the older catalogue + wide search.
@@ -516,7 +549,7 @@ export const api = {
     // Made once a day on the server (and cached there); asked again hourly so a
     // new day's mixes show up soon after midnight. A failure is never saved.
     return cached(cacheKeys.mixes(), { fresh: HOUR, keep: 2 * DAY, persist: true }, async () => {
-      const res = await ipc.api("GET", "/api/desktop/v1/mixes", { query: { locale } })
+      const res = await send("GET", "/api/desktop/v1/mixes", { query: { locale } })
       if (res.status < 200 || res.status >= 300) throw new ApiError(res.status, res.data)
       return (Array.isArray(res.data?.mixes) ? res.data.mixes : []).map(parseMix).filter(Boolean).slice(0, 16) as Mix[]
     })
@@ -747,28 +780,8 @@ export const api = {
   /** A song's lyrics only if they were looked up before (no request: the mini player's line). */
   cachedLyrics: (t: Track): Lyrics | null | undefined => peek<Lyrics | null>(lyricsKey(t), 30 * DAY),
 
-  /** One play, reported when it ends (single-shot client). */
-  trackPlayed: (t: Track, listenSec: number, skipped: boolean, position: number, sessionId: string) =>
-    call("POST", "/api/web-player/track-played", {
-      body: {
-        videoId: t.videoId,
-        title: t.title,
-        artist: t.artist || "",
-        duration: t.duration,
-        listenDuration: Math.round(listenSec),
-        totalListen: Math.round(listenSec),
-        isIncremental: false,
-        skipped,
-        skipPosition: Math.round(position),
-        sessionId,
-        // Picked by the radio, not by the listener: weighs less as taste.
-        radio: t.radio === true,
-      },
-    }).then((r) => {
-      // "Recently played" and the picks on Home follow every play.
-      markStale("home:")
-      return r
-    }),
+  // Plays (/api/web-player/track-played) go out from Rust (src-tauri/src/plays.rs),
+  // which keeps them on disk until the server has them: see reportListen in player.ts.
 }
 
 export { normalizeTrack }

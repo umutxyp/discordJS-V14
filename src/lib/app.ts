@@ -4,21 +4,86 @@ import { ipc, errorCode } from "./ipc"
 import { langStore, setLanguage, t } from "./i18n"
 import { invoke } from "@tauri-apps/api/core"
 import { imageUrl } from "./format"
-import { clearCache, setCacheOwner } from "./cache"
+import { clearCache, markStale, setCacheOwner, setDiskStore } from "./cache"
 import type { AuthStatus, Settings } from "./types"
 
 /** App-wide state that isn't the player: who is signed in, settings, toasts, navigation. */
 
 export const authStore = createStore<AuthStatus & { ready: boolean }>({ ready: false, signedIn: false, offline: false, user: null })
 
-export async function refreshAuth() {
+/** No way to Beatra right now: the system has no network, or the sign-in check could not reach the server. */
+export function isOffline() {
+  return authStore.get().offline || (typeof navigator !== "undefined" && navigator.onLine === false)
+}
+
+let checking: Promise<void> | null = null
+let checkAgain = false
+
+/**
+ * Asks Rust who is signed in (and whether the server answers); one check at a
+ * time. Asked again meanwhile (a sign-in just finished), one more follows, so
+ * an answer from before it never has the last word.
+ */
+export function refreshAuth(): Promise<void> {
+  if (checking) {
+    checkAgain = true
+    return checking
+  }
+  checking = checkAuth().finally(() => {
+    checking = null
+    if (checkAgain) {
+      checkAgain = false
+      void refreshAuth()
+    }
+  })
+  return checking
+}
+
+async function checkAuth() {
+  const before = authStore.get()
   try {
     const status = await ipc.authStatus()
-    authStore.set({ ...status, user: status.user && { ...status.user, avatar: imageUrl(status.user.avatar) }, ready: true })
+    // Offline Rust gives the profile kept from last time; with none, the one on screen stays.
+    const user = status.user ? { ...status.user, avatar: imageUrl(status.user.avatar) } : status.signedIn && status.offline ? before.user : null
+    authStore.set({ ...status, user, ready: true })
+    if (before.ready && before.offline && status.signedIn && !status.offline) backOnline()
   } catch {
     authStore.set({ ready: true, signedIn: false, offline: false, user: null })
   }
 }
+
+/**
+ * The server answers again: what waited is sent now (plays, scrobbles), and
+ * every page on screen fetches anew what it showed from the saved copy.
+ */
+function backOnline() {
+  void ipc.playsWake().catch(() => {})
+  markStale("")
+  for (const fn of backOnlineListeners) fn()
+}
+
+const backOnlineListeners = new Set<() => void>()
+
+/** Calls `fn` each time the server answers again after the app was offline; returns the unsubscribe. */
+export function onBackOnline(fn: () => void): () => void {
+  backOnlineListeners.add(fn)
+  return () => void backOnlineListeners.delete(fn)
+}
+
+/** A request failed for want of a network: look whether the server is reachable (at most every 15 s). */
+let lastNetworkCheck = 0
+export function networkFailed() {
+  const a = authStore.get()
+  if (!a.ready || !a.signedIn || a.offline || Date.now() - lastNetworkCheck < 15_000) return
+  lastNetworkCheck = Date.now()
+  void refreshAuth()
+}
+
+// The library pages are also kept on disk, for offline (src-tauri/src/saved_pages.rs).
+setDiskStore(
+  { get: (key) => ipc.pagesGet(key), put: (key, entry) => ipc.pagesPut(key, entry), clear: () => ipc.pagesClear() },
+  ["home:", "liked", "playlists", "playlist:", "mixes:", "mix:", "follows", "releases", "release:", "artistPage:", "me"],
+)
 
 listen("auth:changed", () => void refreshAuth())
 
@@ -42,11 +107,19 @@ export function signIn() {
   return ipc.signIn()
 }
 
-// Back online: look again (and again every 30 s while the banner is up).
-window.addEventListener("online", () => void refreshAuth())
+// Back online: look again, and send what waited at once (Rust's queues wait
+// otherwise for their next try). While the banner is up, look every 20 s.
+window.addEventListener("online", () => {
+  void ipc.playsWake().catch(() => {})
+  void refreshAuth()
+})
+// The system lost its network: offline now, without waiting for a request to fail.
+window.addEventListener("offline", () => {
+  authStore.set((a) => (a.ready && a.signedIn && !a.offline ? { ...a, offline: true } : a))
+})
 setInterval(() => {
   if (authStore.get().offline) void refreshAuth()
-}, 30_000)
+}, 20_000)
 
 // Saved answers belong to the signed-in listener: wipe them when nobody is signed in, or someone else is.
 authStore.subscribe(() => {
@@ -186,8 +259,11 @@ function runToastTimer(id: number) {
  * and all of them wait while the pointer or the focus is on them.
  */
 export function toast(text: string, opts: ToastOptions = {}) {
-  const id = ++toastId
   const actions = (opts.actions ?? (opts.action ? [opts.action] : [])).slice(0, 2)
+  // The same message again (offline, a few changes fail one after another):
+  // the one shown starts its time again instead of stacking a copy.
+  if (!actions.length) for (const old of toastStore.get()) if (old.text === text && !old.actions.length) dismissToast(old.id)
+  const id = ++toastId
   const item: Toast = { id, text, kind: opts.kind ?? "info", actions }
   toastStore.set((list) => {
     // Three at most: the oldest goes.

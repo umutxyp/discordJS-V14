@@ -135,6 +135,8 @@ Dalam **Tetapan → Integrasi**:
 
 Lagu yang anda mainkan disimpan dalam komputer supaya ia bermula serta-merta dan boleh dimainkan di luar talian. Dalam **Tetapan → Storan → Cache luar talian**, anda memilih berapa banyak ruang yang boleh digunakan: 1, 2, 5, 10, 20 atau 50 GB (saiz terbesar bergantung pada pelan anda). Apabila had dicapai, lagu yang paling lama tidak dimainkan dibuang dahulu. Walau apa pun saiz yang anda pilih, Beatra sentiasa meninggalkan sekurang-kurangnya 2 GB ruang kosong pada cakera.
 
+Tanpa sambungan internet, Beatra tetap dibuka dalam keadaan log masuk dan memaparkan **Anda di luar talian** di bahagian atas. Lagu yang pernah anda mainkan dan fail anda sendiri boleh dimainkan; lagu yang tidak disimpan akan dilangkau. Pustaka, senarai main dan halaman yang pernah anda lawati dipaparkan seperti kali terakhir anda melihatnya, dan carian dibuat dalam semua itu serta fail anda sendiri. Apa yang anda mainkan di luar talian disimpan bersama masa ia dimainkan dan ditambah ke sejarah anda serta Last.fm atau ListenBrainz apabila sambungan kembali (sehingga seminggu). Menyukai lagu dan mengubah senarai main memerlukan sambungan.
+
 Bahagian yang sama menunjukkan ruang yang digunakan dan jumlah lagu yang disimpan. **Kosongkan cache** membuang semua lagu yang disimpan sekali gus. Tiada perkara lain yang terjejas; lagu hanya akan dimuat turun semula apabila anda memainkannya lagi.
 
 ## Kemas kini

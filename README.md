@@ -75,6 +75,9 @@ idles at a fraction of the memory of an Electron app.
   big cover can stay still, pulse or glow with the beat, or spin like a record.
 - **Offline cache** – 1 to 50 GB (the largest sizes depend on your plan), always
   leaving at least 2 GB of the disk free; oldest songs go first; clear it any time.
+  Without a connection the app still opens, plays what is stored and shows your
+  library as you last saw it; what you play offline reaches your history once you
+  are back online.
 - **Desktop integration** – media keys and the system's now-playing controls
   (Now Playing on macOS, SMTC on Windows, MPRIS on Linux), tray menu, song
   notifications, mini player (with the lyric line), launch at login, a choice

@@ -9,7 +9,7 @@ import { Art, useAsync } from "../ui/common"
 import { TrackList } from "../ui/TrackList"
 import { releaseDay, releaseTypeLabel } from "../ui/Cards"
 import { Play, Shuffle } from "../ui/icons"
-import { EmptyState, RowSkeleton } from "../ui/states"
+import { LoadFailed, RowSkeleton } from "../ui/states"
 
 /** An album, single or EP of an artist the listener follows, with its songs. */
 export function ReleasePage({ id, title }: { id: string; title?: string }) {
@@ -46,7 +46,7 @@ export function ReleasePage({ id, title }: { id: string; title?: string }) {
       </header>
       <div className="collection-body">
         {error && !data ? (
-          <EmptyState title={t.releaseGone} action={{ label: t.retry, run: retry, primary: true }} />
+          <LoadFailed error={error} title={t.releaseGone} retry={retry} primary />
         ) : loading && !data ? (
           <RowSkeleton n={8} />
         ) : data ? (

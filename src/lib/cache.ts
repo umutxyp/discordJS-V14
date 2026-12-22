@@ -11,6 +11,13 @@
  * with `persist` are also saved in localStorage (within a size budget, oldest
  * dropped first) so they survive a restart. Everything is the signed-in
  * listener's own data, and it is wiped on sign-out or when the account changes.
+ *
+ * Offline: the library pages (setDiskStore's prefixes) are also kept on disk
+ * by the app (src-tauri/src/saved_pages.rs), where a long Liked list fits that
+ * the web view's storage cannot hold; a page missing from memory and storage
+ * is looked up there first. And when the server cannot be reached, the last
+ * answer is shown however old it is, rather than an error; only the server
+ * saying no (a 4xx: gone, not allowed) is passed on.
  */
 
 interface Entry {
@@ -44,6 +51,82 @@ const listeners = new Map<string, Set<(value: unknown) => void>>()
 /** Bumped on every wipe, so an answer that was on its way for the old account is dropped. */
 let generation = 0
 const wipeListeners = new Set<() => void>()
+
+/** Where pages are kept on disk (the app's saved_pages commands), and which keys go there. */
+export interface DiskStore {
+  get(key: string): Promise<string | null>
+  put(key: string, entry: string): Promise<void>
+  clear(): Promise<void>
+}
+let disk: DiskStore | null = null
+let diskPrefixes: string[] = []
+/** Disk lookups under way, so two pages asking at once share one. */
+const diskReads = new Map<string, Promise<void>>()
+/** A hash of what was last written to disk per key: an unchanged answer is not written again. */
+const diskWritten = new Map<string, number>()
+
+export function setDiskStore(store: DiskStore | null, prefixes: string[]) {
+  disk = store
+  diskPrefixes = prefixes
+}
+
+function onDisk(key: string) {
+  return !!disk && diskPrefixes.some((p) => key.startsWith(p))
+}
+
+/** FNV-1a over the text: enough to tell whether an answer changed. */
+function textHash(text: string) {
+  let h = 0x811c9dc5
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193)
+  return h >>> 0
+}
+
+function diskSave(key: string, entry: Entry) {
+  if (!onDisk(key)) return
+  let raw: string
+  try {
+    raw = JSON.stringify({ v: entry.v, t: entry.t })
+  } catch {
+    return
+  }
+  // Over the answer alone: its time changes with every refresh, the answer
+  // mostly does not, and an unchanged one is not written again.
+  const h = textHash(JSON.stringify(entry.v))
+  if (diskWritten.get(key) === h) return
+  diskWritten.set(key, h)
+  if (diskWritten.size > 500) diskWritten.delete(diskWritten.keys().next().value as string)
+  disk!.put(key, raw).catch(() => diskWritten.delete(key))
+}
+
+/** Brings a page saved on disk into memory, if there is one (and nothing newer came meanwhile). */
+function diskLoad(key: string): Promise<void> {
+  const running = diskReads.get(key)
+  if (running) return running
+  const gen = generation
+  const p = disk!
+    .get(key)
+    .then((raw) => {
+      if (!raw || gen !== generation || memory.has(key)) return
+      const entry = JSON.parse(raw) as Entry
+      if (typeof entry?.t !== "number" || !("v" in entry)) return
+      diskWritten.set(key, textHash(JSON.stringify(entry.v)))
+      remember(key, { v: entry.v, t: entry.t })
+    })
+    .catch(() => undefined)
+    .finally(() => diskReads.delete(key))
+  diskReads.set(key, p)
+  return p
+}
+
+/**
+ * The server said no (a 4xx other than timeout or too many requests): the
+ * saved answer is not shown instead. Anything else (no network, a timeout,
+ * the server unwell) is a reason to show the last answer.
+ */
+function refused(err: unknown) {
+  const status = (err as { status?: unknown } | null)?.status
+  return typeof status === "number" && status >= 400 && status < 500 && status !== 408 && status !== 429
+}
 
 /** Calls `fn` whenever the cache is wiped (sign-out, another account). */
 export function onWipe(fn: () => void) {
@@ -141,7 +224,10 @@ function enforceBudget(store: Storage) {
 function put(key: string, value: unknown, persist: boolean | undefined) {
   const entry = { v: value, t: Date.now() }
   remember(key, entry)
-  if (persist) save(key, entry)
+  if (persist) {
+    save(key, entry)
+    diskSave(key, entry)
+  }
   listeners.get(key)?.forEach((fn) => fn(value))
 }
 
@@ -161,6 +247,11 @@ function fetchOnce<T>(key: string, policy: CachePolicy, loader: () => Promise<T>
 
 /** The answer for `key`, from the cache when it is recent enough (see the module comment). */
 export function cached<T>(key: string, policy: CachePolicy, loader: () => Promise<T>): Promise<T> {
+  if (policy.persist && !load(key) && onDisk(key)) return diskLoad(key).then(() => cachedNow(key, policy, loader))
+  return cachedNow(key, policy, loader)
+}
+
+function cachedNow<T>(key: string, policy: CachePolicy, loader: () => Promise<T>): Promise<T> {
   const entry = load(key)
   const age = entry ? Date.now() - entry.t : Infinity
   if (entry && age < policy.fresh && !entry.s) return Promise.resolve(entry.v as T)
@@ -168,7 +259,13 @@ export function cached<T>(key: string, policy: CachePolicy, loader: () => Promis
     fetchOnce(key, policy, loader).catch(() => {})
     return Promise.resolve(entry.v as T)
   }
-  return fetchOnce(key, policy, loader)
+  const gen = generation
+  return fetchOnce(key, policy, loader).catch((err) => {
+    // Unreachable: the last answer, however old, rather than an error (offline).
+    const old = gen === generation && !refused(err) ? load(key) : undefined
+    if (old) return old.v as T
+    throw err
+  })
 }
 
 /** What is saved for `key` right now, however old (for a first paint without a spinner). */
@@ -248,7 +345,14 @@ export function clearCache() {
   inflight.clear()
   invalidate("")
   storage()?.removeItem(OWNER_KEY)
+  wipeDisk()
   wipeListeners.forEach((fn) => fn())
+}
+
+function wipeDisk() {
+  diskWritten.clear()
+  diskReads.clear()
+  disk?.clear().catch(() => undefined)
 }
 
 /** Call with the signed-in account; a different account than last time starts with an empty cache. */
@@ -261,6 +365,7 @@ export function setCacheOwner(userId: string) {
     memory.clear()
     inflight.clear()
     invalidate("")
+    wipeDisk()
     wipeListeners.forEach((fn) => fn())
   }
   if (previous !== userId) store.setItem(OWNER_KEY, userId)

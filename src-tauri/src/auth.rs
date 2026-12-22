@@ -8,7 +8,15 @@
 //! knows. The long-lived refresh token is kept in the OS keychain (Keychain,
 //! Windows Credential Manager, Secret Service); the short-lived access token
 //! only in memory. Neither ever reaches the web view.
+//!
+//! Offline: the account's profile from the last /me (id, name, picture,
+//! plan; no token) is kept in the app's data folder, so Beatra opens signed in
+//! without the network, and the sign-in check never holds the window for long
+//! (`STATUS_WAIT`). A token refresh does not hold the account's lock while it
+//! waits on the network, so nothing else queues behind a slow one.
 
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -31,6 +39,17 @@ const KEYRING_ACCOUNT: &str = "refresh-token";
 const SIGN_IN_TIMEOUT: Duration = Duration::from_secs(3 * 60);
 /// Refresh the access token this long before it expires.
 const EXPIRY_SKEW: Duration = Duration::from_secs(60);
+/// The longest the sign-in check waits for the server: past this the app
+/// opens offline (cached music, saved pages) and looks again later. A dead
+/// network fails at once; this is for one that swallows requests (a captive
+/// portal, Wi-Fi with no way out).
+const STATUS_WAIT: Duration = Duration::from_secs(4);
+/// The longest a token refresh may take, of the client's 30 s.
+const REFRESH_TIMEOUT: Duration = Duration::from_secs(15);
+/// The account's profile, kept for an offline start (see the module comment).
+const ACCOUNT_FILE: &str = "account.json";
+/// The profile's fields that are kept; nothing else of /me goes to disk.
+const ACCOUNT_FIELDS: &[&str] = &["id", "name", "avatar", "plan", "links"];
 
 /// The Beatra server. Release builds always talk to beatra.app; a debug build
 /// may point at another HTTPS deployment with BEATRA_BASE_URL.
@@ -58,6 +77,12 @@ struct Inner {
 pub struct AuthState {
     inner: Mutex<Inner>,
     cancel: std::sync::Mutex<Option<oneshot::Sender<()>>>,
+    /// One token refresh at a time, held without `inner` (see access_token).
+    refreshing: Mutex<()>,
+    /// Where the profile is kept; None: nowhere (tests).
+    dir: Option<PathBuf>,
+    /// The last sign-in check could not reach the server.
+    offline: AtomicBool,
 }
 
 #[derive(Deserialize)]
@@ -157,6 +182,7 @@ async fn token_reply(res: reqwest::Response) -> AppResult<TokenResponse> {
 async fn post_refresh(http: &reqwest::Client, refresh: &str) -> RefreshOutcome {
     let res = http
         .post(format!("{}/api/desktop/v1/auth/token", base_url()))
+        .timeout(REFRESH_TIMEOUT)
         .json(&json!({ "grant_type": "refresh_token", "refresh_token": refresh }))
         .send()
         .await;
@@ -184,11 +210,51 @@ async fn post_refresh(http: &reqwest::Client, refresh: &str) -> RefreshOutcome {
     }
 }
 
+/// The profile as kept: only `ACCOUNT_FIELDS`, and only with an id.
+fn account_profile(user: &Value) -> Option<Value> {
+    let id = user.get("id").and_then(Value::as_str).filter(|id| !id.is_empty() && id.len() <= 64)?;
+    let mut kept = serde_json::Map::new();
+    for key in ACCOUNT_FIELDS {
+        if let Some(v) = user.get(*key) {
+            kept.insert((*key).to_string(), v.clone());
+        }
+    }
+    kept.insert("id".into(), json!(id));
+    Some(Value::Object(kept))
+}
+
 impl AuthState {
-    async fn ensure_loaded(inner: &mut Inner) {
+    pub fn new(dir: Option<PathBuf>) -> Self {
+        Self { dir, ..Default::default() }
+    }
+
+    async fn ensure_loaded(&self, inner: &mut Inner) {
         if !inner.loaded {
             inner.refresh = keyring_get().await;
             inner.loaded = true;
+            // Signed in on this computer: the profile from last time, until /me answers.
+            if inner.refresh.is_some() && inner.user.is_none() {
+                inner.user = self.read_account();
+            }
+        }
+    }
+
+    fn read_account(&self) -> Option<Value> {
+        let bytes = std::fs::read(self.dir.as_ref()?.join(ACCOUNT_FILE)).ok()?;
+        account_profile(&serde_json::from_slice(&bytes).ok()?)
+    }
+
+    fn write_account(&self, user: &Value) {
+        let (Some(dir), Some(kept)) = (&self.dir, account_profile(user)) else { return };
+        let Ok(bytes) = serde_json::to_vec(&kept) else { return };
+        if let Err(e) = crate::retry_queue::write_file(dir, ACCOUNT_FILE, &bytes) {
+            log::warn!("auth: the profile was not kept for offline: {e}");
+        }
+    }
+
+    fn forget_account(&self) {
+        if let Some(dir) = &self.dir {
+            let _ = std::fs::remove_file(dir.join(ACCOUNT_FILE));
         }
     }
 
@@ -198,25 +264,70 @@ impl AuthState {
         inner.refresh = Some(tokens.refresh_token.clone());
     }
 
+    /// The access token while it is still good for a while.
+    fn valid_access(inner: &Inner) -> Option<String> {
+        match (&inner.access, inner.access_expires) {
+            (Some(token), Some(exp)) if Instant::now() + EXPIRY_SKEW < exp => Some(token.clone()),
+            _ => None,
+        }
+    }
+
     /// A valid access token, refreshing it when needed. `force` discards the
     /// cached one (the server just answered 401 to it).
+    ///
+    /// The refresh waits on the network without holding `inner`, so the
+    /// account's other questions (signed in? who?) are answered meanwhile;
+    /// `refreshing` keeps it to one at a time, and a caller that waited for
+    /// another's refresh takes its token instead of refreshing again.
+    ///
+    /// The refresh runs as a task of its own, which a caller that stops
+    /// waiting (the sign-in check's time limit, a quit's) does not cut short:
+    /// the server replaces the refresh token as it answers, and an answer
+    /// dropped halfway would leave only the old token, which it then refuses,
+    /// signing the listener out.
     pub async fn access_token(&self, app: &AppHandle, http: &reqwest::Client, force: bool) -> AppResult<String> {
-        let mut inner = self.inner.lock().await;
-        Self::ensure_loaded(&mut inner).await;
-
-        if !force {
-            if let (Some(token), Some(exp)) = (&inner.access, inner.access_expires) {
-                if Instant::now() + EXPIRY_SKEW < exp {
-                    return Ok(token.clone());
+        let refused = {
+            let mut inner = self.inner.lock().await;
+            self.ensure_loaded(&mut inner).await;
+            if !force {
+                if let Some(token) = Self::valid_access(&inner) {
+                    return Ok(token);
                 }
             }
-        }
-        let Some(refresh) = inner.refresh.clone() else {
-            return Err(AppError::NotSignedIn);
+            inner.access.clone()
         };
-        match post_refresh(http, &refresh).await {
+        let (app2, http) = (app.clone(), http.clone());
+        tauri::async_runtime::spawn(async move { app2.state::<AppState>().auth.refresh(&app2, &http, force, refused).await })
+            .await
+            .unwrap_or(Err(AppError::Internal))
+    }
+
+    /// An access token good for a while is at hand (no refresh would be needed).
+    pub async fn has_valid_access(&self) -> bool {
+        Self::valid_access(&*self.inner.lock().await).is_some()
+    }
+
+    /// The refresh itself (see access_token); `refused`: the access token the server just turned down.
+    async fn refresh(&self, app: &AppHandle, http: &reqwest::Client, force: bool, refused: Option<String>) -> AppResult<String> {
+        let _one = self.refreshing.lock().await;
+        let refresh = {
+            let inner = self.inner.lock().await;
+            // Refreshed by another caller while this one waited.
+            if let Some(token) = Self::valid_access(&inner).filter(|t| !force || Some(t) != refused.as_ref()) {
+                return Ok(token);
+            }
+            inner.refresh.clone().ok_or(AppError::NotSignedIn)?
+        };
+        let outcome = post_refresh(http, &refresh).await;
+        let mut inner = self.inner.lock().await;
+        // Signed out, or in as someone else, while the refresh was out: its answer is not this sign-in's.
+        if inner.refresh.as_deref() != Some(refresh.as_str()) {
+            return Self::valid_access(&inner).ok_or(AppError::NotSignedIn);
+        }
+        match outcome {
             RefreshOutcome::Ok(tokens) => {
                 Self::store(&mut inner, &tokens);
+                drop(inner);
                 keyring_set(tokens.refresh_token.clone()).await;
                 Ok(tokens.access_token)
             }
@@ -224,6 +335,8 @@ impl AuthState {
                 *inner = Inner { loaded: true, ..Default::default() };
                 drop(inner);
                 keyring_delete().await;
+                self.forget_account();
+                crate::saved_pages::clear(app);
                 let _ = app.emit("auth:changed", json!({ "signedIn": false }));
                 Err(AppError::NotSignedIn)
             }
@@ -231,23 +344,29 @@ impl AuthState {
         }
     }
 
+    /// The profile /me just gave: kept in memory and, for an offline start, on disk.
     pub async fn set_user(&self, user: Value) {
+        self.write_account(&user);
         self.inner.lock().await.user = Some(user);
     }
 
-    /// The signed-in account's id, once /me has answered this session.
+    /// The signed-in account's id: from /me, or as kept from last time (offline).
     pub async fn user_id(&self) -> Option<String> {
-        let inner = self.inner.lock().await;
+        let mut inner = self.inner.lock().await;
+        self.ensure_loaded(&mut inner).await;
         inner.user.as_ref()?.get("id").and_then(Value::as_str).filter(|id| !id.is_empty()).map(str::to_string)
     }
 
     async fn cached_user(&self) -> Option<Value> {
-        self.inner.lock().await.user.clone()
+        let mut inner = self.inner.lock().await;
+        self.ensure_loaded(&mut inner).await;
+        inner.user.clone()
     }
 
-    async fn has_refresh(&self) -> bool {
+    /// Signed in on this computer (a refresh token is kept), whether or not the server was reached yet.
+    pub(crate) async fn has_refresh(&self) -> bool {
         let mut inner = self.inner.lock().await;
-        Self::ensure_loaded(&mut inner).await;
+        self.ensure_loaded(&mut inner).await;
         inner.refresh.is_some()
     }
 }
@@ -392,11 +511,25 @@ pub async fn auth_status(app: AppHandle, state: State<'_, AppState>) -> AppResul
     if !state.auth.has_refresh().await {
         return Ok(AuthStatus { signed_in: false, offline: false, user: None });
     }
-    match fetch_me(&state, &app).await {
-        Ok(user) => Ok(AuthStatus { signed_in: true, offline: false, user: Some(user) }),
+    let me = match tokio::time::timeout(STATUS_WAIT, fetch_me(&state, &app)).await {
+        Ok(me) => me,
+        Err(_) => Err(AppError::Timeout),
+    };
+    match me {
+        Ok(user) => {
+            // Back from offline: what waited to be sent goes now.
+            if state.auth.offline.swap(false, Ordering::SeqCst) {
+                crate::plays::network_back(&app);
+            }
+            Ok(AuthStatus { signed_in: true, offline: false, user: Some(user) })
+        }
         Err(AppError::NotSignedIn) => Ok(AuthStatus { signed_in: false, offline: false, user: None }),
-        // Signed in, but the server cannot be reached right now: cached music still plays.
-        Err(_) => Ok(AuthStatus { signed_in: true, offline: true, user: state.auth.cached_user().await }),
+        // Signed in, but the server cannot be reached right now: cached music
+        // and saved pages, with the profile from last time.
+        Err(_) => {
+            state.auth.offline.store(true, Ordering::SeqCst);
+            Ok(AuthStatus { signed_in: true, offline: true, user: state.auth.cached_user().await })
+        }
     }
 }
 
@@ -474,10 +607,14 @@ pub async fn auth_sign_in(app: AppHandle, window: tauri::WebviewWindow, state: S
         let mut inner = state.auth.inner.lock().await;
         let previous = inner.refresh.take();
         inner.loaded = true;
+        // Maybe another account: whose it is comes from /me just below.
+        inner.user = None;
         AuthState::store(&mut inner, &tokens);
         previous
     };
     keyring_set(tokens.refresh_token).await;
+    // The profile kept for offline may be another account's: /me below writes this one's.
+    state.auth.forget_account();
     if let Some(token) = previous {
         // Signing in again (e.g. to confirm an account deletion) replaces the
         // old sign-in: the server forgets it, best effort.
@@ -518,18 +655,27 @@ pub async fn auth_sign_out(app: AppHandle, state: State<'_, AppState>) -> AppRes
         token
     };
     keyring_delete().await;
+    state.auth.forget_account();
+    state.auth.offline.store(false, Ordering::SeqCst);
+    crate::saved_pages::clear(&app);
     // The Last.fm connection and its waiting scrobbles belong to this account.
     crate::lastfm::signed_out(&app);
-    if let Some(token) = refresh {
-        // Best effort: the server forgets this sign-in too.
-        let _ = state
-            .http
-            .post(format!("{}/api/desktop/v1/auth/revoke", base_url()))
-            .json(&json!({ "token": token }))
-            .send()
-            .await;
-    }
+    // So are the plays waiting to be sent.
+    crate::plays::signed_out(&app);
     let _ = app.emit("auth:changed", json!({ "signedIn": false }));
+    if let Some(token) = refresh {
+        // Best effort, after the page has moved on: the server forgets this
+        // sign-in too. Offline (or a server that does not answer) it never
+        // holds the sign-out up.
+        let http = state.http.clone();
+        tauri::async_runtime::spawn(async move {
+            let _ = http
+                .post(format!("{}/api/desktop/v1/auth/revoke", base_url()))
+                .json(&json!({ "token": token }))
+                .send()
+                .await;
+        });
+    }
     Ok(())
 }
 
@@ -559,6 +705,31 @@ mod tests {
         let mut page = String::new();
         let _ = browser.read_to_string(&mut page).await;
         assert!(page.starts_with("HTTP/1.1 200"), "{page}");
+    }
+
+    #[test]
+    fn the_profile_kept_for_offline() {
+        let me = json!({ "id": "u1", "name": "Ada", "avatar": null, "plan": { "tier": "free", "isPremium": false },
+            "links": { "premium": "https://beatra.app/premium", "account": "https://beatra.app/account" }, "email": "a@b.c" });
+        let kept = account_profile(&me).unwrap();
+        // Only what the app shows; nothing else of /me goes to disk.
+        assert!(kept.get("email").is_none());
+        assert_eq!(kept["name"], "Ada");
+        assert_eq!(kept["plan"]["tier"], "free");
+        assert!(account_profile(&json!({ "name": "no id" })).is_none());
+        assert!(account_profile(&json!({ "id": "" })).is_none());
+        // On disk and back; gone after a sign-out.
+        let dir = std::env::temp_dir().join(format!("beatra-auth-account-{}", std::process::id()));
+        let auth = AuthState::new(Some(dir.clone()));
+        auth.write_account(&me);
+        assert_eq!(auth.read_account(), Some(kept));
+        auth.forget_account();
+        assert_eq!(auth.read_account(), None);
+        // A damaged file is no profile, never a crash.
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join(ACCOUNT_FILE), b"{\"id\":").unwrap();
+        assert_eq!(auth.read_account(), None);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

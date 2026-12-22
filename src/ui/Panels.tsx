@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { useStore, useVisibleStore } from "../lib/store"
 import { fill, langStore, useT, type Dict } from "../lib/i18n"
-import { api } from "../lib/api"
-import { navigate, type Route } from "../lib/app"
+import { api, isOfflineError } from "../lib/api"
+import { authStore, navigate, type Route } from "../lib/app"
 import { trackKey } from "../lib/format"
 import type { Lyrics } from "../lib/types"
 import {
@@ -486,22 +486,24 @@ function QueueRow({
 /** Lyrics of the current song, following along when they're synced. */
 export function useLyrics() {
   const track = useStore(playerStore, (s) => (s.index >= 0 ? s.queue[s.index] : null))
-  const [state, setState] = useState<{ key: string; lyrics: Lyrics | null; loading: boolean }>({ key: "", lyrics: null, loading: false })
+  // `failed`: they could not be asked for (offline), which is not "no lyrics": asked again once online.
+  const [state, setState] = useState<{ key: string; lyrics: Lyrics | null; loading: boolean; failed: boolean }>({ key: "", lyrics: null, loading: false, failed: false })
+  const offline = useStore(authStore, (a) => a.offline)
   const key = track ? trackKey(track) : ""
   useEffect(() => {
     if (!track) return
-    if (state.key === key && !state.loading) return
+    if (state.key === key && !state.loading && !(state.failed && !offline)) return
     let alive = true
-    setState({ key, lyrics: null, loading: true })
+    setState({ key, lyrics: null, loading: true, failed: false })
     api.lyrics(track).then(
-      (lyrics) => alive && setState({ key, lyrics, loading: false }),
-      () => alive && setState({ key, lyrics: null, loading: false }),
+      (lyrics) => alive && setState({ key, lyrics, loading: false, failed: false }),
+      (e) => alive && setState({ key, lyrics: null, loading: false, failed: isOfflineError(e) || offline }),
     )
     return () => {
       alive = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key])
+  }, [key, offline])
   return state
 }
 
@@ -518,7 +520,7 @@ function useLyricsOffset(): { key: string; offset: number } {
 
 export function LyricsView() {
   const t = useT()
-  const { lyrics, loading } = useLyrics()
+  const { lyrics, loading, failed } = useLyrics()
   const { key: offsetKey, offset } = useLyricsOffset()
   const box = useRef<HTMLDivElement>(null)
   // The listener scrolled the lyrics themselves: they stay put for a moment.
@@ -592,6 +594,7 @@ export function LyricsView() {
   }, [lyrics])
 
   if (loading) return <div className="empty">{t.loading}</div>
+  if (!lyrics && failed) return <div className="empty">{t.lyricsOffline}</div>
   if (!lyrics || (!synced && !lyrics.plain)) return <div className="empty">{t.noLyrics}</div>
   if (synced) {
     return (

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { fill, useT, type Dict } from "../lib/i18n"
 import { api, ApiError, cacheKeys } from "../lib/api"
 import { peek } from "../lib/cache"
-import { navigate } from "../lib/app"
+import { authStore, navigate } from "../lib/app"
 import { ipc } from "../lib/ipc"
 import { useStore } from "../lib/store"
 import { artworkAt, trackKey } from "../lib/format"
@@ -18,10 +18,11 @@ import { ArtistCard, PlaylistCard, openArtist, playArtist } from "../ui/Cards"
 import { Page } from "../ui/Shell"
 import { Art, Shelf } from "../ui/common"
 import { TrackList } from "../ui/TrackList"
-import { Clock, Close, Play, Search as SearchIcon } from "../ui/icons"
+import { Clock, Close, CloudOff, Play, Search as SearchIcon } from "../ui/icons"
 import { openImport } from "../lib/import/store"
 import { EmptyState, RowSkeleton } from "../ui/states"
 import { myPlaylistsStore } from "../ui/ui"
+import { loadLocalTracks, localTracksStore } from "../lib/local"
 
 type Filter = "all" | "songs" | "artists" | "playlists" | "library"
 
@@ -34,6 +35,9 @@ export function Search({ q = "" }: { q?: string }) {
   const [attempt, setAttempt] = useState(0)
   const [filter, setFilter] = useState<Filter>("all")
   const recent = useStore(recentSearchesStore)
+  // Offline Beatra's search cannot be asked: the library (saved Liked songs,
+  // playlists, the listener's own files) is searched instead.
+  const offline = useStore(authStore, (a) => a.offline)
   /** Popular searches completing what is typed, and the text they were asked for. */
   const [popular, setPopular] = useState<{ key: string; list: string[] }>({ key: "", list: [] })
   const inputRef = useRef<HTMLInputElement>(null)
@@ -54,7 +58,7 @@ export function Search({ q = "" }: { q?: string }) {
   useEffect(() => {
     // Up to 500 characters may be typed (a long link); a search uses 200.
     const query = input.trim().slice(0, 200)
-    if (query.length < 2 || pastedLink(input)) {
+    if (query.length < 2 || pastedLink(input) || offline) {
       setResults(null)
       setLoading(false)
       return
@@ -91,12 +95,12 @@ export function Search({ q = "" }: { q?: string }) {
       alive = false
       clearTimeout(timer)
     }
-  }, [input, t, attempt])
+  }, [input, t, attempt, offline])
 
   // Popular searches while typing: asked after a short pause (one request per
   // typed text, kept ten minutes), shown only for the text they were asked for.
   useEffect(() => {
-    const key = parseYouTubeLink(input) ? "" : suggestKey(input)
+    const key = parseYouTubeLink(input) || offline ? "" : suggestKey(input)
     if (!key) return
     let alive = true
     const timer = setTimeout(() => {
@@ -108,7 +112,7 @@ export function Search({ q = "" }: { q?: string }) {
       alive = false
       clearTimeout(timer)
     }
-  }, [input])
+  }, [input, offline])
 
   // What is opened or played from the results teaches the search (counted on the server, once a day per result).
   const picked = (type: "artist" | "song" | "playlist" | "video", id: string | null | undefined, position: number) => {
@@ -149,7 +153,7 @@ export function Search({ q = "" }: { q?: string }) {
     { value: "library", label: t.filterLibrary },
   ]
   // The library is searched here, from what is saved: it answers even when the search fails.
-  const remote = filter !== "library"
+  const remote = filter !== "library" && !offline
 
   return (
     <Page title={t.search}>
@@ -246,7 +250,13 @@ export function Search({ q = "" }: { q?: string }) {
       {(link?.kind === "playlist" || link?.kind === "import") && <EmptyState title={t.importPlaylist} body={t.importIntro} action={{ label: t.importContinue, run: () => openImport({ url: input }), primary: true }} />}
       {!link && !idle && !searching && <div className="empty">{t.searchHint}</div>}
 
-      {searching && filter === "library" && <LibraryResults query={query} />}
+      {searching && offline && (
+        <>
+          <EmptyState compact icon={<CloudOff size={28} />} title={t.searchOfflineTitle} body={t.searchOfflineBody} />
+          <LibraryResults query={query} />
+        </>
+      )}
+      {searching && !offline && filter === "library" && <LibraryResults query={query} />}
 
       {searching && remote && error && <EmptyState icon={<SearchIcon size={28} />} title={error} action={{ label: t.retry, run: () => setAttempt((n) => n + 1) }} />}
       {searching && remote && !error && loading && !results && <RowSkeleton n={6} />}
@@ -436,7 +446,9 @@ function LibraryResults({ query }: { query: string }) {
   const [liked, setLiked] = useState<Track[] | null>(() => peek<Track[]>(cacheKeys.liked()) ?? null)
   const [failed, setFailed] = useState(false)
   const playlists = useStore(myPlaylistsStore)
+  const local = useStore(localTracksStore)
   useEffect(() => {
+    void loadLocalTracks()
     let alive = true
     api.liked().then(
       (list) => alive && setLiked(list),
@@ -450,9 +462,10 @@ function LibraryResults({ query }: { query: string }) {
   const words = fold(query).split(/\s+/).filter(Boolean)
   const songs = (liked ?? []).filter((s) => matches(words, `${s.title} ${s.artist ?? ""}`))
   const lists = (playlists ?? []).filter((p) => matches(words, p.name))
+  const files = (local?.tracks ?? []).filter((s) => matches(words, `${s.title} ${s.artist ?? ""}`)).slice(0, 100)
 
-  if (!liked && !failed) return <RowSkeleton n={4} />
-  if (!songs.length && !lists.length) return <EmptyState icon={<SearchIcon size={28} />} title={fill(t.libraryNoMatch, { query })} />
+  if (!liked && !failed && !files.length) return <RowSkeleton n={4} />
+  if (!songs.length && !lists.length && !files.length) return <EmptyState icon={<SearchIcon size={28} />} title={fill(t.libraryNoMatch, { query })} />
   return (
     <>
       {songs.length > 0 && (
@@ -461,6 +474,14 @@ function LibraryResults({ query }: { query: string }) {
             <h2>{t.likedSongs}</h2>
           </div>
           <TrackList tracks={songs} context={`s-lib:${query}`} playContext={{ type: "liked", name: t.likedSongs }} />
+        </section>
+      )}
+      {files.length > 0 && (
+        <section className="section">
+          <div className="section-head">
+            <h2>{t.localFiles}</h2>
+          </div>
+          <TrackList tracks={files} context={`s-local:${query}`} playContext={{ type: "local", name: t.localFiles }} />
         </section>
       )}
       {lists.length > 0 && (

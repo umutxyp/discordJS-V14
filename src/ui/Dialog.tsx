@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { createStore, useStore } from "../lib/store"
 import { fill, plural, useT } from "../lib/i18n"
-import { api, isPlaylistLimit } from "../lib/api"
+import { api, failText, isPlaylistLimit } from "../lib/api"
 import { isPlaylistNameRejected } from "../lib/playlist-name"
 import { navigate, toast } from "../lib/app"
 import { showPremium } from "../lib/plan"
@@ -173,7 +173,7 @@ export function PlaylistDialog() {
         toast(t.playlistLimitReached)
         if (showPremium()) navigate({ name: "premium" })
       } else {
-        toast(isPlaylistNameRejected(err) ? t.playlistNameRejected : t.somethingWrong, { kind: "error" })
+        toast(isPlaylistNameRejected(err) ? t.playlistNameRejected : failText(err, t.somethingWrong), { kind: "error" })
       }
     }
   }

@@ -15,7 +15,7 @@
 //! here. Every request goes from this file to api.listenbrainz.org only (a
 //! client of its own that follows no redirects), with a timeout. A listen that
 //! cannot be sent (offline, ListenBrainz busy or rate limiting) waits in a
-//! small queue on disk (retry_queue.rs: at most 500, the oldest go first) and is sent later,
+//! small queue on disk (retry_queue.rs: at most 2000, about a week offline; the oldest go first) and is sent later,
 //! with growing pauses between tries; the X-RateLimit headers and 429 answers
 //! are respected.
 
@@ -42,8 +42,9 @@ const TOKEN_PAGE: &str = "https://listenbrainz.org/settings/";
 const KEYRING_SERVICE: &str = "app.beatra.desktop";
 const KEYRING_ACCOUNT: &str = "listenbrainz-token";
 
-/// Listens kept for later at most; past this the oldest are dropped.
-pub const QUEUE_MAX: usize = 500;
+/// Listens kept for later at most; past this the oldest are dropped (a week
+/// offline is ~2,800 songs: the newest 2000, sent many to a request).
+pub const QUEUE_MAX: usize = 2000;
 /// The queue's file in the app's data folder.
 const QUEUE_FILE: &str = "listenbrainz-queue.json";
 /// Listens sent together when the queue is emptied.
@@ -699,15 +700,15 @@ mod tests {
     }
 
     #[test]
-    fn retry_queue_keeps_the_newest_500() {
+    fn retry_queue_keeps_the_newest_2000() {
         let mut q = RetryQueue::default();
-        for i in 0..520 {
+        for i in 0..2020 {
             q.push(listen(i, "t"));
         }
         assert_eq!(q.len(), QUEUE_MAX);
         assert_eq!(q.batch(1)[0].listened_at, 20);
         // The same listen twice is one.
-        q.push(listen(519, "t"));
+        q.push(listen(2019, "t"));
         assert_eq!(q.len(), QUEUE_MAX);
         // Sent ones go, even if others were added or dropped meanwhile.
         let sent = q.batch(50);
@@ -721,7 +722,7 @@ mod tests {
         assert_eq!(RetryQueue::parse(&bytes).len(), q.len());
         assert_eq!(RetryQueue::parse(b"{nope").len(), 0);
         let mut big = RetryQueue::default();
-        big.items = (0..700).map(|i| listen(i, "t")).collect();
+        big.items = (0..2200).map(|i| listen(i, "t")).collect();
         let parsed = RetryQueue::parse(&serde_json::to_vec(&big).unwrap());
         assert_eq!((parsed.len(), parsed.batch(1)[0].listened_at), (QUEUE_MAX, 200));
     }

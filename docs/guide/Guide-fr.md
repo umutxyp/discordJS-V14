@@ -135,6 +135,8 @@ Dans **Paramètres → Intégrations** :
 
 Les titres que tu écoutes sont stockés sur ton ordinateur pour démarrer instantanément et fonctionner hors ligne. Dans **Paramètres → Stockage → Cache hors ligne**, tu choisis l'espace qu'ils peuvent occuper : 1, 2, 5, 10, 20 ou 50 Go (les plus grandes tailles dépendent de ton abonnement). Une fois la limite atteinte, les titres écoutés il y a le plus longtemps sont supprimés en premier. Quelle que soit la taille choisie, Beatra laisse toujours au moins 2 Go libres sur le disque.
 
+Sans connexion internet, Beatra s'ouvre quand même, toujours connecté à ton compte, et affiche **Tu es hors ligne** en haut. Les titres déjà écoutés et tes propres fichiers se lisent ; ceux qui ne sont pas stockés sont passés. Ta bibliothèque, tes playlists et les pages que tu as visitées s'affichent telles que tu les as vues la dernière fois, et la recherche porte sur elles et sur tes propres fichiers. Ce que tu écoutes hors ligne est conservé avec l'heure d'écoute et ajouté à ton historique et à Last.fm ou ListenBrainz au retour de la connexion (jusqu'à une semaine). Pour liker des titres ou modifier des playlists, il faut une connexion.
+
 La même section indique l'espace utilisé et le nombre de titres stockés. **Vider le cache** supprime tous les titres stockés d'un coup. Rien d'autre n'est touché : les titres sont simplement retéléchargés la prochaine fois que tu les écoutes.
 
 ## Mises à jour

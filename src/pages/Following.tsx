@@ -4,7 +4,7 @@ import { Page } from "../ui/Shell"
 import { useAsync } from "../ui/common"
 import { ArtistCard, ReleaseCard, ShelfSkeleton, openArtist } from "../ui/Cards"
 import { Mic } from "../ui/icons"
-import { EmptyState } from "../ui/states"
+import { EmptyState, LoadFailed } from "../ui/states"
 
 /** The artists the listener follows, and what they put out in the last 30 days. */
 export function FollowingPage() {
@@ -20,7 +20,7 @@ export function FollowingPage() {
         <h1 className="page-title">{t.followingNav}</h1>
       </div>
       {follows.error && !follows.data ? (
-        <EmptyState title={t.somethingWrong} action={{ label: t.retry, run: follows.retry, primary: true }} />
+        <LoadFailed error={follows.error} title={t.somethingWrong} retry={follows.retry} primary />
       ) : follows.loading && !follows.data ? (
         <ShelfSkeleton round />
       ) : !artists.length ? (

@@ -135,6 +135,8 @@ Di **Pengaturan → Integrasi**:
 
 Lagu yang Anda putar disimpan di komputer agar langsung mulai dan bisa diputar offline. Di **Pengaturan → Penyimpanan → Cache offline**, Anda menentukan berapa banyak ruang yang boleh dipakai: 1, 2, 5, 10, 20, atau 50 GB (ukuran terbesar bergantung pada paket Anda). Jika batasnya tercapai, lagu yang paling lama tidak diputar dihapus lebih dulu. Berapa pun ukuran yang Anda pilih, Beatra selalu menyisakan setidaknya 2 GB ruang kosong di disk.
 
+Tanpa koneksi internet, Beatra tetap terbuka dalam keadaan masuk dan menampilkan **Kamu sedang offline** di bagian atas. Lagu yang pernah Anda putar dan file Anda sendiri tetap bisa diputar; lagu yang tidak tersimpan dilewati. Koleksi, playlist, dan halaman yang pernah Anda buka tampil seperti terakhir kali Anda lihat, dan pencarian mencari di sana serta di file Anda sendiri. Lagu yang Anda putar saat offline disimpan beserta waktu pemutarannya dan ditambahkan ke riwayat serta ke Last.fm atau ListenBrainz saat koneksi kembali (hingga seminggu). Menyukai lagu dan mengubah playlist memerlukan koneksi.
+
 Bagian yang sama menunjukkan ruang yang terpakai dan jumlah lagu yang tersimpan. **Hapus cache** menghapus semua lagu tersimpan sekaligus. Tidak ada hal lain yang terpengaruh; lagu hanya akan diunduh lagi saat Anda memutarnya berikutnya.
 
 ## Pembaruan

@@ -1,7 +1,7 @@
 import { createStore } from "../lib/store"
 import { ipc } from "../lib/ipc"
 import { planStore } from "../lib/plan"
-import { settingsStore } from "../lib/app"
+import { isOffline, settingsStore } from "../lib/app"
 import { langStore } from "../lib/i18n"
 
 /**
@@ -48,6 +48,8 @@ function due(): boolean {
 /** Plays an ad first if one is due; resolves when it is over (or there was none). */
 export function playAdIfDue(videoId: string | null): Promise<void> {
   if (running) return running
+  // Offline an ad can neither be asked for nor streamed: the song (from disk) starts at once.
+  if (isOffline()) return Promise.resolve()
   if (!due()) {
     sessionStarted = true
     return Promise.resolve()

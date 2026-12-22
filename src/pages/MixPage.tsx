@@ -7,7 +7,7 @@ import { useAsync } from "../ui/common"
 import { TrackList } from "../ui/TrackList"
 import { MixCover, mixSubtitle, mixTitle } from "../ui/Cards"
 import { Play, Shuffle } from "../ui/icons"
-import { EmptyState, RowSkeleton } from "../ui/states"
+import { LoadFailed, RowSkeleton } from "../ui/states"
 
 /** One of the listener's daily mixes. */
 export function MixPage({ id }: { id: string }) {
@@ -36,7 +36,7 @@ export function MixPage({ id }: { id: string }) {
       </header>
       <div className="collection-body">
         {error && !data ? (
-          <EmptyState title={t.mixGone} action={{ label: t.retry, run: retry, primary: true }} />
+          <LoadFailed error={error} title={t.mixGone} retry={retry} primary />
         ) : loading && !data ? (
           <RowSkeleton n={8} />
         ) : data ? (

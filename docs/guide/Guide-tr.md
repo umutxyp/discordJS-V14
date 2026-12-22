@@ -135,6 +135,8 @@ Yine **Ayarlar → Ses** altında: **Çıkış aygıtı**, sesin nereden çıkac
 
 Çaldığın şarkılar anında başlasın ve internetsiz çalsın diye bilgisayarında saklanır. **Ayarlar → Depolama → Çevrimdışı önbellek** bölümünden bunun ne kadar yer kaplayabileceğini seçersin: 1, 2, 5, 10, 20 veya 50 GB (büyük boyutlar planına bağlıdır). Sınıra ulaşıldığında en uzun süre önce çaldığın şarkılar ilk silinir. Hangi boyutu seçersen seç, Beatra diskte her zaman en az 2 GB boş yer bırakır.
 
+İnternet bağlantısı yokken de Beatra oturumun açık şekilde başlar ve üstte **Çevrimdışısın** yazar. Daha önce çaldığın şarkılar ve kendi dosyaların çalar; bilgisayarında saklanmayan şarkılar atlanır. Kitaplığın, çalma listelerin ve açtığın sayfalar en son gördüğün haliyle görünür; arama da bunların ve kendi dosyalarının içinde yapılır. Çevrimdışıyken çaldıkların çalma saatiyle birlikte saklanır ve bağlantı geri geldiğinde (bir haftaya kadar) geçmişine ve Last.fm ya da ListenBrainz'e eklenir. Şarkı beğenmek ve çalma listelerini değiştirmek için bağlantı gerekir.
+
 Aynı bölüm ne kadar alanın kullanıldığını ve kaç şarkının saklandığını gösterir. **Önbelleği temizle**, saklanan tüm şarkıları tek seferde siler. Başka hiçbir şey etkilenmez; şarkılar bir dahaki çalışında yeniden indirilir.
 
 ## Güncellemeler

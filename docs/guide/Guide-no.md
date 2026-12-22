@@ -135,6 +135,8 @@ Under **Innstillinger → Integrasjoner**:
 
 Låtene du spiller, lagres på datamaskinen slik at de starter med en gang og kan spilles frakoblet. Under **Innstillinger → Lagring → Hurtigbuffer for frakoblet bruk** velger du hvor mye plass dette kan bruke: 1, 2, 5, 10, 20 eller 50 GB (de største størrelsene avhenger av abonnementet ditt). Når grensen er nådd, fjernes låtene du spilte for lengst siden først. Uansett hvilken størrelse du velger, lar Beatra alltid minst 2 GB stå ledig på disken.
 
+Uten internettforbindelse åpner Beatra likevel, fortsatt pålogget, og viser **Du er frakoblet** øverst. Sanger du har spilt før og dine egne filer spilles; sanger som ikke er lagret, hoppes over. Biblioteket, spillelistene og sidene du har besøkt, vises slik du så dem sist, og søket leter i dem og i dine egne filer. Det du spiller frakoblet, lagres med tidspunktet og legges til i historikken og på Last.fm eller ListenBrainz når forbindelsen er tilbake (opptil en uke). Å like sanger og endre spillelister krever nettforbindelse.
+
 Samme del viser hvor mye som er brukt og hvor mange låter som er lagret. **Tøm hurtigbufferen** fjerner alle lagrede låter på én gang. Ingenting annet påvirkes; låtene lastes bare ned på nytt neste gang du spiller dem.
 
 ## Oppdateringer

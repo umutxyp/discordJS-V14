@@ -11,11 +11,11 @@
 //! carry signatures and the listener's IP), and anything that looks like a
 //! token, a cookie, a key, a JWT or an email address is masked.
 
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 use std::io::Write;
 use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use log::{Level, LevelFilter, Log, Metadata, Record};
 
@@ -27,6 +27,40 @@ const MAX_LINES: usize = 3000;
 const MAX_MESSAGE: usize = 2000;
 /// Lines the web view may send in one second; the rest are counted, not kept.
 const WEB_LINES_PER_SEC: u32 = 50;
+
+/// The same line again within this long is counted, not kept: offline, every
+/// failed request says the same thing, and the log would hold nothing else.
+const REPEAT_WINDOW: Duration = Duration::from_secs(60);
+/// Different lines remembered for that.
+const REPEAT_KEYS: usize = 64;
+
+/// When a line was last kept, and how often it came again since.
+struct Seen {
+    at: Instant,
+    again: u32,
+}
+
+/// What to do with a line, given when it was last kept: keep it (saying how
+/// often it came in between), or only count it.
+fn repeat_check(seen: &mut HashMap<String, Seen>, body: &str, now: Instant) -> Option<u32> {
+    if let Some(s) = seen.get_mut(body) {
+        if now.duration_since(s.at) < REPEAT_WINDOW {
+            s.again = s.again.saturating_add(1);
+            return None;
+        }
+        let again = s.again;
+        *s = Seen { at: now, again: 0 };
+        return Some(again);
+    }
+    if seen.len() >= REPEAT_KEYS {
+        seen.retain(|_, s| now.duration_since(s.at) < REPEAT_WINDOW);
+        if seen.len() >= REPEAT_KEYS {
+            seen.clear();
+        }
+    }
+    seen.insert(body.to_string(), Seen { at: now, again: 0 });
+    Some(0)
+}
 
 struct Rate {
     second: u64,
@@ -47,6 +81,7 @@ struct DevLog {
     lines: Mutex<VecDeque<String>>,
     file: Mutex<Option<LogFile>>,
     rate: Mutex<Rate>,
+    seen: Mutex<HashMap<String, Seen>>,
     /// The person's home folder, shown as "~" (it usually holds their name).
     home: Option<String>,
 }
@@ -57,6 +92,7 @@ fn store() -> &'static DevLog {
         lines: Mutex::new(VecDeque::with_capacity(256)),
         file: Mutex::new(open_file()),
         rate: Mutex::new(Rate { second: 0, count: 0, dropped: 0 }),
+        seen: Mutex::new(HashMap::new()),
         home: std::env::var("HOME")
             .or_else(|_| std::env::var("USERPROFILE"))
             .ok()
@@ -153,7 +189,16 @@ fn push(level: Level, target: &str, message: &str) {
     if let Some(home) = &log.home {
         clean = clean.replace(home.as_str(), "~");
     }
-    let line = format!("{} {:<5} [{}] {}", clock(now_millis()), level.as_str(), short_target(target), clean);
+    let body = format!("{:<5} [{}] {}", level.as_str(), short_target(target), clean);
+    let again = match log.seen.lock() {
+        Ok(mut seen) => repeat_check(&mut seen, &body, Instant::now()),
+        Err(_) => Some(0),
+    };
+    let Some(again) = again else { return };
+    let line = match again {
+        0 => format!("{} {body}", clock(now_millis())),
+        n => format!("{} {body} (and {n}× more in the minute before)", clock(now_millis())),
+    };
     write_file(log, &line);
     if let Ok(mut lines) = log.lines.lock() {
         while lines.len() >= MAX_LINES {
@@ -650,4 +695,23 @@ mod tests {
         let long = "x".repeat(MAX_MESSAGE + 50);
         assert_eq!(truncate(&long).chars().count(), MAX_MESSAGE + 1);
     }
+
+    #[test]
+    fn the_same_line_again_is_counted() {
+        let mut seen = HashMap::new();
+        let t0 = Instant::now();
+        assert_eq!(repeat_check(&mut seen, "WARN [error] network error", t0), Some(0));
+        assert_eq!(repeat_check(&mut seen, "WARN [error] network error", t0 + Duration::from_secs(5)), None);
+        assert_eq!(repeat_check(&mut seen, "WARN [auth] refresh failed", t0 + Duration::from_secs(6)), Some(0));
+        assert_eq!(repeat_check(&mut seen, "WARN [error] network error", t0 + Duration::from_secs(30)), None);
+        // A minute on, it is kept again, with the count of those left out.
+        assert_eq!(repeat_check(&mut seen, "WARN [error] network error", t0 + REPEAT_WINDOW), Some(2));
+        assert_eq!(repeat_check(&mut seen, "WARN [error] network error", t0 + REPEAT_WINDOW * 3), Some(0));
+        // Never more than REPEAT_KEYS lines remembered.
+        for i in 0..200 {
+            repeat_check(&mut seen, &format!("line {i}"), t0);
+        }
+        assert!(seen.len() <= REPEAT_KEYS);
+    }
+
 }

@@ -135,6 +135,8 @@ Em **Configurações → Integrações**:
 
 As músicas que você ouve ficam guardadas no computador, para começar na hora e tocar offline. Em **Configurações → Armazenamento → Cache offline** você escolhe quanto espaço isso pode ocupar: 1, 2, 5, 10, 20 ou 50 GB (os tamanhos maiores dependem do seu plano). Quando o limite é atingido, as músicas ouvidas há mais tempo são removidas primeiro. Seja qual for o tamanho escolhido, o Beatra sempre deixa pelo menos 2 GB livres no disco.
 
+Sem conexão com a internet, o Beatra abre mesmo assim, já conectado à sua conta, e mostra **Você está offline** no topo. As músicas que você já ouviu e seus próprios arquivos tocam; as que não estão guardadas são puladas. Sua biblioteca, suas playlists e as páginas que você visitou aparecem como você as viu da última vez, e a busca procura nelas e nos seus arquivos. O que você ouve offline fica guardado com o horário em que tocou e é adicionado ao seu histórico e ao Last.fm ou ListenBrainz quando a conexão volta (até uma semana). Para curtir músicas e alterar playlists, é preciso estar conectado.
+
 A mesma seção mostra quanto espaço está sendo usado e quantas músicas estão guardadas. **Limpar cache** remove todas as músicas guardadas de uma vez. Nada mais é afetado; as músicas são baixadas de novo na próxima vez que você tocá-las.
 
 ## Atualizações

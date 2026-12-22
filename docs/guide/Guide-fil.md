@@ -135,6 +135,8 @@ Sa **Mga Setting → Mga integration**:
 
 Naka-save sa computer mo ang mga kantang pinatugtog mo para agad itong magsimula at tumugtog kahit offline. Sa **Mga Setting → Imbakan → Offline na cache**, pipiliin mo kung gaano kalaking espasyo ang puwede nitong gamitin: 1, 2, 5, 10, 20 o 50 GB (nakadepende sa plan mo ang pinakamalalaking size). Kapag naabot ang limit, unang binubura ang mga kantang pinakamatagal nang hindi napatugtog. Anuman ang piliin mong size, laging nag-iiwan ang Beatra ng hindi bababa sa 2 GB na bakanteng espasyo sa disk.
 
+Kahit walang koneksyon sa internet, nagbubukas pa rin ang Beatra nang naka-sign in at ipinapakita sa itaas ang **Offline ka**. Tumutugtog ang mga kantang na-play mo na at ang sarili mong mga file; nilalaktawan ang mga kantang hindi naka-save. Makikita ang library, mga playlist at mga page na binisita mo gaya noong huli mong tiningnan, at doon at sa sarili mong mga file naghahanap ang search. Ang mga pinatugtog mo habang offline ay itinatago kasama ang oras ng pagpapatugtog at idinadagdag sa history mo at sa Last.fm o ListenBrainz pagbalik ng koneksyon (hanggang isang linggo). Kailangan ng koneksyon para mag-like ng mga kanta at magbago ng mga playlist.
+
 Ipinapakita rin sa parehong bahagi kung gaano kalaki na ang nagamit at ilang kanta ang naka-save. Binubura ng **I-clear ang cache** ang lahat ng naka-save na kanta nang sabay-sabay. Walang ibang maaapektuhan; ida-download lang ulit ang mga kanta sa susunod na patugtugin mo ang mga ito.
 
 ## Mga update

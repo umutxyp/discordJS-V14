@@ -140,3 +140,75 @@ test("markStale keeps the answer on screen but fetches a new one next time", asy
   assert.equal(await cached("other", policy, load), 2)
   assert.equal(calls, 3)
 })
+
+test("unreachable: the last answer is shown however old, but a refusal is not hidden", async () => {
+  clearCache()
+  const { DAY } = cache
+  // keep 0: every look asks the server.
+  const policy = { fresh: 0, keep: 0, persist: true }
+  assert.deepEqual(await cached("playlist:p1", policy, async () => ({ name: "Road" })), { name: "Road" })
+  // No network (Rust answers "network" or "timeout"): the saved one.
+  assert.deepEqual(await cached("playlist:p1", policy, async () => Promise.reject("network")), { name: "Road" })
+  assert.deepEqual(await cached("playlist:p1", { fresh: 0, keep: 0 }, async () => Promise.reject(new Error("timeout"))), { name: "Road" })
+  // The server unwell (5xx) or busy (429): the saved one too.
+  assert.deepEqual(await cached("playlist:p1", policy, async () => Promise.reject({ status: 503 })), { name: "Road" })
+  assert.deepEqual(await cached("playlist:p1", policy, async () => Promise.reject({ status: 429 })), { name: "Road" })
+  // The server says it is gone: that is passed on.
+  await assert.rejects(cached("playlist:p1", policy, async () => Promise.reject({ status: 404 })))
+  // Nothing saved: the error.
+  await assert.rejects(cached("playlist:p2", { fresh: DAY, keep: DAY }, async () => Promise.reject("network")))
+})
+
+test("library pages also go to disk, and come back from it after a restart", async () => {
+  const { setDiskStore, DAY } = cache
+  const files = new Map<string, string>()
+  let puts = 0
+  let cleared = 0
+  const disk = {
+    get: async (k: string) => files.get(k) ?? null,
+    put: async (k: string, e: string) => {
+      puts++
+      files.set(k, e)
+    },
+    clear: async () => {
+      cleared++
+      files.clear()
+    },
+  }
+  setDiskStore(disk, ["liked", "playlist:"])
+  clearCache()
+  const policy = { fresh: DAY, keep: 7 * DAY, persist: true }
+  const big = Array.from({ length: 3 }, (_, i) => ({ title: `Song ${i}` }))
+  await cached("liked", policy, async () => big)
+  await cached("other", policy, async () => 1)
+  assert.ok(files.has("liked"))
+  assert.ok(!files.has("other"), "only the library prefixes")
+  // The same answer again is not written again.
+  await cached("liked", { ...policy, fresh: 0 }, async () => big)
+  await tick()
+  assert.equal(puts, 1)
+
+  // A restart where the web view's storage lost it (too big for it, say): from disk.
+  const saved = files.get("liked")!
+  clearCache()
+  assert.equal(cleared >= 1, true)
+  files.set("liked", saved)
+  let asked = 0
+  assert.deepEqual(
+    await cached("liked", policy, async () => {
+      asked++
+      return []
+    }),
+    big,
+  )
+  assert.equal(asked, 0, "fresh enough: no request")
+  // Offline with an old copy on disk only: shown rather than an error.
+  clearCache()
+  files.set("playlist:x", JSON.stringify({ v: { name: "Old" }, t: Date.now() - 30 * DAY }))
+  assert.deepEqual(await cached("playlist:x", policy, async () => Promise.reject("network")), { name: "Old" })
+  // Another account: the disk is wiped with the rest.
+  setCacheOwner("u1")
+  setCacheOwner("u2")
+  assert.equal(files.size, 0)
+  setDiskStore(null, [])
+})

@@ -322,6 +322,23 @@ impl MediaManager {
         Some(entry.clone())
     }
 
+    /// Whether each song plays from disk as it is, with no network: whole in
+    /// the cache in a form the engine (`prefer`) reads. Unlike `cached` this
+    /// changes nothing: offline, a song that would be fetched again is only
+    /// "not here", never deleted.
+    pub fn on_disk(&self, video_ids: &[String], prefer: &str) -> Vec<bool> {
+        let Ok(index) = self.index.lock() else { return vec![false; video_ids.len()] };
+        video_ids
+            .iter()
+            .map(|id| {
+                index.entries.get(id).is_some_and(|e| {
+                    !(prefer == "aac" && e.mime.starts_with("audio/webm"))
+                        && std::fs::metadata(self.dir.join(&e.file)).map(|m| m.len() == e.size).unwrap_or(false)
+                })
+            })
+            .collect()
+    }
+
     /// Songs not played for their keeping time go (see `Entry::keep_secs`),
     /// then the least recently played until the cache fits its limit, which a
     /// nearly full disk makes smaller (see `effective_limit`).
@@ -1016,6 +1033,17 @@ pub async fn media_prepare(app: AppHandle, state: State<'_, AppState>, video_id:
         eprintln!("[media] prepare {video_id}: {e:?}");
     }
     result
+}
+
+/// Which of these songs play with no network (whole on disk): the player
+/// skips the others while offline, and lists mark them.
+#[tauri::command(async)]
+pub fn media_on_disk(state: State<'_, AppState>, video_ids: Vec<String>, prefer: Option<String>) -> AppResult<Vec<bool>> {
+    if video_ids.len() > 1000 || !video_ids.iter().all(|id| is_video_id(id)) {
+        return Err(AppError::InvalidInput);
+    }
+    let prefer = if prefer.as_deref() == Some("aac") { "aac" } else { "opus" };
+    Ok(state.media.on_disk(&video_ids, prefer))
 }
 
 /// The songs the player still wants downloaded (the one before, the current

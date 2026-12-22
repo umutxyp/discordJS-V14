@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { useStore } from "../lib/store"
 import { fill, plural, useT, langStore } from "../lib/i18n"
-import { api, cacheKeys, isPlaylistLimit, likedProgressStore } from "../lib/api"
+import { api, cacheKeys, failText, isPlaylistLimit, likedProgressStore } from "../lib/api"
 import { formatTime, shuffle, trackKey } from "../lib/format"
 import { moveItem, nextSort, parseSort, playlistLink, sortToString, totalMinutes, viewOrder, type Sort } from "../lib/collection-core"
 import type { Track } from "../lib/types"
@@ -16,7 +16,7 @@ import { confirmDeletePlaylist, copyLink } from "../ui/PlaylistMenu"
 import { authStore, navigate, toast } from "../lib/app"
 import { Check, Clock, Close, Heart, LinkIcon, ListMusic, Play, Plus, Search, Shuffle } from "../ui/icons"
 import { openImport } from "../lib/import/store"
-import { EmptyState, RowSkeleton } from "../ui/states"
+import { EmptyState, LoadFailed, RowSkeleton } from "../ui/states"
 
 // ── Sorting, remembered per list ─────────────────────────────────────────────
 
@@ -168,7 +168,7 @@ function Collection({
       </header>
       <div className="collection-body">
         {error && !tracks ? (
-          <EmptyState title={t.somethingWrong} action={{ label: t.retry, run: retry, primary: true }} />
+          <LoadFailed error={error} title={t.somethingWrong} retry={retry} primary />
         ) : loading && !tracks ? (
           <RowSkeleton n={8} />
         ) : !tracks?.length ? (
@@ -273,12 +273,12 @@ export function PlaylistPage({ id }: { id: string }) {
   const link = data?.isPublic ? playlistLink(data.id) : null
 
   // One change at a time, in order: each one is told to the server after the one before.
-  const queue = (work: () => Promise<unknown>, failed: () => void) => {
+  const queue = (work: () => Promise<unknown>, failed: (e: unknown) => void) => {
     pending.current++
     chain.current = chain.current
       .then(work)
-      .catch(() => {
-        failed()
+      .catch((e) => {
+        failed(e)
         // Back to what the server has.
         setLocal(null)
         retry()
@@ -295,7 +295,7 @@ export function PlaylistPage({ id }: { id: string }) {
     setLocal(moved.list)
     queue(
       () => api.movePlaylistTrack(id, from, moved.to),
-      () => toast(t.reorderFailed),
+      (e) => toast(failText(e, t.reorderFailed)),
     )
   }
 
@@ -311,7 +311,7 @@ export function PlaylistPage({ id }: { id: string }) {
         toast(drop.size === 1 ? t.removedFromPlaylist : fill(t.removedSongsFromPlaylist, { songs: plural(t.songCount, drop.size) }))
         void loadMyPlaylists()
       },
-      () => toast(t.somethingWrong),
+      (e) => toast(failText(e, t.somethingWrong)),
     )
   }
 
@@ -433,7 +433,7 @@ function PlaylistSuggestions({ playlist, tracks }: { playlist: { id: string; nam
           next.delete(k)
           return next
         })
-        toast(isPlaylistLimit(e) ? t.playlistLimitReached : e?.status === 409 ? t.alreadyInPlaylist : t.somethingWrong)
+        toast(isPlaylistLimit(e) ? t.playlistLimitReached : e?.status === 409 ? t.alreadyInPlaylist : failText(e, t.somethingWrong))
       },
     )
   }

@@ -135,6 +135,8 @@ W **Ustawienia → Integracje**:
 
 Utwory, których słuchasz, są zapisywane na komputerze, żeby startowały od razu i grały bez internetu. W **Ustawienia → Pamięć → Pamięć offline** wybierasz, ile miejsca mogą zająć: 1, 2, 5, 10, 20 lub 50 GB (największe rozmiary zależą od Twojego planu). Gdy limit się zapełni, najpierw usuwane są utwory słuchane najdawniej. Niezależnie od wybranego rozmiaru aplikacja zawsze zostawia na dysku co najmniej 2 GB wolnego miejsca.
 
+Bez połączenia z internetem aplikacja i tak się uruchamia z zalogowanym kontem i wyświetla u góry **Jesteś offline**. Wcześniej odtwarzane utwory i Twoje własne pliki grają; utwory, których nie ma na komputerze, są pomijane. Biblioteka, playlisty i odwiedzone strony wyglądają tak jak ostatnio, a wyszukiwanie obejmuje je oraz Twoje pliki. To, czego słuchasz offline, jest zapisywane razem z godziną odtworzenia i trafia do historii oraz do Last.fm lub ListenBrainz po powrocie połączenia (do tygodnia wstecz). Polubienia utworów i zmiany w playlistach wymagają połączenia.
+
 W tej samej sekcji widać, ile miejsca jest zajęte i ile utworów zapisano. **Wyczyść pamięć offline** usuwa od razu wszystkie zapisane utwory. Nic innego się nie zmienia; przy następnym odtworzeniu utwory po prostu pobiorą się ponownie.
 
 ## Aktualizacje

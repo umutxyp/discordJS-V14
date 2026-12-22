@@ -135,6 +135,8 @@ In **Impostazioni → Integrazioni**:
 
 I brani che ascolti vengono salvati sul computer, così partono subito e si possono ascoltare offline. In **Impostazioni → Archiviazione → Cache offline** scegli quanto spazio possono occupare: 1, 2, 5, 10, 20 o 50 GB (le dimensioni più grandi dipendono dal tuo piano). Quando si raggiunge il limite, vengono eliminati per primi i brani ascoltati meno di recente. Qualunque dimensione tu scelga, Beatra lascia sempre almeno 2 GB liberi sul disco.
 
+Senza connessione a internet, Beatra si apre comunque con l'accesso già fatto e in alto mostra **Sei offline**. I brani che hai già ascoltato e i tuoi file si ascoltano; quelli non salvati vengono saltati. La libreria, le playlist e le pagine che hai visitato appaiono come le hai viste l'ultima volta, e la ricerca guarda lì e nei tuoi file. Quello che ascolti offline viene conservato con l'ora dell'ascolto e aggiunto alla cronologia e a Last.fm o ListenBrainz quando torna la connessione (fino a una settimana). Per mettere Mi piace ai brani e modificare le playlist serve la connessione.
+
 La stessa sezione mostra quanto spazio è occupato e quanti brani sono salvati. **Svuota cache** elimina tutti i brani salvati in un colpo solo. Nient'altro viene toccato: i brani verranno semplicemente scaricati di nuovo la prossima volta che li ascolti.
 
 ## Aggiornamenti

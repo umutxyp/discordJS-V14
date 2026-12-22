@@ -1,9 +1,9 @@
 import { listen } from "@tauri-apps/api/event"
 import { createStore } from "../lib/store"
 import { ipc, mediaUrl, errorCode, isLocalId, localIpc, localKey } from "../lib/ipc"
-import { api, ApiError } from "../lib/api"
+import { api, ApiError, isOfflineError } from "../lib/api"
 import { trackKey, shuffle as shuffled } from "../lib/format"
-import { authStore, settingsStore, toast, updateSettings } from "../lib/app"
+import { authStore, isOffline, networkFailed, onBackOnline, settingsStore, toast, updateSettings } from "../lib/app"
 import { t } from "../lib/i18n"
 import type { LyricLine, Prepared, RepeatMode, Track } from "../lib/types"
 import { normalizeGainDb } from "./engine"
@@ -16,6 +16,9 @@ import { planStore } from "../lib/plan"
 import { EQ_PRESETS } from "./dsp"
 import { devlog } from "../lib/devlog"
 import { getLyricsOffset, lyricsOffsetKey } from "../lib/lyricsOffset"
+import { markStale } from "../lib/cache"
+import { playReport, type Listening, type PlayEnd } from "../lib/play-report-core"
+import { firstPlayable, offlineCandidates } from "../lib/offline-core"
 
 /**
  * The player: queue, transport, radio, and everything that reports what's
@@ -153,7 +156,7 @@ let refill: Promise<void> | null = null
 /** videoIds played this session — the radio shouldn't repeat them. */
 const played = new Set<string>()
 /** Listening accounting for the song on the deck, reported when it changes. */
-let listen_ = { track: null as Track | null, seconds: 0, lastTick: 0 }
+let listen_ = newListen(null)
 let crossfadeArmed = false
 let prefetchedFor = ""
 let unshuffled: Track[] | null = null
@@ -202,16 +205,48 @@ let warmTimer = 0
 
 export function warm(track: Track) {
   window.clearTimeout(warmTimer)
-  if (isLocal(track)) return
+  // Offline there is nothing to look up (and every try would only fail).
+  if (isLocal(track) || isOffline()) return
   warmTimer = window.setTimeout(() => {
     const key = trackKey(track)
     if (warmed.has(key)) return
     if (warmed.size > 300) warmed.clear()
     warmed.add(key)
     void ensureVideoId(track).then((id) => {
-      if (id) void ipc.resolveStream(id, prefer()).catch(() => warmed.delete(key))
+      // A failed look-up is tried again on a later hover, not on every one.
+      if (id) void ipc.resolveStream(id, prefer()).catch(() => window.setTimeout(() => warmed.delete(key), 60_000))
     })
   }, 180)
+}
+
+// ── Offline ─────────────────────────────────────────────────────────────────
+// With no network only what is on disk plays: songs in the cache (played or
+// fetched before) and the listener's own files. A song that is not there is
+// skipped without trying the network or the embed (which needs it too), and
+// it is not marked as failing: once online it plays the normal way again.
+
+/** The load failed because the song is not on this computer and there is no network. */
+const OFFLINE = "offline"
+/** Songs looked at ahead for one that plays offline. */
+const OFFLINE_LOOKAHEAD = 300
+/** The "skipped, not on this computer" toast at most this often. */
+const OFFLINE_TOAST_MS = 60_000
+let offlineToastAt = 0
+
+/** Whether the song plays with no network (whole in the cache, in a form the engine reads). */
+async function onDisk(videoId: string): Promise<boolean> {
+  const [here] = await ipc.mediaOnDisk([videoId], prefer()).catch(() => [false])
+  return here === true
+}
+
+/** The next song in the queue after `from` that plays offline (repeat all goes round), or null. */
+async function nextPlayableOffline(from: number): Promise<number | null> {
+  const { queue, repeat } = playerStore.get()
+  const look = offlineCandidates(from, queue.length, repeat === "all", OFFLINE_LOOKAHEAD)
+  const ids = look.map((i) => queue[i]?.videoId).filter((id): id is string => !!id)
+  const here = ids.length ? await ipc.mediaOnDisk(ids, prefer()).catch(() => ids.map(() => false)) : []
+  const playable = new Set(ids.filter((_, k) => here[k] === true))
+  return firstPlayable(look, (i) => isLocal(queue[i]) || (!!queue[i]?.videoId && playable.has(queue[i].videoId!)))
 }
 
 export function cancelWarm() {
@@ -226,7 +261,7 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
   const { queue } = playerStore.get()
   const track = queue[index]
   if (!track) return
-  reportListen(false)
+  reportListen("skipped")
   if (capturing) {
     engine.stopCapture()
     capturing = null
@@ -260,21 +295,27 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     const ad = playAdIfDue(track.videoId)
     const videoId = await ensureVideoId(track)
     if (token !== loadToken) return
+    if (!videoId && isOffline()) throw new Error(OFFLINE)
     if (!videoId) devlog.warn("load: no video id found", track.songId ? `for song ${track.songId}` : "")
     if (!videoId) throw new Error("unavailable")
+    // Offline: only a song on disk is worth starting.
+    if (isOffline() && !(await onDisk(videoId))) throw new Error(OFFLINE)
+    if (token !== loadToken) return
     if (keptCurrent !== videoId) {
       keptFading = opts.fade ? keptCurrent : null
       keptCurrent = videoId
     }
     keepDownloads()
     const prepared = await prepareNative(videoId)
+    // The embed needs the network as much as a download does.
+    if (!prepared && isOffline()) throw new Error(OFFLINE)
     devlog.info("load", videoId, prepared ? `native, ${prepared.cached ? "cached" : "downloading"}, ${prepared.mime}, ${prepared.size} bytes` : "native failed → embed fallback")
     await ad
     loadingBehindAd = false
     if (token !== loadToken) return
     played.add(videoId)
     remember(track)
-    listen_ = { track, seconds: 0, lastTick: 0 }
+    listen_ = newListen(track)
     // From here on the deck holds this song: its reports count again.
     let at = seekOnLoad ?? startAt
     // A part that is not music at its start, already known (looked up as the
@@ -336,6 +377,11 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
       set({ loading: false, waiting: false, playing: false })
       return
     }
+    if (code === OFFLINE) {
+      set({ loading: false, waiting: false, playing: false })
+      void skipOffline(index, token, wantPlay)
+      return
+    }
     failures++
     set({ loading: false, waiting: false, playing: false })
     if (track.localId) toast(code === LOCAL_NEEDS_NATIVE ? t().localNeedsNative : t().localCantPlay, { kind: "error" })
@@ -346,6 +392,29 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
   } finally {
     if (switching === token) switching = 0
   }
+}
+
+/**
+ * The song at `index` is not on this computer and there is no network: on to
+ * the next one that is, at once (no waiting on each song in between), or a
+ * stop when there is none.
+ */
+async function skipOffline(index: number, token: number, autoplay = true) {
+  const next = await nextPlayableOffline(index)
+  if (token !== loadToken) return
+  devlog.info("offline:", next == null ? "nothing further in the queue is on this computer" : `skipped to ${next}: not on this computer`)
+  if (next == null) {
+    engine.stop()
+    toast(t().offlineNothing)
+    pushControls(false)
+    broadcast(true)
+    return
+  }
+  if (Date.now() - offlineToastAt > OFFLINE_TOAST_MS) {
+    offlineToastAt = Date.now()
+    toast(t().offlineSkipped)
+  }
+  await loadIndex(next, { autoplay })
 }
 
 // ── The listener's own files ────────────────────────────────────────────────
@@ -381,7 +450,7 @@ async function loadLocal(track: Track, token: number, opts: { autoplay?: boolean
   keptCurrent = null
   keepDownloads()
   remember(track)
-  listen_ = { track, seconds: 0, lastTick: 0 }
+  listen_ = newListen(track)
   const at = seekOnLoad ?? startAt
   const trimLead = !!(opts.auto || opts.fade) && seekOnLoad === null && at === 0
   const autoplay = wantPlay
@@ -447,6 +516,13 @@ function nativeWorks(videoId: string) {
   networkDownUntil = 0
 }
 
+// The network is back: songs that failed while it was going (before the app
+// knew it was offline) are tried the normal way again at once.
+onBackOnline(() => {
+  networkDownUntil = 0
+  nativeFailed.clear()
+})
+
 /** The download broke off: the network is down (or was). */
 function markNetworkDown(why: string) {
   const already = Date.now() < networkDownUntil
@@ -488,18 +564,21 @@ function prepareOnce(videoId: string): Promise<Prepared> {
 async function prepareNative(videoId: string): Promise<Prepared | null> {
   const attempt = prepareOnce(videoId)
   attempt.then(() => nativeWorks(videoId), () => undefined)
-  const skip = embedOnly(videoId)
+  // A song on disk plays from there whatever the network does: never the embed for it.
+  const skip = embedOnly(videoId) && !(await onDisk(videoId)) ? embedOnly(videoId) : null
   if (skip) devlog.info("prepare", videoId, "skipped:", skip)
   if (skip) return null
   let timer = 0
   const timeout = new Promise<null>((resolve) => (timer = window.setTimeout(() => resolve(null), NATIVE_WAIT_MS)))
   const prepared = await Promise.race([attempt.catch((e) => {
     devlog.warn("prepare", videoId, "failed:", errorCode(e))
+    if (errorCode(e) === "network" || errorCode(e) === "timeout") networkFailed()
     if (import.meta.env.DEV) console.warn("[player] normal playback failed:", errorCode(e))
     return null
   }), timeout])
   clearTimeout(timer)
-  if (!prepared) {
+  // Offline says nothing about the song: it is tried the normal way once online.
+  if (!prepared && !isOffline()) {
     devlog.warn("prepare", videoId, `no usable answer within ${NATIVE_WAIT_MS / 1000} s: this song plays in the embed (for ${NATIVE_RETRY_MS / 60_000} min); the next song tries natively again`)
     nativeFailed.set(videoId, Date.now() + NATIVE_RETRY_MS)
     if (nativeFailed.size > 200) nativeFailed.delete(nativeFailed.keys().next().value!)
@@ -519,6 +598,16 @@ async function rescue(networkDown: boolean) {
   rescuing = true
   if (networkDown) markNetworkDown(`the download of ${id} broke off`)
   const token = loadToken
+  // Offline the embed cannot carry on either: on to a song that is on disk.
+  if (isOffline()) {
+    devlog.warn("rescue", id, "offline: on to a song on this computer")
+    engine.stop()
+    broken = ""
+    rescuing = false
+    set({ loading: false, waiting: false, playing: false })
+    void skipOffline(playerStore.get().index, token)
+    return
+  }
   const at = engine.position
   const autoplay = !engine.paused || playerStore.get().playing
   devlog.warn("rescue", id, "at", at.toFixed(1), "s: the embed carries on · engine", engine.errorDetail)
@@ -550,13 +639,43 @@ function announce(track: Track) {
 
 // ── Reporting ──────────────────────────────────────────────────────────────
 
-function reportListen(finished: boolean) {
-  const { track, seconds } = listen_
-  listen_ = { track: null, seconds: 0, lastTick: 0 }
-  // Local songs are never reported: Beatra does not learn what the listener has on disk.
-  if (!track?.videoId || isLocal(track) || seconds < 1) return
-  void api.trackPlayed(track, seconds, !finished, out().position, sessionId).catch(() => {})
+/** A new play of `track` (each one has its own id: Rust keeps it once, see plays.rs). */
+function newListen(track: Track | null, loop = false): Listening & { lastTick: number } {
+  return { id: crypto.randomUUID(), track, seconds: 0, lastTick: 0, loop, notForMe: false }
 }
+
+/**
+ * The play on the deck ended: finished, skipped, or cut short by a quit (not a
+ * skip). Each play is reported once: the listening is reset here. Local songs
+ * are never reported (playReport): Beatra does not learn what is on disk.
+ */
+function reportListen(end: PlayEnd) {
+  const report = playReport(listen_, end, out().position, sessionId)
+  listen_ = newListen(null)
+  progressSent = false
+  if (report) void ipc.playReport(report).catch(() => {})
+}
+
+/**
+ * Rust is kept told how far the song playing has got, so that however Beatra
+ * quits (Cmd+Q ends it before the page could be asked) the song counts as
+ * heard up to there (plays.rs). Every 5 s while playing, and on play/pause.
+ */
+const PROGRESS_EVERY_MS = 5000
+let progressAt = 0
+let progressSent = false
+function reportProgress(force = false) {
+  const now = performance.now()
+  if (!force && now - progressAt < PROGRESS_EVERY_MS) return
+  progressAt = now
+  const report = playReport(listen_, "quit", out().position, sessionId)
+  // Nothing to keep, and nothing kept before: no call.
+  if (!report && !progressSent) return
+  progressSent = !!report
+  void ipc.playProgress(report, playerStore.get().playing && !playerStore.get().waiting).catch(() => {})
+}
+// Recently Played and the picks on Home follow every play the server took.
+void listen("plays:sent", () => markStale("home:"))
 
 let lastControls = ""
 function pushControls(playing: boolean) {
@@ -689,6 +808,7 @@ function onOutput(type: EngineEvent) {
         const now = performance.now()
         if (listen_.lastTick) listen_.seconds += Math.min(2, (now - listen_.lastTick) / 1000)
         listen_.lastTick = now
+        reportProgress()
       }
       broadcast(miniLineMoved(position))
       skipOfftopic(position, duration)
@@ -701,23 +821,26 @@ function onOutput(type: EngineEvent) {
       set({ playing: true, loading: false, waiting: false })
       pushControls(true)
       broadcast(true)
+      reportProgress(true)
       break
     case "pause":
       listen_.lastTick = 0
       set({ playing: false, waiting: false })
       pushControls(false)
       broadcast(true)
+      reportProgress(true)
       break
     case "waiting":
       listen_.lastTick = 0
       if (!playerStore.get().loading) set({ waiting: true })
+      reportProgress(true)
       if (broken && broken === currentTrack()?.videoId && !usingRemote) void rescue(true)
       break
     case "loaded":
       if (o.duration) set({ duration: o.duration })
       break
     case "ended":
-      reportListen(true)
+      reportListen("finished")
       void advance(true)
       break
     case "error":
@@ -769,8 +892,8 @@ function watchEnding(position: number, duration: number) {
   const remaining = end.at - position
   const next = upcomingIndex()
   const nextTrack = next != null ? playerStore.get().queue[next] : null
-  // A local song needs nothing fetched ahead.
-  if (nextTrack && remaining < 40 && !isLocal(nextTrack)) {
+  // A local song needs nothing fetched ahead; offline nothing can be.
+  if (nextTrack && remaining < 40 && !isLocal(nextTrack) && !isOffline()) {
     const key = trackKey(nextTrack)
     if (prefetchedFor !== key) {
       prefetchedFor = key
@@ -786,10 +909,11 @@ function watchEnding(position: number, duration: number) {
   }
   if (crossfadeArmed || out().paused || playerStore.get().loading) return
   const fade = crossfadeSec()
-  if (fade > 0 && !usingRemote && !embedOnly(nextTrack?.videoId) && nextTrack && remaining <= fade && remaining > 0.5 && playerStore.get().repeat !== "one") {
+  // Offline the next song may not be on disk: it starts (or is skipped) once this one ends.
+  if (fade > 0 && !usingRemote && !isOffline() && !embedOnly(nextTrack?.videoId) && nextTrack && remaining <= fade && remaining > 0.5 && playerStore.get().repeat !== "one") {
     crossfadeArmed = true
     if (end.at < duration - 0.5) devlog.info("crossfade from", end.at.toFixed(1), "s of", duration.toFixed(1), "s:", end.outro ? "the rest is not music (SponsorBlock)" : "the rest is silence")
-    reportListen(true)
+    reportListen("finished")
     void loadIndex(next!, { fade: true })
     return
   }
@@ -798,7 +922,7 @@ function watchEnding(position: number, duration: number) {
   if (end.outro && remaining <= 0) {
     crossfadeArmed = true
     devlog.info("sponsorblock:", currentTrack()?.videoId ?? "-", "skips the end from", end.at.toFixed(1), "s: not music")
-    reportListen(true)
+    reportListen("finished")
     void advance(true)
   }
 }
@@ -999,6 +1123,8 @@ listen<{ videoId: string }>("media:error", ({ payload }) => {
   // The download broke off: play what is here, then let the embed carry on.
   broken = payload.videoId
   markNetworkDown(`the download of ${payload.videoId} broke off`)
+  // Maybe the network is gone: the app looks (and goes offline if so).
+  networkFailed()
   if (engine.bufferedAhead < 3 && !playerStore.get().loading) void rescue(true)
 })
 
@@ -1220,7 +1346,8 @@ async function advance(auto: boolean) {
     crossfadeArmed = false
     seekedTo = null
     void out().seek(0)
-    listen_ = { track: currentTrack(), seconds: 0, lastTick: 0 }
+    // The song again: told to Beatra as a loop, not a new play.
+    listen_ = newListen(currentTrack(), true)
     await out().play().catch(() => {})
     return
   }
@@ -1249,7 +1376,8 @@ function maybeRefill(force = false): Promise<void> {
   if (!force && left > 2) return Promise.resolve()
   const current = s.queue[s.index]
   // The radio is not seeded by the listener's own files: their names stay on this computer.
-  if (!current || isLocal(current)) return Promise.resolve()
+  // Offline it cannot be asked: it is, on the first song that starts once online.
+  if (!current || isLocal(current) || isOffline()) return Promise.resolve()
   refill = fetchRadio(s, current).finally(() => {
     refill = null
   })
@@ -1472,7 +1600,7 @@ export function toggle() {
 
 export async function next() {
   if (adPlaying()) return
-  reportListen(false)
+  reportListen("skipped")
   const { index, queue, repeat } = playerStore.get()
   if (index + 1 < queue.length) return loadIndex(index + 1)
   if (repeat === "all" && queue.length) return loadIndex(0)
@@ -1613,7 +1741,9 @@ export async function like(track: Track | null = currentTrack()) {
         throw e
       })
     if (!was) toast(t().likedToast)
-  } catch {
+  } catch (e) {
+    // Offline the heart goes back and says why (a like is never kept as if the server had it).
+    if (isOfflineError(e)) toast(t().offlineAction)
     playerStore.set((s) => ({ ...s, liked: { ...s.liked, [id]: was } }))
     broadcast(true)
     pushControls(playerStore.get().playing)
@@ -1626,9 +1756,16 @@ export async function notForMe(track: Track) {
   if (!id) return
   playerStore.set((s) => ({ ...s, liked: { ...s.liked, [id]: false } }))
   pushControls(playerStore.get().playing)
-  await api.feedback(id, "dislike", track === currentTrack() ? Math.round(out().position) : 0).catch(() => {})
-  toast(t().dislikedToast)
-  if (track === currentTrack()) void next()
+  const told = await api.feedback(id, "dislike", track === currentTrack() ? Math.round(out().position) : 0).then(
+    () => true,
+    (e) => !isOfflineError(e),
+  )
+  toast(told ? t().dislikedToast : t().offlineAction)
+  if (track === currentTrack()) {
+    // The dislike above already told the server: the skip that follows is not written twice.
+    if (sameTrack(listen_.track, track)) listen_.notForMe = true
+    void next()
+  }
 }
 
 /** Known likes (from the Liked Songs list), so hearts show without a lookup per song. */
@@ -1682,7 +1819,9 @@ function debounce(key: string, fn: () => void, ms: number) {
   timers[key] = window.setTimeout(fn, ms)
 }
 
-window.addEventListener("beforeunload", () => reportListen(false))
+// The page going away (a reload; on a quit Rust keeps the song itself, see
+// reportProgress): heard up to here, not skipped.
+window.addEventListener("beforeunload", () => reportListen("quit"))
 
 // Development aid (BEATRA_SELFTEST=ui:<id>): play a song muted and report
 // which output carries it, and whether sound comes out. Not in release builds.

@@ -135,6 +135,8 @@ In **Settings → Integrations**:
 
 Songs you play are stored on your computer so they start instantly and play offline. In **Settings → Storage → Offline cache** you choose how much space this may use: 1, 2, 5, 10, 20 or 50 GB (the largest sizes depend on your plan). When the limit is reached, the songs you played longest ago are removed first. Whatever size you choose, Beatra always leaves at least 2 GB free on the disk.
 
+Without an internet connection, Beatra still opens signed in and shows **You're offline** at the top. Songs you have played before and your own files play; songs that are not stored are skipped. Your library, playlists and the pages you visited show as you last saw them, and search looks through them and your own files. What you play offline is kept with the time you played it and added to your history and Last.fm or ListenBrainz when the connection is back (up to a week). Liking songs and changing playlists need the connection.
+
 The same section shows how much is used and how many songs are stored. **Clear cache** removes all stored songs at once. Nothing else is affected; songs are simply downloaded again the next time you play them.
 
 ## Updates

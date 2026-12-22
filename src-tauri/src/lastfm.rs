@@ -15,7 +15,7 @@
 //! The page decides when a song counts as listened (src/lib/scrobble-core.ts:
 //! half its length or four minutes, and Last.fm takes only tracks longer than
 //! 30 seconds) and reports it here. Finished listens wait in a small queue on
-//! disk (retry_queue.rs: at most 500, the oldest go first) and are sent in
+//! disk (retry_queue.rs: at most 2000, about a week offline; the oldest go first) and are sent in
 //! batches, with growing pauses after failures, so nothing is lost offline.
 //! The queue belongs to the Beatra account that made it: signing out empties
 //! it, and another account never sends it.
@@ -44,8 +44,10 @@ const APPS_PAGE: &str = "https://www.last.fm/settings/applications";
 const AUTH_HOST: &str = "www.last.fm";
 const AUTH_PATH: &str = "/api/auth/";
 
-/// Scrobbles kept for later at most; past this the oldest are dropped.
-pub const QUEUE_MAX: usize = 500;
+/// Scrobbles kept for later at most; past this the oldest are dropped. A
+/// week offline is ~2,800 songs: the newest 2000 (Last.fm takes them up to
+/// 14 days old, 50 to a request).
+pub const QUEUE_MAX: usize = 2000;
 const QUEUE_FILE: &str = "lastfm-queue.json";
 const LINK_FILE: &str = "lastfm.json";
 /// Scrobbles sent together (Last.fm's own batch limit).

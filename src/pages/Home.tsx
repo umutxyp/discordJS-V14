@@ -10,7 +10,7 @@ import { Page } from "../ui/Shell"
 import { Art, useAsync, Shelf } from "../ui/common"
 import { ArtistCard, MixCard, MixCover, PlaylistCard, ReleaseCard, ShelfSkeleton, TrackCard, mixTitle, openArtist } from "../ui/Cards"
 import { myPlaylistsStore } from "../ui/ui"
-import { EmptyState } from "../ui/states"
+import { LoadFailed } from "../ui/states"
 import { Heart, Play } from "../ui/icons"
 
 export function Home() {
@@ -27,7 +27,7 @@ export function Home() {
       </h1>
 
       {error ? (
-        <EmptyState title={t.somethingWrong} action={{ label: t.retry, run: retry }} />
+        <LoadFailed error={error} title={t.somethingWrong} retry={retry} />
       ) : (
         <>
           <QuickAccess mixes={mixes.data} loading={mixes.loading} />

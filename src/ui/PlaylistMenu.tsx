@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { createStore, useStore } from "../lib/store"
 import { fill, plural, t as dict, useT } from "../lib/i18n"
-import { api, isPlaylistLimit } from "../lib/api"
+import { api, failText, isPlaylistLimit } from "../lib/api"
 import { addLayer, currentRoute, navigate, toast } from "../lib/app"
 import { copyText } from "../lib/clipboard"
 import { fold, playlistLink } from "../lib/collection-core"
@@ -57,7 +57,7 @@ export async function addTracksToPlaylist(p: { id: string; name: string }, track
         already++
         continue
       }
-      toast(isPlaylistLimit(e) ? t.playlistLimitReached : t.somethingWrong)
+      toast(isPlaylistLimit(e) ? t.playlistLimitReached : failText(e, t.somethingWrong))
       if (added) void loadMyPlaylists()
       return added
     }
@@ -84,8 +84,8 @@ export function confirmDeletePlaylist(p: { id: string; name: string }) {
         void loadMyPlaylists()
         const here = currentRoute()
         if (here.name === "playlist" && here.id === p.id) navigate({ name: "playlists" }, true)
-      } catch {
-        toast(t.somethingWrong)
+      } catch (e) {
+        toast(failText(e, t.somethingWrong))
       }
     },
   })

@@ -31,8 +31,10 @@ mod listenbrainz;
 mod local;
 mod media;
 mod nowplaying_file;
+mod plays;
 mod presence;
 mod retry_queue;
+mod saved_pages;
 mod settings;
 mod shortcuts;
 mod sponsor;
@@ -190,6 +192,7 @@ pub fn run() {
             fallback::fallback_command,
             media::media_prepare,
             media::media_status,
+            media::media_on_disk,
             media::media_keep,
             sponsor::sponsor_segments,
             media::cache_info,
@@ -250,6 +253,12 @@ pub fn run() {
             lastfm::lastfm_now_playing,
             lastfm::lastfm_scrobble,
             lastfm::lastfm_open_apps,
+            plays::plays_report,
+            plays::plays_progress,
+            plays::plays_wake,
+            saved_pages::pages_get,
+            saved_pages::pages_put,
+            saved_pages::pages_clear,
             nowplaying_file::now_playing_file_update,
             nowplaying_file::now_playing_file_clear,
             nowplaying_file::now_playing_file_pick_folder,
@@ -290,9 +299,13 @@ pub fn run() {
 /// updater just before its installer ends the process (updater.rs). Safe to
 /// run twice.
 pub(crate) fn before_exit(app: &tauri::AppHandle) {
+    // First: the song playing is kept as a play, and the waiting plays go out
+    // while the rest stops (plays.rs, at most 1.5 s in all).
+    let plays = plays::exit_begin(app);
     audio::shutdown(app);
     nowplaying_file::shutdown(app);
     discord::shutdown();
+    plays.wait();
     instance::end();
 }
 
@@ -357,7 +370,7 @@ fn setup(app: &mut tauri::App, repair: bool) -> Result<(), Box<dyn std::error::E
     app.manage(AppState {
         http,
         yt_http: ytfetch::client()?,
-        auth: auth::AuthState::default(),
+        auth: auth::AuthState::new(handle.path().app_data_dir().ok()),
         settings,
         media,
         images: Arc::new(images::ImageCache::new(&handle)),
@@ -380,6 +393,7 @@ fn setup(app: &mut tauri::App, repair: bool) -> Result<(), Box<dyn std::error::E
     discord::init(&handle);
     listenbrainz::init(&handle);
     lastfm::init(&handle);
+    plays::init(&handle);
     watchdog::start(&handle);
     local::start(&handle);
     updater::start(&handle);

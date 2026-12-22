@@ -207,6 +207,12 @@ export const Moon = (p: P) => (
     <path d="M19.5 14.6A7.5 7.5 0 0 1 9.4 4.5a7.5 7.5 0 1 0 10.1 10.1z" />
   </Svg>
 )
+/** No network: a cloud, struck through. */
+export const CloudOff = (p: P) => (
+  <Svg {...p}>
+    <path d="M7 18.5h10.5a4 4 0 0 0 .9-7.9 6 6 0 0 0-10.6-2.4M6.2 9.6A4.5 4.5 0 0 0 7 18.5M3.5 3.5l17 17" />
+  </Svg>
+)
 export const LinkIcon = (p: P) => (
   <Svg {...p}>
     <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />

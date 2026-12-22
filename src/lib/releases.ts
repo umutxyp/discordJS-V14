@@ -1,5 +1,5 @@
 import { api } from "./api"
-import { authStore, settingsStore } from "./app"
+import { authStore, onBackOnline, settingsStore } from "./app"
 import { markStale } from "./cache"
 import { fill, t } from "./i18n"
 import { ipc } from "./ipc"
@@ -76,8 +76,11 @@ async function check() {
 export function startReleaseChecks(): () => void {
   const first = window.setTimeout(() => void check(), FIRST_DELAY_MS)
   const timer = window.setInterval(() => void check(), EVERY_MS)
+  // A look missed while offline is made as soon as the network is back, not hours later.
+  const offBack = onBackOnline(() => void check())
   return () => {
     window.clearTimeout(first)
     window.clearInterval(timer)
+    offBack()
   }
 }

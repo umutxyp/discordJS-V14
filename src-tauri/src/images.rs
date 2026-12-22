@@ -255,6 +255,13 @@ impl ImageCache {
         }
     }
 
+    /// The network is back: pictures that failed meanwhile are asked for again.
+    pub fn forget_failures(&self) {
+        if let Ok(mut failed) = self.failed.lock() {
+            failed.clear();
+        }
+    }
+
     pub fn used_bytes(&self) -> u64 {
         std::fs::read_dir(&self.dir)
             .map(|entries| entries.flatten().filter_map(|e| e.metadata().ok()).map(|m| m.len()).sum())

@@ -6,6 +6,7 @@ import { Page } from "../ui/Shell"
 import { Art, useAsync, Shelf } from "../ui/common"
 import { TrackList } from "../ui/TrackList"
 import { ArtistCard, PlaylistCard, openArtist } from "../ui/Cards"
+import { LoadFailed } from "../ui/states"
 
 /** Someone's profile: only what their privacy settings show (the server decides). */
 export function UserPage({ id }: { id: string }) {
@@ -34,12 +35,7 @@ export function UserPage({ id }: { id: string }) {
       </header>
       <div className="collection-body">
         {error && !data ? (
-          <div className="empty">
-            <p>{error instanceof ApiError && error.status === 404 ? t.userNotFound : t.somethingWrong}</p>
-            <button className="btn" onClick={retry}>
-              {t.retry}
-            </button>
-          </div>
+          <LoadFailed error={error} title={error instanceof ApiError && error.status === 404 ? t.userNotFound : t.somethingWrong} retry={retry} />
         ) : loading && !data ? (
           <div className="empty">{t.loading}</div>
         ) : data ? (

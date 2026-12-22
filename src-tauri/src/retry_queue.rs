@@ -1,5 +1,5 @@
 //! A small on-disk queue of things to send later, shared by the scrobblers
-//! (listenbrainz.rs, lastfm.rs): a listen that cannot be sent now (offline,
+//! (listenbrainz.rs, lastfm.rs) and Beatra's own plays (plays.rs): a listen that cannot be sent now (offline,
 //! the service busy or rate limiting) waits here, oldest first, at most `MAX`
 //! of them (past that the oldest go), and is sent later with growing pauses
 //! between tries.
@@ -33,15 +33,18 @@ impl<T: QueueItem + Serialize + DeserializeOwned, const MAX: usize> RetryQueue<T
         self.items.len()
     }
 
-    /// Adds an entry (once); past `MAX` the oldest go.
-    pub fn push(&mut self, item: T) {
+    /// Adds an entry (once); past `MAX` the oldest go. Says how many went.
+    pub fn push(&mut self, item: T) -> usize {
         if self.items.iter().any(|l| l.same(&item)) {
-            return;
+            return 0;
         }
         self.items.push_back(item);
+        let mut dropped = 0;
         while self.items.len() > MAX {
             self.items.pop_front();
+            dropped += 1;
         }
+        dropped
     }
 
     /// The oldest `n`, to send.
@@ -59,17 +62,44 @@ impl<T: QueueItem + Serialize + DeserializeOwned, const MAX: usize> RetryQueue<T
     }
 
     /// From the file; a broken file is an empty queue, and only the newest `MAX` are kept.
+    #[cfg(test)]
     pub fn parse(bytes: &[u8]) -> Self {
-        let mut queue: Self = serde_json::from_slice(bytes).unwrap_or_default();
+        Self::read(bytes).map(|(q, _)| q).unwrap_or_default()
+    }
+
+    /// From the file: the queue and whether every entry was read. An entry
+    /// this version cannot read (written by another one, or damaged) is left
+    /// out rather than costing the others; None when the file is not a queue.
+    fn read(bytes: &[u8]) -> Option<(Self, bool)> {
+        let (mut queue, whole) = match serde_json::from_slice::<Self>(bytes) {
+            Ok(q) => (q, true),
+            Err(_) => {
+                let value: serde_json::Value = serde_json::from_slice(bytes).ok()?;
+                let raw = value.get("items")?.as_array()?;
+                let items: VecDeque<T> = raw.iter().filter_map(|v| serde_json::from_value(v.clone()).ok()).collect();
+                let whole = items.len() == raw.len();
+                (Self { items }, whole)
+            }
+        };
         while queue.items.len() > MAX {
             queue.items.pop_front();
         }
-        queue
+        Some((queue, whole))
     }
 
-    /// Read from `dir/name`; missing or broken is empty.
+    /// Read from `dir/name`; missing is empty. A file that cannot be read in
+    /// full (cut short, damaged by hand) is kept as `name.bad` for a look
+    /// later, and whatever entries could be read stay queued: never a crash,
+    /// never a queue that silently forgets.
     pub fn load(dir: Option<&Path>, name: &str) -> Self {
-        dir.and_then(|d| std::fs::read(d.join(name)).ok()).map(|b| Self::parse(&b)).unwrap_or_default()
+        let Some(dir) = dir else { return Self::default() };
+        let Ok(bytes) = std::fs::read(dir.join(name)) else { return Self::default() };
+        let read = Self::read(&bytes);
+        if !matches!(read, Some((_, true))) {
+            log::warn!("{name}: could not be read in full; kept as {name}.bad");
+            let _ = std::fs::write(dir.join(format!("{name}.bad")), &bytes);
+        }
+        read.map(|(q, _)| q).unwrap_or_default()
     }
 
     /// The file's contents (taken under the lock; written with `write_file` after it).
@@ -120,6 +150,35 @@ mod tests {
         assert_eq!(fewer.batch(10), vec![Item(3), Item(4)]);
         assert_eq!(RetryQueue::<Item, 3>::load(Some(&dir), "missing.json").len(), 0);
         assert_eq!(RetryQueue::<Item, 3>::load(None, "q.json").len(), 0);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn push_says_how_many_went() {
+        let mut q: RetryQueue<Item, 2> = RetryQueue::default();
+        assert_eq!(q.push(Item(1)), 0);
+        assert_eq!(q.push(Item(2)), 0);
+        assert_eq!(q.push(Item(2)), 0);
+        assert_eq!(q.push(Item(3)), 1);
+        assert_eq!(q.batch(10), vec![Item(2), Item(3)]);
+    }
+
+    #[test]
+    fn a_damaged_file_never_costs_the_queue() {
+        let dir = std::env::temp_dir().join(format!("beatra-retry-queue-bad-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        // Cut short mid-write: empty, and the file is kept aside.
+        std::fs::write(dir.join("q.json"), br#"{"items":[1,2"#).unwrap();
+        assert_eq!(RetryQueue::<Item, 3>::load(Some(&dir), "q.json").len(), 0);
+        assert_eq!(std::fs::read(dir.join("q.json.bad")).unwrap(), br#"{"items":[1,2"#);
+        // One entry this version cannot read: the others stay.
+        std::fs::write(dir.join("q.json"), br#"{"items":[1,"x",3]}"#).unwrap();
+        assert_eq!(RetryQueue::<Item, 3>::load(Some(&dir), "q.json").batch(10), vec![Item(1), Item(3)]);
+        assert_eq!(std::fs::read(dir.join("q.json.bad")).unwrap(), br#"{"items":[1,"x",3]}"#);
+        // Not a queue at all, or nothing: empty.
+        assert_eq!(RetryQueue::<Item, 3>::parse(b"null").len(), 0);
+        assert_eq!(RetryQueue::<Item, 3>::parse(b"").len(), 0);
+        assert_eq!(RetryQueue::<Item, 3>::parse(br#"{"items":{}}"#).len(), 0);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

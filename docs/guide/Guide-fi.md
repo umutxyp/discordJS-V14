@@ -135,6 +135,8 @@ Kohdassa **Asetukset → Integraatiot**:
 
 Kuuntelemasi kappaleet tallennetaan tietokoneelle, jotta ne alkavat heti ja soivat ilman yhteyttä. Kohdassa **Asetukset → Tallennustila → Offline-välimuisti** valitset, kuinka paljon tilaa niille saa käyttää: 1, 2, 5, 10, 20 tai 50 Gt (suurimmat koot riippuvat tilauksestasi). Kun raja täyttyy, kauimmin sitten kuunnellut kappaleet poistetaan ensin. Valitsitpa minkä koon tahansa, Beatra jättää levylle aina vähintään 2 Gt vapaata tilaa.
 
+Ilman internetyhteyttä Beatra käynnistyy silti kirjautuneena ja näyttää ylhäällä **Olet offline-tilassa**. Aiemmin soittamasi kappaleet ja omat tiedostosi soivat; kappaleet, joita ei ole tallennettu, ohitetaan. Kirjasto, soittolistat ja sivut, joilla olet käynyt, näkyvät sellaisina kuin näit ne viimeksi, ja haku etsii niistä ja omista tiedostoistasi. Offline-tilassa kuuntelemasi kappaleet tallennetaan kuunteluajan kanssa ja lisätään historiaasi sekä Last.fm:ään tai ListenBrainziin, kun yhteys palaa (enintään viikon ajalta). Kappaleista tykkääminen ja soittolistojen muokkaaminen vaativat yhteyden.
+
 Samassa kohdassa näkyy, paljonko tilaa on käytössä ja montako kappaletta on tallennettu. **Tyhjennä välimuisti** poistaa kaikki tallennetut kappaleet kerralla. Mihinkään muuhun se ei vaikuta; kappaleet ladataan uudelleen, kun seuraavan kerran kuuntelet niitä.
 
 ## Päivitykset

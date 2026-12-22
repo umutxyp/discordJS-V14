@@ -1,5 +1,9 @@
 import { isValidElement, type ReactNode, type SVGProps } from "react"
 import { useT } from "../lib/i18n"
+import { useStore } from "../lib/store"
+import { authStore } from "../lib/app"
+import { isOfflineError } from "../lib/api"
+import { CloudOff } from "./icons"
 
 /**
  * The states every list shares: nothing in it yet (EmptyState) and its rows
@@ -44,6 +48,19 @@ export function EmptyState({
       )}
     </div>
   )
+}
+
+/**
+ * A page (or a part of one) that could not load. Offline it says so, and that
+ * it comes back by itself once connected (pages fetch anew then, app.ts);
+ * otherwise `title`, with Try again either way.
+ */
+export function LoadFailed({ error, title, retry, primary, compact }: { error: unknown; title: string; retry: () => void; primary?: boolean; compact?: boolean }) {
+  const t = useT()
+  const offline = useStore(authStore, (a) => a.offline) || isOfflineError(error)
+  const action = { label: t.retry, run: retry, primary }
+  if (offline) return <EmptyState compact={compact} icon={<CloudOff size={28} />} title={t.offlineTitle} body={t.offlinePageBody} action={action} />
+  return <EmptyState compact={compact} title={title} action={action} />
 }
 
 function isAction(a: unknown): a is { label: string; run: () => void; primary?: boolean } {

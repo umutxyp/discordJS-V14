@@ -1,5 +1,6 @@
 import { invoke, convertFileSrc } from "@tauri-apps/api/core"
 import type { AuthStatus, CacheInfo, Prepared, Settings } from "./types"
+import type { PlayReport } from "./play-report-core"
 
 /**
  * Typed wrappers over the Rust commands. The web view has no network access of
@@ -55,6 +56,8 @@ export const ipc = {
   /** Find a song's stream without downloading it (cached in Rust until the URL expires). */
   resolveStream: (videoId: string, prefer: "opus" | "aac") => invoke<unknown>("resolve_stream", { videoId, prefer }),
   mediaPrepare: (videoId: string, prefer: "opus" | "aac") => invoke<Prepared>("media_prepare", { videoId, prefer }),
+  /** Which of these songs play with no network (whole on disk, in a form the engine reads). */
+  mediaOnDisk: (videoIds: string[], prefer: "opus" | "aac") => invoke<boolean[]>("media_on_disk", { videoIds, prefer }),
   /** The songs still wanted downloaded: every other download stops. */
   mediaKeep: (videoIds: string[]) => invoke<void>("media_keep", { videoIds }),
   /**
@@ -123,6 +126,16 @@ export const ipc = {
   miniToggle: () => invoke<void>("mini_toggle"),
   playerBroadcast: (state: unknown) => invoke<void>("player_broadcast", { state }),
   playerCommand: (action: string, value: number | null = null) => invoke<void>("player_command", { action, value }),
+  /** A play that ended, for Beatra's history (src-tauri/src/plays.rs: kept on disk until the server has it). */
+  playReport: (play: PlayReport) => invoke<void>("plays_report", { play }),
+  /** How far the song playing has got (null: nothing to keep), reported for it if Beatra quits. */
+  playProgress: (play: PlayReport | null, playing: boolean) => invoke<void>("plays_progress", { play, playing }),
+  /** The network is back: waiting plays and scrobbles go now, with no pause left from the failures before. */
+  playsWake: () => invoke<void>("plays_wake"),
+  /** The library pages as last seen, on disk for offline (src-tauri/src/saved_pages.rs). */
+  pagesGet: (key: string) => invoke<string | null>("pages_get", { key }),
+  pagesPut: (key: string, entry: string) => invoke<void>("pages_put", { key, entry }),
+  pagesClear: () => invoke<void>("pages_clear"),
 
   /** The diagnostic log (Settings → Developer mode); see src/lib/devlog.ts. */
   devLog: (level: "error" | "warn" | "info", message: string) => invoke<void>("dev_log", { level, message }),

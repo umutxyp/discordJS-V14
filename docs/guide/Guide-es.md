@@ -135,6 +135,8 @@ En **Ajustes → Integraciones**:
 
 Las canciones que escuchas se guardan en tu ordenador para que empiecen al instante y suenen sin conexión. En **Ajustes → Almacenamiento → Caché sin conexión** eliges cuánto espacio pueden ocupar: 1, 2, 5, 10, 20 o 50 GB (los tamaños más grandes dependen de tu plan). Cuando se llega al límite, se borran primero las canciones que escuchaste hace más tiempo. Elijas el tamaño que elijas, Beatra siempre deja al menos 2 GB libres en el disco.
 
+Sin conexión a internet, Beatra se abre igualmente con tu sesión iniciada y muestra **Estás sin conexión** arriba. Suenan las canciones que ya has reproducido y tus propios archivos; las que no están guardadas se saltan. Tu biblioteca, tus playlists y las páginas que visitaste se ven tal como las viste por última vez, y la búsqueda mira en ellas y en tus propios archivos. Lo que escuchas sin conexión se guarda con la hora en que lo pusiste y se añade a tu historial y a Last.fm o ListenBrainz cuando vuelve la conexión (hasta una semana). Para dar Me gusta a canciones y cambiar playlists necesitas conexión.
+
 En esa misma sección ves cuánto espacio se está usando y cuántas canciones hay guardadas. **Borrar caché** elimina de una vez todas las canciones guardadas. No afecta a nada más: las canciones se vuelven a descargar la próxima vez que las pongas.
 
 ## Actualizaciones

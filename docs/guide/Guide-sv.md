@@ -135,6 +135,8 @@ Under **Inställningar → Integrationer**:
 
 Låtar du spelar sparas på datorn så att de startar direkt och kan spelas offline. Under **Inställningar → Lagring → Offlinecache** väljer du hur mycket utrymme som får användas: 1, 2, 5, 10, 20 eller 50 GB (de största storlekarna beror på ditt abonnemang). När gränsen är nådd tas de låtar som spelades för längst tid sedan bort först. Oavsett vilken storlek du väljer lämnar Beatra alltid minst 2 GB ledigt på disken.
 
+Utan internetanslutning startar Beatra ändå, fortfarande inloggad, och visar **Du är offline** högst upp. Låtar du har spelat tidigare och dina egna filer spelas; låtar som inte är sparade hoppas över. Ditt bibliotek, dina spellistor och sidorna du har besökt visas som när du såg dem senast, och sökningen letar i dem och i dina egna filer. Det du spelar offline sparas med tidpunkten och läggs till i din historik och på Last.fm eller ListenBrainz när anslutningen är tillbaka (upp till en vecka). För att gilla låtar och ändra spellistor behövs anslutning.
+
 Samma avsnitt visar hur mycket som används och hur många låtar som är sparade. **Rensa cache** tar bort alla sparade låtar på en gång. Inget annat påverkas; låtarna laddas helt enkelt ner igen nästa gång du spelar dem.
 
 ## Uppdateringar

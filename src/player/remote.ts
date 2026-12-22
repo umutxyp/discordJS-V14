@@ -62,22 +62,30 @@ export class RemoteDeck {
     this.wantPlaying = opts.autoplay
     this.s = { state: "loading", position: opts.startAt ?? 0, duration: 0 }
     this.startPolling()
-    let s: FallbackState | null = await ipc.fallback({ kind: "load", id, start: Math.max(0, opts.startAt ?? 0), autoplay: opts.autoplay })
-    await ipc.fallback({ kind: "volume", value: this.volume * this.volume }).catch(() => undefined)
-    const deadline = Date.now() + START_TIMEOUT_MS
-    for (;;) {
-      if (seq !== this.seq) throw new Error("superseded")
-      if (!s || typeof s !== "object") throw new Error("unavailable")
-      if (s.id === id) {
-        if (s.state === "error") throw new Error(s.error || "unavailable")
-        if (s.state === "playing" || (!opts.autoplay && s.state === "paused")) {
-          this.apply(s)
-          return
+    try {
+      let s: FallbackState | null = await ipc.fallback({ kind: "load", id, start: Math.max(0, opts.startAt ?? 0), autoplay: opts.autoplay })
+      await ipc.fallback({ kind: "volume", value: this.volume * this.volume }).catch(() => undefined)
+      const deadline = Date.now() + START_TIMEOUT_MS
+      for (;;) {
+        if (seq !== this.seq) throw new Error("superseded")
+        if (!s || typeof s !== "object") throw new Error("unavailable")
+        if (s.id === id) {
+          if (s.state === "error") throw new Error(s.error || "unavailable")
+          if (s.state === "playing" || (!opts.autoplay && s.state === "paused")) {
+            this.apply(s)
+            return
+          }
         }
+        if (Date.now() > deadline) throw new Error("timeout")
+        await new Promise((r) => setTimeout(r, POLL_MS))
+        s = await ipc.fallback({ kind: "state" })
       }
-      if (Date.now() > deadline) throw new Error("timeout")
-      await new Promise((r) => setTimeout(r, POLL_MS))
-      s = await ipc.fallback({ kind: "state" })
+    } catch (e) {
+      // It did not start (offline, say): the watching stops with it, instead of
+      // asking four times a second until another song comes. A load that
+      // another one replaced leaves that one alone.
+      if (seq === this.seq) this.stop()
+      throw e
     }
   }
 

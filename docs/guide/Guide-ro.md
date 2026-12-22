@@ -135,6 +135,8 @@ Tot în **Setări → Audio**: **Dispozitiv de ieșire** alege pe unde se aude s
 
 Melodiile pe care le asculți sunt stocate pe calculator, ca să pornească imediat și să meargă offline. În **Setări → Stocare → Cache offline** alegi cât spațiu poate ocupa: 1, 2, 5, 10, 20 sau 50 GB (dimensiunile cele mai mari depind de planul tău). Când limita este atinsă, se șterg mai întâi melodiile ascultate cel mai demult. Indiferent de dimensiunea aleasă, Beatra lasă mereu cel puțin 2 GB liberi pe disc.
 
+Fără conexiune la internet, Beatra se deschide totuși, cu contul conectat, și afișează sus **Ești offline**. Melodiile ascultate înainte și fișierele tale se redau; cele care nu sunt stocate sunt sărite. Biblioteca, playlisturile și paginile vizitate arată ca ultima dată când le-ai văzut, iar căutarea se face în ele și în fișierele tale. Ce asculți offline se păstrează cu ora la care l-ai ascultat și se adaugă în istoric și pe Last.fm sau ListenBrainz când revine conexiunea (până la o săptămână). Pentru aprecieri și modificări la playlisturi ai nevoie de conexiune.
+
 Aceeași secțiune arată cât spațiu e folosit și câte melodii sunt stocate. **Golește cache-ul** șterge dintr-odată toate melodiile stocate. Nimic altceva nu este afectat; melodiile se descarcă din nou data viitoare când le asculți.
 
 ## Actualizări

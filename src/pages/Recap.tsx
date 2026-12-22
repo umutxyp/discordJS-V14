@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useStore } from "../lib/store"
 import { fill, langStore, useT, type Dict } from "../lib/i18n"
-import { api, ApiError, cacheKeys } from "../lib/api"
+import { api, ApiError, cacheKeys, isOfflineError } from "../lib/api"
 import { navigate, openLink, toast } from "../lib/app"
 import { copyText } from "../lib/clipboard"
 import { canCreateSummary, recapIsEmpty, summariesPageLink, summaryLink, type RecapWindow, type SummaryItem } from "../lib/recap-core"
@@ -10,7 +10,7 @@ import { Page } from "../ui/Shell"
 import { Art, Segmented, Shelf, Switch, useAsync } from "../ui/common"
 import { ArtistCard, ShelfSkeleton, openArtist } from "../ui/Cards"
 import { TrackList } from "../ui/TrackList"
-import { EmptyState, RowSkeleton } from "../ui/states"
+import { EmptyState, LoadFailed, RowSkeleton } from "../ui/states"
 import { confirmStore } from "../ui/Dialog"
 import { Chart, External, LinkIcon, Play, Sparkle } from "../ui/icons"
 
@@ -46,7 +46,7 @@ export function RecapPage() {
       </div>
 
       {error && !shown ? (
-        <EmptyState title={t.somethingWrong} action={{ label: t.retry, run: retry }} />
+        <LoadFailed error={error} title={t.somethingWrong} retry={retry} />
       ) : loading && !shown ? (
         <RecapSkeleton />
       ) : !shown || recapIsEmpty(shown) ? (
@@ -179,7 +179,7 @@ function Summaries() {
       {data && !canCreate && data.usage.nextAvailableAt && <p className="recap-note">{fill(t.summaryNextAt, { date: formatDate(data.usage.nextAvailableAt, lang) })}</p>}
 
       {error && !data ? (
-        <EmptyState compact title={t.somethingWrong} action={{ label: t.retry, run: retry }} />
+        <LoadFailed compact error={error} title={t.somethingWrong} retry={retry} />
       ) : loading && !data ? (
         <RowSkeleton n={2} />
       ) : data && data.items.length === 0 ? (
@@ -196,6 +196,7 @@ function Summaries() {
 }
 
 function createError(e: unknown, t: Dict, lang: string): string {
+  if (isOfflineError(e)) return t.offlineAction
   if (!(e instanceof ApiError)) return t.somethingWrong
   const code = e.data?.error
   if (code === "limit_reached") {

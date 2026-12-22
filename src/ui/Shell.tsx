@@ -5,7 +5,7 @@ import { ipc } from "../lib/ipc"
 import { authStore, navStore, navigate, goBack, goForward, currentRoute, detectPlatform, toast } from "../lib/app"
 import { myPlaylistsStore, loadMyPlaylists } from "./ui"
 import { openPlaylistMenu } from "./PlaylistMenu"
-import { api } from "../lib/api"
+import { api, failText } from "../lib/api"
 import { isPlaylistNameRejected } from "../lib/playlist-name"
 import type { PlaylistSummary } from "../lib/types"
 import { Art } from "./common"
@@ -164,7 +164,7 @@ function RenameField({ playlist, onDone }: { playlist: PlaylistSummary; onDone: 
         toast(t.playlistSaved)
         void loadMyPlaylists()
       },
-      (e) => toast(isPlaylistNameRejected(e) ? t.playlistNameRejected : t.somethingWrong, { kind: "error" }),
+      (e) => toast(isPlaylistNameRejected(e) ? t.playlistNameRejected : failText(e, t.somethingWrong), { kind: "error" }),
     )
   }
   return (

@@ -135,6 +135,8 @@ Under **Indstillinger → Integrationer**:
 
 De sange, du afspiller, gemmes på computeren, så de starter med det samme og kan afspilles offline. Under **Indstillinger → Lagerplads → Offline-cache** vælger du, hvor meget plads det må fylde: 1, 2, 5, 10, 20 eller 50 GB (de største størrelser afhænger af din plan). Når grænsen er nået, fjernes de sange, du har hørt for længst tid siden, først. Uanset hvilken størrelse du vælger, lader Beatra altid mindst 2 GB være fri på disken.
 
+Uden internetforbindelse åbner Beatra stadig, logget ind, og viser **Du er offline** øverst. Sange, du har afspillet før, og dine egne filer spiller; sange, der ikke er gemt, springes over. Dit bibliotek, dine playlister og de sider, du har besøgt, ser ud, som da du sidst så dem, og søgningen leder i dem og i dine egne filer. Det, du afspiller offline, gemmes med tidspunktet og føjes til din historik og til Last.fm eller ListenBrainz, når forbindelsen er tilbage (op til en uge). Du skal have forbindelse for at markere sange med Synes godt om og ændre playlister.
+
 Samme afsnit viser, hvor meget der er brugt, og hvor mange sange der er gemt. **Ryd cache** fjerner alle gemte sange på én gang. Intet andet påvirkes; sangene hentes bare igen, næste gang du afspiller dem.
 
 ## Opdateringer

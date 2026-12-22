@@ -26,6 +26,7 @@ fn main() {
             "set_quality_cap",
             "media_prepare",
             "media_status",
+            "media_on_disk",
             "media_keep",
             // SponsorBlock's "not music" parts of a song (sponsor.rs)
             "sponsor_segments",
@@ -106,6 +107,14 @@ fn main() {
             "lastfm_now_playing",
             "lastfm_scrobble",
             "lastfm_open_apps",
+            // plays reported to Beatra, queued on disk until sent (plays.rs)
+            "plays_report",
+            "plays_progress",
+            "plays_wake",
+            // the library pages as last seen, kept on disk for offline (saved_pages.rs)
+            "pages_get",
+            "pages_put",
+            "pages_clear",
             // Settings → Integrations: now playing file (nowplaying_file.rs)
             "now_playing_file_update",
             "now_playing_file_clear",

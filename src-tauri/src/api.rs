@@ -40,9 +40,6 @@ const ALLOWED_PATHS: &[&str] = &[
     "/api/desktop/v1/user",
     "/api/desktop/v1/ad/next",
     "/api/desktop/v1/ad/complete",
-    // "Play on Discord" and "Listen along" (the Beatra bot in the listener's voice channel)
-    "/api/desktop/v1/discord/handoff",
-    "/api/desktop/v1/discord/session",
     // Last.fm through the server: status, connect, now-playing, scrobble (lastfm.rs)
     "/api/desktop/v1/lastfm",
     // "Your recap" (live numbers), the stored Summaries (list, create, privacy, delete)
@@ -63,16 +60,8 @@ const ALLOWED_PATHS: &[&str] = &[
 
 const MAX_BODY_BYTES: usize = 256 * 1024;
 
-/// How long one request may take. A handoff to the Discord bot can wait on a
-/// voice join and the first song's download (the server allows it 50 s), so
-/// it gets longer than the rest.
-fn request_timeout(path: &str) -> Duration {
-    if path == "/api/desktop/v1/discord/handoff" {
-        Duration::from_secs(60)
-    } else {
-        Duration::from_secs(30)
-    }
-}
+/// How long one request may take.
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 const MAX_RESPONSE_BYTES: usize = 8 * 1024 * 1024;
 
 #[derive(Serialize)]
@@ -123,7 +112,7 @@ pub async fn request(
             Err(AppError::NotSignedIn) => None,
             Err(e) => return Err(e),
         };
-        let mut req = state.http.request(method.clone(), &url).timeout(request_timeout(path));
+        let mut req = state.http.request(method.clone(), &url).timeout(REQUEST_TIMEOUT);
         if let Some(q) = query {
             req = req.query(q);
         }
@@ -183,15 +172,7 @@ pub async fn api_request(
 
 #[cfg(test)]
 mod tests {
-    use super::{path_allowed, request_timeout};
-    use std::time::Duration;
-
-    #[test]
-    fn handoff_waits_longer() {
-        assert_eq!(request_timeout("/api/desktop/v1/discord/handoff"), Duration::from_secs(60));
-        assert_eq!(request_timeout("/api/desktop/v1/discord/session"), Duration::from_secs(30));
-        assert_eq!(request_timeout("/api/desktop/v1/home"), Duration::from_secs(30));
-    }
+    use super::path_allowed;
 
     #[test]
     fn allow_list() {
@@ -203,10 +184,9 @@ mod tests {
         assert!(!path_allowed("/api/admin"));
         assert!(path_allowed("/api/desktop/v1/ad/next"));
         assert!(path_allowed("/api/desktop/v1/search/click"));
-        assert!(path_allowed("/api/desktop/v1/discord/handoff"));
-        assert!(path_allowed("/api/desktop/v1/discord/session"));
-        assert!(!path_allowed("/api/desktop/v1/discord"));
-        assert!(!path_allowed("/api/desktop/v1/discord/handoffX"));
+        // "Play on Discord" and "Listen along" are gone, and their routes with them.
+        assert!(!path_allowed("/api/desktop/v1/discord/handoff"));
+        assert!(!path_allowed("/api/desktop/v1/discord/session"));
         assert!(path_allowed("/api/desktop/v1/lastfm"));
         assert!(path_allowed("/api/desktop/v1/lastfm/scrobble"));
         assert!(!path_allowed("/api/lastfm/callback"));

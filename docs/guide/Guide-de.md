@@ -135,6 +135,8 @@ Unter **Einstellungen → Integrationen**:
 
 Songs, die du abspielst, werden auf deinem Computer gespeichert, damit sie sofort starten und offline laufen. Unter **Einstellungen → Speicher → Offline-Cache** legst du fest, wie viel Platz dafür verwendet werden darf: 1, 2, 5, 10, 20 oder 50 GB (die größten Stufen hängen von deinem Plan ab). Ist die Grenze erreicht, werden zuerst die Songs entfernt, die du am längsten nicht mehr gehört hast. Egal, welche Größe du wählst: Beatra lässt auf dem Laufwerk immer mindestens 2 GB frei.
 
+Ohne Internetverbindung startet Beatra trotzdem angemeldet und zeigt oben **Du bist offline** an. Songs, die du schon abgespielt hast, und deine eigenen Dateien laufen; Songs, die nicht gespeichert sind, werden übersprungen. Deine Bibliothek, deine Playlists und die Seiten, die du besucht hast, erscheinen so, wie du sie zuletzt gesehen hast, und die Suche durchsucht sie und deine eigenen Dateien. Was du offline hörst, wird mit dem Zeitpunkt gespeichert und deinem Verlauf sowie Last.fm oder ListenBrainz hinzugefügt, sobald die Verbindung wieder da ist (bis zu einer Woche). Für „Gefällt mir“ und Änderungen an Playlists brauchst du eine Verbindung.
+
 Derselbe Bereich zeigt, wie viel belegt ist und wie viele Songs gespeichert sind. **Cache leeren** entfernt alle gespeicherten Songs auf einmal. Sonst ändert sich nichts; die Songs werden beim nächsten Abspielen einfach erneut heruntergeladen.
 
 ## Updates

@@ -108,6 +108,18 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.14" date="2026-12-22">
+      <description>
+        <p>Works without the internet, and every listen counts.</p>
+        <ul>
+          <li>Opens and plays without a connection: stored songs, your own files, and your library and playlists as you last saw them</li>
+          <li>What you play offline keeps its date and reaches your history and Last.fm or ListenBrainz once you are back online</li>
+          <li>Skipped, repeated and interrupted songs now count in your history the same way as on the web</li>
+          <li>Play on Discord and Listen along were removed; your Discord status still shows what you play</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.14</url>
+    </release>
     <release version="0.3.13" date="2026-12-22">
       <description>
         <p>A cover that moves with the music, and an app that adapts to your computer.</p>

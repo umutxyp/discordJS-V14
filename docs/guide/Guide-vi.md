@@ -135,6 +135,8 @@ Trong **Cài đặt → Tích hợp**:
 
 Bài hát bạn phát được lưu trên máy để phát ngay và nghe được khi không có mạng. Trong **Cài đặt → Bộ nhớ → Bộ nhớ đệm ngoại tuyến**, bạn chọn dung lượng tối đa được dùng: 1, 2, 5, 10, 20 hoặc 50 GB (các mức lớn nhất tùy vào gói của bạn). Khi chạm giới hạn, những bài đã lâu nhất không phát sẽ bị xóa trước. Dù bạn chọn mức nào, Beatra luôn chừa lại ít nhất 2 GB trống trên ổ đĩa.
 
+Khi không có kết nối internet, Beatra vẫn mở ra ở trạng thái đã đăng nhập và hiển thị **Bạn đang ngoại tuyến** ở trên cùng. Những bài bạn đã từng phát và tệp của riêng bạn vẫn phát được; các bài chưa được lưu sẽ bị bỏ qua. Thư viện, danh sách phát và các trang bạn đã mở hiển thị đúng như lần cuối bạn xem, và tìm kiếm sẽ tìm trong những mục đó cùng tệp của riêng bạn. Những gì bạn phát khi ngoại tuyến được lưu kèm thời điểm phát và được thêm vào lịch sử cũng như Last.fm hoặc ListenBrainz khi có kết nối trở lại (tối đa một tuần). Thích bài hát và chỉnh sửa danh sách phát cần có kết nối.
+
 Cũng ở mục này, bạn thấy dung lượng đã dùng và số bài đang lưu. **Xóa bộ nhớ đệm** xóa toàn bộ bài đã lưu cùng lúc. Không có gì khác bị ảnh hưởng; bài hát chỉ đơn giản được tải lại vào lần sau bạn phát.
 
 ## Cập nhật

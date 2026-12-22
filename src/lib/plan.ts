@@ -1,9 +1,9 @@
 import { invoke } from "@tauri-apps/api/core"
 import { createStore } from "./store"
 import { ipc } from "./ipc"
-import { cached, invalidate, onWipe, peek, DAY, MINUTE } from "./cache"
+import { cached, onWipe, peek, DAY, MINUTE } from "./cache"
 import { langStore } from "./i18n"
-import { authStore } from "./app"
+import { authStore, isOffline, onBackOnline } from "./app"
 
 /**
  * What the listener's plan allows, as Beatra's server decides it
@@ -28,9 +28,14 @@ onWipe(() => planStore.set(FREE_FOR_ALL))
 
 /** Asks the server again when the saved answer is older than 10 minutes (or always, with `force`). */
 export async function refreshPlan(force = false): Promise<Plan> {
-  if (force) invalidate(KEY)
+  // Offline there is no one to ask: the saved plan stands (and a check every
+  // few seconds, from the Premium page, would only fail).
+  if (isOffline()) return planStore.get()
+  // Forced: the server is asked now; the saved answer stays until a new one
+  // comes (offline it is kept, cache.ts), instead of being thrown away first.
+  const policy = force ? { fresh: 0, keep: 0, persist: true } : { fresh: 10 * MINUTE, keep: DAY, persist: true }
   try {
-    const plan = await cached(KEY, { fresh: 10 * MINUTE, keep: DAY, persist: true }, async () => {
+    const plan = await cached(KEY, policy, async () => {
       const res = await ipc.api("GET", "/api/desktop/v1/plan", { query: { locale: langStore.get() } })
       // A server without Premium mode yet (404) means free for all, like "off".
       if (res.status === 404) return FREE_FOR_ALL
@@ -50,6 +55,9 @@ export async function refreshPlan(force = false): Promise<Plan> {
  */
 export const showPremium = (p: Plan = planStore.get()) =>
   p.monetized && !p.premium && !authStore.get().user?.plan.isPremium && !!p.package && !!p.checkoutUrl
+
+// Back online: a purchase made meanwhile shows at once.
+onBackOnline(() => void refreshPlan(true))
 
 // The account says Premium but the saved plan doesn't (bought a moment ago):
 // ask the server again rather than show the free plan's limits.

@@ -1,6 +1,6 @@
 import { useRef, useState } from "react"
 import { fill, plural, useT } from "../lib/i18n"
-import { api, ApiError, cacheKeys } from "../lib/api"
+import { api, ApiError, cacheKeys, failText } from "../lib/api"
 import { toast } from "../lib/app"
 import { FOLLOWABLE_ID } from "../lib/releases-core"
 import { playTracks, startRadio } from "../player/player"
@@ -12,7 +12,7 @@ import { Check, LinkIcon, Play, Plus, Radio, Shuffle } from "../ui/icons"
 import { copyLink } from "../ui/PlaylistMenu"
 import { artistLink } from "../lib/collection-core"
 import { shuffle } from "../lib/format"
-import { EmptyState, RowSkeleton } from "../ui/states"
+import { LoadFailed, RowSkeleton } from "../ui/states"
 
 /** An artist: their most played songs, the rest of the catalogue, similar artists. */
 export function ArtistPage({ id, title, image }: { id: string; title?: string; image?: string | null }) {
@@ -64,7 +64,7 @@ export function ArtistPage({ id, title, image }: { id: string; title?: string; i
       </header>
       <div className="collection-body">
         {error && !data ? (
-          <EmptyState title={error instanceof ApiError && error.status === 404 ? t.artistNotFound : t.somethingWrong} action={{ label: t.retry, run: retry, primary: true }} />
+          <LoadFailed error={error} title={error instanceof ApiError && error.status === 404 ? t.artistNotFound : t.somethingWrong} retry={retry} primary />
         ) : loading && !data ? (
           <RowSkeleton n={6} />
         ) : data ? (
@@ -156,7 +156,7 @@ function FollowButton({ artistId, name }: { artistId: string; name: string }) {
     } catch (e) {
       setPressed(!next)
       const limit = e instanceof ApiError && e.data?.error === "follow_limit"
-      toast(limit ? fill(t.followLimit, { count: Number(e.data?.limit) || 500 }) : t.somethingWrong, { kind: "error" })
+      toast(limit ? fill(t.followLimit, { count: Number(e.data?.limit) || 500 }) : failText(e, t.somethingWrong), { kind: "error" })
     } finally {
       setBusy(false)
     }
