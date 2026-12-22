@@ -4,6 +4,7 @@ import { ipc, errorCode } from "./ipc"
 import { langStore, setLanguage, t } from "./i18n"
 import { invoke } from "@tauri-apps/api/core"
 import { imageUrl } from "./format"
+import { devlog } from "./devlog"
 import { clearCache, markStale, setCacheOwner, setDiskStore } from "./cache"
 import type { AuthStatus, Settings } from "./types"
 
@@ -207,8 +208,10 @@ async function save(patch: Partial<Settings>, before: Settings | null) {
     if (seq === settingsSeq) settingsStore.set({ ...s, ...held })
     if (patch.language) setLanguage(s.language)
   } catch (e) {
-    if (seq === settingsSeq) settingsStore.set(before)
-    toast(errorCode(e))
+    if (seq === settingsSeq && before) settingsStore.set(before)
+    // In the listener's language, not the error's code.
+    devlog.warn("settings save failed:", errorCode(e))
+    toast(t().somethingWrong, { kind: "error" })
   }
 }
 
@@ -360,8 +363,10 @@ function closeLayers() {
 
 export function navigate(route: Route, replace = false) {
   closeLayers()
-  navStore.set(({ stack, index }) => {
-    if (sameRoute(stack[index], route)) return { stack, index }
+  navStore.set((s) => {
+    const { stack, index } = s
+    // The same page: nothing changes, and nothing is drawn again (the search box navigates on every key).
+    if (sameRoute(stack[index], route)) return s
     const kept = stack.slice(0, replace ? index : index + 1)
     const next = [...kept, route].slice(-50)
     return { stack: next, index: next.length - 1 }

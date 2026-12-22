@@ -225,6 +225,21 @@ async fn set(app: &AppHandle, change: impl FnOnce(&mut UpdateStatus)) {
     let _ = app.emit("update:status", inner.status.clone());
 }
 
+/// The download's progress. Each step is sent from a task of its own, and
+/// tasks may run out of order: a step older than the one shown, or one that
+/// arrives after the download ended (Ready, or an error), is dropped.
+async fn set_progress(app: &AppHandle, fraction: f32) {
+    let state = app.state::<AppState>();
+    let mut inner = state.updater.inner.lock().await;
+    if inner.status.phase != Phase::Downloading || inner.status.progress.is_some_and(|p| p >= fraction) {
+        return;
+    }
+    inner.status.progress = Some(fraction);
+    inner.status.current = env!("CARGO_PKG_VERSION").into();
+    inner.status.managed = managed().map(Into::into);
+    let _ = app.emit("update:status", inner.status.clone());
+}
+
 fn error_code(err: &tauri_plugin_updater::Error) -> &'static str {
     use tauri_plugin_updater::Error as E;
     match err {
@@ -364,7 +379,7 @@ async fn check_and_download(app: &AppHandle, manual: bool) -> Result<(), &'stati
                     if step != last_step {
                         last_step = step;
                         let handle = handle.clone();
-                        tauri::async_runtime::spawn(async move { set(&handle, |s| s.progress = Some(fraction)).await });
+                        tauri::async_runtime::spawn(async move { set_progress(&handle, fraction).await });
                     }
                 }
             },
@@ -381,7 +396,10 @@ async fn check_and_download(app: &AppHandle, manual: bool) -> Result<(), &'stati
     #[cfg(not(target_os = "windows"))]
     {
         // Written over the installed app now; it runs from the next start.
-        update.install(&bytes).map_err(fail)?;
+        // Tens of MB unpacked and written: on a blocking thread, not one of
+        // the async runtime's workers (which the media:// answers share).
+        let installed = tauri::async_runtime::spawn_blocking(move || update.install(&bytes)).await.map_err(|_| "install")?;
+        installed.map_err(fail)?;
     }
     #[cfg(target_os = "windows")]
     {

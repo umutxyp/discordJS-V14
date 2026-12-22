@@ -40,7 +40,6 @@ function Mini() {
   const t = useT()
   const [s, setS] = useState<MiniState>({ track: null, playing: false, loading: false, position: 0, duration: 0, liked: false })
   const [at, setAt] = useState({ pos: 0, stamp: performance.now() })
-  const [, tick] = useState(0)
 
   useEffect(() => {
     const un = listen<MiniState>("player:state", ({ payload }) => {
@@ -50,25 +49,19 @@ function Mini() {
     // The main window only sends changes: ask for where things stand now
     // (a paused song sends nothing on its own).
     void un.then(() => send("sync"))
+    // Hidden or closed, the mini player says so and the main window stops sending it the state
+    // (its lyric lines included); shown again, it asks for where things stand.
+    const seen = () => send(document.hidden ? "bye" : "sync")
+    const gone = () => send("bye")
+    document.addEventListener("visibilitychange", seen)
+    window.addEventListener("pagehide", gone)
     return () => {
       void un.then((f) => f())
+      document.removeEventListener("visibilitychange", seen)
+      window.removeEventListener("pagehide", gone)
     }
   }, [])
 
-  // Interpolate between broadcasts so the progress line moves smoothly; not
-  // while the mini player is hidden (it catches up as it shows again).
-  useEffect(() => {
-    if (!s.playing) return
-    const id = setInterval(() => !document.hidden && tick((n) => n + 1), 250)
-    const onShow = () => !document.hidden && tick((n) => n + 1)
-    document.addEventListener("visibilitychange", onShow)
-    return () => {
-      clearInterval(id)
-      document.removeEventListener("visibilitychange", onShow)
-    }
-  }, [s.playing])
-
-  const position = s.playing ? at.pos + (performance.now() - at.stamp) / 1000 : at.pos
   const art = artworkAt(s.track?.artwork ?? null, "lg")
   const lyrics = !!(s.track && s.hasLyrics)
 
@@ -111,7 +104,7 @@ function Mini() {
           </button>
         </div>
       </div>
-      <Seek position={position} duration={s.duration} label={t.seekBar} />
+      <Seek at={at} playing={s.playing} duration={s.duration} label={t.seekBar} />
     </div>
   )
 }
@@ -120,9 +113,27 @@ function Mini() {
  * The song's progress along the bottom edge. Under the pointer it grows into a
  * bar that can be dragged; the song moves there on release.
  */
-function Seek({ position, duration, label }: { position: number; duration: number; label: string }) {
+function Seek({ at: from, playing, duration, label }: { at: { pos: number; stamp: number }; playing: boolean; duration: number; label: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const [drag, setDrag] = useState<number | null>(null)
+  const [, tick] = useState(0)
+
+  // Interpolate between broadcasts so the progress line moves smoothly; not
+  // while the mini player is hidden (it catches up as it shows again). The
+  // ticks live here, not in the mini player itself, so four times a second
+  // only this line is drawn again, not the cover, the words and the buttons.
+  useEffect(() => {
+    if (!playing) return
+    const id = setInterval(() => !document.hidden && tick((n) => n + 1), 250)
+    const onShow = () => !document.hidden && tick((n) => n + 1)
+    document.addEventListener("visibilitychange", onShow)
+    return () => {
+      clearInterval(id)
+      document.removeEventListener("visibilitychange", onShow)
+    }
+  }, [playing])
+
+  const position = playing ? from.pos + (performance.now() - from.stamp) / 1000 : from.pos
   const at = (clientX: number) => {
     const r = ref.current!.getBoundingClientRect()
     return Math.max(0, Math.min(1, (clientX - r.left) / r.width)) * duration
@@ -159,7 +170,11 @@ function Seek({ position, duration, label }: { position: number; duration: numbe
         send("seek", Math.max(0, Math.min(duration, position + (e.key === "ArrowRight" ? 5 : -5))))
       }}
     >
-      <i style={{ width: `${pct}%` }} />
+      {/* The line slides in from the left inside a clipping strip (moved, not
+          resized, so the window's blurred cover under it is not drawn again). */}
+      <span className="mini-bar">
+        <i style={{ transform: `translateX(${pct - 100}%)` }} />
+      </span>
       {drag != null && (
         <span className="mini-time" style={{ left: `clamp(24px, ${pct}%, calc(100% - 24px))` }}>
           {formatTime(drag)}

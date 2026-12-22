@@ -148,23 +148,45 @@ export function fill(template: string, values: Record<string, string | number>):
   })
 }
 
+/**
+ * The current language's number and plural formatters, made once per
+ * language: building an Intl formatter is far slower than using one, and
+ * counts and percentages are written on every draw of many rows.
+ */
+let formatters: { lang: string; count: Intl.NumberFormat; percent: Intl.NumberFormat | null; plural: Intl.PluralRules } | null = null
+function formattersFor(lang: string) {
+  if (formatters?.lang !== lang) {
+    let percent: Intl.NumberFormat | null = null
+    try {
+      percent = new Intl.NumberFormat(lang, { style: "percent", maximumFractionDigits: 0 })
+    } catch {
+      // An unknown language: percentages written plainly (formatPercent).
+    }
+    formatters = { lang, count: new Intl.NumberFormat(lang), percent, plural: new Intl.PluralRules(lang) }
+  }
+  return formatters
+}
+
 /** A number as the app's language writes it (not the system's): 1,234 · 1.234 · ١٬٢٣٤. */
 export function formatCount(n: number): string {
-  return n.toLocaleString(langStore.get())
+  return formattersFor(langStore.get()).count.format(n)
 }
 
 /** A percentage as the app's language writes it: 20% · %20 · 20 % · ٢٠٪. */
 export function formatPercent(n: number): string {
+  let percent: Intl.NumberFormat | null = null
   try {
-    return new Intl.NumberFormat(langStore.get(), { style: "percent", maximumFractionDigits: 0 }).format(n / 100)
+    percent = formattersFor(langStore.get()).percent
   } catch {
-    return `${n}%`
+    // An unknown language: written plainly below.
   }
+  return percent ? percent.format(n / 100) : `${n}%`
 }
 
 /** A count with the right plural form for the current language. */
 export function plural(forms: Record<string, string>, count: number): string {
-  const rule = new Intl.PluralRules(langStore.get()).select(count)
+  const f = formattersFor(langStore.get())
+  const rule = f.plural.select(count)
   const template = forms[rule] ?? forms.other ?? Object.values(forms)[0] ?? ""
-  return fill(template, { count: count.toLocaleString(langStore.get()) })
+  return fill(template, { count: f.count.format(count) })
 }

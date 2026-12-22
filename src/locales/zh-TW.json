@@ -574,6 +574,7 @@
   },
   "keyMajor": "{key} 大調",
   "keyMinor": "{key} 小調",
+  "featuresTip": "速度 (BPM) · 調性 · Camelot 編碼",
   "premiumTitle": "Beatra Premium",
   "premiumSubtitle": "音樂不間斷，音質最佳，所有裝置都能聽。",
   "perkNoAds": "無廣告",

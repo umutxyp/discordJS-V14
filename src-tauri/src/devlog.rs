@@ -584,10 +584,17 @@ pub fn log_environment() {
     );
 }
 
-/// The whole log as text, with what matters for playback first.
-#[tauri::command(async)]
-pub fn dev_logs(app: tauri::AppHandle) -> String {
-    let state = tauri::Manager::state::<AppState>(&app);
+/// The whole log as text, with what matters for playback first. Put together
+/// on a blocking thread (thousands of lines, and the web view's version asked
+/// of the system): a command marked async would run on the async runtime's
+/// workers, which the media:// answers share.
+#[tauri::command]
+pub async fn dev_logs(app: tauri::AppHandle) -> String {
+    tauri::async_runtime::spawn_blocking(move || log_text(&app)).await.unwrap_or_default()
+}
+
+fn log_text(app: &tauri::AppHandle) -> String {
+    let state = tauri::Manager::state::<AppState>(app);
     let s = state.settings.get();
     let cap = state.extractor.quality_cap();
     let lines = store().lines.lock().map(|l| l.iter().cloned().collect::<Vec<_>>()).unwrap_or_default();

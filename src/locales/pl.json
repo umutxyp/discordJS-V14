@@ -577,6 +577,7 @@
   },
   "keyMajor": "{key}-dur",
   "keyMinor": "{key}-moll",
+  "featuresTip": "Tempo (BPM) · tonacja · kod Camelot",
   "premiumTitle": "Beatra Premium",
   "premiumSubtitle": "Muzyka bez przerw, w najlepszej jakości, na każdym urządzeniu.",
   "perkNoAds": "Bez reklam",

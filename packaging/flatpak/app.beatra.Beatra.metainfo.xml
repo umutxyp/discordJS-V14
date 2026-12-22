@@ -108,6 +108,19 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.17" date="2026-12-23">
+      <description>
+        <p>Lighter and steadier: less redrawing, safer saving, and a dozen player fixes.</p>
+        <ul>
+          <li>A long queue, library search, play/pause and sliders redraw far less</li>
+          <li>Less blurring, a quieter mini player, and a faster start with a big cache</li>
+          <li>Settings saved safely, even when two changes come at once</li>
+          <li>Radio, sleep timer, repeat, "Not for me" and playlist edit fixes</li>
+          <li>The announcement bar scrolls away with the page and is no longer see-through</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.17</url>
+    </release>
     <release version="0.3.16" date="2026-12-23">
       <description>
         <p>Smooth scrolling, a quick equalizer in the player bar, and a lighter window.</p>

@@ -1,4 +1,4 @@
-import { Component, useCallback, useEffect, useLayoutEffect, useRef, useState, type ErrorInfo, type ReactNode, type RefObject } from "react"
+import { Children, Component, useCallback, useEffect, useLayoutEffect, useRef, useState, type ErrorInfo, type ReactNode, type RefObject } from "react"
 import { ChevronLeft, ChevronRight, Note } from "./icons"
 import { localDigits, useT } from "../lib/i18n"
 import { devlog } from "../lib/devlog"
@@ -73,10 +73,14 @@ export function Slider({
   const ref = useRef<HTMLDivElement>(null)
   const [drag, setDrag] = useState<number | null>(null)
   const [hover, setHover] = useState<number | null>(null)
+  // The slider's box, measured once as the pointer comes in or presses and
+  // kept until it lifts or leaves: asking for it on every move made the web
+  // view finish any pending layout first, many times a second.
+  const box = useRef<DOMRect | null>(null)
 
   const at = useCallback(
     (clientX: number, clientY: number) => {
-      const rect = ref.current!.getBoundingClientRect()
+      const rect = (box.current ??= ref.current!.getBoundingClientRect())
       const ratio = vertical ? (rect.bottom - clientY) / rect.height : (clientX - rect.left) / rect.width
       return Math.max(0, Math.min(1, ratio)) * max
     },
@@ -86,6 +90,7 @@ export function Slider({
   const onPointerDown = (e: React.PointerEvent) => {
     if (!max || e.button > 0) return
     ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
+    box.current = ref.current!.getBoundingClientRect()
     const v = at(e.clientX, e.clientY)
     setDrag(v)
     onChange?.(v)
@@ -100,6 +105,7 @@ export function Slider({
   const onPointerUp = (e: React.PointerEvent) => {
     if (drag == null) return
     const v = at(e.clientX, e.clientY)
+    box.current = null
     setDrag(null)
     onCommit?.(v)
   }
@@ -119,14 +125,15 @@ export function Slider({
   }
 
   const shown = drag ?? value
-  const pct = max ? (shown / max) * 100 : 0
+  const ratio = max ? Math.max(0, Math.min(1, shown / max)) : 0
   // The bubble shows where the pointer is, or where the knob is being dragged.
   const bubble = tip && max ? (drag ?? hover) : null
   return (
     <div
       ref={ref}
       className={`slider ${vertical ? "vertical" : ""} ${drag != null ? "dragging" : ""} ${className ?? ""}`}
-      style={{ "--pct": `${pct}%`, "--buf": `${(buffered ?? 0) * 100}%` } as React.CSSProperties}
+      // Fractions for the scaled fill and download, a percentage for the moved knob (app.css).
+      style={{ "--p": ratio, "--b": Math.max(0, Math.min(1, buffered ?? 0)), "--pct": `${ratio * 100}%` } as React.CSSProperties}
       role="slider"
       aria-label={label}
       aria-orientation={vertical ? "vertical" : undefined}
@@ -138,18 +145,32 @@ export function Slider({
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerLeave={() => setHover(null)}
-      onPointerCancel={() => setDrag(null)}
+      onPointerEnter={() => (box.current = ref.current!.getBoundingClientRect())}
+      onPointerLeave={() => {
+        // While dragging, the pointer is held and the drag still needs the box.
+        if (drag == null) box.current = null
+        setHover(null)
+      }}
+      onPointerCancel={() => {
+        box.current = null
+        setDrag(null)
+      }}
       onKeyDown={onKeyDown}
     >
       <div className="track">
         <div className="buf" />
         <div className="fill" />
       </div>
-      <div className="knob" />
+      <div className="knob-frame">
+        <div className="knob-rail">
+          <div className="knob" />
+        </div>
+      </div>
       {bubble != null && (
-        <div className="slider-tip" style={{ left: `${(bubble / max) * 100}%` }} aria-hidden="true">
-          {tip!(bubble)}
+        <div className="tip-frame" aria-hidden="true">
+          <div className="tip-rail" style={{ "--tip": `${(bubble / max) * 100}%` } as React.CSSProperties}>
+            <div className="slider-tip">{tip!(bubble)}</div>
+          </div>
         </div>
       )}
     </div>
@@ -359,10 +380,27 @@ function sameData(a: unknown, b: unknown): boolean {
   if (a === b) return true
   if (a == null || b == null || typeof a !== "object" || typeof b !== "object") return false
   try {
-    return JSON.stringify(a) === JSON.stringify(b)
+    return serialised(a) === serialised(b)
   } catch {
     return false
   }
+}
+
+/**
+ * An answer written out as text, kept with the answer: the one on screen is
+ * compared on every quiet refresh (focus, the window showing, every few
+ * minutes, markStale), and a page's answer can be large, so only the newly
+ * arrived one is written out each time. Answers are never changed in place
+ * (React state), so the text stays true; a WeakMap lets it go with the answer.
+ */
+const serialisations = new WeakMap<object, string>()
+function serialised(value: object): string {
+  let text = serialisations.get(value)
+  if (text === undefined) {
+    text = JSON.stringify(value)
+    serialisations.set(value, text)
+  }
+  return text
 }
 
 const REVALIDATE_MS = 3 * 60_000
@@ -513,8 +551,11 @@ export function Shelf({ children }: { children: ReactNode }) {
       el.removeEventListener("scroll", update)
     }
   }, [update])
-  // The cards change with the data.
-  useEffect(update)
+  // The cards change with the data: measured again when their number does
+  // (the observer above sees the shelf's own size, not what it holds). Not
+  // after every redraw, as reading the widths makes the page lay out there and then.
+  const cards = Children.count(children)
+  useEffect(update, [update, cards])
   const go = (dir: 1 | -1) => {
     const el = ref.current
     if (!el) return

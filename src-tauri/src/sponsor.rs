@@ -212,8 +212,13 @@ impl Sponsor {
     }
 
     fn remember(&self, app: &AppHandle, video_id: &str, segments: &[Segment]) {
-        let bytes = {
-            let Ok(mut cache) = self.cache.lock() else { return };
+        let Some(path) = cache_path(app) else { return };
+        let (Some(dir), Some(name)) = (path.parent(), path.file_name().and_then(|n| n.to_str())) else { return };
+        // The snapshot is taken under the file's write lock (and the write
+        // goes through a temporary file of its own), so of two songs answered
+        // at once the file always ends up with both, never the older copy.
+        let _ = crate::retry_queue::save_ordered(dir, name, || {
+            let Ok(mut cache) = self.cache.lock() else { return None };
             let file = cache.get_or_insert_with(|| load_cache(app));
             let now = now_secs();
             file.entries.insert(video_id.to_string(), Entry { at: now, segments: segments.to_vec() });
@@ -225,15 +230,7 @@ impl Sponsor {
                 }
             }
             serde_json::to_vec(&*file).ok()
-        };
-        let (Some(bytes), Some(path)) = (bytes, cache_path(app)) else { return };
-        if let Some(dir) = path.parent() {
-            let _ = std::fs::create_dir_all(dir);
-        }
-        let tmp = path.with_extension("json.tmp");
-        if std::fs::write(&tmp, bytes).is_ok() {
-            let _ = std::fs::rename(&tmp, &path);
-        }
+        });
     }
 }
 

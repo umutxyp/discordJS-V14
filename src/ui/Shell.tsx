@@ -14,6 +14,7 @@ import { openCreatePlaylist, openEditPlaylist } from "./Dialog"
 import { Chart, ChevronLeft, ChevronRight, Clock, Download, Gear, Heart, Home, ListMusic, Mic, Plus, Search } from "./icons"
 import { FolderIcon } from "../pages/LocalFiles"
 import { openImport } from "../lib/import/store"
+import { AnnouncementBar } from "./AnnouncementBar"
 
 const platform = detectPlatform()
 
@@ -118,7 +119,7 @@ export function Sidebar({ inert }: { inert?: boolean }) {
               onClick={() => navigate({ name: "playlist", id: p.id })}
               onContextMenu={(e) => openPlaylistMenu(e, p, { own: true, onRename: () => rename(p) })}
             >
-              <Art className="pl-thumb" src={p.image} />
+              <Art className="pl-thumb" src={p.image} small />
               <span>{p.name}</span>
             </button>
           ),
@@ -175,7 +176,7 @@ function RenameField({ playlist, onDone }: { playlist: PlaylistSummary; onDone: 
         save()
       }}
     >
-      <Art className="pl-thumb" src={playlist.image} />
+      <Art className="pl-thumb" src={playlist.image} small />
       <input
         ref={field}
         value={name}
@@ -284,9 +285,18 @@ function GnomeIcon({ kind }: { kind: "minimize" | "maximize" | "restore" | "clos
   )
 }
 
+/** "You're offline", at the top of the page while Beatra cannot reach the internet. */
+function OfflineBanner() {
+  const t = useT()
+  const offline = useStore(authStore, (s) => s.offline)
+  return offline ? <div className="offline-banner">{t.offline}</div> : null
+}
+
 /**
  * A scrolling page with the floating top bar (back/forward, title once
- * scrolled). The bar is a drag region, like a native title bar.
+ * scrolled). The bar is a drag region, like a native title bar. The notice and
+ * the offline line open the page, inside the scroller: they scroll away with
+ * it instead of staying on screen over it.
  */
 export function Page({ title, children, flush }: { title?: string; children: ReactNode; flush?: boolean }) {
   const t = useT()
@@ -327,6 +337,8 @@ export function Page({ title, children, flush }: { title?: string; children: Rea
           }
         }}
       >
+        <AnnouncementBar />
+        <OfflineBanner />
         {flush ? children : <div className="page-inner">{children}</div>}
       </div>
     </>

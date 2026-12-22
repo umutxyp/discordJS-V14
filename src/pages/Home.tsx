@@ -156,7 +156,8 @@ function playlistTile(p: PlaylistSummary): Tile {
   return {
     key: `p:${p.id}`,
     title: p.name,
-    cover: <Art className="quick-cover" src={p.image} />,
+    // A 56 px tile: the small picture is sharp enough, and far lighter to load.
+    cover: <Art className="quick-cover" src={p.image} small />,
     open: () => navigate({ name: "playlist", id: p.id }),
     play: () => loadAndPlay(() => api.playlist(p.id).then((d) => d.tracks), { type: "playlist", id: p.id, name: p.name }),
   }

@@ -356,8 +356,10 @@ impl Plays {
             *at = Instant::now();
         }
         let Some(dir) = &self.dir else { return };
-        let Ok(bytes) = self.queue.lock().map(|q| q.to_bytes()) else { return };
-        if let Err(e) = crate::retry_queue::write_file(dir, QUEUE_FILE, &bytes) {
+        // The snapshot is taken under the file's write lock, so of two saves
+        // racing the newer queue is always the one left on disk.
+        let saved = crate::retry_queue::save_ordered(dir, QUEUE_FILE, || self.queue.lock().ok().map(|q| q.to_bytes()));
+        if let Err(e) = saved {
             log::warn!("plays: queue not kept: {e}");
         }
     }

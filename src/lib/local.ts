@@ -59,13 +59,22 @@ export async function loadLocalStatus(): Promise<LocalStatus | null> {
 }
 
 let reading: Promise<void> | null = null
+let rereading: Promise<void> | null = null
 /** Reads the songs (once per library revision; `force`: again). */
 export function loadLocalTracks(force = false): Promise<void> {
   listenOnce()
   const status = localStatusStore.get()
   const have = localTracksStore.get()
   if (!force && have && (!status || have.revision === status.revision)) return Promise.resolve()
-  if (reading) return reading
+  if (reading) {
+    if (!force) return reading
+    // A new revision (a scan just ended) while an older read is under way: read again after it, once.
+    rereading ??= reading.then(() => {
+      rereading = null
+      return loadLocalTracks(true)
+    })
+    return rereading
+  }
   const revision = status?.revision ?? 0
   reading = localIpc
     .library()

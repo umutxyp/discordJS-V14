@@ -152,6 +152,12 @@ pub fn run() {
             if window.label() == "main" && matches!(event, WindowEvent::Resized(_) | WindowEvent::Focused(_)) {
                 windows::memory_follow(window.app_handle());
             }
+            // Minimised on macOS: no event says so (tao has none for it), and
+            // as focus goes the window is not minimised yet. Looked at again
+            // once the animation is over (windows.rs).
+            if window.label() == "main" && matches!(event, WindowEvent::Focused(false)) {
+                windows::memory_follow_later(window.app_handle());
+            }
             if let WindowEvent::CloseRequested { api, .. } = event {
                 match window.label() {
                     "main" => {
@@ -306,6 +312,10 @@ pub(crate) fn before_exit(app: &tauri::AppHandle) {
     nowplaying_file::shutdown(app);
     discord::shutdown();
     plays.wait();
+    // Changes to the song cache's index still waiting for their write (media.rs).
+    if let Some(state) = app.try_state::<AppState>() {
+        state.media.flush_index();
+    }
     instance::end();
 }
 
@@ -357,13 +367,18 @@ fn setup(app: &mut tauri::App, repair: bool) -> Result<(), Box<dyn std::error::E
         .build()?;
 
     let media = Arc::new(media::MediaManager::new(&handle, media_http, limit));
+    // The start-up check of the song cache runs on a thread of its own, not
+    // here on the main thread before the window shows (see media.rs).
+    media.start();
     {
         // Songs left unplayed past their keeping time also go while the app stays open.
         let media = media.clone();
         tauri::async_runtime::spawn(async move {
             loop {
                 tokio::time::sleep(Duration::from_secs(6 * 60 * 60)).await;
-                media.evict();
+                // File deletions: on a blocking thread, not an async worker.
+                let media = media.clone();
+                let _ = tauri::async_runtime::spawn_blocking(move || media.evict()).await;
             }
         });
     }

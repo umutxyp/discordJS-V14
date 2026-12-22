@@ -575,6 +575,7 @@
   },
   "keyMajor": "{key}-duuri",
   "keyMinor": "{key}-molli",
+  "featuresTip": "Tempo (BPM) · sävellaji · Camelot-koodi",
   "premiumTitle": "Beatra Premium",
   "premiumSubtitle": "Musiikkia ilman keskeytyksiä, parhaalla laadulla, kaikilla laitteilla.",
   "perkNoAds": "Ei mainoksia",

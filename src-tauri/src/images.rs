@@ -8,7 +8,7 @@
 //! The folder is trimmed to [`LIMIT_BYTES`], least recently used first.
 
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
@@ -161,26 +161,18 @@ impl ImageCache {
         self.dir.join(hash.iter().map(|b| format!("{b:02x}")).collect::<String>())
     }
 
-    fn read(&self, path: &PathBuf) -> Option<(Vec<u8>, &'static str)> {
-        let bytes = std::fs::read(path).ok()?;
-        let mime = sniff(&bytes)?;
-        let stale = std::fs::metadata(path)
-            .and_then(|m| m.modified())
-            .ok()
-            .and_then(|t| t.elapsed().ok())
-            .is_some_and(|age| age > TOUCH_AFTER);
-        if stale {
-            if let Ok(f) = std::fs::File::options().write(true).open(path) {
-                let _ = f.set_modified(SystemTime::now());
-            }
-        }
-        Some((bytes, mime))
+    /// The picture from the cache folder, if it is there. Read on a blocking
+    /// thread (as local.rs's covers are): every img:// request lands here, on
+    /// the async runtime's workers, which the media:// answers share.
+    async fn read(&self, path: &Path) -> Option<(Vec<u8>, &'static str)> {
+        let path = path.to_path_buf();
+        tauri::async_runtime::spawn_blocking(move || read_file(&path)).await.ok().flatten()
     }
 
     async fn get(&self, url: &url::Url) -> Option<(Vec<u8>, &'static str)> {
         let key = url.as_str().to_string();
         let path = self.file_for(&key);
-        if let Some(hit) = self.read(&path) {
+        if let Some(hit) = self.read(&path).await {
             return Some(hit);
         }
         if self.failed.lock().ok()?.get(&key).is_some_and(|at| at.elapsed() < FAILURE_PAUSE) {
@@ -194,7 +186,7 @@ impl ImageCache {
         let result = {
             let _guard = lock.lock().await;
             // Another request may have fetched it while this one waited.
-            match self.read(&path) {
+            match self.read(&path).await {
                 Some(hit) => Some(hit),
                 None => self.download(url, &path).await,
             }
@@ -301,6 +293,24 @@ impl ImageCache {
         }
         Some(path)
     }
+}
+
+/// A cached picture and its type; a file used again after TOUCH_AFTER gets a
+/// new "last used" time, so trimming keeps it. Blocking.
+fn read_file(path: &Path) -> Option<(Vec<u8>, &'static str)> {
+    let bytes = std::fs::read(path).ok()?;
+    let mime = sniff(&bytes)?;
+    let stale = std::fs::metadata(path)
+        .and_then(|m| m.modified())
+        .ok()
+        .and_then(|t| t.elapsed().ok())
+        .is_some_and(|age| age > TOUCH_AFTER);
+    if stale {
+        if let Ok(f) = std::fs::File::options().write(true).open(path) {
+            let _ = f.set_modified(SystemTime::now());
+        }
+    }
+    Some((bytes, mime))
 }
 
 /// Removes older now-playing copies, keeping the newest three (and `keep`).

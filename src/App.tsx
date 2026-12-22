@@ -1,7 +1,7 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { useStore } from "./lib/store"
 import { useT } from "./lib/i18n"
-import { authStore, navStore, toastStore, goBack, goForward, navigate, currentRoute, dismissToast, holdToasts, type Toast } from "./lib/app"
+import { authStore, navStore, toastStore, goBack, goForward, navigate, currentRoute, dismissToast, holdToasts, type Route, type Toast } from "./lib/app"
 import { toggle, next, previous, seek, timeStore, setVolume, playerStore, like, currentTrack, toggleShuffle, cycleRepeat, toggleMute } from "./player/player"
 import { Sidebar, WindowControls } from "./ui/Shell"
 import { PlayerBar } from "./ui/PlayerBar"
@@ -15,7 +15,6 @@ import { Search } from "./pages/Search"
 import { Liked, Playlists, PlaylistPage, Recent } from "./pages/Collections"
 import { Settings } from "./pages/Settings"
 import { UpdateCard } from "./ui/UpdateCard"
-import { AnnouncementBar } from "./ui/AnnouncementBar"
 import { startAnnouncements } from "./lib/announcements"
 import { Premium } from "./pages/Premium"
 import { ArtistPage } from "./pages/Artist"
@@ -82,11 +81,48 @@ const WindowControlsPart = memo(WindowControls)
 const UpdateCardPart = memo(UpdateCard)
 const ShortcutsSheetPart = memo(ShortcutsSheet)
 const WhatsNewPart = memo(WhatsNew)
-const AnnouncementBarPart = memo(AnnouncementBar)
 const ToastsPart = memo(Toasts)
 
+/** The page for a route, as an element. */
+function pageFor(route: Route) {
+  switch (route.name) {
+    case "home":
+      return <Home />
+    case "search":
+      return <Search q={route.q} />
+    case "liked":
+      return <Liked />
+    case "recent":
+      return <Recent />
+    case "playlists":
+      return <Playlists />
+    case "local":
+      return <LocalFiles />
+    case "playlist":
+      return <PlaylistPage id={route.id} />
+    case "settings":
+      return <Settings />
+    case "premium":
+      return <Premium />
+    case "privacy":
+      return <PrivacyPage />
+    case "user":
+      return <UserPage id={route.id} />
+    case "artist":
+      // Keyed: another artist starts afresh ("Show more" was carried over).
+      return <ArtistPage key={`${route.id}:${route.title ?? ""}`} id={route.id} title={route.title} image={route.image} />
+    case "mix":
+      return <MixPage id={route.id} />
+    case "following":
+      return <FollowingPage />
+    case "release":
+      return <ReleasePage key={route.id} id={route.id} title={route.title} />
+    case "recap":
+      return <RecapPage />
+  }
+}
+
 function Main() {
-  const t = useT()
   const nav = useStore(navStore)
   // The plan (Premium mode, ads, limits): now, every 10 minutes, and on focus —
   // asking the server afresh (at most once a minute), since coming back to the
@@ -108,7 +144,6 @@ function Main() {
   }, [])
   // New releases of followed artists: one notification when there are some (lib/releases.ts).
   useEffect(startReleaseChecks, [])
-  const offline = useStore(authStore, (s) => s.offline)
   const route = nav.stack[nav.index]
   // Now Playing covers the sidebar and the page: Tab does not wander into them unseen.
   const nowOpen = useStore(uiStore, (s) => s.nowPlaying)
@@ -118,65 +153,16 @@ function Main() {
   const mainRef = useRef<HTMLElement>(null)
   useContainerWidthFallback(mainRef)
 
-  let page
-  switch (route.name) {
-    case "home":
-      page = <Home />
-      break
-    case "search":
-      page = <Search q={route.q} />
-      break
-    case "liked":
-      page = <Liked />
-      break
-    case "recent":
-      page = <Recent />
-      break
-    case "playlists":
-      page = <Playlists />
-      break
-    case "local":
-      page = <LocalFiles />
-      break
-    case "playlist":
-      page = <PlaylistPage id={route.id} />
-      break
-    case "settings":
-      page = <Settings />
-      break
-    case "premium":
-      page = <Premium />
-      break
-    case "privacy":
-      page = <PrivacyPage />
-      break
-    case "user":
-      page = <UserPage id={route.id} />
-      break
-    case "artist":
-      // Keyed: another artist starts afresh ("Show more" was carried over).
-      page = <ArtistPage key={`${route.id}:${route.title ?? ""}`} id={route.id} title={route.title} image={route.image} />
-      break
-    case "mix":
-      page = <MixPage id={route.id} />
-      break
-    case "following":
-      page = <FollowingPage />
-      break
-    case "release":
-      page = <ReleasePage key={route.id} id={route.id} title={route.title} />
-      break
-    case "recap":
-      page = <RecapPage />
-      break
-  }
+  // Built once per route: Main also draws again when Now Playing opens or
+  // closes, and a new element each time would
+  // draw the whole page again with it. The navigation keeps each route the
+  // same object while it is shown (lib/app.ts), so this changes only with the page.
+  const page = useMemo(() => pageFor(route), [route])
 
   return (
     <div className="shell">
       <SidebarPart inert={covered} />
       <main className="main" ref={mainRef} inert={covered}>
-        <AnnouncementBarPart />
-        {offline && <div className="offline-banner">{t.offline}</div>}
         {/* A page that fails leaves the rest of the window (and the music) alone; another page starts afresh. */}
         <ErrorBoundary reset={route} where={`page ${route.name}`}>
           {page}
@@ -374,6 +360,8 @@ function useShortcuts() {
       } else if (e.code === "Space" && !mod) {
         if (onControl) return
         e.preventDefault()
+        // Held down, the key repeats: play/pause once, not over and over.
+        if (e.repeat) return
         toggle()
       } else if (mod && e.key === "ArrowRight") {
         e.preventDefault()

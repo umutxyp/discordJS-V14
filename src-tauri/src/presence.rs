@@ -3,8 +3,8 @@
 //! On first start the app makes a random id (16 random bytes, nothing about the
 //! person or the machine) and keeps it in its data folder, so a reinstall on
 //! the same machine is not counted twice. While the app runs it tells
-//! beatra.app once a minute that this id is running, with the app version and
-//! the OS family. That is all: no account, no song, no address is sent here.
+//! beatra.app once a minute that this id is running (less often while it
+//! cannot get through), with the app version and the OS family. That is all: no account, no song, no address is sent here.
 //! The server keeps only a hash of the id (website lib/desktop-presence.ts).
 
 use std::path::PathBuf;
@@ -17,6 +17,14 @@ use crate::auth::base_url;
 use crate::AppState;
 
 const INTERVAL: Duration = Duration::from_secs(60);
+/// After a ping that did not go through (offline, the server busy), the next
+/// waits longer, doubling up to this; one that goes through brings back INTERVAL.
+const MAX_BACKOFF: Duration = Duration::from_secs(15 * 60);
+
+/// The pause before the next ping after `failures` failed ones in a row.
+fn next_wait(failures: u32) -> Duration {
+    INTERVAL.saturating_mul(1u32 << failures.min(10)).min(MAX_BACKOFF)
+}
 
 fn id_path(app: &AppHandle) -> Option<PathBuf> {
     app.path().app_data_dir().ok().map(|dir| dir.join("install-id"))
@@ -65,17 +73,32 @@ pub fn start(app: &AppHandle) {
         let Some(id) = install_id(&app) else { return };
         let body = json!({ "installId": id, "version": env!("CARGO_PKG_VERSION"), "platform": platform() });
         let url = format!("{}/api/desktop/v1/presence", base_url());
+        let mut failures = 0u32;
         loop {
             let http = app.state::<AppState>().http.clone();
-            let _ = http.post(&url).timeout(Duration::from_secs(15)).json(&body).send().await;
-            tokio::time::sleep(INTERVAL).await;
+            let sent = http.post(&url).timeout(Duration::from_secs(15)).json(&body).send().await;
+            if sent.is_ok_and(|r| r.status().is_success()) {
+                failures = 0;
+            } else {
+                failures = failures.saturating_add(1);
+            }
+            tokio::time::sleep(next_wait(failures)).await;
         }
     });
 }
 
 #[cfg(test)]
 mod tests {
-    use super::is_valid;
+    use super::{is_valid, next_wait, INTERVAL, MAX_BACKOFF};
+
+    #[test]
+    fn backoff_doubles_up_to_fifteen_minutes() {
+        assert_eq!(next_wait(0), INTERVAL);
+        assert_eq!(next_wait(1), INTERVAL * 2);
+        assert_eq!(next_wait(3), INTERVAL * 8);
+        assert_eq!(next_wait(4), MAX_BACKOFF);
+        assert_eq!(next_wait(u32::MAX), MAX_BACKOFF);
+    }
 
     #[test]
     fn install_ids() {

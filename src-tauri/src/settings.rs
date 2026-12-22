@@ -3,7 +3,7 @@ use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Manager};
 use tauri_plugin_autostart::ManagerExt;
 
 use crate::error::{AppError, AppResult};
@@ -270,6 +270,11 @@ impl Settings {
 pub struct SettingsStore {
     path: PathBuf,
     current: Mutex<Settings>,
+    /// Held by every change from before it reads the settings until the file
+    /// is written: two changes at once (a setting and a folder picked, say)
+    /// then neither lose each other's update nor land on disk out of order.
+    /// Taken before `current`, never while holding it.
+    writing: Mutex<()>,
 }
 
 impl SettingsStore {
@@ -280,12 +285,26 @@ impl SettingsStore {
             .unwrap_or_else(|_| std::env::temp_dir().join("beatra-desktop"));
         let _ = std::fs::create_dir_all(&dir);
         let path = dir.join("settings.json");
-        let current = std::fs::read(&path)
-            .ok()
-            .and_then(|bytes| serde_json::from_slice::<Settings>(&bytes).ok())
-            .unwrap_or_default()
-            .sanitized();
-        Self { path, current: Mutex::new(current) }
+        let current = match std::fs::read(&path) {
+            Ok(bytes) => match serde_json::from_slice::<Settings>(&bytes) {
+                Ok(settings) => settings,
+                Err(e) => {
+                    // A file that cannot be read (damaged, cut short) is kept
+                    // aside as settings.json.bad (the last one only) before the
+                    // defaults take over, so the next save does not silently
+                    // write over the listener's choices.
+                    let bad = path.with_extension("json.bad");
+                    log::warn!("settings: the file could not be read ({e}); kept as settings.json.bad, defaults used");
+                    if let Err(e) = std::fs::rename(&path, &bad) {
+                        log::warn!("settings: could not keep the unreadable file aside: {e}");
+                    }
+                    Settings::default()
+                }
+            },
+            Err(_) => Settings::default(),
+        }
+        .sanitized();
+        Self { path, current: Mutex::new(current), writing: Mutex::new(()) }
     }
 
     pub fn get(&self) -> Settings {
@@ -294,23 +313,35 @@ impl SettingsStore {
 
     /// Changes the settings from Rust (the local folders: local.rs), saved at once.
     pub fn update(&self, change: impl FnOnce(&mut Settings)) -> AppResult<Settings> {
-        let next = {
-            let mut current = self.current.lock().map_err(|_| AppError::Internal)?;
-            let mut next = current.clone();
+        let (_, next) = self.modify(|before| {
+            let mut next = before.clone();
             change(&mut next);
-            let next = next.sanitized();
-            *current = next.clone();
-            next
-        };
-        self.save(&next)?;
+            Ok(next)
+        })?;
         Ok(next)
+    }
+
+    /// Reads, changes, keeps and writes the settings as one step: `change`
+    /// gets the settings as they are and returns the new ones (sanitized
+    /// here). Says what they were before and what they are now.
+    fn modify(&self, change: impl FnOnce(&Settings) -> AppResult<Settings>) -> AppResult<(Settings, Settings)> {
+        let _one_at_a_time = self.writing.lock().unwrap_or_else(|e| e.into_inner());
+        let (before, next) = {
+            let mut current = self.current.lock().map_err(|_| AppError::Internal)?;
+            let before = current.clone();
+            let next = change(&before)?.sanitized();
+            *current = next.clone();
+            (before, next)
+        };
+        // Written outside `current`, so reading the settings never waits on
+        // the disk; `writing` keeps the saves in the order of the changes.
+        self.save(&next)?;
+        Ok((before, next))
     }
 
     fn save(&self, settings: &Settings) -> AppResult<()> {
         let bytes = serde_json::to_vec_pretty(settings).map_err(|_| AppError::Internal)?;
-        let tmp = self.path.with_extension("json.tmp");
-        std::fs::write(&tmp, bytes)?;
-        std::fs::rename(&tmp, &self.path)?;
+        crate::retry_queue::write_atomic(&self.path, &bytes)?;
         Ok(())
     }
 }
@@ -321,33 +352,36 @@ pub fn settings_get(app: AppHandle) -> Settings {
     state.settings.get()
 }
 
-/// Merge a partial update (only known keys), validate, persist, apply.
-#[tauri::command(async)]
-pub fn settings_set(app: AppHandle, state: State<'_, AppState>, patch: Value) -> AppResult<Settings> {
+/// Merge a partial update (only known keys), validate, persist, apply. On a
+/// blocking thread: the file is written (and flushed to the disk) here, and a
+/// command marked async would otherwise run on the async runtime's workers,
+/// which the media:// and img:// answers share.
+#[tauri::command]
+pub async fn settings_set(app: AppHandle, patch: Value) -> AppResult<Settings> {
+    tauri::async_runtime::spawn_blocking(move || apply_patch(&app, patch)).await.map_err(|_| AppError::Internal)?
+}
+
+pub(crate) fn apply_patch(app: &AppHandle, patch: Value) -> AppResult<Settings> {
+    let state = app.state::<AppState>();
     let Value::Object(patch) = patch else { return Err(AppError::InvalidInput) };
-    let before = state.settings.get();
-    let mut merged = serde_json::to_value(&before).map_err(|_| AppError::Internal)?;
-    if let Value::Object(ref mut map) = merged {
-        for (key, value) in patch {
-            // The migration marker is the app's own, never the page's to set;
-            // the now playing folder and the local music folders are set only by
-            // Rust's folder pickers, so a page can never point Beatra's file
-            // writes or reads somewhere else.
-            if map.contains_key(&key) && key != "settingsVersion" && key != "nowPlayingDir" && key != "localFolders" {
-                map.insert(key, value);
+    // Merged into the settings as they are at this moment, under the store's
+    // locks: a change made meanwhile (a folder added, the now playing folder
+    // picked, another settings_set) is never lost.
+    let (before, next) = state.settings.modify(|before| {
+        let mut merged = serde_json::to_value(before).map_err(|_| AppError::Internal)?;
+        if let Value::Object(ref mut map) = merged {
+            for (key, value) in patch {
+                // The migration marker is the app's own, never the page's to set;
+                // the now playing folder and the local music folders are set only by
+                // Rust's folder pickers, so a page can never point Beatra's file
+                // writes or reads somewhere else.
+                if map.contains_key(&key) && key != "settingsVersion" && key != "nowPlayingDir" && key != "localFolders" {
+                    map.insert(key, value);
+                }
             }
         }
-    }
-    let next: Settings = serde_json::from_value::<Settings>(merged).map_err(|_| AppError::InvalidInput)?.sanitized();
-
-    let next = {
-        let mut current = state.settings.current.lock().map_err(|_| AppError::Internal)?;
-        // A folder added or removed while this was merged stays as it is now.
-        let next = Settings { local_folders: current.local_folders.clone(), ..next };
-        *current = next.clone();
-        next
-    };
-    state.settings.save(&next)?;
+        serde_json::from_value::<Settings>(merged).map_err(|_| AppError::InvalidInput)
+    })?;
 
     if next.launch_at_login != before.launch_at_login {
         let autostart = app.autolaunch();
@@ -368,16 +402,16 @@ pub fn settings_set(app: AppHandle, state: State<'_, AppState>, patch: Value) ->
         }
     }
     if next.global_shortcuts != before.global_shortcuts {
-        let _ = crate::shortcuts::apply(&app, next.global_shortcuts);
+        let _ = crate::shortcuts::apply(app, next.global_shortcuts);
     }
     if next.theme != before.theme {
-        crate::windows::apply_theme(&app, &next.theme);
+        crate::windows::apply_theme(app, &next.theme);
     }
     if next.listenbrainz_enabled != before.listenbrainz_enabled {
-        crate::listenbrainz::enabled_changed(&app, next.listenbrainz_enabled);
+        crate::listenbrainz::enabled_changed(app, next.listenbrainz_enabled);
     }
     if next.lastfm_enabled != before.lastfm_enabled {
-        crate::lastfm::enabled_changed(&app, next.lastfm_enabled);
+        crate::lastfm::enabled_changed(app, next.lastfm_enabled);
     }
     if next.mini_on_top != before.mini_on_top {
         if let Some(mini) = app.get_webview_window("mini") {
@@ -390,16 +424,7 @@ pub fn settings_set(app: AppHandle, state: State<'_, AppState>, patch: Value) ->
 impl SettingsStore {
     /// The now playing folder, from the folder picker (nowplaying_file.rs).
     pub fn set_now_playing_dir(&self, dir: Option<String>) -> AppResult<Settings> {
-        let next = {
-            let mut current = self.current.lock().map_err(|_| AppError::Internal)?;
-            let mut next = current.clone();
-            next.now_playing_dir = dir;
-            let next = next.sanitized();
-            *current = next.clone();
-            next
-        };
-        self.save(&next)?;
-        Ok(next)
+        self.update(|next| next.now_playing_dir = dir)
     }
 }
 

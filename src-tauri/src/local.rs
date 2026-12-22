@@ -829,8 +829,16 @@ fn add_folder(app: &AppHandle, picked: &Path) -> AppResult<&'static str> {
 
 /// Settings → Local files → Remove: the folder at `index` in the list
 /// (its songs leave the library; the files stay where they are).
-#[tauri::command(async)]
-pub fn local_folders_remove(app: AppHandle, library: State<'_, Arc<LocalLibrary>>, index: usize) -> AppResult<LocalStatus> {
+/// On a blocking thread: the settings file is written and every folder is
+/// looked up on disk, and a command marked async would run on the async
+/// runtime's workers instead (which the media:// answers share).
+#[tauri::command]
+pub async fn local_folders_remove(app: AppHandle, library: State<'_, Arc<LocalLibrary>>, index: usize) -> AppResult<LocalStatus> {
+    let library = library.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || remove_folder(&app, &library, index)).await.map_err(|_| AppError::Internal)?
+}
+
+fn remove_folder(app: &AppHandle, library: &LocalLibrary, index: usize) -> AppResult<LocalStatus> {
     let mut found = false;
     app.state::<AppState>().settings.update(|s| {
         if index < s.local_folders.len() {
@@ -841,12 +849,12 @@ pub fn local_folders_remove(app: AppHandle, library: State<'_, Arc<LocalLibrary>
     if !found {
         return Err(AppError::InvalidInput);
     }
-    let (folders, _) = folders_now(&app);
+    let (folders, _) = folders_now(app);
     {
         let mut lib = library.lib.lock().map_err(|_| AppError::Internal)?;
         lib.status.folders = folders;
     }
-    request_scan(&app);
+    request_scan(app);
     Ok(library.status())
 }
 

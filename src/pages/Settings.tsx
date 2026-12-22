@@ -10,6 +10,7 @@ import { authStore, detectPlatform, loadSettings, navigate, settingsStore, setti
 import { planStore, showPremium } from "../lib/plan"
 import type { CacheInfo } from "../lib/types"
 import { EQ_FREQUENCIES, EQ_PRESETS } from "../player/engine"
+import { eqWithBand } from "../player/dsp"
 import { playerStore, toggleRadio } from "../player/player"
 import { confirmStore } from "../ui/Dialog"
 import { openShortcuts, shortcutsKeys } from "../ui/Shortcuts"
@@ -68,8 +69,11 @@ export function Settings() {
 
   const presetOptions = Object.keys(EQ_PRESETS).map((k) => ({ value: k, label: t.presets[k as keyof typeof t.presets] }))
   const setBand = (i: number, v: number) => {
-    const bands = s.eqBands.slice()
-    bands[i] = v
+    // From the store, not this render: a drag moves faster than renders. The same value changes nothing.
+    const now = settingsStore.get()
+    if (!now) return
+    const bands = eqWithBand(now.eqBands, i, v)
+    if (bands[i] === now.eqBands[i]) return
     // Saved once the knob rests; the sound follows at once.
     void updateSettings({ eqBands: bands, eqPreset: "custom" }, { debounce: 300 })
   }

@@ -27,6 +27,8 @@ const REQUEST_TIMEOUT: Duration = Duration::from_secs(25);
 const CLOSE_UNUSED_AFTER: Duration = Duration::from_secs(600);
 /// Bumped as a resolve starts and ends: a close planned earlier is called off.
 static USE: AtomicU64 = AtomicU64::new(0);
+/// Held while the resolver window is looked up and opened, or closed.
+static WINDOW_LOCK: Mutex<()> = Mutex::new(());
 
 /// Marks the resolver windows in use while it lives; when it goes, they are
 /// closed once nothing has used them for CLOSE_UNUSED_AFTER.
@@ -58,11 +60,14 @@ fn close_when_unused(app: &AppHandle) {
             return;
         }
         bridge.ready_tx.send_replace(false);
-        for label in ["extractor", "attest"] {
-            if let Some(window) = app.get_webview_window(label) {
+        {
+            // Not while a resolve is opening the window (see `window`).
+            let _one_at_a_time = WINDOW_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+            if let Some(window) = app.get_webview_window("extractor") {
                 let _ = window.destroy();
             }
         }
+        crate::ytpage::close_window(&app, "attest");
         log::info!("resolver: no song resolved for {} min, its windows are closed", CLOSE_UNUSED_AFTER.as_secs() / 60);
     });
 }
@@ -182,6 +187,13 @@ fn valid_mime(mime: &str) -> bool {
 
 impl ExtractorBridge {
     fn window(&self, app: &AppHandle) -> AppResult<WebviewWindow> {
+        // One look-or-open at a time: two songs resolved at once after the
+        // window was closed for being unused would otherwise both build it,
+        // and the second build fails ("label already exists", so that song
+        // fails), or on Linux empties the data folder the first one just took.
+        // A plain mutex: nothing below awaits, and no caller runs on the main
+        // thread (which `build` waits on).
+        let _one_at_a_time = WINDOW_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(w) = app.get_webview_window("extractor") {
             return Ok(w);
         }

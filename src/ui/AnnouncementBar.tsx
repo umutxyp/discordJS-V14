@@ -9,10 +9,14 @@ import { EASE, LAYOUT_MS, foldFrames, reducedMotion } from "./motion"
 
 const RANK = { critical: 0, warning: 1, info: 2 } as const
 
+/** The notice that has already opened: every page has its own bar, and the next page shows it in place, without opening it again. */
+let opened: string | undefined
+
 /**
  * The most important announcement not yet closed, as a slim bar. Text only,
  * never markup. It opens up its room when it comes and folds away when
- * closed, so the page under it moves smoothly.
+ * closed, so the page under it moves smoothly. It opens each page (Page in
+ * Shell.tsx) and scrolls with it.
  */
 export function AnnouncementBar() {
   const t = useT()
@@ -23,7 +27,10 @@ export function AnnouncementBar() {
   const ref = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const el = ref.current
-    if (!el || reducedMotion()) return
+    if (!el || !item) return
+    if (!leaving && opened === item.id) return
+    if (!leaving) opened = item.id
+    if (reducedMotion()) return
     const frames = foldFrames(el)
     const fold = leaving ? el.animate(frames.reverse(), { duration: LAYOUT_MS, easing: EASE, fill: "forwards" }) : el.animate(frames, { duration: LAYOUT_MS, easing: EASE })
     return () => fold.cancel()

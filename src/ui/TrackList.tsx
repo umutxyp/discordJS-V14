@@ -303,7 +303,8 @@ export function TrackList({
               top={windowed ? i * rowH : undefined}
               showArt={showArt}
               isCurrent={currentKey === trackKey(track)}
-              playing={playing}
+              // Only the current row shows play/pause: the others keep their props, and stay as they are.
+              playing={playing && currentKey === trackKey(track)}
               liked={!!(track.videoId && liked[track.videoId])}
               menuOpen={menu?.key === key}
               selected={selected.has(i)}

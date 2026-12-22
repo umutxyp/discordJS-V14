@@ -575,6 +575,7 @@
   },
   "keyMajor": "{key} major",
   "keyMinor": "{key} minor",
+  "featuresTip": "Tempo (BPM) · key · Camelot code",
   "premiumTitle": "Beatra Premium",
   "premiumSubtitle": "Music without interruptions, in the best quality, on every device.",
   "perkNoAds": "No ads",

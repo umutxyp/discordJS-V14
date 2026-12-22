@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
 import { fill, useT, type Dict } from "../lib/i18n"
 import { api, ApiError, cacheKeys } from "../lib/api"
 import { peek } from "../lib/cache"
@@ -437,6 +437,19 @@ function matches(words: string[], text: string): boolean {
   return words.every((w) => hay.includes(w))
 }
 
+/** At most this many songs per library list, as many as a page can usefully show. */
+const LIBRARY_MAX = 100
+
+/** The songs whose folded text (`folded[i]` for `songs[i]`) has every word, the first `max` of them. */
+function pick(songs: Track[], folded: string[], words: string[], max: number): Track[] {
+  const out: Track[] = []
+  for (let i = 0; i < songs.length && out.length < max; i++) {
+    const hay = folded[i]
+    if (words.every((w) => hay.includes(w))) out.push(songs[i])
+  }
+  return out
+}
+
 /**
  * "In your library": the liked songs and the listener's own playlists that
  * match, searched on this computer from what is saved (fetched if it is not).
@@ -459,13 +472,22 @@ function LibraryResults({ query }: { query: string }) {
     }
   }, [])
 
-  const words = fold(query).split(/\s+/).filter(Boolean)
-  const songs = (liked ?? []).filter((s) => matches(words, `${s.title} ${s.artist ?? ""}`))
-  const lists = (playlists ?? []).filter((p) => matches(words, p.name))
-  const files = (local?.tracks ?? []).filter((s) => matches(words, `${s.title} ${s.artist ?? ""}`)).slice(0, 100)
+  // Each song's folded text is worked out once per list, not again on every
+  // key pressed: folding thousands of titles per keystroke made typing lag.
+  const likedText = useMemo(() => (liked ?? []).map((s) => fold(`${s.title} ${s.artist ?? ""}`)), [liked])
+  const localTracks = local?.tracks
+  const localText = useMemo(() => (localTracks ?? []).map((s) => fold(`${s.title} ${s.artist ?? ""}`)), [localTracks])
+  // The lists follow the typing a moment behind, so the field itself stays
+  // quick: React draws the new results when it has time, and drops a draw
+  // that a newer key press has already overtaken.
+  const shown = useDeferredValue(query)
+  const words = useMemo(() => fold(shown).split(/\s+/).filter(Boolean), [shown])
+  const songs = useMemo(() => pick(liked ?? [], likedText, words, LIBRARY_MAX), [liked, likedText, words])
+  const files = useMemo(() => pick(localTracks ?? [], localText, words, LIBRARY_MAX), [localTracks, localText, words])
+  const lists = useMemo(() => (playlists ?? []).filter((p) => matches(words, p.name)), [playlists, words])
 
   if (!liked && !failed && !files.length) return <RowSkeleton n={4} />
-  if (!songs.length && !lists.length && !files.length) return <EmptyState icon={<SearchIcon size={28} />} title={fill(t.libraryNoMatch, { query })} />
+  if (!songs.length && !lists.length && !files.length) return <EmptyState icon={<SearchIcon size={28} />} title={fill(t.libraryNoMatch, { query: shown })} />
   return (
     <>
       {songs.length > 0 && (
@@ -473,7 +495,7 @@ function LibraryResults({ query }: { query: string }) {
           <div className="section-head">
             <h2>{t.likedSongs}</h2>
           </div>
-          <TrackList tracks={songs} context={`s-lib:${query}`} playContext={{ type: "liked", name: t.likedSongs }} />
+          <TrackList tracks={songs} context={`s-lib:${shown}`} playContext={{ type: "liked", name: t.likedSongs }} />
         </section>
       )}
       {files.length > 0 && (
@@ -481,7 +503,7 @@ function LibraryResults({ query }: { query: string }) {
           <div className="section-head">
             <h2>{t.localFiles}</h2>
           </div>
-          <TrackList tracks={files} context={`s-local:${query}`} playContext={{ type: "local", name: t.localFiles }} />
+          <TrackList tracks={files} context={`s-local:${shown}`} playContext={{ type: "local", name: t.localFiles }} />
         </section>
       )}
       {lists.length > 0 && (

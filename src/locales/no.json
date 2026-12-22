@@ -575,6 +575,7 @@
   },
   "keyMajor": "{key}-dur",
   "keyMinor": "{key}-moll",
+  "featuresTip": "Tempo (BPM) · toneart · Camelot-kode",
   "premiumTitle": "Beatra Premium",
   "premiumSubtitle": "Musikk uten avbrudd, i beste kvalitet, på alle enheter.",
   "perkNoAds": "Ingen reklame",

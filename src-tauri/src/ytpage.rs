@@ -41,8 +41,30 @@ pub fn is_robots_txt(url: &url::Url) -> bool {
         && url.path() == "/robots.txt"
 }
 
+/// Held while one of these windows is looked up and opened, or closed: two
+/// callers at once after the window was closed (a song loading in the embed
+/// twice, say) would otherwise both build it, and the second build fails
+/// ("label already exists"). One lock for all of them: opening one is short.
+/// A plain mutex: nothing under it awaits, and no caller runs on the main
+/// thread (which `build` waits on).
+static WINDOW_LOCK: Mutex<()> = Mutex::new(());
+
+/// Closes the window `label` if it is open (not while it is being opened).
+/// Says whether there was one.
+pub fn close_window(app: &AppHandle, label: &str) -> bool {
+    let _one_at_a_time = WINDOW_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    match app.get_webview_window(label) {
+        Some(window) => {
+            let _ = window.destroy();
+            true
+        }
+        None => false,
+    }
+}
+
 impl YtPage {
     fn window(&self, app: &AppHandle) -> AppResult<WebviewWindow> {
+        let _one_at_a_time = WINDOW_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(w) = app.get_webview_window(self.label) {
             return Ok(w);
         }

@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, AtomicU8, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use futures_util::StreamExt;
@@ -40,6 +40,16 @@ const PROBE_WAIT: Duration = Duration::from_secs(2);
 const PROBE_BYTES: u64 = 1024;
 /// How many times one download may ask for a new URL (expired, refused).
 const MAX_REFRESH: u32 = 3;
+/// A download writes what came in to its file once this much has gathered…
+const WRITE_BATCH: usize = 256 * 1024;
+/// …or once this long has passed since the last write, whichever is first: a
+/// slow line still shows its bytes to the player within a moment.
+const WRITE_EVERY: Duration = Duration::from_millis(100);
+/// Changes to the index (a play counted, a song evicted) reach the disk this
+/// long after the first of them, together: not one whole rewrite of the file
+/// for each. A finished download and Clear cache write it at once, and a
+/// normal quit writes what is still waiting (lib.rs, `before_exit`).
+const SAVE_INDEX_AFTER: Duration = Duration::from_secs(5);
 
 /// What a small range from the middle of a stream said about its URL.
 #[derive(Debug, PartialEq, Eq)]
@@ -166,6 +176,16 @@ pub struct MediaManager {
     keep: Mutex<(u64, Vec<String>)>,
     limit: AtomicU64,
     http: reqwest::Client,
+    /// The index has changes not yet on disk; the saver thread (see `start`)
+    /// waits on `index_wake` for it.
+    index_dirty: Mutex<bool>,
+    index_wake: Condvar,
+    /// Held from before the index is copied until its file is renamed into
+    /// place: the newest copy is always the one written last. Taken before
+    /// `index`, never while holding it.
+    index_write: Mutex<()>,
+    /// The saver thread could not be started: changes are written at once.
+    no_saver: std::sync::atomic::AtomicBool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -221,32 +241,17 @@ impl MediaManager {
             .join("audio");
         let _ = std::fs::create_dir_all(&dir);
 
-        let mut index: Index = std::fs::read(dir.join("index.json"))
+        // Only read here (one small file): checking every entry against the
+        // folder, sweeping leftovers and evicting are thousands of file
+        // operations, done on a thread of their own once the window is up
+        // (see `start`). Until then an entry not checked yet is harmless:
+        // `cached` and `on_disk` look at the file's size before trusting it.
+        let index: Index = std::fs::read(dir.join("index.json"))
             .ok()
             .and_then(|b| serde_json::from_slice(&b).ok())
             .unwrap_or_default();
-        // Keep only entries whose file is really there, complete.
-        index.entries.retain(|id, e| {
-            is_video_id(id)
-                && e.file == format!("{id}.{}", extension(&e.mime))
-                && std::fs::metadata(dir.join(&e.file)).map(|m| m.len() == e.size).unwrap_or(false)
-        });
-        // Unfinished downloads from a previous run are not resumable (their URLs
-        // expired), and a song file the index doesn't know (replaced by the same
-        // song in another format, say) is only taking up space.
-        if let Ok(read) = std::fs::read_dir(&dir) {
-            let known: std::collections::HashSet<&str> = index.entries.values().map(|e| e.file.as_str()).collect();
-            for item in read.flatten() {
-                let name = item.file_name();
-                let name = name.to_string_lossy();
-                let song = name.ends_with(".webm") || name.ends_with(".m4a");
-                if name.ends_with(".part") || (song && !known.contains(name.as_ref())) {
-                    let _ = std::fs::remove_file(item.path());
-                }
-            }
-        }
 
-        let manager = Self {
+        Self {
             dir,
             index: Mutex::new(index),
             active: Mutex::new(HashMap::new()),
@@ -255,11 +260,103 @@ impl MediaManager {
             keep: Mutex::new((0, Vec::new())),
             limit: AtomicU64::new(limit_bytes),
             http,
-        };
+            index_dirty: Mutex::new(false),
+            index_wake: Condvar::new(),
+            index_write: Mutex::new(()),
+            no_saver: std::sync::atomic::AtomicBool::new(false),
+        }
+    }
+
+    /// Starts the cache's background work: the start-up check of the folder
+    /// (see `check_folder`), then the thread that writes the index a moment
+    /// after it changes (see `save_index_later`). Called once, from setup.
+    pub fn start(self: &Arc<Self>) {
+        let me = self.clone();
+        let spawned = std::thread::Builder::new().name("media-cache".into()).spawn(move || {
+            me.check_folder();
+            loop {
+                {
+                    let mut dirty = me.index_dirty.lock().unwrap_or_else(|e| e.into_inner());
+                    while !*dirty {
+                        dirty = me.index_wake.wait(dirty).unwrap_or_else(|e| e.into_inner());
+                    }
+                }
+                std::thread::sleep(SAVE_INDEX_AFTER);
+                me.flush_index();
+            }
+        });
+        if let Err(e) = spawned {
+            log::warn!("media: the cache's background thread could not start ({e}); the index is written at once");
+            self.no_saver.store(true, Ordering::Release);
+            self.flush_index();
+        }
+    }
+
+    /// Whether the index entry's file is really there, complete.
+    fn entry_ok(&self, id: &str, e: &Entry) -> bool {
+        is_video_id(id)
+            && e.file == format!("{id}.{}", extension(&e.mime))
+            && std::fs::metadata(self.dir.join(&e.file)).map(|m| m.len() == e.size).unwrap_or(false)
+    }
+
+    /// The start-up check, off the main thread: entries whose file is gone or
+    /// incomplete are dropped, leftovers deleted, and songs past their keeping
+    /// time evicted. Downloads may already run meanwhile: nothing of theirs is
+    /// touched (see below).
+    fn check_folder(&self) {
+        // The files are looked at outside the lock, on a copy of the list;
+        // only the ones found wrong are looked at again under it (a download
+        // may have just put a new copy in place).
+        let listed: Vec<(String, Entry)> =
+            self.index.lock().map(|i| i.entries.iter().map(|(id, e)| (id.clone(), e.clone())).collect()).unwrap_or_default();
+        let wrong: Vec<String> = listed.into_iter().filter(|(id, e)| !self.entry_ok(id, e)).map(|(id, _)| id).collect();
+        if !wrong.is_empty() {
+            if let Ok(mut index) = self.index.lock() {
+                for id in &wrong {
+                    if index.entries.get(id).is_some_and(|e| !self.entry_ok(id, e)) {
+                        index.entries.remove(id);
+                    }
+                }
+            }
+            self.save_index_later();
+        }
+        // Unfinished downloads from a previous run are not resumable (their URLs
+        // expired), and a song file the index doesn't know (replaced by the same
+        // song in another format, say) is only taking up space. A download of
+        // this run is in `active` from before its file is made until after it
+        // is indexed: each file is checked and deleted while holding that list,
+        // so a download starting or finishing meanwhile never loses its file.
+        let own_tmp = format!(".{}-", std::process::id());
+        if let Ok(read) = std::fs::read_dir(&self.dir) {
+            for item in read.flatten() {
+                let name = item.file_name();
+                let name = name.to_string_lossy();
+                let song = name.ends_with(".webm") || name.ends_with(".m4a");
+                let part = name.ends_with(".part");
+                // An index copy a crash left half-written (retry_queue::write_atomic).
+                if name.starts_with("index.json.") && name.ends_with(crate::retry_queue::TMP_SUFFIX) && !name.contains(&own_tmp) {
+                    let _ = std::fs::remove_file(item.path());
+                    continue;
+                }
+                if !song && !part {
+                    continue;
+                }
+                let path = item.path();
+                let Ok(active) = self.active.lock() else { return };
+                // Video ids are all the same length: a file starting with one is that song's.
+                if active.iter().any(|(id, dl)| dl.part_path == path || name.starts_with(id.as_str())) {
+                    continue;
+                }
+                let known = song
+                    && self.index.lock().map(|i| name.get(..11).and_then(|id| i.entries.get(id)).is_some_and(|e| e.file == name)).unwrap_or(true);
+                if !known {
+                    let _ = std::fs::remove_file(&path);
+                }
+                drop(active);
+            }
+        }
         // Songs left unplayed past their keeping time go at start-up.
-        manager.evict();
-        manager.save_index();
-        manager
+        self.evict();
     }
 
     /// The player asked for the start of a song: it is being played.
@@ -280,7 +377,7 @@ impl MediaManager {
             })
             .unwrap_or(false);
         if counted {
-            self.save_index();
+            self.save_index_later();
         }
     }
 
@@ -289,13 +386,35 @@ impl MediaManager {
         self.evict();
     }
 
-    fn save_index(&self) {
-        let Ok(index) = self.index.lock() else { return };
-        if let Ok(bytes) = serde_json::to_vec(&*index) {
-            let tmp = self.dir.join("index.json.tmp");
-            if std::fs::write(&tmp, bytes).is_ok() {
-                let _ = std::fs::rename(&tmp, self.dir.join("index.json"));
-            }
+    /// The index changed: the saver thread writes it SAVE_INDEX_AFTER from
+    /// now, with whatever else changes meanwhile. Never called holding `index`.
+    fn save_index_later(&self) {
+        if self.no_saver.load(Ordering::Acquire) {
+            return self.save_index_now();
+        }
+        let mut dirty = self.index_dirty.lock().unwrap_or_else(|e| e.into_inner());
+        *dirty = true;
+        self.index_wake.notify_one();
+    }
+
+    /// Writes the index now if it has changes not on disk yet (the saver
+    /// thread, and a normal quit).
+    pub fn flush_index(&self) {
+        if *self.index_dirty.lock().unwrap_or_else(|e| e.into_inner()) {
+            self.save_index_now();
+        }
+    }
+
+    /// Writes the index now: a copy is taken under the lock and written
+    /// outside it, so playback never waits on the disk. Blocking: not on
+    /// the async runtime's workers. Never called holding `index`.
+    fn save_index_now(&self) {
+        let _one_at_a_time = self.index_write.lock().unwrap_or_else(|e| e.into_inner());
+        // Cleared before the copy: a change made after it marks it again.
+        *self.index_dirty.lock().unwrap_or_else(|e| e.into_inner()) = false;
+        let Some(bytes) = self.index.lock().ok().and_then(|index| serde_json::to_vec(&*index).ok()) else { return };
+        if let Err(e) = crate::retry_queue::write_atomic(&self.dir.join("index.json"), &bytes) {
+            log::warn!("media: the cache index could not be written: {e}");
         }
     }
 
@@ -315,7 +434,7 @@ impl MediaManager {
             index.entries.remove(video_id);
             drop(index);
             let _ = std::fs::remove_file(file);
-            self.save_index();
+            self.save_index_later();
             return None;
         }
         entry.last_access = now_secs();
@@ -326,16 +445,26 @@ impl MediaManager {
     /// the cache in a form the engine (`prefer`) reads. Unlike `cached` this
     /// changes nothing: offline, a song that would be fetched again is only
     /// "not here", never deleted.
+    /// Blocking (a file looked at per song): not on the async runtime's workers.
     pub fn on_disk(&self, video_ids: &[String], prefer: &str) -> Vec<bool> {
-        let Ok(index) = self.index.lock() else { return vec![false; video_ids.len()] };
-        video_ids
-            .iter()
-            .map(|id| {
-                index.entries.get(id).is_some_and(|e| {
-                    !(prefer == "aac" && e.mime.starts_with("audio/webm"))
-                        && std::fs::metadata(self.dir.join(&e.file)).map(|m| m.len() == e.size).unwrap_or(false)
+        // The entries are copied under the lock and their files looked at
+        // outside it: up to a thousand of them must not hold up playback.
+        let found: Vec<Option<(String, u64)>> = match self.index.lock() {
+            Ok(index) => video_ids
+                .iter()
+                .map(|id| {
+                    index
+                        .entries
+                        .get(id)
+                        .filter(|e| !(prefer == "aac" && e.mime.starts_with("audio/webm")))
+                        .map(|e| (e.file.clone(), e.size))
                 })
-            })
+                .collect(),
+            Err(_) => return vec![false; video_ids.len()],
+        };
+        found
+            .into_iter()
+            .map(|f| f.is_some_and(|(file, size)| std::fs::metadata(self.dir.join(file)).map(|m| m.len() == size).unwrap_or(false)))
             .collect()
     }
 
@@ -379,7 +508,7 @@ impl MediaManager {
         for path in removed {
             let _ = std::fs::remove_file(path);
         }
-        self.save_index();
+        self.save_index_later();
     }
 
     pub fn info(&self) -> CacheInfo {
@@ -400,7 +529,7 @@ impl MediaManager {
         for path in files {
             let _ = std::fs::remove_file(path);
         }
-        self.save_index();
+        self.save_index_now();
     }
 
     /// Where the bytes of a song are right now, and how many there are.
@@ -554,12 +683,15 @@ impl MediaManager {
                 }
                 // On disk at once: a song in the folder but not in the index
                 // would be taken for a leftover at the next start and deleted.
-                manager.save_index();
+                // Written on a blocking thread, not this async worker.
+                let saver = manager.clone();
+                let _ = tokio::task::spawn_blocking(move || saver.save_index_now()).await;
                 dl.state.store(DONE, Ordering::Release);
                 #[cfg(debug_assertions)]
                 eprintln!("[media] download of {id} complete ({} bytes)", dl.total);
                 log::info!("download {id}: complete ({} bytes)", dl.total);
-                manager.evict();
+                let evictor = manager.clone();
+                tokio::task::spawn_blocking(move || evictor.evict());
             } else if dl.cancel.load(Ordering::Acquire) {
                 dl.state.store(FAILED, Ordering::Release);
                 log::info!("download {id}: stopped at {} of {} bytes, no longer needed", dl.downloaded.load(Ordering::Acquire), dl.total);
@@ -694,34 +826,65 @@ impl MediaManager {
                         let mut stream = r.bytes_stream();
                         let mut wrote_any = false;
                         let mut stream_failed = false;
-                        while let Some(item) = stream.next().await {
+                        // What came in is gathered and written in batches (see
+                        // WRITE_BATCH), not one write and flush per network
+                        // packet of a few KB (each a trip to a blocking thread).
+                        // `offset` counts what came in; the player is shown a
+                        // byte only once it is written (see `commit`).
+                        let mut pending: Vec<u8> = Vec::with_capacity(WRITE_BATCH);
+                        let mut written_at = tokio::time::Instant::now();
+                        loop {
+                            let next = if pending.is_empty() {
+                                stream.next().await
+                            } else {
+                                // Bytes are waiting: a line that goes quiet does
+                                // not keep them from the player past WRITE_EVERY.
+                                match tokio::time::timeout_at(written_at + WRITE_EVERY, stream.next()).await {
+                                    Ok(next) => next,
+                                    Err(_) => {
+                                        if !commit(&mut file, &mut pending, dl, offset).await {
+                                            log::error!("download {video_id}: could not write to the cache folder");
+                                            return false;
+                                        }
+                                        written_at = tokio::time::Instant::now();
+                                        continue;
+                                    }
+                                }
+                            };
+                            let Some(item) = next else { break };
                             let Ok(bytes) = item else {
                                 stream_failed = true;
                                 break;
                             };
                             let room = (end + 1).saturating_sub(offset) as usize;
                             let slice = &bytes[..bytes.len().min(room)];
-                            // Flushed before it is counted: tokio writes in the
-                            // background, and media:// reads what is counted.
-                            if file.write_all(slice).await.is_err() || file.flush().await.is_err() {
-                                log::error!("download {video_id}: could not write to the cache folder");
-                                return false;
-                            }
+                            pending.extend_from_slice(slice);
                             offset += slice.len() as u64;
                             wrote_any = true;
-                            dl.downloaded.store(offset, Ordering::Release);
-                            dl.notify.notify_waiters();
-                            if offset - last_emit >= PROGRESS_EVERY {
-                                last_emit = offset;
-                                let _ = app.emit_to(
-                                    "main",
-                                    "media:progress",
-                                    serde_json::json!({ "videoId": video_id, "downloaded": offset, "total": dl.total }),
-                                );
+                            if offset > end || pending.len() >= WRITE_BATCH || written_at.elapsed() >= WRITE_EVERY {
+                                if !commit(&mut file, &mut pending, dl, offset).await {
+                                    log::error!("download {video_id}: could not write to the cache folder");
+                                    return false;
+                                }
+                                written_at = tokio::time::Instant::now();
+                                if offset - last_emit >= PROGRESS_EVERY {
+                                    last_emit = offset;
+                                    let _ = app.emit_to(
+                                        "main",
+                                        "media:progress",
+                                        serde_json::json!({ "videoId": video_id, "downloaded": offset, "total": dl.total }),
+                                    );
+                                }
                             }
                             if offset > end {
                                 break;
                             }
+                        }
+                        // Whatever is still gathered goes to the file before
+                        // anything else (a retry carries on from `offset`).
+                        if !commit(&mut file, &mut pending, dl, offset).await {
+                            log::error!("download {video_id}: could not write to the cache folder");
+                            return false;
                         }
                         if offset > end {
                             break;
@@ -809,6 +972,23 @@ impl MediaManager {
         }
         file.flush().await.is_ok() && file.sync_all().await.is_ok()
     }
+}
+
+/// Writes what a download gathered to its file and only then counts it as
+/// there (`offset`: every byte that came in, now all written). Flushed before
+/// it is counted: tokio writes in the background, and media:// and the native
+/// engine's reader read what is counted. False when the write failed.
+async fn commit(file: &mut tokio::fs::File, pending: &mut Vec<u8>, dl: &Download, offset: u64) -> bool {
+    if pending.is_empty() {
+        return true;
+    }
+    if file.write_all(pending).await.is_err() || file.flush().await.is_err() {
+        return false;
+    }
+    pending.clear();
+    dl.downloaded.store(offset, Ordering::Release);
+    dl.notify.notify_waiters();
+    true
 }
 
 /// Moves a finished download to its final name. On Windows a virus scanner
@@ -1037,13 +1217,16 @@ pub async fn media_prepare(app: AppHandle, state: State<'_, AppState>, video_id:
 
 /// Which of these songs play with no network (whole on disk): the player
 /// skips the others while offline, and lists mark them.
-#[tauri::command(async)]
-pub fn media_on_disk(state: State<'_, AppState>, video_ids: Vec<String>, prefer: Option<String>) -> AppResult<Vec<bool>> {
+/// The files are looked at on a blocking thread: a command marked async would
+/// run on the async runtime's workers, which the media:// answers share.
+#[tauri::command]
+pub async fn media_on_disk(state: State<'_, AppState>, video_ids: Vec<String>, prefer: Option<String>) -> AppResult<Vec<bool>> {
     if video_ids.len() > 1000 || !video_ids.iter().all(|id| is_video_id(id)) {
         return Err(AppError::InvalidInput);
     }
     let prefer = if prefer.as_deref() == Some("aac") { "aac" } else { "opus" };
-    Ok(state.media.on_disk(&video_ids, prefer))
+    let media = state.media.clone();
+    tauri::async_runtime::spawn_blocking(move || media.on_disk(&video_ids, prefer)).await.map_err(|_| AppError::Internal)
 }
 
 /// The songs the player still wants downloaded (the one before, the current
@@ -1093,11 +1276,19 @@ pub fn cache_info(app: AppHandle) -> CacheInfo {
     state.media.info()
 }
 
-#[tauri::command(async)]
-pub fn cache_clear(app: AppHandle) -> CacheInfo {
+/// Deletes on a blocking thread (see `media_on_disk`).
+#[tauri::command]
+pub async fn cache_clear(app: AppHandle) -> CacheInfo {
     let state = app.state::<AppState>();
-    state.media.clear();
-    state.images.clear();
+    let (media, images) = (state.media.clone(), state.images.clone());
+    let cleared = tauri::async_runtime::spawn_blocking(move || {
+        media.clear();
+        images.clear();
+    })
+    .await;
+    if cleared.is_err() {
+        log::warn!("cache: clearing stopped part-way");
+    }
     state.media.info()
 }
 

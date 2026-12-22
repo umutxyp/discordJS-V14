@@ -51,6 +51,10 @@ function base64Url(text: string): string {
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
 }
 
+/** cachedImage's answers by the address asked about, at most IMAGE_ADDRESSES_MAX. */
+const imageAddresses = new Map<string, string>()
+const IMAGE_ADDRESSES_MAX = 2000
+
 /**
  * The address to show a picture from: pictures on the known image hosts go
  * through the app's disk cache (img: scheme), so each is downloaded once.
@@ -58,13 +62,22 @@ function base64Url(text: string): string {
 export function cachedImage(url: string | null | undefined): string | null {
   if (!url) return null
   if (!url.startsWith("https://") || !("__TAURI_INTERNALS__" in window)) return url
+  // Every cover is drawn many times (each row, each redraw): the answer is
+  // kept per address rather than parsed and encoded again each time.
+  const known = imageAddresses.get(url)
+  if (known !== undefined) return known
+  let out = url
   try {
     const u = new URL(url)
-    if (u.port || u.username || !(IMAGE_HOSTS.has(u.hostname) || IMAGE_SHARDS.test(u.hostname))) return url
-    return convertFileSrc(base64Url(u.href), "img")
+    if (!u.port && !u.username && (IMAGE_HOSTS.has(u.hostname) || IMAGE_SHARDS.test(u.hostname))) out = convertFileSrc(base64Url(u.href), "img")
   } catch {
-    return url
+    // Not an address: shown as it is.
   }
+  // A bounded memory: past the limit the oldest address is forgotten (a Map
+  // keeps the order things were put in).
+  if (imageAddresses.size >= IMAGE_ADDRESSES_MAX) imageAddresses.delete(imageAddresses.keys().next().value!)
+  imageAddresses.set(url, out)
+  return out
 }
 
 export function isVideoId(v: unknown): v is string {

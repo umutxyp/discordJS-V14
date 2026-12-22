@@ -264,6 +264,32 @@ pub fn memory_follow(app: &AppHandle) {
     });
 }
 
+/// How long after the main window loses focus it is looked at again: longer
+/// than the minimise animation (about half a second on macOS).
+const FOLLOW_AGAIN_AFTER: std::time::Duration = std::time::Duration::from_millis(700);
+
+/// The main window lost focus: `memory_follow` again a moment later. On macOS
+/// minimising sends no event of its own (tao has none), and when focus goes
+/// the window is not minimised yet, so without this a minimised Beatra went on
+/// as if it were seen (the engine reporting eight times a second, the page
+/// drawing). Elsewhere it changes nothing (the minimise was already seen).
+/// Only the last of several focus changes in a row looks again, and the look
+/// runs on the main thread, where the window's state is read directly.
+pub fn memory_follow_later(app: &AppHandle) {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static SEQ: AtomicU64 = AtomicU64::new(0);
+    let seq = SEQ.fetch_add(1, Ordering::AcqRel) + 1;
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(FOLLOW_AGAIN_AFTER).await;
+        if SEQ.load(Ordering::Acquire) != seq {
+            return;
+        }
+        let handle = app.clone();
+        let _ = app.run_on_main_thread(move || memory_follow(&handle));
+    });
+}
+
 /// The page asks, as it starts, whether its window can be seen (it is told of
 /// every change after that by "window:visibility").
 #[tauri::command]
@@ -673,8 +699,9 @@ pub fn player_command(app: AppHandle, window: tauri::Window, action: String, val
     if window.label() != "mini" {
         return Err(AppError::Forbidden);
     }
-    // "sync": the mini player just opened and asks for the current state.
-    const ALLOWED: &[&str] = &["toggle", "play", "pause", "next", "previous", "seek", "like", "sync"];
+    // "sync": the mini player just opened (or showed again) and asks for the current state;
+    // "bye": it was hidden, and the main window stops sending it the state.
+    const ALLOWED: &[&str] = &["toggle", "play", "pause", "next", "previous", "seek", "like", "sync", "bye"];
     if !ALLOWED.contains(&action.as_str()) {
         return Err(AppError::InvalidInput);
     }

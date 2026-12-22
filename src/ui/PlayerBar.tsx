@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { useStore, useVisibleStore } from "../lib/store"
 import { formatTime } from "../lib/format"
@@ -42,6 +42,11 @@ const KEYS = {
   mute: { label: "M", aria: "M" },
 }
 const withKey = (label: string, key: keyof typeof KEYS) => `${label} (${KEYS[key].label})`
+
+// The bar's own parts follow their own stores and take nothing from the bar:
+// memoised, they sit still when the bar draws again (a new song, play or pause).
+const QuickEqPart = memo(QuickEq)
+const SleepTimerPart = memo(SleepTimer)
 
 export function PlayerBar() {
   const t = useT()
@@ -184,8 +189,8 @@ export function PlayerBar() {
         <button className={`icon-btn ${panel === "queue" ? "on" : ""}`} aria-label={t.queue} title={t.queue} aria-pressed={panel === "queue"} onClick={() => togglePanel("queue")}>
           <QueueIcon size={17} />
         </button>
-        <QuickEq />
-        <SleepTimer />
+        <QuickEqPart />
+        <SleepTimerPart />
         <VolumeControl />
         <button className="icon-btn" aria-label={t.miniPlayer} title={t.miniPlayer} onClick={() => void ipc.miniToggle()}>
           <Mini size={17} />
@@ -219,7 +224,7 @@ function useMedia(query: string): boolean {
  * The speaker button and the volume: a slider beside it, or in a narrow window
  * a pop-up above it. The mouse wheel over either turns it up or down.
  */
-function VolumeControl() {
+const VolumeControl = memo(function VolumeControl() {
   const t = useT()
   const volume = useStore(playerStore, (s) => s.volume)
   const muted = useStore(playerStore, (s) => s.muted)
@@ -325,10 +330,10 @@ function VolumeControl() {
         )}
     </div>
   )
-}
+})
 
 /** How much of the song is saved, while it downloads; HQ once it all is. Its own part: the bar does not redraw at each step. */
-function Quality() {
+const Quality = memo(function Quality() {
   const t = useT()
   const shown = useStore(playerStore, (s) => s.loading || s.downloaded > 0)
   const done = useStore(playerStore, (s) => s.downloaded >= 1)
@@ -340,10 +345,10 @@ function Quality() {
       {done ? "HQ" : formatPercent(percent)}
     </span>
   )
-}
+})
 
 /** The ad's progress: it cannot be skipped or seeked. */
-function AdTimeline() {
+const AdTimeline = memo(function AdTimeline() {
   const t = useT()
   const remaining = useStore(adStore, (a) => a?.remaining ?? 0)
   const duration = useStore(adStore, (a) => a?.duration ?? 0)
@@ -352,19 +357,20 @@ function AdTimeline() {
     <div className="timeline ad">
       <span>{formatTime(elapsed)}</span>
       <div className="ad-progress" role="progressbar" aria-label={t.adPlaying} aria-valuemin={0} aria-valuemax={duration} aria-valuenow={elapsed}>
-        <div style={{ width: `${duration ? (elapsed / duration) * 100 : 0}%` }} />
+        {/* Scaled, not resized (app.css): the bar is not laid out again at each step. */}
+        <div style={{ transform: `scaleX(${duration ? Math.min(1, elapsed / duration) : 0})` }} />
       </div>
       <span>{formatTime(duration)}</span>
     </div>
   )
-}
+})
 
 /**
  * Separate component: re-renders four times a second without touching the
  * rest of the bar (the engine reports eight times a second; four steps a
  * second still move smoothly), and not at all while the window is hidden.
  */
-function Timeline() {
+const Timeline = memo(function Timeline() {
   const t = useT()
   const position = useVisibleStore(timeStore, (s) => Math.floor(s.position * 4) / 4)
   const duration = useVisibleStore(timeStore, (s) => s.duration)
@@ -377,4 +383,4 @@ function Timeline() {
       <span>{formatTime(duration)}</span>
     </div>
   )
-}
+})

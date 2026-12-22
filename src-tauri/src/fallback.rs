@@ -19,7 +19,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, State};
 
 use crate::error::AppError;
 use crate::extractor::is_video_id;
@@ -174,9 +174,8 @@ fn close_when_unused(app: &AppHandle) {
         if USE.load(Ordering::Acquire) != at {
             return;
         }
-        if let Some(window) = app.get_webview_window(PAGE.label) {
+        if crate::ytpage::close_window(&app, PAGE.label) {
             log::info!("fallback: unused for {} s, its window is closed", CLOSE_UNUSED_AFTER.as_secs());
-            let _ = window.destroy();
         }
     });
 }

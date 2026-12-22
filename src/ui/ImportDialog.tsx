@@ -14,7 +14,7 @@ import { MAX_FILE_BYTES, baseName, decodeText, parseImportFile, splitArtistTitle
 import { playlistIdFromUrl } from "../lib/import/youtube"
 import { LinkError, MAX_PLAYLIST, YtError } from "../lib/import/client"
 import { SERVICE_NAMES, linkService, type LinkService } from "../lib/import/services"
-import { addAll, createPlaylist, matchAll, matchTrack, readLink, readPlaylist, trackFor, type SaveResult } from "../lib/import/run"
+import { addAll, createPlaylist, matchAll, matchTrack, readLink, readPlaylist, trackFor, type MatchProgress, type SaveResult } from "../lib/import/run"
 import type { Candidate, MatchResult, ParsedFile, SourceList, SourceTrack } from "../lib/import/types"
 import { Dialog } from "./Dialog"
 import { Art, Segmented, Switch } from "./common"
@@ -110,6 +110,8 @@ export function ImportDialog() {
   const work = useRef<AbortController | null>(null)
   /** "Review now" stopped the matching: what was not looked up yet is shown as not found. */
   const reviewEarly = useRef(false)
+  /** Puts the matching's results that are still waiting into the rows at once (see runMatching). */
+  const flushMatches = useRef<() => void>(() => {})
   const stepBox = useRef<HTMLDivElement>(null)
 
   const stop = () => {
@@ -255,11 +257,36 @@ export function ImportDialog() {
     const ctl = begin()
     reviewEarly.current = false
     setStep({ kind: "matching" })
+    // Results are gathered and put into the rows together, at most ten times
+    // a second: one update per song copied the whole list each time (slow
+    // for a thousand songs) and drew the dialog again for every one.
+    let waiting: MatchProgress[] = []
+    let timer = 0
+    const flush = () => {
+      window.clearTimeout(timer)
+      timer = 0
+      const done = waiting
+      waiting = []
+      // Stopped (closed, cancelled, or another list started): dropped. "Review now" keeps them.
+      if (!done.length || (ctl.signal.aborted && !reviewEarly.current)) return
+      const byIndex = new Map(done.map((p) => [p.index, p]))
+      setRows((rs) =>
+        rs.map((r, i) => {
+          const p = byIndex.get(i)
+          return p ? applyResult(r, p.result, p.failed) : r
+        }),
+      )
+    }
+    flushMatches.current = flush
     const { failed } = await matchAll(
       list.map((r) => r.source),
-      ({ index, result, failed }) => setRows((rs) => rs.map((r, i) => (i === index ? applyResult(r, result, failed) : r))),
+      (progress) => {
+        waiting.push(progress)
+        if (!timer) timer = window.setTimeout(flush, 100)
+      },
       ctl.signal,
     )
+    flush()
     if (ctl.signal.aborted && !reviewEarly.current) return
     if (!ctl.signal.aborted && failed === list.length) {
       setStep({ kind: "source" })
@@ -269,6 +296,8 @@ export function ImportDialog() {
   }
 
   function toReview() {
+    // "Review now": what was found before it was pressed goes in first.
+    flushMatches.current()
     setRows((rs) => rs.map((r) => (r.status === "pending" ? { ...r, status: "notfound" as const, failed: true } : r)))
     setFilter(null)
     setShown(PAGE)
@@ -699,7 +728,8 @@ function Progress({ done, total, label }: { done: number; total: number; label: 
   return (
     <div className="imp-progress-wrap">
       <div className="imp-progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-valuetext={label}>
-        <span style={{ width: `${pct}%` }} />
+        {/* Slid in, not resized (app.css): the sheet is not laid out again at each song. */}
+        <span style={{ "--rest": `${100 - pct}%` } as React.CSSProperties} />
       </div>
       <span className="imp-progress-text">{label}</span>
     </div>

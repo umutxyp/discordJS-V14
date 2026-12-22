@@ -1462,15 +1462,27 @@ html.dragging-songs .track-row:hover:not(.selected) {
   display: grid;
   place-items: center;
 }
+/* The number (or the playing bars) and the play button share one cell, and
+   hover swaps which one is visible: a change of display laid the row out
+   again at every row the pointer crossed. The track is the column's width,
+   whatever is in it, so the number stays where it was. */
+.track-row .t-num {
+  grid-template-columns: minmax(0, 1fr);
+}
+.track-row .t-num > .n,
+.track-row .t-num > .hover-play {
+  grid-area: 1 / 1;
+}
 .track-row .t-num .hover-play {
-  display: none;
+  display: grid;
+  visibility: hidden;
   color: var(--text);
 }
 .track-row:hover .t-num .n {
-  display: none;
+  visibility: hidden;
 }
 .track-row:hover .t-num .hover-play {
-  display: grid;
+  visibility: visible;
 }
 .track-row .t-main {
   display: flex;
@@ -1585,7 +1597,10 @@ html[data-density="compact"] .q-row {
 .eq-bars i:nth-child(3) {
   animation-delay: -0.6s;
 }
-.eq-bars.paused i {
+/* Paused with the song, and under Now Playing (which covers the page and
+   makes it inert): nobody sees them there, and they kept the compositor busy. */
+.eq-bars.paused i,
+.main[inert] .eq-bars i {
   animation-play-state: paused;
 }
 @keyframes eq {
@@ -1902,8 +1917,10 @@ html[data-density="compact"] .q-row {
   gap: 18px;
   padding: 0 16px;
   background: var(--glass-bar);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+  /* No frost of its own here: the bar has a grid row to itself, so no page
+     scrolls under it, and a backdrop filter over nothing still blurred what
+     is behind the bar each time the window was drawn again (the clock in the
+     bar ticks four times a second). Only Now Playing reaches behind it (below). */
   box-shadow: var(--bar-edge);
   /* Its own, so its words follow its colours (under Now Playing, below). */
   color: var(--text);
@@ -1926,6 +1943,12 @@ html[data-density="compact"] .q-row {
     --slider-fill-hot 0.3s ease;
 }
 /* (Linux: the glass is solid there, the bar's own grey.) */
+/* Now Playing reaches down behind the bar while it is in the page (opening,
+   open, and fading out as it closes): only then is there anything to frost. */
+.now-view ~ .player-bar {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
 
 /* Under Now Playing the bar is part of it: the view reaches down behind the
    bar (.now-view), so the bar becomes a thin dark veil over the same blurred
@@ -2060,9 +2083,16 @@ html[data-density="compact"] .q-row {
   text-align: right;
 }
 
+/* Where the value and the download stand (common.tsx sets them): --p and --b
+   as fractions for the fill and the download, which are scaled; --pct and
+   --tip as percentages for the knob and the time tip, which are moved. All by
+   transform, so the seek bar's four steps a second (and a drag) move layers
+   without laying out the bar again. */
 .slider {
+  --p: 0;
+  --b: 0;
   --pct: 0%;
-  --buf: 0%;
+  --tip: 0%;
   position: relative;
   height: 14px;
   display: flex;
@@ -2077,28 +2107,67 @@ html[data-density="compact"] .q-row {
   background: rgba(var(--ink-rgb), 0.14);
   overflow: hidden;
 }
-.slider .buf {
+.slider .buf,
+.slider .fill {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--buf);
+  inset: 0;
+  transform-origin: 0 50%;
+}
+.slider .buf {
+  transform: scaleX(var(--b));
   background: rgba(var(--ink-rgb), 0.1);
 }
 .slider .fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--pct);
+  transform: scaleX(var(--p));
   background: var(--slider-fill);
+}
+/* The knob and the time tip each ride a rail the slider's own size, moved
+   along by its percentage (a transform's percentage counts the rail's width,
+   that is the slider's). Each rail sits in a clipping frame a little larger
+   than the slider: a rail moved past the slider's end must not make the
+   window scrollable (in a right-to-left window as well). */
+.slider .knob-frame,
+.slider .tip-frame {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Room for the knob and its shadow past either end. */
+.slider .knob-frame {
+  inset: -12px;
+}
+/* Room above for the tip, and for half of it past either end; over the
+   bar's other parts, as the tip itself was. */
+.slider .tip-frame {
+  inset: -48px -48px 0;
+  z-index: 2;
+}
+.slider .knob-rail,
+.slider .tip-rail {
+  position: absolute;
+}
+.slider .knob-rail {
+  inset: 12px;
+  transform: translateX(var(--pct));
+}
+.slider .tip-rail {
+  inset: 48px 48px 0;
+  transform: translateX(var(--tip));
 }
 .slider .knob {
   position: absolute;
-  left: var(--pct);
+  left: 0;
+  top: 50%;
   width: 11px;
   height: 11px;
-  margin-left: -5.5px;
+  margin: -5.5px 0 0 -5.5px;
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 0.5px 3px rgba(0, 0, 0, 0.5);
   opacity: 0;
+  /* Still part of the slider under the pointer, past its ends too (its frame
+     and rail let the pointer through). */
+  pointer-events: auto;
 }
 .slider:hover .knob,
 .slider.dragging .knob {
@@ -2111,6 +2180,7 @@ html[data-density="compact"] .q-row {
 /* The time a click would seek to, over the pointer. */
 .slider-tip {
   position: absolute;
+  left: 0;
   bottom: calc(100% + 2px);
   transform: translateX(-50%);
   padding: 2px 6px;
@@ -2139,13 +2209,16 @@ html[data-density="compact"] .q-row {
   display: none;
 }
 .slider.vertical .fill {
-  inset: auto 0 0 0;
-  width: auto;
-  height: var(--pct);
+  transform-origin: 50% 100%;
+  transform: scaleY(var(--p));
+}
+.slider.vertical .knob-rail {
+  transform: translateY(calc(var(--pct) * -1));
 }
 .slider.vertical .knob {
   left: 50%;
-  bottom: var(--pct);
+  top: auto;
+  bottom: 0;
   margin: 0 0 -5.5px -5.5px;
 }
 
@@ -2820,6 +2893,10 @@ html[dir="rtl"] .now-tabs-row {
   width: var(--cover);
   aspect-ratio: 1;
   min-width: 120px;
+}
+/* Only the beat scales the frame itself (coverMotion.ts): a layer kept for it
+   in the other motions would only take memory. */
+.now-view .big-art-wrap.motion-pulse {
   will-change: transform;
 }
 /* The picture in its frame: rounded, shadowed, a little smaller while paused. */
@@ -2865,19 +2942,31 @@ html[dir="rtl"] .now-tabs-row {
   opacity: 1;
 }
 /* Glow: the cover's own colours, blurred behind it; the beat sets its size
-   and strength (coverMotion.ts). */
+   and strength on the frame (coverMotion.ts). */
 .now-view .art-glow {
   position: absolute;
   inset: 4%;
   z-index: 0;
   width: 92%;
   height: 92%;
-  object-fit: cover;
-  border-radius: 50%;
-  filter: blur(42px) saturate(160%);
   opacity: 0.3;
   will-change: transform, opacity;
   pointer-events: none;
+}
+/* The picture is blurred at a quarter of the frame's size and drawn four
+   times larger: the same 42px blur on a sixteenth of the pixels, as the beat
+   changes the frame 60 times a second (as the backdrop, .now-view .bg). */
+.now-view .art-glow img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 25%;
+  height: 25%;
+  object-fit: cover;
+  border-radius: 50%;
+  transform: scale(4);
+  transform-origin: 0 0;
+  filter: blur(10.5px) saturate(160%);
 }
 /* Record: the picture turns as a disc while the music plays, with grooves
    and a label hole. */
@@ -3422,6 +3511,12 @@ html[dir="rtl"] .toast-action {
   margin-right: 4px;
 }
 
+/* The notice opens the page, inside its scroller (Page in Shell.tsx): it
+   scrolls away with the page, it never stays on screen over it. Its bottom
+   margin takes back 40px of the page's 60px top padding, so the page starts
+   20px under it; and as it folds away (AnnouncementBar.tsx animates its
+   margins to 0), the page glides back to where it was. Solid, not see-through:
+   the page's own colour under its tint. */
 .announcement {
   display: flex;
   align-items: center;
@@ -3429,38 +3524,14 @@ html[dir="rtl"] .toast-action {
   margin: 52px var(--pad) -40px;
   padding: 10px 10px 10px 14px;
   border-radius: 10px;
-  background: var(--fill);
+  background: linear-gradient(var(--fill-2), var(--fill-2)) var(--bg);
   border: 1px solid var(--hair);
   line-height: 1.4;
   /* It opens up its room and folds away (AnnouncementBar.tsx): its content stays inside. */
   overflow: hidden;
-  /* Above the page, under the top bar (20): the page is drawn after it. */
+  /* Over the page's top padding, which overlaps it by those 40px (its buttons take the click). */
   position: relative;
-  z-index: 10;
-}
-/* The page under a notice starts where the notice ends, not 40px (44px) up
-   behind it: scrolled, its words showed through the notice's tinted fill. The
-   page's own top padding is that much shorter, so it sits where it did. And
-   it stays in step as the notice folds away (AnnouncementBar.tsx animates the
-   notice's margins to 0): page margin + padding is 60px throughout. */
-.announcement ~ .page {
-  margin-top: 40px;
-}
-.announcement ~ .page > .page-inner {
-  padding-top: 20px;
-}
-/* Pages without .page-inner (Page flush) open with a collection head, 64px down. */
-.announcement ~ .page > .collection-head {
-  padding-top: 24px;
-}
-.offline-banner ~ .page {
-  margin-top: 44px;
-}
-.offline-banner ~ .page > .page-inner {
-  padding-top: 16px;
-}
-.offline-banner ~ .page > .collection-head {
-  padding-top: 20px;
+  z-index: 1;
 }
 .announcement .a-text {
   flex: 1;
@@ -3475,11 +3546,11 @@ html[dir="rtl"] .toast-action {
   overflow-wrap: anywhere;
 }
 .announcement.warning {
-  background: rgba(255, 159, 10, 0.12);
+  background: linear-gradient(rgba(255, 159, 10, 0.14), rgba(255, 159, 10, 0.14)) var(--bg);
   border-color: rgba(255, 159, 10, 0.35);
 }
 .announcement.critical {
-  background: rgba(255, 69, 58, 0.14);
+  background: linear-gradient(rgba(255, 69, 58, 0.16), rgba(255, 69, 58, 0.16)) var(--bg);
   border-color: rgba(255, 69, 58, 0.4);
 }
 .announcement .btn {
@@ -3507,11 +3578,11 @@ html[dir="rtl"] .toast-action {
   width: min(340px, calc(100vw - 32px));
   padding: 14px 16px;
   border-radius: 12px;
-  background: var(--sheet);
+  /* Solid, not frosted: it stays over the scrolling page, and a frost there
+     blurred the page again on every frame of a scroll. */
+  background: var(--sheet-solid);
   border: 1px solid var(--hair);
   box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
   display: grid;
   gap: 12px;
   animation: rise 0.3s cubic-bezier(0.32, 0.72, 0, 1);
@@ -3567,14 +3638,14 @@ html[dir="rtl"] .update-card .u-close {
   left: 8px;
 }
 
+/* Opens the page like the notice (see .announcement), under it when both show. */
 .offline-banner {
   margin: 56px var(--pad) -44px;
-  /* Above the page (see .announcement). */
   position: relative;
-  z-index: 10;
+  z-index: 1;
   padding: 8px 12px;
   border-radius: 6px;
-  background: var(--fill);
+  background: linear-gradient(var(--fill-2), var(--fill-2)) var(--bg);
   color: var(--text-2);
 }
 
@@ -5077,10 +5148,14 @@ html[data-platform="macos"] .welcome {
   background: var(--fill-3);
   overflow: hidden;
 }
+/* Full width and scaled from the left (PlayerBar.tsx sets scaleX): no layout
+   at each step. Square ends, so scaling leaves its shape alone; the rail's
+   rounded ends clip it. */
 .timeline.ad .ad-progress div {
   height: 100%;
   background: #f5c451;
-  transition: width 0.25s linear;
+  transform-origin: 0 50%;
+  transition: transform 0.25s linear;
 }
 
 /* ── Dialogs & playlist editing ─────────────────────────────────────────── */
@@ -5091,11 +5166,22 @@ html[data-platform="macos"] .welcome {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(0, 0, 0, 0);
-  transition: background 0.22s ease;
 }
-.dialog-backdrop.open {
+/* The scrim fades by its opacity, which the compositor does alone, where a
+   changing background colour painted the whole window again on every frame.
+   Under the sheet: at the bottom of the backdrop's own stack. */
+.dialog-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: var(--scrim);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
+}
+.dialog-backdrop.open::before {
+  opacity: 1;
 }
 .dialog {
   width: min(440px, 100%);
@@ -5465,12 +5551,20 @@ kbd {
   background: var(--fill-2);
   overflow: hidden;
 }
+/* Full width and slid in from the start by the part still to come
+   (ImportDialog.tsx sets --rest), so its rounded end keeps its shape and the
+   rail clips the rest: no layout at each song. From the right in a
+   right-to-left window, as the line grew there before. */
 .imp-progress span {
   display: block;
   height: 100%;
   border-radius: 3px;
   background: var(--accent);
-  transition: width 0.25s ease;
+  transform: translateX(calc(var(--rest, 100%) * -1));
+  transition: transform 0.25s ease;
+}
+html[dir="rtl"] .imp-progress span {
+  transform: translateX(var(--rest, 100%));
 }
 .imp-progress-text {
   color: var(--text-2);
@@ -6157,10 +6251,10 @@ kbd {
   opacity: 1;
 }
 .track-row:focus-within .t-num .n {
-  display: none;
+  visibility: hidden;
 }
 .track-row:focus-within .t-num .hover-play {
-  display: grid;
+  visibility: visible;
 }
 @media (hover: none) {
   .track-row .t-like,
@@ -6428,8 +6522,9 @@ html[data-power="lite"] .now-view .bg img {
   transform: scale(8);
   filter: blur(9px) saturate(130%) brightness(0.45);
 }
-html[data-power="lite"] .now-view .art-glow {
-  filter: blur(24px) saturate(150%);
+html[data-power="lite"] .now-view .art-glow img {
+  /* A quarter of 24px, as the picture is drawn four times larger. */
+  filter: blur(6px) saturate(150%);
 }
 
 /* Nobody sees the window (minimised, closed to the tray, behind the mini

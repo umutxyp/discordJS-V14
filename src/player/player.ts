@@ -152,7 +152,15 @@ let wantPlay = true
 /** Where the song being loaded is to start, when the listener moved the slider meanwhile. */
 let seekOnLoad: number | null = null
 let failures = 0
+/** Songs skipped in a row offline (not on this computer): a full turn of the queue without one that plays stops there. */
+let offlineSkips = 0
 let refill: Promise<void> | null = null
+/**
+ * Goes up whenever the queue is replaced as a whole (a list played afresh, the
+ * session restored, signing out): radio picks asked for the queue before are
+ * not added to the new one, and what waited for them does not move it on.
+ */
+let queueGen = 0
 /** videoIds played this session — the radio shouldn't repeat them. */
 const played = new Set<string>()
 /** Listening accounting for the song on the deck, reported when it changes. */
@@ -163,7 +171,12 @@ let unshuffled: Track[] | null = null
 /** Which song the analysis is listening to, if any. */
 let capturing: string | null = null
 
-const set = (patch: Partial<PlayerState>) => playerStore.set((s) => ({ ...s, ...patch }))
+/** Changes the player's state; a patch that changes nothing leaves it (and everything showing it) as it is. */
+const set = (patch: Partial<PlayerState>) =>
+  playerStore.set((s) => {
+    for (const k in patch) if (!Object.is(s[k as keyof PlayerState], patch[k as keyof PlayerState])) return { ...s, ...patch }
+    return s
+  })
 /** The same song, even after its video id was looked up (which gives the queue a new object). */
 function sameTrack(a: Track | null | undefined, b: Track | null | undefined): boolean {
   if (!a || !b) return false
@@ -358,6 +371,7 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     }
     if (token !== loadToken) return
     failures = 0
+    offlineSkips = 0
     set({ loading: false, waiting: false, playing: autoplay && !out().paused })
     void maybeRefill()
     // The parts of it that are not music, unless the listener moves on at once.
@@ -386,8 +400,11 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     set({ loading: false, waiting: false, playing: false })
     if (track.localId) toast(code === LOCAL_NEEDS_NATIVE ? t().localNeedsNative : t().localCantPlay, { kind: "error" })
     else toast(code === "not_signed_in" ? t().somethingWrong : t().unavailable)
-    if (failures < 3 && index < playerStore.get().queue.length - 1) {
-      setTimeout(() => token === loadToken && void loadIndex(index + 1), 1200)
+    // On to the next song (around to the first with repeat all), never the same broken one again.
+    const { queue, repeat } = playerStore.get()
+    const after = index + 1 < queue.length ? index + 1 : repeat === "all" && queue.length > 1 ? 0 : null
+    if (failures < 3 && after != null && after !== index) {
+      setTimeout(() => token === loadToken && void loadIndex(after), 1200)
     }
   } finally {
     if (switching === token) switching = 0
@@ -402,6 +419,15 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
 async function skipOffline(index: number, token: number, autoplay = true) {
   const next = await nextPlayableOffline(index)
   if (token !== loadToken) return
+  // Songs that seem to be on disk but fail one after another (repeat all would go round for ever): stop after a full turn.
+  if (next != null && ++offlineSkips > playerStore.get().queue.length) {
+    offlineSkips = 0
+    engine.stop()
+    toast(t().offlineNothing)
+    pushControls(false)
+    broadcast(true)
+    return
+  }
   devlog.info("offline:", next == null ? "nothing further in the queue is on this computer" : `skipped to ${next}: not on this computer`)
   if (next == null) {
     engine.stop()
@@ -471,13 +497,15 @@ async function loadLocal(track: Track, token: number, opts: { autoplay?: boolean
   const key = localKey(id)
   devlog.info("load", key, "local file")
   await engine.load(mediaUrl(key), { gainDb, fadeSec, autoplay, startAt: at, durationSec: null, videoId: key, trimLead })
+  // A newer song was asked for meanwhile: it is not this load's to stop or to report.
+  if (token !== loadToken) return
   // The native output failed meanwhile and the web engine took over: it cannot read the file.
   if (engine.kind !== "native") {
     engine.stop()
     throw new Error(LOCAL_NEEDS_NATIVE)
   }
-  if (token !== loadToken) return
   failures = 0
+  offlineSkips = 0
   set({ loading: false, waiting: false, playing: autoplay && !out().paused })
 }
 
@@ -910,7 +938,7 @@ function watchEnding(position: number, duration: number) {
   if (crossfadeArmed || out().paused || playerStore.get().loading) return
   const fade = crossfadeSec()
   // Offline the next song may not be on disk: it starts (or is skipped) once this one ends.
-  if (fade > 0 && !usingRemote && !isOffline() && !embedOnly(nextTrack?.videoId) && nextTrack && remaining <= fade && remaining > 0.5 && playerStore.get().repeat !== "one") {
+  if (fade > 0 && !usingRemote && !isOffline() && !embedOnly(nextTrack?.videoId) && nextTrack && remaining <= fade && remaining > 0.5 && playerStore.get().repeat !== "one" && next !== playerStore.get().index) {
     crossfadeArmed = true
     if (end.at < duration - 0.5) devlog.info("crossfade from", end.at.toFixed(1), "s of", duration.toFixed(1), "s:", end.outro ? "the rest is not music (SponsorBlock)" : "the rest is silence")
     reportListen("finished")
@@ -1144,6 +1172,9 @@ listen<{ action: string; value: number | null }>("controls:action", ({ payload }
     miniOpened = true
     loadMiniLyrics()
     broadcast(true)
+  } else if (action === "bye") {
+    // The mini player was hidden or closed: nothing goes out to it until it asks again ("sync").
+    miniOpened = false
   }
 })
 
@@ -1164,6 +1195,14 @@ authStore.subscribe(() => {
 
 function stopEverything(forget = true) {
   ++loadToken
+  // Nothing of this session carries over to the next account: radio picks on the way, what was played, the order before shuffle.
+  queueGen++
+  refill = null
+  played.clear()
+  unshuffled = null
+  failures = 0
+  offlineSkips = 0
+  crossfadeArmed = false
   switching = 0
   keptFading = keptCurrent = null
   keepDownloads()
@@ -1293,6 +1332,7 @@ function restoreSession(id: string) {
   let position = Number(saved.position)
   if (!Number.isFinite(position) || position < 1 || (track.duration > 0 && position > track.duration - 3)) position = 0
   resumeAt = position ? { track, position } : null
+  queueGen++
   const repeat: RepeatMode = saved.repeat === "all" || saved.repeat === "one" ? saved.repeat : "off"
   playerStore.set((p) => ({
     ...p,
@@ -1352,8 +1392,11 @@ async function advance(auto: boolean) {
     return
   }
   if (nextIndex == null) {
+    const gen = queueGen
     await maybeRefill(true)
     const after = playerStore.get()
+    // Another song or list was picked while the radio was asked: that one plays, it is not skipped.
+    if (gen !== queueGen || after.index !== index) return
     if (after.index + 1 < after.queue.length) return loadIndex(after.index + 1, { auto })
     engine.stop()
     remote.stop()
@@ -1371,25 +1414,28 @@ function maybeRefill(force = false): Promise<void> {
   // One at a time; a forced one (Next on the last song) waits for the one under way.
   if (refill) return force ? refill : Promise.resolve()
   const s = playerStore.get()
-  if (!s.radio || s.repeat !== "off") return Promise.resolve()
+  // Repeat one goes on to the radio when Next is pressed on the last song (force); repeat all goes around instead.
+  if (!s.radio || s.repeat === "all" || (s.repeat === "one" && !force)) return Promise.resolve()
   const left = s.queue.length - 1 - s.index
   if (!force && left > 2) return Promise.resolve()
   const current = s.queue[s.index]
   // The radio is not seeded by the listener's own files: their names stay on this computer.
   // Offline it cannot be asked: it is, on the first song that starts once online.
   if (!current || isLocal(current) || isOffline()) return Promise.resolve()
-  refill = fetchRadio(s, current).finally(() => {
+  refill = fetchRadio(s, current, queueGen).finally(() => {
     refill = null
   })
   return refill
 }
 
-async function fetchRadio(s: PlayerState, current: Track) {
+async function fetchRadio(s: PlayerState, current: Track, gen: number) {
   try {
     const recent = s.queue.slice(Math.max(0, s.index - 6), s.index + 1).reverse().filter((x) => !isLocal(x))
     const seeds = [current, ...recent.filter((x) => x !== current && !x.radio), ...recent.filter((x) => x !== current && x.radio)].slice(0, 8)
     const exclude = [...played, ...s.queue.map((x) => x.videoId).filter(Boolean)] as string[]
     const more = await api.radio(seeds, exclude, 6)
+    // The queue was replaced meanwhile: these picks were for the one before.
+    if (gen !== queueGen) return
     const known = new Set(playerStore.get().queue.map(trackKey))
     const fresh = more.filter((x) => !known.has(trackKey(x)))
     if (fresh.length) playerStore.set((p) => ({ ...p, queue: [...p.queue, ...fresh] }))
@@ -1422,6 +1468,8 @@ export function playTracks(tracks: Track[], startIndex = 0, opts: { radio?: bool
     index = 0
   }
   failures = 0
+  offlineSkips = 0
+  queueGen++
   const context = cleanContext(opts.context)
   playerStore.set((p) => ({ ...p, queue, index: -1, context, radio: opts.radio ?? p.radio }))
   void loadIndex(index)
@@ -1604,9 +1652,14 @@ export async function next() {
   const { index, queue, repeat } = playerStore.get()
   if (index + 1 < queue.length) return loadIndex(index + 1)
   if (repeat === "all" && queue.length) return loadIndex(0)
+  const gen = queueGen
   await maybeRefill(true)
   const after = playerStore.get()
+  // Another song or list was picked while the radio was asked: that one stays.
+  if (gen !== queueGen || after.index !== index) return
   if (after.index + 1 < after.queue.length) return loadIndex(after.index + 1)
+  // Repeat one, at the end and without the radio: Next starts the list again.
+  if (repeat === "one" && after.queue.length > 1) return loadIndex(0)
 }
 
 export async function previous() {
@@ -1732,7 +1785,8 @@ export async function like(track: Track | null = currentTrack()) {
   broadcast(true)
   pushControls(playerStore.get().playing)
   try {
-    const listen = Math.round(out().position)
+    // How far into it, only for the song playing now: a like from a list is not a listen.
+    const listen = sameTrack(track, currentTrack()) ? Math.round(out().position) : 0
     if (!was) await api.feedback(id, "like", listen)
     else
       await api.feedback(id, "unlike", listen).catch((e) => {
@@ -1756,12 +1810,13 @@ export async function notForMe(track: Track) {
   if (!id) return
   playerStore.set((s) => ({ ...s, liked: { ...s.liked, [id]: false } }))
   pushControls(playerStore.get().playing)
-  const told = await api.feedback(id, "dislike", track === currentTrack() ? Math.round(out().position) : 0).then(
+  const told = await api.feedback(id, "dislike", sameTrack(track, currentTrack()) ? Math.round(out().position) : 0).then(
     () => true,
     (e) => !isOfflineError(e),
   )
   toast(told ? t().dislikedToast : t().offlineAction)
-  if (track === currentTrack()) {
+  // The same song, even as another copy of it (from Home, Search or another list).
+  if (sameTrack(track, currentTrack())) {
     // The dislike above already told the server: the skip that follows is not written twice.
     if (sameTrack(listen_.track, track)) listen_.notForMe = true
     void next()
@@ -1771,8 +1826,11 @@ export async function notForMe(track: Track) {
 /** Known likes (from the Liked Songs list), so hearts show without a lookup per song. */
 export function markLiked(ids: string[]) {
   playerStore.set((s) => {
+    const fresh = ids.filter((id) => !(id in s.liked))
+    // Already known (Liked Songs loads page by page, and again on every visit): nothing to draw again.
+    if (!fresh.length) return s
     const liked = { ...s.liked }
-    for (const id of ids) if (!(id in liked)) liked[id] = true
+    for (const id of fresh) liked[id] = true
     return { ...s, liked }
   })
 }
@@ -1786,19 +1844,32 @@ function crossfadeSec(): number {
   return planStore.get().limits.crossfade ? (settingsStore.get()?.crossfadeSec ?? 0) : 0
 }
 
+let appliedEq = ""
+let appliedVolume: number | null = null
+
 export function applyAudioSettings() {
   const s = settingsStore.get()
   if (!s) return
   // Without custom EQ in the plan, the presets still work; hand-set bands play flat.
   const bands = planStore.get().limits.customEq || s.eqPreset in EQ_PRESETS ? s.eqBands : EQ_PRESETS.flat
-  engine.setEq(s.eqEnabled, bands)
+  // Every setting change comes here (the volume too): the equalizer is told only when it changes.
+  const eq = `${s.eqEnabled}:${bands.join(",")}`
+  if (eq !== appliedEq) {
+    appliedEq = eq
+    engine.setEq(s.eqEnabled, bands)
+  }
   if (normalizeOn !== null && normalizeOn !== s.normalize) engine.setTrackGain(s.normalize ? normalizeGainDb(currentLoudness) : 0)
   normalizeOn = s.normalize
-  if (!playerStore.get().muted) {
-    engine.setVolume(s.volume)
-    remote.setVolume(s.volume)
+  // The saved volume, only when it changes: any other setting (or the plan) coming in
+  // must not put back a volume the sleep timer is fading down, or one just dragged and not yet saved.
+  if (s.volume !== appliedVolume) {
+    appliedVolume = s.volume
+    if (!playerStore.get().muted) {
+      engine.setVolume(s.volume)
+      remote.setVolume(s.volume)
+    }
+    set({ volume: s.volume })
   }
-  set({ volume: s.volume })
 }
 
 settingsStore.subscribe(applyAudioSettings)

@@ -4,8 +4,10 @@
 //! of them (past that the oldest go), and is sent later with growing pauses
 //! between tries.
 
-use std::collections::VecDeque;
-use std::path::Path;
+use std::collections::{HashMap, VecDeque};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use serde::de::DeserializeOwned;
@@ -111,8 +113,62 @@ impl<T: QueueItem + Serialize + DeserializeOwned, const MAX: usize> RetryQueue<T
 /// Writes a queue's bytes to `dir/name` through a temporary file, so a crash never leaves half a file.
 pub fn write_file(dir: &Path, name: &str, bytes: &[u8]) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
-    let tmp = dir.join(format!("{name}.tmp"));
-    std::fs::write(&tmp, bytes).and_then(|()| std::fs::rename(&tmp, dir.join(name)))
+    write_atomic(&dir.join(name), bytes)
+}
+
+/// Gives every temporary file of this process a name of its own.
+static TMP_SEQ: AtomicU64 = AtomicU64::new(0);
+
+/// The suffix every temporary file written by `write_atomic` ends with, so a
+/// folder sweep (saved_pages.rs) can tell them from finished files.
+pub const TMP_SUFFIX: &str = ".tmp";
+
+/// Writes `bytes` to `path` whole: into a temporary file beside it, flushed to
+/// the disk, then renamed over it. The temporary name carries the process id
+/// and a counter, so two writers of the same file (two saves racing, a sweep
+/// of the folder) never write into, rename or delete each other's half-written
+/// file; whichever rename comes last wins, and the file is always one whole
+/// version. Writers that care which version wins serialise with `ordered`.
+pub fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
+    let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let seq = TMP_SEQ.fetch_add(1, Ordering::Relaxed);
+    let tmp = path.with_file_name(format!("{name}.{}-{seq}{TMP_SUFFIX}", std::process::id()));
+    let written = (|| {
+        let mut file = std::fs::File::create(&tmp)?;
+        file.write_all(bytes)?;
+        // On the disk before the rename: after a power cut the file is the old
+        // version or the new one, never an empty one.
+        file.sync_all()?;
+        drop(file);
+        std::fs::rename(&tmp, path)
+    })();
+    if written.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    written
+}
+
+/// A lock per file, for writers that take a snapshot of their data and write
+/// it outside their data's lock: held from before the snapshot until after the
+/// rename, it makes the newest snapshot the one renamed last, so an older one
+/// never lands on top of it. Never take it while holding the data's own lock.
+pub fn ordered(path: &Path) -> Arc<Mutex<()>> {
+    static LOCKS: Mutex<Option<HashMap<PathBuf, Arc<Mutex<()>>>>> = Mutex::new(None);
+    let mut locks = LOCKS.lock().unwrap_or_else(|e| e.into_inner());
+    locks.get_or_insert_with(HashMap::new).entry(path.to_path_buf()).or_default().clone()
+}
+
+/// Runs `snapshot` and writes what it returns to `dir/name`, holding the
+/// file's `ordered` lock throughout (see there). Nothing is written when the
+/// snapshot is None.
+pub fn save_ordered(dir: &Path, name: &str, snapshot: impl FnOnce() -> Option<Vec<u8>>) -> std::io::Result<()> {
+    let lock = ordered(&dir.join(name));
+    let _one_at_a_time = lock.lock().unwrap_or_else(|e| e.into_inner());
+    match snapshot() {
+        Some(bytes) => write_file(dir, name, &bytes),
+        None => Ok(()),
+    }
 }
 
 /// The pause after `failures` failed tries in a row: 30 s, doubling, at most 30 minutes.
@@ -150,6 +206,43 @@ mod tests {
         assert_eq!(fewer.batch(10), vec![Item(3), Item(4)]);
         assert_eq!(RetryQueue::<Item, 3>::load(Some(&dir), "missing.json").len(), 0);
         assert_eq!(RetryQueue::<Item, 3>::load(None, "q.json").len(), 0);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn writes_are_whole_and_leave_no_temporary_files() {
+        let dir = std::env::temp_dir().join(format!("beatra-write-atomic-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        // Many writers of one file at once: it always ends up one whole version.
+        std::thread::scope(|scope| {
+            for i in 0..8u8 {
+                let dir = &dir;
+                scope.spawn(move || {
+                    for _ in 0..20 {
+                        write_file(dir, "f.json", &[i; 4096]).unwrap();
+                    }
+                });
+            }
+        });
+        let bytes = std::fs::read(dir.join("f.json")).unwrap();
+        assert!(bytes.len() == 4096 && bytes.iter().all(|b| *b == bytes[0]));
+        // Ordered saves: the snapshot taken last is the one on disk.
+        let n = Mutex::new(0u32);
+        std::thread::scope(|scope| {
+            for _ in 0..8 {
+                scope.spawn(|| {
+                    save_ordered(&dir, "n.txt", || {
+                        let mut n = n.lock().unwrap();
+                        *n += 1;
+                        Some(n.to_string().into_bytes())
+                    })
+                    .unwrap();
+                });
+            }
+        });
+        assert_eq!(std::fs::read_to_string(dir.join("n.txt")).unwrap(), "8");
+        let names: Vec<String> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
+        assert!(!names.iter().any(|n| n.ends_with(TMP_SUFFIX)), "{names:?}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

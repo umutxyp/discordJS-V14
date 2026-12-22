@@ -20,8 +20,14 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 const SIGN: &str = "instance";
 const REQUEST: &str = "repair-requested";
 const STARTING: &str = "starting";
-/// A sign of life older than this means the copy is stuck.
-const STALE: Duration = Duration::from_secs(15);
+/// How often a running copy rewrites its sign of life (see `alive`): the main
+/// thread is still asked every five seconds (watchdog.rs), but the file is
+/// rewritten only this often, so an idle Beatra does not write every 5 s.
+const ALIVE_EVERY: Duration = Duration::from_secs(30);
+/// A sign of life older than this means the copy is stuck. A healthy copy's
+/// sign is at most ALIVE_EVERY plus one round of the watchdog (5 s between
+/// asks, 5 s for the answer) old; this leaves room above that.
+const STALE: Duration = Duration::from_secs(60);
 /// A start that lives this long went well.
 const STARTED_OK: Duration = Duration::from_secs(20);
 
@@ -57,7 +63,9 @@ pub fn preflight() -> Start {
         log::info!("start-up check: process {pid} last answered {} s ago ({})", silent.as_secs(), if ours { "a copy of Beatra" } else { "not running" });
         if ours {
             // After the computer slept, a healthy copy's sign is old too: give
-            // it a moment to answer (it checks in every five seconds).
+            // it a moment to answer (its watchdog asks every five seconds, and
+            // the first answer after a gap longer than ALIVE_EVERY rewrites the
+            // sign at once, see `alive`).
             if asked || (silent > STALE && !refreshes(pid, beat)) {
                 if asked {
                     log::warn!("repair: closing the running copy of Beatra (process {pid})");
@@ -160,12 +168,23 @@ fn webview_caches(app: &tauri::AppHandle) -> Vec<PathBuf> {
     out
 }
 
-/// Called by the watchdog each time the main thread answers.
+/// Called by the watchdog each time the main thread answers; the sign is
+/// rewritten when ALIVE_EVERY has passed since the last time. Measured on the
+/// wall clock, as the sign is: after the computer slept the first answer
+/// rewrites it at once, so a launch waiting in `refreshes` sees it move.
 pub fn alive() {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static WRITTEN_AT: AtomicU64 = AtomicU64::new(0);
+    let now = now_ms();
+    let last = WRITTEN_AT.load(Ordering::Relaxed);
+    // A clock set back also rewrites it (`now < last`).
+    if now >= last && now - last < ALIVE_EVERY.as_millis() as u64 {
+        return;
+    }
     if let Some(dir) = dir() {
         let tmp = dir.join(format!("{SIGN}.tmp"));
-        if std::fs::write(&tmp, format!("{} {}", std::process::id(), now_ms())).is_ok() {
-            let _ = std::fs::rename(&tmp, dir.join(SIGN));
+        if std::fs::write(&tmp, format!("{} {now}", std::process::id())).is_ok() && std::fs::rename(&tmp, dir.join(SIGN)).is_ok() {
+            WRITTEN_AT.store(now, Ordering::Relaxed);
         }
     }
 }

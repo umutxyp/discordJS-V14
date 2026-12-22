@@ -273,11 +273,17 @@ export function PlaylistPage({ id }: { id: string }) {
   const link = data?.isPublic ? playlistLink(data.id) : null
 
   // One change at a time, in order: each one is told to the server after the one before.
+  // Goes up when a change fails: the changes queued after it were worked out on a list
+  // the server never had (their places in it are wrong), so they are dropped, not sent.
+  const round = useRef(0)
   const queue = (work: () => Promise<unknown>, failed: (e: unknown) => void) => {
     pending.current++
+    const mine = round.current
     chain.current = chain.current
-      .then(work)
+      .then(() => (mine === round.current ? work() : undefined))
       .catch((e) => {
+        if (mine !== round.current) return
+        round.current++
         failed(e)
         // Back to what the server has.
         setLocal(null)

@@ -17,8 +17,9 @@ static BUSY: Mutex<Option<(String, Instant)>> = Mutex::new(None);
 
 const REPORT: &str = "freeze-report.txt";
 pub const REPORT_FILE: &str = REPORT;
-/// Each answer also rewrites the sign of life on disk (instance.rs): not more
-/// often than this, so an idle Beatra neither wakes nor writes much.
+/// Each answer also reports a sign of life (instance.rs, which writes it to
+/// disk only every 30 s): asked not more often than this, so an idle Beatra
+/// neither wakes nor writes much.
 const PROBE_EVERY: Duration = Duration::from_secs(5);
 const ANSWER_WITHIN: Duration = Duration::from_secs(5);
 const REPORT_AFTER: Duration = Duration::from_secs(10);

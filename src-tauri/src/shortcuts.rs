@@ -166,15 +166,21 @@ pub fn init(app: &AppHandle) {
 
 /// Settings → General: turns the keys on or off (saved like any setting) and
 /// says which of them work. Turning them on again tries the taken ones again.
-#[tauri::command(async)]
-pub fn global_shortcuts_set(app: AppHandle, on: bool) -> crate::error::AppResult<ShortcutsStatus> {
-    let state = app.state::<crate::AppState>();
-    if state.settings.get().global_shortcuts == on {
-        return Ok(apply(&app, on));
-    }
-    // settings_set registers or unregisters them (see `apply`).
-    crate::settings::settings_set(app.clone(), state, serde_json::json!({ "globalShortcuts": on }))?;
-    Ok(global_shortcuts_status(app))
+/// On a blocking thread: the settings file is written (and flushed) here, and
+/// a command marked async would run on the async runtime's workers instead.
+#[tauri::command]
+pub async fn global_shortcuts_set(app: AppHandle, on: bool) -> crate::error::AppResult<ShortcutsStatus> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<crate::AppState>();
+        if state.settings.get().global_shortcuts == on {
+            return Ok(apply(&app, on));
+        }
+        // settings_set registers or unregisters them (see `apply`).
+        crate::settings::apply_patch(&app, serde_json::json!({ "globalShortcuts": on }))?;
+        Ok(global_shortcuts_status(app.clone()))
+    })
+    .await
+    .map_err(|_| crate::error::AppError::Internal)?
 }
 
 /// Settings → General: the keys and which of them work.

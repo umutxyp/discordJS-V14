@@ -13,7 +13,8 @@
   --mini-glass: rgba(24, 24, 30, 0.62);
   --mini-solid: rgba(22, 22, 28, 0.96);
   --mini-border: rgba(255, 255, 255, 0.1);
-  --mini-bg-filter: blur(40px) saturate(170%) brightness(0.55);
+  /* A quarter of 40px: the cover is blurred at a quarter of its size (.mini-bg). */
+  --mini-bg-filter: blur(10px) saturate(170%) brightness(0.55);
   --mini-bg-opacity: 0.7;
   --mini-art-bg: rgba(255, 255, 255, 0.08);
   --mini-art-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
@@ -35,7 +36,7 @@ html[data-theme="light"] {
   --mini-glass: rgba(246, 246, 248, 0.88);
   --mini-solid: rgba(246, 246, 248, 0.98);
   --mini-border: rgba(0, 0, 0, 0.1);
-  --mini-bg-filter: blur(40px) saturate(160%) brightness(1.15);
+  --mini-bg-filter: blur(10px) saturate(160%) brightness(1.15);
   --mini-bg-opacity: 0.4;
   --mini-art-bg: rgba(0, 0, 0, 0.06);
   --mini-art-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
@@ -96,15 +97,24 @@ html[data-platform="windows"] .mini {
     background: var(--mini-solid);
   }
 }
+/* The cover behind everything, blurred: laid out at a quarter of its size
+   (45% from -40%, where it was 180%) and drawn four times larger, so the same
+   40px blur works on a sixteenth of the pixels (as Now Playing's backdrop in
+   the main window). On a layer of its own, so the progress line moving over it
+   four times a second does not blur it again each time. */
 .mini-bg {
   position: absolute;
-  inset: -40%;
-  width: 180%;
-  height: 180%;
+  left: -40%;
+  top: -40%;
+  width: 45%;
+  height: 45%;
   object-fit: cover;
+  transform: scale(4);
+  transform-origin: 0 0;
   filter: var(--mini-bg-filter);
   opacity: var(--mini-bg-opacity);
   pointer-events: none;
+  will-change: transform;
 }
 .mini > :not(.mini-bg) {
   position: relative;
@@ -256,13 +266,27 @@ html[data-platform="windows"] .mini {
   opacity: 0;
   transition: height 0.15s, opacity 0.15s;
 }
-.mini-progress i {
-  position: relative;
-  display: block;
+/* The strip the line slides along: it clips the line's part still to come.
+   The strip, not .mini-progress, so the time bubble above it is not cut off. */
+.mini-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   height: 3px;
+  overflow: hidden;
+  transition: height 0.15s;
+}
+/* The line is always full width and slides (main.tsx sets translateX): a
+   moved layer, where a changing width was laid out and painted again. */
+.mini-progress i {
+  display: block;
+  width: 100%;
+  height: 100%;
   background: var(--mini-progress);
   border-radius: 0 2px 2px 0;
-  transition: width 0.25s linear, height 0.15s;
+  transition: transform 0.25s linear;
+  will-change: transform;
 }
 .mini-progress:hover::before,
 .mini-progress.dragging::before,
@@ -270,9 +294,9 @@ html[data-platform="windows"] .mini {
   height: 6px;
   opacity: 1;
 }
-.mini-progress:hover i,
-.mini-progress.dragging i,
-.mini-progress:focus-visible i {
+.mini-progress:hover .mini-bar,
+.mini-progress.dragging .mini-bar,
+.mini-progress:focus-visible .mini-bar {
   height: 6px;
 }
 .mini-progress.dragging i {

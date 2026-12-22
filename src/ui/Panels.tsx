@@ -1,10 +1,10 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { useStore, useVisibleStore } from "../lib/store"
 import { fill, langStore, useT, type Dict } from "../lib/i18n"
 import { api, isOfflineError } from "../lib/api"
 import { authStore, navigate, type Route } from "../lib/app"
 import { trackKey } from "../lib/format"
-import type { Lyrics } from "../lib/types"
+import type { Lyrics, Track } from "../lib/types"
 import {
   playerStore,
   timeStore,
@@ -176,6 +176,24 @@ function sections(queue: QueueTrack[], index: number): { section: Section; at: n
   return out
 }
 
+/** Rows of the queue drawn at a time (QueueList). */
+const QUEUE_PAGE = 100
+
+/** At the end of the rows drawn so far: once it comes near the panel's view, the next page is drawn. */
+function MoreRows({ onShow }: { onShow: () => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const show = useRef(onShow)
+  show.current = onShow
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const seen = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && show.current(), { root: el.closest(".scroll"), rootMargin: "600px 0px" })
+    seen.observe(el)
+    return () => seen.disconnect()
+  }, [])
+  return <div ref={ref} className="q-more" aria-hidden />
+}
+
 function QueueList() {
   const t = useT()
   // Each part on its own: the list does not redraw as the volume or the download moves.
@@ -186,7 +204,10 @@ function QueueList() {
   const [historyOpen, setHistoryOpen] = useState(false)
   const current = queue[index]
   const rows = sections(queue, index)
-  const of = (section: Section) => rows.filter((r) => r.section === section)
+  // A long queue (all of Liked Songs: thousands) is drawn as it is scrolled to, a page of rows at a time.
+  const [limit, setLimit] = useState(QUEUE_PAGE)
+  const shown = rows.slice(0, limit)
+  const of = (section: Section) => shown.filter((r) => r.section === section)
   const mine = of("queued")
   const list = of("list")
   const picks = of("radio")
@@ -194,6 +215,7 @@ function QueueList() {
   // The latest first, without the song playing now.
   const past = history.slice().reverse()
   if (current && past.length && trackKey(past[0]) === trackKey(current)) past.shift()
+  const pastKeys = historyKeys(past)
 
   const row = ({ at }: { at: number }) => (
     <QueueRow
@@ -252,6 +274,8 @@ function QueueList() {
           {picks.map(row)}
         </>
       )}
+      {/* Keyed by the count: a new observer, so the next page comes even if this marker stays in view. */}
+      {rows.length > limit && <MoreRows key={limit} onShow={() => setLimit((n) => n + QUEUE_PAGE)} />}
       {rows.length === 0 && <div className="empty q-empty">{t.emptyQueue}</div>}
       <button type="button" className="side-label q-history-toggle" aria-expanded={historyOpen} aria-controls="q-history" onClick={() => setHistoryOpen((o) => !o)}>
         <span>{t.history}</span>
@@ -260,11 +284,29 @@ function QueueList() {
       <Collapse open={historyOpen} id="q-history">
         {past.length === 0 && <div className="empty q-empty">{t.historyEmpty}</div>}
         {past.map((track, i) => (
-          <QueueRow key={`h:${trackKey(track)}:${i}`} track={track} at={-1} menuKey={`hist:${i}`} onClick={() => playNow(track)} />
+          <QueueRow key={pastKeys[i]} track={track} at={-1} menuKey={pastKeys[i]} onClick={() => playNow(track)} />
         ))}
       </Collapse>
     </div>
   )
+}
+
+/**
+ * Keys for the history, latest first: the song and which time it was played,
+ * counted from the oldest. A new song comes in at the top without changing
+ * the keys below it, so the rows (and an open menu) stay with their songs
+ * instead of every row moving one place on each song.
+ */
+function historyKeys(past: Track[]): string[] {
+  const seen = new Map<string, number>()
+  const keys = new Array<string>(past.length)
+  for (let i = past.length - 1; i >= 0; i--) {
+    const key = trackKey(past[i])
+    const n = seen.get(key) ?? 0
+    seen.set(key, n + 1)
+    keys[i] = `hist:${key}:${n}`
+  }
+  return keys
 }
 
 /** "42 min left": the rest of this song and of what is queued and listed (the radio goes on). */
@@ -483,18 +525,41 @@ function QueueRow({
   )
 }
 
+/**
+ * A song's lyrics when they are saved on this computer, read at once (what
+ * api.lyrics would answer from its cache a moment later). Only lyrics found:
+ * a saved "no lyrics" can be due to be asked again, which api.lyrics decides.
+ */
+function savedLyrics(track: Track): Lyrics | undefined {
+  return api.cachedLyrics(track) ?? undefined
+}
+
+type LyricsState = { key: string; lyrics: Lyrics | null; loading: boolean; failed: boolean }
+
 /** Lyrics of the current song, following along when they're synced. */
 export function useLyrics() {
   const track = useStore(playerStore, (s) => (s.index >= 0 ? s.queue[s.index] : null))
   // `failed`: they could not be asked for (offline), which is not "no lyrics": asked again once online.
-  const [state, setState] = useState<{ key: string; lyrics: Lyrics | null; loading: boolean; failed: boolean }>({ key: "", lyrics: null, loading: false, failed: false })
+  // Saved lyrics are there from the first draw; otherwise it starts as loading
+  // (not as "no lyrics", which flashed for a moment before the request began).
+  const [state, setState] = useState<LyricsState>(() => {
+    if (!track) return { key: "", lyrics: null, loading: false, failed: false }
+    const saved = savedLyrics(track)
+    return { key: trackKey(track), lyrics: saved ?? null, loading: !saved, failed: false }
+  })
   const offline = useStore(authStore, (a) => a.offline)
   const key = track ? trackKey(track) : ""
   useEffect(() => {
     if (!track) return
     if (state.key === key && !state.loading && !(state.failed && !offline)) return
+    // Another song whose lyrics are saved: shown at once, without a loading step.
+    const saved = savedLyrics(track)
+    if (saved) {
+      setState({ key, lyrics: saved, loading: false, failed: false })
+      return
+    }
     let alive = true
-    setState({ key, lyrics: null, loading: true, failed: false })
+    setState((s) => (s.key === key && s.loading && !s.lyrics && !s.failed ? s : { key, lyrics: null, loading: true, failed: false }))
     api.lyrics(track).then(
       (lyrics) => alive && setState({ key, lyrics, loading: false, failed: false }),
       (e) => alive && setState({ key, lyrics: null, loading: false, failed: isOfflineError(e) || offline }),
@@ -592,6 +657,16 @@ export function LyricsView() {
     window.clearTimeout(resume.current)
     setPaused(false)
   }, [lyrics])
+  // The same function from draw to draw (until the timing changes), so the
+  // lines, memoised, are not all drawn again each time the sung line moves on.
+  const seekToLine = useCallback(
+    (time: number) => {
+      window.clearTimeout(resume.current)
+      setPaused(false)
+      seek(Math.max(0, time + offset))
+    },
+    [offset],
+  )
 
   if (loading) return <div className="empty">{t.loading}</div>
   if (!lyrics && failed) return <div className="empty">{t.lyricsOffline}</div>
@@ -600,19 +675,7 @@ export function LyricsView() {
     return (
       <div className="lyrics" ref={box}>
         {synced.map((line, i) => (
-          <button
-            type="button"
-            key={i}
-            className={`line ${i === active ? "active" : i < active ? "past" : ""}`}
-            aria-current={i === active ? "true" : undefined}
-            onClick={() => {
-              window.clearTimeout(resume.current)
-              setPaused(false)
-              seek(Math.max(0, line.time + offset))
-            }}
-          >
-            {line.text || "♪"}
-          </button>
+          <LyricLine key={i} time={line.time} text={line.text} place={i === active ? "active" : i < active ? "past" : ""} onSeek={seekToLine} />
         ))}
         {lyrics.source && <div className="source">{lyrics.source}</div>}
         {paused && active >= 0 && (
@@ -637,6 +700,18 @@ export function LyricsView() {
     </div>
   )
 }
+
+/**
+ * One synced line; a click plays from it. Memoised: as the song goes on only
+ * the line that stops being sung and the one that starts are drawn again.
+ */
+const LyricLine = memo(function LyricLine({ time, text, place, onSeek }: { time: number; text: string; place: "active" | "past" | ""; onSeek: (time: number) => void }) {
+  return (
+    <button type="button" className={`line ${place}`} aria-current={place === "active" ? "true" : undefined} onClick={() => onSeek(time)}>
+      {text || "♪"}
+    </button>
+  )
+})
 
 /** A minus sign drawn like icons.tsx's Plus. */
 const Minus = ({ size = 14 }: { size?: number }) => (

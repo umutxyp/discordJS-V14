@@ -25,7 +25,6 @@ export function NowPlaying() {
   const index = useStore(playerStore, (s) => s.index)
   const track = useStore(playerStore, (s) => (s.index >= 0 ? s.queue[s.index] ?? null : null))
   const context = useStore(playerStore, (s) => s.context)
-  const playing = useStore(playerStore, (s) => s.playing)
   const liked = useStore(playerStore, (s) => {
     const id = s.index >= 0 ? s.queue[s.index]?.videoId : undefined
     return !!(id && s.liked[id])
@@ -92,7 +91,7 @@ export function NowPlaying() {
         <Close size={18} />
       </button>
       <div className="left">
-        <BigCover track={track} art={art} playing={playing} motion={motion} />
+        <BigCover track={track} art={art} motion={motion} />
         <div className="info" onContextMenu={(e) => openTrackMenu(e, track, `now:${index}`)}>
           <div className="t">
             <h2 title={track.title}>{track.title}</h2>
@@ -103,7 +102,7 @@ export function NowPlaying() {
               />
             </p>
             {features && (
-              <div className="features" title="BPM · key · Camelot">
+              <div className="features" title={t.featuresTip}>
                 <span>{Math.round(features.bpm)} BPM</span>
                 {features.keyConfidence >= 0.25 && (
                   <>
@@ -163,18 +162,26 @@ export function NowPlaying() {
  * (ui/coverMotion.ts): the beat scales the frame, the glow is a blurred copy
  * behind it, the record turns the picture.
  */
-function BigCover({ track, art, playing, motion }: { track: Track; art: string | null; playing: boolean; motion: CoverMotion }) {
+function BigCover({ track, art, motion }: { track: Track; art: string | null; motion: CoverMotion }) {
+  // Playing or paused only moves the cover: read here, so pressing play does
+  // not draw the whole view again (the lyrics, Up next) with it.
+  const playing = useStore(playerStore, (s) => s.playing)
   const sharp = artworkLargest(art)
   // The sharper picture's state: loading, shown, or not there (then never asked again for this song).
   const [sharpState, setSharpState] = useState<"loading" | "ready" | "none">("loading")
   useEffect(() => setSharpState("loading"), [sharp])
   const beat = useRef<HTMLDivElement>(null)
-  const glow = useRef<HTMLImageElement>(null)
+  const glow = useRef<HTMLDivElement>(null)
   useCoverBeat(motion, playing, beat, glow)
   const glowSrc = sharpState === "ready" && sharp ? sharp : art
   return (
     <div ref={beat} className={`big-art-wrap motion-${motion} ${playing ? "" : "paused"}`}>
-      {motion === "glow" && glowSrc && <img ref={glow} className="art-glow" src={cachedImage(glowSrc) ?? glowSrc} alt="" aria-hidden="true" referrerPolicy="no-referrer" draggable={false} />}
+      {/* The beat moves the frame; the picture in it is the blurred one (app.css). */}
+      {motion === "glow" && glowSrc && (
+        <div ref={glow} className="art-glow" aria-hidden="true">
+          <img src={cachedImage(glowSrc) ?? glowSrc} alt="" referrerPolicy="no-referrer" draggable={false} />
+        </div>
+      )}
       <div className="cover-disc">
         <div className="cover-spin">
           <Art className="big-art" src={art} name={track.title} />

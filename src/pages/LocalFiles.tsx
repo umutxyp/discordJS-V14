@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type SVGProps } from "react"
+import { memo, useEffect, useMemo, useState, type SVGProps } from "react"
 import { useStore } from "../lib/store"
 import { fill, plural, useT, langStore, type Dict } from "../lib/i18n"
 import { shuffle } from "../lib/format"
@@ -96,7 +96,11 @@ function groupBy(tracks: Track[], details: Map<string, LocalTrack>, by: "albums"
 export function LocalFiles() {
   const t = useT()
   const lang = useStore(langStore)
-  const status = useStore(localStatusStore)
+  // Only what the page lays out by: the status changes a few times a second
+  // while a scan runs (its count), and that is drawn by ScanProgress alone.
+  const hasStatus = useStore(localStatusStore, (s) => !!s)
+  const hasFolders = useStore(localStatusStore, (s) => !!s?.folders.length)
+  const scanning = useStore(localStatusStore, (s) => !!s?.scanning)
   const library = useStore(localTracksStore)
   const details = useStore(localDetailsStore)
   const failed = useStore(localFailedStore)
@@ -137,16 +141,13 @@ export function LocalFiles() {
   const order = useMemo(() => (listed ? viewOrder(listed, sort, "", lang) : []), [listed, sort, lang])
   const shown = useMemo(() => (listed ? (sort ? order.map((i) => listed[i]) : listed) : null), [listed, order, sort])
 
-  const folders = status?.folders ?? []
-  const scanning = !!status?.scanning
   const context: PlayContext = openNow ? { type: "local", name: openNow.name } : { type: "local", name: t.localFiles }
-  const meta = tracks ? [plural(t.songCount, tracks.length), totalLength(tracks, t)].filter(Boolean).join(" · ") : ""
-  const progress = scanning ? (status?.scanned ? fill(t.localScanProgress, { count: status.scanned.toLocaleString(lang) }) : t.localScanning) : null
+  const meta = useMemo(() => (tracks ? [plural(t.songCount, tracks.length), totalLength(tracks, t)].filter(Boolean).join(" · ") : ""), [tracks, t])
   const playable = (tab === "songs" || openNow) && !!shown?.length
 
   let body
-  if (!status && !failed) body = <RowSkeleton n={8} />
-  else if (!folders.length)
+  if (!hasStatus && !failed) body = <RowSkeleton n={8} />
+  else if (!hasFolders)
     body = (
       <EmptyState
         icon={<FolderIcon size={30} />}
@@ -179,7 +180,7 @@ export function LocalFiles() {
     body = groups.length ? (
       <div className="grid local-grid">
         {groups.map((g) => (
-          <GroupCard key={g.key} group={g} round={tab === "artists"} sub={tab === "artists" ? plural(t.songCount, g.tracks.length) : g.sub} onOpen={() => setOpen(g)} />
+          <GroupCard key={g.key} group={g} round={tab === "artists"} sub={tab === "artists" ? plural(t.songCount, g.tracks.length) : g.sub} onOpen={setOpen} />
         ))}
       </div>
     ) : (
@@ -219,13 +220,9 @@ export function LocalFiles() {
           <h1>{t.localFiles}</h1>
           <div className="meta" aria-live="polite">
             {meta}
-            {progress && (
-              <span className="local-scan" role="status">
-                <span className="spinner small" aria-hidden="true" /> {progress}
-              </span>
-            )}
+            {scanning && <ScanProgress />}
           </div>
-          {folders.length > 0 && (
+          {hasFolders && (
             <div className="actions">
               <button className="btn primary wide" disabled={!playable} onClick={() => shown && playTracks(shown, 0, { context })}>
                 <Play size={12} /> {t.playAll}
@@ -289,20 +286,38 @@ export function LocalFiles() {
   )
 }
 
-function GroupCard({ group, sub, round, onOpen }: { group: Group; sub: string; round: boolean; onOpen: () => void }) {
+/** How far the scan has got, the one part of the page that follows its count. */
+function ScanProgress() {
   const t = useT()
+  const lang = useStore(langStore)
+  const scanned = useStore(localStatusStore, (s) => s?.scanned ?? 0)
+  return (
+    <span className="local-scan" role="status">
+      <span className="spinner small" aria-hidden="true" /> {scanned ? fill(t.localScanProgress, { count: scanned.toLocaleString(lang) }) : t.localScanning}
+    </span>
+  )
+}
+
+/**
+ * An album or artist. Memoised, with `onOpen` taking the group (the page
+ * passes its state setter), so the grid is not drawn again when only
+ * something else on the page changed.
+ */
+const GroupCard = memo(function GroupCard({ group, sub, round, onOpen }: { group: Group; sub: string; round: boolean; onOpen: (group: Group) => void }) {
+  const t = useT()
+  const open = () => onOpen(group)
   return (
     <div
       className={`card ${round ? "artist" : ""}`}
       role="button"
       tabIndex={0}
       aria-label={`${group.name}, ${sub}`}
-      onClick={onOpen}
+      onClick={open}
       onKeyDown={(e) => {
         if (e.target !== e.currentTarget) return
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault()
-          onOpen()
+          open()
         }
       }}
     >
@@ -323,4 +338,4 @@ function GroupCard({ group, sub, round, onOpen }: { group: Group; sub: string; r
       <div className="sub">{sub}</div>
     </div>
   )
-}
+})

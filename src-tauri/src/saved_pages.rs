@@ -26,6 +26,8 @@ const BUDGET: u64 = 64 * 1024 * 1024;
 /// One page at most (an answer from Beatra is at most 8 MB, api.rs).
 const MAX_PAGE: usize = 16 * 1024 * 1024;
 const MAX_KEY: usize = 300;
+/// A temporary file older than this was left by a crash, not by a save still running.
+const STALE_TMP: std::time::Duration = std::time::Duration::from_secs(10 * 60);
 
 #[derive(Serialize, Deserialize)]
 struct Saved {
@@ -69,7 +71,20 @@ fn trim(dir: &Path, budget: u64) {
         .flatten()
         .filter_map(|e| {
             let meta = e.metadata().ok()?;
-            meta.is_file().then(|| (meta.modified().unwrap_or(SystemTime::UNIX_EPOCH), meta.len(), e.path()))
+            if !meta.is_file() {
+                return None;
+            }
+            let modified = meta.modified().unwrap_or(SystemTime::UNIX_EPOCH);
+            // Another save's temporary file (retry_queue::write_atomic) is
+            // never a page to drop: removing it would fail that save. One left
+            // over by a crash (older than any save takes) is removed.
+            if e.file_name().to_string_lossy().ends_with(crate::retry_queue::TMP_SUFFIX) {
+                if modified.elapsed().is_ok_and(|age| age > STALE_TMP) {
+                    let _ = std::fs::remove_file(e.path());
+                }
+                return None;
+            }
+            Some((modified, meta.len(), e.path()))
         })
         .collect();
     let mut total: u64 = files.iter().map(|f| f.1).sum();
@@ -126,9 +141,11 @@ pub async fn pages_put(app: AppHandle, state: State<'_, AppState>, key: String, 
 }
 
 /// Forgets every saved page (the page's cache was wiped).
-#[tauri::command(async)]
-pub fn pages_clear(app: AppHandle) {
-    clear(&app);
+/// The folder is emptied on a blocking thread: a command marked async still
+/// runs on the async runtime's workers, which the media:// and img:// answers share.
+#[tauri::command]
+pub async fn pages_clear(app: AppHandle) {
+    let _ = tauri::async_runtime::spawn_blocking(move || clear(&app)).await;
 }
 
 #[cfg(test)]
@@ -161,7 +178,11 @@ mod tests {
             let at = SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(1_000 + i as u64);
             std::fs::File::options().write(true).open(&path).unwrap().set_modified(at).unwrap();
         }
+        // Another save's temporary file is no page: never dropped, never counted.
+        let saving = dir.join(format!("{}.1-2{}", file_name("d"), crate::retry_queue::TMP_SUFFIX));
+        std::fs::write(&saving, vec![b'x'; 1000]).unwrap();
         trim(&dir, 250);
+        assert!(saving.exists());
         assert!(!dir.join(file_name("a")).exists());
         assert!(dir.join(file_name("b")).exists() && dir.join(file_name("c")).exists());
         let _ = std::fs::remove_dir_all(&dir);
