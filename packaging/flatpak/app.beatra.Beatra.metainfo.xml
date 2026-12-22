@@ -108,6 +108,19 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.15" date="2026-12-23">
+      <description>
+        <p>Songs play on Linux, menus fit, and scrolling is smooth.</p>
+        <ul>
+          <li>Songs play on Linux: the hidden page that finds a song's audio no longer comes up blank</li>
+          <li>beatra:// links work from the AppImage</li>
+          <li>Menus open above the player bar and fit in the window</li>
+          <li>The announcement bar stays above the page, and its button works</li>
+          <li>Smoother scrolling on every system, with less work while you scroll</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.15</url>
+    </release>
     <release version="0.3.14" date="2026-12-22">
       <description>
         <p>Works without the internet, and every listen counts.</p>

@@ -791,3 +791,32 @@ mod tray_tests {
 pub fn system_locales() -> Vec<String> {
     sys_locale::get_locales().take(8).filter(|l| l.len() <= 35).collect()
 }
+
+/// The hidden windows (resolver, attestation, last-resort player): each page
+/// load goes to the troubleshooting log, so a page that never starts shows
+/// there. URLs keep their scheme, host and path only (devlog::redact).
+pub fn hidden_page_log(window: &WebviewWindow, payload: &tauri::webview::PageLoadPayload<'_>) {
+    let event = match payload.event() {
+        tauri::webview::PageLoadEvent::Started => "loading",
+        tauri::webview::PageLoadEvent::Finished => "loaded",
+    };
+    log::info!("{} window: {event} {}", window.label(), crate::devlog::redact(payload.url().as_str()));
+}
+
+/// Linux, for troubleshooting only: with BEATRA_WEBVIEW_CONSOLE=1 in the
+/// environment, a hidden window's console (its errors included) is written
+/// to the app's standard output, where a page that fails before it can
+/// reach the app still shows.
+pub fn hidden_console_to_stdout(window: &WebviewWindow) {
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("BEATRA_WEBVIEW_CONSOLE").is_some_and(|v| v == "1") {
+        let _ = window.with_webview(|webview| {
+            use webkit2gtk::{SettingsExt, WebViewExt};
+            if let Some(settings) = webview.inner().settings() {
+                settings.set_enable_write_console_messages_to_stdout(true);
+            }
+        });
+    }
+    #[cfg(not(target_os = "linux"))]
+    let _ = window;
+}

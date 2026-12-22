@@ -8,11 +8,14 @@ import { openTrackMenu } from "./ui"
 import { openPlaylistMenu, playPlaylist } from "./PlaylistMenu"
 import { Art } from "./common"
 import { Play } from "./icons"
+import { useRef } from "react"
+import { scrolledRecently } from "../lib/scrolling"
 
 export function TrackCard({ track, list, index, context, playContext }: { track: Track; list: Track[]; index: number; context: string; playContext?: PlayContext }) {
   const t = useT()
   // One click anywhere on the card plays it (the artist name still opens the artist).
   const play = () => playTracks(list, index, { context: playContext })
+  const slid = useRef(false)
   return (
     <div
       className="card"
@@ -27,8 +30,20 @@ export function TrackCard({ track, list, index, context, playContext }: { track:
           play()
         }
       }}
-      onMouseEnter={() => warm(track)}
-      onMouseLeave={cancelWarm}
+      // Ready when pointed at, not when scrolling slides it under the pointer (as a song row, TrackList.tsx).
+      onMouseEnter={() => {
+        if (scrolledRecently()) slid.current = true
+        else warm(track)
+      }}
+      onMouseMove={() => {
+        if (!slid.current || scrolledRecently()) return
+        slid.current = false
+        warm(track)
+      }}
+      onMouseLeave={() => {
+        slid.current = false
+        cancelWarm()
+      }}
       onContextMenu={(e) => openTrackMenu(e, track, `${context}:${index}`)}
     >
       <div className="art">

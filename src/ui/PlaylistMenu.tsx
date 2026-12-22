@@ -10,7 +10,7 @@ import type { PlaylistDetail, PlaylistSummary, Track } from "../lib/types"
 import { playTracks } from "../player/player"
 import { loadMyPlaylists, myPlaylistsStore } from "./ui"
 import { confirmStore, openCreatePlaylist } from "./Dialog"
-import { useMenuBehaviour, useMenuPosition } from "./menu"
+import { menuStyle, useMenuBehaviour, useMenuPosition } from "./menu"
 import { useExit } from "./common"
 import { POP_EXIT_MS } from "./motion"
 import { ChevronLeft, Close, LinkIcon, ListMusic, Play, Plus, Search, Shuffle } from "./icons"
@@ -170,7 +170,8 @@ export function PlaylistChoices({ tracks, onDone, onBack }: { tracks: Track[]; o
 }
 
 /** "Add to playlist" for several songs at once (the bar under chosen songs). */
-export const pickerStore = createStore<{ x: number; y: number; tracks: Track[] } | null>(null)
+/** `above`: the top edge of the button that opened it (see useMenuPosition). */
+export const pickerStore = createStore<{ x: number; y: number; above?: number; tracks: Track[] } | null>(null)
 addLayer({ isOpen: () => !!pickerStore.get(), close: () => pickerStore.set(null) })
 
 function PlaylistPicker() {
@@ -179,13 +180,13 @@ function PlaylistPicker() {
   const ref = useRef<HTMLDivElement>(null)
   const close = () => pickerStore.set(null)
   useMenuBehaviour(live, ref, close)
-  const pos = useMenuPosition(ref, state?.x ?? 0, state?.y ?? 0, [state])
+  const pos = useMenuPosition(ref, state?.x ?? 0, state?.y ?? 0, [state], state?.above)
   useEffect(() => {
     if (live) ref.current?.querySelector<HTMLElement>("input, [role=menuitem]")?.focus({ preventScroll: true })
   }, [live])
   if (!state) return null
   return (
-    <div ref={ref} className={`menu ${leaving ? "leaving" : ""}`} style={{ left: pos.x, top: pos.y }} role="menu" inert={leaving}>
+    <div ref={ref} className={`menu ${leaving ? "leaving" : ""}`} style={menuStyle(pos)} role="menu" inert={leaving}>
       <PlaylistChoices tracks={state.tracks} onDone={close} />
     </div>
   )
@@ -241,7 +242,7 @@ function PlaylistMenuView() {
     fn()
   }
   return (
-    <div ref={ref} className={`menu ${leaving ? "leaving" : ""}`} style={{ left: pos.x, top: pos.y }} role="menu" aria-label={playlist.name} inert={leaving}>
+    <div ref={ref} className={`menu ${leaving ? "leaving" : ""}`} style={menuStyle(pos)} role="menu" aria-label={playlist.name} inert={leaving}>
       <button role="menuitem" onClick={run(() => void playPlaylist(playlist.id))}>
         <Play size={14} /> {t.play}
       </button>

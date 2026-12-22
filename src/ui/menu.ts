@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react"
+import { placeMenu, type MenuPlace } from "../lib/menu-core"
 
 /**
  * How the app's pop-up menus behave: up and down move through the items, a
@@ -54,17 +55,28 @@ export function useMenuBehaviour(open: unknown, ref: RefObject<HTMLElement | nul
   }, [open, ref])
 }
 
-/** Keeps a menu opened at (x, y) inside the window; re-measured when `deps` change. */
-export function useMenuPosition(ref: RefObject<HTMLElement | null>, x: number, y: number, deps: unknown[]) {
-  const [pos, setPos] = useState({ x, y })
+/**
+ * Where a menu opened at (x, y) goes (see placeMenu): below, or above when
+ * it does not fit below (`above`: the top edge of the button that opened
+ * it; a click's own point when not given), scrolling inside when it fits
+ * neither way. Measured again when `deps` change. The style to give it:
+ * left, top, maxHeight and the corner it grows from.
+ */
+export function useMenuPosition(ref: RefObject<HTMLElement | null>, x: number, y: number, deps: unknown[], above?: number) {
+  const [pos, setPos] = useState<MenuPlace>({ x, y, up: false })
   useLayoutEffect(() => {
-    if (!ref.current) return
-    const r = ref.current.getBoundingClientRect()
-    setPos({
-      x: Math.max(8, Math.min(x, window.innerWidth - r.width - 8)),
-      y: Math.max(8, Math.min(y, window.innerHeight - r.height - 8)),
-    })
+    const el = ref.current
+    if (!el) return
+    const r = el.getBoundingClientRect()
+    // Its own height, not the one a cap from before left it with.
+    const h = Math.max(r.height, el.scrollHeight)
+    setPos(placeMenu(x, y, above, r.width, h, window.innerWidth, window.innerHeight))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [x, y, ...deps])
+  }, [x, y, above, ...deps])
   return pos
+}
+
+/** The style for a menu placed by useMenuPosition. */
+export function menuStyle(pos: MenuPlace): CSSProperties {
+  return { left: pos.x, top: pos.y, maxHeight: pos.maxHeight, transformOrigin: pos.up ? "bottom left" : undefined }
 }

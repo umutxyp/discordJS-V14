@@ -8,7 +8,7 @@ import { addToQueue, playNext, startRadio, like, notForMe, playerStore, removeFr
 import { menuStore, loadMyPlaylists } from "./ui"
 import { mainArtist, openArtistByName } from "./Cards"
 import { PlaylistChoices, PlaylistMenus, copyLink } from "./PlaylistMenu"
-import { useMenuBehaviour, useMenuPosition } from "./menu"
+import { menuStyle, useMenuBehaviour, useMenuPosition } from "./menu"
 import { useExit } from "./common"
 import { POP_EXIT_MS } from "./motion"
 import { Close, Heart, LinkIcon, ListMusic, Plus, QueueIcon, Radio, ThumbDown, ChevronRight, Note } from "./icons"
@@ -66,7 +66,7 @@ function SongMenu() {
     setSub(false)
     setTurned(false)
   }
-  const pos = useMenuPosition(ref, menu?.x ?? 0, menu?.y ?? 0, [menu, sub])
+  const pos = useMenuPosition(ref, menu?.x ?? 0, menu?.y ?? 0, [menu, sub], menu?.above)
   // Keyboard users land on the first item (or the field that finds a playlist).
   useEffect(() => {
     if (!live) return
@@ -92,7 +92,7 @@ function SongMenu() {
   }
 
   return (
-    <div ref={ref} className={`menu ${leaving ? "leaving" : ""}`} style={{ left: pos.x, top: pos.y }} role="menu" aria-label={track.title} inert={leaving}>
+    <div ref={ref} className={`menu ${leaving ? "leaving" : ""}`} style={menuStyle(pos)} role="menu" aria-label={track.title} inert={leaving}>
       {!sub ? (
         <div className={`menu-page ${turned ? "turned" : ""}`} key="main">
           <button role="menuitem" onClick={run(() => playNext(track))}>

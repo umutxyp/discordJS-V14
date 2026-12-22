@@ -186,19 +186,36 @@ impl ExtractorBridge {
             return Ok(w);
         }
         self.ready_tx.send_replace(false);
-        let window = WebviewWindowBuilder::new(app, "extractor", WebviewUrl::App("extractor.html".into()))
+        let builder = WebviewWindowBuilder::new(app, "extractor", WebviewUrl::App("extractor.html".into()))
             .title("Beatra resolver")
             .visible(false)
             .focused(false)
             .skip_taskbar(true)
-            .inner_size(200.0, 200.0)
-            // Storage of its own: nothing the main window keeps is readable here.
-            .incognito(true)
+            .inner_size(200.0, 200.0);
+        // Storage of its own: nothing the main window keeps is readable here.
+        // On Linux not as a private ("incognito") web view: there Tauri adds
+        // the app's own tauri:// pages to a web context once, the main
+        // window's, and a private view gets a fresh context without them, so
+        // this page came up blank and no song could be resolved (every Linux
+        // version until 0.3.15). A data folder of its own is a context of its
+        // own, with the app's pages in it; emptied before each opening, it
+        // keeps nothing from one to the next, as a private view would.
+        #[cfg(target_os = "linux")]
+        let builder = {
+            let dir = app.path().app_cache_dir().map_err(|_| AppError::Internal)?.join("resolver-webview");
+            let _ = std::fs::remove_dir_all(&dir);
+            builder.data_directory(dir)
+        };
+        #[cfg(not(target_os = "linux"))]
+        let builder = builder.incognito(true);
+        let window = builder
             // Only its own page; it has no reason to go anywhere else.
             .on_navigation(|url| crate::windows::is_app_url(url))
             // Hidden web views are throttled by default; resolving must not wait on timers.
             .background_throttling(tauri::utils::config::BackgroundThrottlingPolicy::Disabled)
+            .on_page_load(|w, p| crate::windows::hidden_page_log(&w, &p))
             .build()?;
+        crate::windows::hidden_console_to_stdout(&window);
         Ok(window)
     }
 

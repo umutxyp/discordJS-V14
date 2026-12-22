@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { placeMenu, type MenuPlace } from "../lib/menu-core"
 import { createPortal } from "react-dom"
 import { useStore } from "../lib/store"
 import { appVisibility } from "../lib/visibility"
@@ -21,7 +22,7 @@ export function SleepTimer() {
   const [, setNow] = useState(0)
   const button = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
-  const [pos, setPos] = useState({ x: 0, y: 0 })
+  const [pos, setPos] = useState<MenuPlace>({ x: 0, y: 0, up: true })
   const active = sleep.mode !== "off"
 
   // The time left, kept current while it shows.
@@ -55,15 +56,16 @@ export function SleepTimer() {
     }
   }, [open])
 
-  // Above the button, kept inside the window.
+  // Above the button (the player bar is at the bottom), kept inside the
+  // window; in a short window as tall as fits, scrolling (placeMenu).
   useLayoutEffect(() => {
     if (!open || !menu.current || !button.current) return
     const b = button.current.getBoundingClientRect()
     const m = menu.current.getBoundingClientRect()
-    setPos({
-      x: Math.max(8, Math.min(b.right - m.width, window.innerWidth - m.width - 8)),
-      y: Math.max(8, b.top - m.height - 8),
-    })
+    const h = Math.max(m.height, menu.current.scrollHeight)
+    // Above the whole player bar, not over it.
+    const top = button.current.closest(".player-bar")?.getBoundingClientRect().top ?? b.top
+    setPos(placeMenu(b.right - m.width, b.bottom + 8, top - 6, m.width, h, window.innerWidth, window.innerHeight))
   }, [open])
 
   const left = sleepRemaining(sleep)
@@ -121,7 +123,7 @@ export function SleepTimer() {
       {/* On the page itself: the player bar's blur would hold (and clip) a fixed menu. */}
       {drawn &&
         createPortal(
-          <div ref={menu} className={`menu up ${leaving ? "leaving" : ""}`} role="menu" aria-label={t.sleepTimer} style={{ left: pos.x, top: pos.y }} onKeyDown={onKeyDown} inert={leaving}>
+          <div ref={menu} className={`menu up ${leaving ? "leaving" : ""}`} role="menu" aria-label={t.sleepTimer} style={{ left: pos.x, top: pos.y, maxHeight: pos.maxHeight }} onKeyDown={onKeyDown} inert={leaving}>
             <div className="sub-title">{t.sleepTimer}</div>
             {status && <div className="sub-title sleep-left">{status}</div>}
             {item(null, t.sleepOff, !active)}

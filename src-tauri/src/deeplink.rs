@@ -96,6 +96,24 @@ pub fn init(app: &AppHandle) {
             open(app, url.as_str());
         }
     }
+    #[cfg(target_os = "linux")]
+    fn register_with_host_tools(app: &tauri::AppHandle) -> bool {
+        use tauri::Manager;
+        let Ok(bin) = tauri::utils::platform::current_exe() else { return false };
+        let Some(name) = bin.file_name() else { return false };
+        // The plugin's own name for it (tauri-plugin-deep-link, Linux).
+        let file_name = format!("{}-handler.desktop", name.to_string_lossy());
+        let Ok(dir) = app.path().data_dir().map(|d| d.join("applications")) else { return false };
+        if !dir.join(&file_name).is_file() {
+            return false;
+        }
+        // Only a cache: its absence or failure changes nothing that matters.
+        let _ = crate::browser::host_command("update-desktop-database").arg(&dir).status();
+        crate::browser::host_command("xdg-mime")
+            .args(["default", file_name.as_str(), "x-scheme-handler/beatra"])
+            .status()
+            .is_ok_and(|s| s.success())
+    }
     // An AppImage is not installed, so nothing told the desktop about
     // beatra:// (the .deb and .rpm packages do, as do the Windows installers
     // and the macOS app's Info.plist). Off the main thread: it runs xdg-mime.
@@ -106,7 +124,15 @@ pub fn init(app: &AppHandle) {
             let handle = app.clone();
             let _ = std::thread::Builder::new().name("deep-link-register".into()).spawn(move || {
                 if let Err(e) = handle.deep_link().register_all() {
-                    log::warn!("deep links: registering beatra:// failed: {e}");
+                    // The plugin has written its desktop entry by the time the
+                    // desktop's tools run, and those start with the AppImage's
+                    // libraries, which can stop them (exit 127). Again with the
+                    // desktop's own environment.
+                    if register_with_host_tools(&handle) {
+                        log::info!("deep links: beatra:// registered (with the desktop's own environment)");
+                    } else {
+                        log::warn!("deep links: registering beatra:// failed: {e}");
+                    }
                 }
             });
         }

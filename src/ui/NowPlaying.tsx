@@ -212,7 +212,9 @@ export function MoreButton({ track, menuKey, size = 18, className = "" }: { trac
         // A second click closes the menu it opened (TrackMenu leaves this click to it).
         if (open) return menuStore.set(null)
         const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
-        openTrackMenu({ clientX: r.left, clientY: r.bottom + 4, preventDefault() {} }, track, menuKey)
+        // In the player bar (at the bottom) it opens above the whole bar, not over it.
+        const bar = (e.currentTarget as HTMLElement).closest(".player-bar")?.getBoundingClientRect()
+        openTrackMenu({ clientX: r.left, clientY: r.bottom + 4, preventDefault() {} }, track, menuKey, (bar ?? r).top - 6)
       }}
     >
       <More size={size} />

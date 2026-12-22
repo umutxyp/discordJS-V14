@@ -58,7 +58,9 @@ impl YtPage {
             // player must keep going while nothing of it is on screen.
             .background_throttling(tauri::utils::config::BackgroundThrottlingPolicy::Disabled)
             .on_navigation(move |url| allow(url))
+            .on_page_load(|w, p| crate::windows::hidden_page_log(&w, &p))
             .build()?;
+        crate::windows::hidden_console_to_stdout(&window);
         Ok(window)
     }
 

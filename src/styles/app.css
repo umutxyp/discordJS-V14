@@ -77,16 +77,18 @@ html[data-theme="light"] .now-view.open ~ .player-bar {
   --edge: rgba(0, 0, 0, 0.6);
   --edge-strong: rgba(0, 0, 0, 0.7);
 
-  /* Frosted surfaces: over the page, and floating (menus, sheets, toasts).
-     Their opacity and blur are the glass's own (see "Frosted glass" below). */
-  --glass-top: rgba(30, 30, 30, var(--glass-a-bar));
+  /* Frosted surfaces: the player bar, and floating (menus, sheets, toasts).
+     Their opacity and blur are the glass's own (see "Frosted glass" below).
+     What stays over the scrolling page (the top bar, a list's column titles)
+     is the page's own solid colour, --bg. */
   --glass-top-edge: rgba(0, 0, 0, 0.5);
-  --glass-head: rgba(30, 30, 30, var(--glass-a-head));
   --glass-bar: rgba(43, 43, 43, var(--glass-a-bar));
   --bar-edge: 0 -0.5px 0 rgba(0, 0, 0, 0.7), inset 0 0.5px 0 rgba(255, 255, 255, 0.07);
   --popover: rgba(40, 40, 40, var(--glass-a-pop));
   --popover-solid: rgba(40, 40, 40, var(--glass-a-sheet));
   --sheet: rgba(44, 44, 46, var(--glass-a-sheet));
+  /* The sheet's colour, solid: small parts that ride over the scrolling page. */
+  --sheet-solid: rgb(44, 44, 46);
   --toast: rgba(50, 50, 50, var(--glass-a-sheet));
   --pop-ring: 0 0 0 0.5px rgba(0, 0, 0, 0.8), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
   --toast-ring: 0 0 0 0.5px rgba(0, 0, 0, 0.6), inset 0 0 0 0.5px rgba(255, 255, 255, 0.1);
@@ -167,14 +169,13 @@ html[data-theme="light"] {
   --edge: rgba(0, 0, 0, 0.1);
   --edge-strong: rgba(0, 0, 0, 0.12);
 
-  --glass-top: rgba(255, 255, 255, var(--glass-a-bar));
   --glass-top-edge: rgba(0, 0, 0, 0.1);
-  --glass-head: rgba(255, 255, 255, var(--glass-a-head));
   --glass-bar: rgba(246, 246, 248, var(--glass-a-bar));
   --bar-edge: 0 -0.5px 0 rgba(0, 0, 0, 0.12), inset 0 0.5px 0 rgba(255, 255, 255, 0.7);
   --popover: rgba(246, 246, 248, var(--glass-a-pop));
   --popover-solid: rgba(246, 246, 248, var(--glass-a-sheet));
   --sheet: rgba(250, 250, 252, var(--glass-a-sheet));
+  --sheet-solid: rgb(250, 250, 252);
   --toast: rgba(252, 252, 253, var(--glass-a-sheet));
   --pop-ring: 0 0 0 0.5px rgba(0, 0, 0, 0.14), inset 0 0 0 0.5px rgba(255, 255, 255, 0.6);
   --toast-ring: 0 0 0 0.5px rgba(0, 0, 0, 0.12), inset 0 0 0 0.5px rgba(255, 255, 255, 0.6);
@@ -223,10 +224,14 @@ html[data-theme="light"] {
   --cap-press: rgba(0, 0, 0, 0.0241);
 }
 /* ── Frosted glass ────────────────────────────────────────────────────────
-   What floats over the page (the top bar, a list's column titles, menus,
-   pop-ups, sheets, toasts) is frosted glass: what lies behind it shows only as
-   a soft, blurred colour, never as words that can be read. So the fills are
-   nearly opaque and the blur is strong. Where nothing blurs (a web view
+   What floats over the page for a moment (menus, pop-ups, sheets, toasts) and
+   the player bar are frosted glass: what lies behind shows only as a soft,
+   blurred colour, never as words that can be read. So the fills are nearly
+   opaque and the blur is strong.
+   What stays over the page while it scrolls (the top bar, a list's column
+   titles, the bar of chosen songs, a row's ‹ › buttons) is solid instead: a
+   blur there is worked out again on every frame of scrolling, in every web
+   view, for a tint nobody could see through a fill of 90% or more. Where nothing blurs (a web view
    without backdrop-filter, the system asking for less transparency, and
    Linux, whose WebKitGTK may draw no blur and pays dearly for one), the same
    colours are fully opaque. (On macOS the sidebar and the welcome window are the system's
@@ -238,10 +243,8 @@ html[data-theme="light"] {
   /* The blur's cost grows with its radius on every frame drawn behind the
      glass; past about 30px the frost looks the same. */
   --glass-blur: blur(32px) saturate(180%);
-  /* The top bar and the player bar. */
+  /* The player bar. */
   --glass-a-bar: 0.9;
-  /* A list's column titles, held under the top bar. */
-  --glass-a-head: 0.94;
   /* Menus. */
   --glass-a-pop: 0.9;
   /* Sheets, dialogs, toasts, the volume pop-up, cards over the page. */
@@ -250,7 +253,6 @@ html[data-theme="light"] {
 html[data-platform="linux"] {
   --glass-blur: none;
   --glass-a-bar: 1;
-  --glass-a-head: 1;
   --glass-a-pop: 1;
   --glass-a-sheet: 1;
 }
@@ -258,8 +260,7 @@ html[data-platform="linux"] {
   :root {
     --glass-blur: none;
     --glass-a-bar: 1;
-    --glass-a-head: 1;
-    --glass-a-pop: 1;
+      --glass-a-pop: 1;
     --glass-a-sheet: 1;
   }
 }
@@ -268,7 +269,6 @@ html[data-platform="linux"] {
 html[data-power="lite"] {
   --glass-blur: none;
   --glass-a-bar: 1;
-  --glass-a-head: 1;
   --glass-a-pop: 1;
   --glass-a-sheet: 1;
 }
@@ -276,8 +276,7 @@ html[data-power="lite"] {
   :root {
     --glass-blur: none;
     --glass-a-bar: 1;
-    --glass-a-head: 1;
-    --glass-a-pop: 1;
+      --glass-a-pop: 1;
     --glass-a-sheet: 1;
   }
 }
@@ -431,6 +430,14 @@ img {
   overflow-y: auto;
   overflow-x: hidden;
 }
+/* While the listener scrolls (src/lib/scrolling.ts), the rows and cards that
+   slide under the still pointer are not hovered: no highlight, no buttons
+   fading in and out and no look-up of the song started for each one that
+   passes, only the scrolling. A song being dragged still finds its place. */
+html[data-scrolling]:not(.dragging-songs) .track-row,
+html[data-scrolling]:not(.dragging-songs) .card {
+  pointer-events: none;
+}
 /* Scrolling works everywhere (wheel, trackpad, keys, dragging a list); the bars
    themselves are never drawn, so nothing sits on top of the design. */
 * {
@@ -570,6 +577,13 @@ html[data-platform="macos"] .sidebar-top .brand {
   flex: 1;
   min-height: 0;
 }
+/* The sidebar's solid colour on the scroller itself where the sidebar is
+   solid: scrolled on the graphics card (see .page). On macOS it is the
+   system's vibrancy, and WebKit there scrolls it on the card regardless. */
+html[data-platform="windows"] .nav-list,
+html[data-platform="linux"] .nav-list {
+  background-color: var(--sidebar-solid);
+}
 /* Songs dragged over a playlist (drag.ts). */
 .nav-item.drop-target {
   background: rgba(var(--accent-rgb), 0.28);
@@ -655,10 +669,9 @@ html[dir="rtl"] .main {
   z-index: 20;
   border-bottom: 0.5px solid transparent;
 }
+/* Solid, not frosted: the page scrolls under it (see "Frosted glass"). */
 .topbar.solid {
-  background: var(--glass-top);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+  background: var(--bg);
   border-bottom-color: var(--glass-top-edge);
 }
 .topbar .title {
@@ -812,6 +825,12 @@ html[data-platform="linux"][dir="rtl"] .side-head {
   flex: 1;
   min-height: 0;
   padding-bottom: 40px;
+  /* The column's own colour, on the scroller itself. Chromium (WebView2) on a
+     screen at 100% or 125% scale moves a scroller on the graphics card only
+     when its background is opaque (else it keeps the text's subpixel
+     smoothing and redraws the page on every frame of scrolling); the others
+     scroll the same either way. It looks the same: .main has this colour. */
+  background-color: var(--bg);
 }
 .page-inner {
   padding: 60px var(--pad) 0;
@@ -1052,9 +1071,9 @@ html[dir="rtl"] .quick-play.play-fab {
   display: grid;
   place-items: center;
   color: var(--text);
-  background: var(--sheet);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+  /* Solid, not frosted: it moves with the page and lies over moving cards
+     (see "Frosted glass"), and a blur kept even while it is hidden still costs. */
+  background: var(--sheet-solid);
   box-shadow: var(--shadow-float), var(--pop-ring);
   opacity: 0;
   transition: opacity 0.15s, background 0.15s;
@@ -1352,9 +1371,8 @@ html.dragging-songs .track-row:hover:not(.selected) {
   height: 32px;
   padding: 0 10px 0 6px;
   margin-bottom: 6px;
-  background: var(--glass-head);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+  /* Solid, not frosted: the rows scroll under it (see "Frosted glass"). */
+  background: var(--bg);
   box-shadow: 0 0.5px 0 var(--hair);
   color: var(--text-2);
   font-size: var(--fs-sm);
@@ -1415,9 +1433,8 @@ html.dragging-songs .track-row:hover:not(.selected) {
   margin: 12px auto 0;
   padding: 8px 8px 8px 16px;
   border-radius: 12px;
-  background: var(--sheet);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+  /* Solid, not frosted: the rows scroll under it (see "Frosted glass"). */
+  background: var(--sheet-solid);
   box-shadow: var(--pop-ring), var(--shadow-pop-lg);
   animation: pop 0.16s cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -2234,6 +2251,8 @@ html[dir="rtl"] .side-panel.open .side-inner {
   flex: 1;
   min-height: 0;
   padding: 0 8px 20px;
+  /* The panel's colour on the scroller itself: scrolled on the graphics card (see .page). */
+  background-color: var(--panel);
 }
 .side-label {
   font-size: 12px;
@@ -3213,6 +3232,11 @@ html[dir="rtl"] .toast-action {
   line-height: 1.4;
   /* It opens up its room and folds away (AnnouncementBar.tsx): its content stays inside. */
   overflow: hidden;
+  /* The page under it starts 40px higher (the margin above) and is drawn
+     after it: without this the page covered its lower part, scrolled over
+     it, and took the clicks meant for its buttons. Under the top bar (20). */
+  position: relative;
+  z-index: 10;
 }
 .announcement .a-text {
   flex: 1;
@@ -3321,6 +3345,9 @@ html[dir="rtl"] .update-card .u-close {
 
 .offline-banner {
   margin: 56px var(--pad) -44px;
+  /* Above the page that starts under it (see .announcement). */
+  position: relative;
+  z-index: 10;
   padding: 8px 12px;
   border-radius: 6px;
   background: var(--fill);

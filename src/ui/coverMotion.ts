@@ -4,6 +4,7 @@ import { meter } from "../player/player"
 import { ipc } from "../lib/ipc"
 import { appVisibility } from "../lib/visibility"
 import { powerStore, watchFrame } from "../lib/power"
+import { isScrolling, onScrolling } from "../lib/scrolling"
 import type { Settings } from "../lib/types"
 
 export type CoverMotion = Settings["coverMotion"]
@@ -31,8 +32,10 @@ function wantMeter(on: boolean) {
  * low end of the music (the peak, on the native engine) goes through a
  * BeatFollower and the result goes straight to the elements' style, without
  * React. The loop runs only while the view is open, the music plays and the
- * window is in view; it then eases the cover back to rest and stops. "still"
- * and "vinyl" (a CSS animation) run nothing here.
+ * window is in view; it then eases the cover back to rest and stops. While the
+ * listener scrolls (the lyrics, the songs up next) the cover rests too, so
+ * every frame goes to the scrolling, and it picks the beat up again after.
+ * "still" and "vinyl" (a CSS animation) run nothing here.
  */
 export function useCoverBeat(motion: CoverMotion, playing: boolean, beat: RefObject<HTMLElement | null>, glow: RefObject<HTMLElement | null>) {
   const follower = useRef(new BeatFollower())
@@ -52,7 +55,7 @@ export function useCoverBeat(motion: CoverMotion, playing: boolean, beat: RefObj
     const f = follower.current
     let frame = 0
     let last = performance.now()
-    let running = playing && !appVisibility.hidden
+    let running = playing && !appVisibility.hidden && !isScrolling()
     if (running) f.reset()
 
     const draw = (v: number) => {
@@ -94,8 +97,8 @@ export function useCoverBeat(motion: CoverMotion, playing: boolean, beat: RefObj
     // Out of view (minimized, hidden in the tray, another tab of the system):
     // no frames at all; back in view, it picks up where the music is.
     const onVisibility = () => {
-      running = playing && !appVisibility.hidden
-      wantMeter(running)
+      running = playing && !appVisibility.hidden && !isScrolling()
+      wantMeter(playing && !appVisibility.hidden)
       if (appVisibility.hidden) {
         cancelAnimationFrame(frame)
         frame = 0
@@ -106,10 +109,17 @@ export function useCoverBeat(motion: CoverMotion, playing: boolean, beat: RefObj
         start()
       }
     }
+    // Scrolling: the cover eases to rest (the loop stops once it is there);
+    // afterwards the beat goes on from the music as it is then.
+    const offScrolling = onScrolling(() => {
+      running = playing && !appVisibility.hidden && !isScrolling()
+      if (running) start()
+    })
     appVisibility.addEventListener("visibilitychange", onVisibility)
-    wantMeter(running)
+    wantMeter(playing && !appVisibility.hidden)
     start()
     return () => {
+      offScrolling()
       appVisibility.removeEventListener("visibilitychange", onVisibility)
       wantMeter(false)
       cancelAnimationFrame(frame)

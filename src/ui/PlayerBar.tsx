@@ -54,7 +54,11 @@ export function PlayerBar() {
   // Lit only while the panel can be seen: Now Playing covers it.
   const panel = ui.nowPlaying ? null : ui.panel
   const menuKey = `now:${s.index}`
-  const menu = (e: React.MouseEvent) => track && openTrackMenu(e, track, menuKey)
+  // Above the whole bar when it does not fit below the click (it never does: the bar is at the bottom).
+  const menu = (e: React.MouseEvent) => {
+    const bar = (e.currentTarget as HTMLElement).closest(".player-bar")?.getBoundingClientRect()
+    if (track) openTrackMenu(e, track, menuKey, bar ? bar.top - 6 : undefined)
+  }
   // The title opens where the music plays from (the artist line, the artist).
   const from = contextRoute(s.context)
   const repeatLabel = s.repeat === "one" ? t.repeatOne : s.repeat === "all" ? t.repeatAll : t.repeat

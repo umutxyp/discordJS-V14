@@ -130,6 +130,30 @@ fn inside(path: &str, dir: &str) -> bool {
     path.strip_prefix(dir).is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
 }
 
+/// A desktop program (xdg-mime, update-desktop-database, …) to run with the
+/// AppImage's additions taken back out of its environment (see host_env):
+/// with the AppImage's libraries it can fail to start at all (exit 127).
+#[cfg(target_os = "linux")]
+pub fn host_command(program: &str) -> std::process::Command {
+    let vars: BTreeMap<String, String> = std::env::vars_os()
+        .filter_map(|(k, v)| Some((k.into_string().ok()?, v.into_string().ok()?)))
+        .collect();
+    let cwd = std::env::current_dir().ok().and_then(|d| d.into_os_string().into_string().ok());
+    let host = host_env(&vars, cwd.as_deref());
+    let mut cmd = std::process::Command::new(program);
+    for key in &host.remove {
+        cmd.env_remove(key);
+    }
+    for (key, value) in &host.set {
+        cmd.env(key, value);
+    }
+    if let Some(dir) = host.cwd.filter(|d| std::path::Path::new(d).is_dir()) {
+        cmd.current_dir(dir);
+    }
+    cmd.stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
+    cmd
+}
+
 #[cfg(target_os = "linux")]
 mod linux {
     use std::collections::BTreeMap;

@@ -13,11 +13,15 @@ import { dragging, pressToDrag } from "./drag"
 import { Art } from "./common"
 import { ChevronDown, Clock, Close, Heart, ListMusic, More, Play, Plus, QueueIcon } from "./icons"
 import { shortcutKey } from "../lib/keys-core"
+import { rowWindow } from "../lib/window-core"
+import { scrolledRecently } from "../lib/scrolling"
 
 /** Lists longer than this draw only the rows near the screen. */
 const WINDOW_FROM = 200
 /** Rows drawn beyond the screen, above and below, so scrolling never shows a gap. */
 const OVERSCAN = 12
+/** The drawn rows change in steps of this many, so scrolling redraws the list now and then, not at every row. */
+const WINDOW_STEP = 8
 const ROW_HEIGHT = 46
 
 /** Asks every song list on screen to scroll the song that plays into view. */
@@ -71,7 +75,7 @@ export function TrackList({
 }) {
   const t = useT()
   // Compact lists changes the rows' height: drawn (and measured) again.
-  useStore(appearanceStore, (a) => a.compact)
+  const compact = useStore(appearanceStore, (a) => a.compact)
   const current = useStore(playerStore, (s) => (s.index >= 0 ? s.queue[s.index] : null))
   const playing = useStore(playerStore, (s) => s.playing)
   const liked = useStore(playerStore, (s) => s.liked)
@@ -93,29 +97,38 @@ export function TrackList({
   // The page that scrolls the list.
   const scroller = () => list.current?.closest<HTMLElement>(".scroll") ?? null
 
-  // Rows are all the same height (app.css); measured once drawn, for the window.
+  // Rows are all the same height (app.css); measured once drawn, for the
+  // window, and again only when that height can change (not after every
+  // redraw: reading it makes the web view lay the page out there and then).
+  const hasRows = tracks.length > 0
   useLayoutEffect(() => {
     const h = list.current?.querySelector<HTMLElement>(".track-row")?.offsetHeight
     if (h && h !== rowH) setRowH(h)
-  })
+  }, [compact, windowed, hasRows, showArt])
 
-  // Which rows are near the screen, kept in step with scrolling and resizing.
+  // Which rows are near the screen, kept in step with scrolling and resizing:
+  // looked at once a frame at most, and redrawn only when the range steps on.
   useLayoutEffect(() => {
     const el = list.current
     const page = scroller()
     if (!windowed || !el || !page) return
+    let frame = 0
     const update = () => {
+      frame = 0
       const top = el.getBoundingClientRect().top - page.getBoundingClientRect().top
-      const start = Math.max(0, Math.floor(-top / rowH) - OVERSCAN)
-      const end = Math.min(tracks.length, Math.max(start, Math.ceil((page.clientHeight - top) / rowH) + OVERSCAN))
+      const { start, end } = rowWindow(top, page.clientHeight, rowH, tracks.length, OVERSCAN, WINDOW_STEP)
       setRange((r) => (r.start === start && r.end === end ? r : { start, end }))
     }
+    const soon = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
     update()
-    page.addEventListener("scroll", update, { passive: true })
-    const ro = new ResizeObserver(update)
+    page.addEventListener("scroll", soon, { passive: true })
+    const ro = new ResizeObserver(soon)
     ro.observe(page)
     return () => {
-      page.removeEventListener("scroll", update)
+      cancelAnimationFrame(frame)
+      page.removeEventListener("scroll", soon)
       ro.disconnect()
     }
   }, [windowed, rowH, tracks.length])
@@ -318,7 +331,7 @@ export function TrackList({
             hidden={chosenTracks.every((x) => !!x.localId)}
             onClick={(e) => {
               const r = e.currentTarget.getBoundingClientRect()
-              pickerStore.set({ x: r.left, y: r.top - 8 - Math.min(360, 40 + 26 * 10), tracks: chosenTracks.filter((x) => !x.localId) })
+              pickerStore.set({ x: r.left, y: r.bottom + 4, above: r.top - 4, tracks: chosenTracks.filter((x) => !x.localId) })
             }}
           >
             <ListMusic size={15} /> {t.addToPlaylist} <ChevronDown size={12} />
@@ -412,6 +425,8 @@ const Row = memo(function Row({
 }) {
   const t = useT()
   const onPlay = () => actions.play(index)
+  // Came under the pointer by scrolling (see onMouseEnter).
+  const slid = useRef(false)
   return (
     <div
       className={`track-row ${index % 2 ? "" : "odd"} ${isCurrent ? "current" : ""} ${menuOpen ? "menu-open" : ""} ${selected ? "selected" : ""}`}
@@ -435,8 +450,23 @@ const Row = memo(function Row({
         if ((e.target as Element).closest("button, a, input")) return
         actions.press(index, e)
       }}
-      onMouseEnter={() => !dragging() && warm(track)}
-      onMouseLeave={cancelWarm}
+      // The song gets ready when the row is pointed at, not when scrolling
+      // slides it under a still pointer: that would look up every row that
+      // passes. Moving the pointer over it afterwards counts.
+      onMouseEnter={() => {
+        if (dragging()) return
+        if (scrolledRecently()) slid.current = true
+        else warm(track)
+      }}
+      onMouseMove={() => {
+        if (!slid.current || dragging() || scrolledRecently()) return
+        slid.current = false
+        warm(track)
+      }}
+      onMouseLeave={() => {
+        slid.current = false
+        cancelWarm()
+      }}
       onContextMenu={(e) => openTrackMenu(e, track, rowKey)}
     >
       {handle && (
@@ -488,7 +518,7 @@ const Row = memo(function Row({
           // A second click closes the menu it opened (TrackMenu leaves this click to it).
           if (menuOpen) return menuStore.set(null)
           const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
-          openTrackMenu({ clientX: r.left - 180, clientY: r.bottom + 4, preventDefault() {} }, track, rowKey)
+          openTrackMenu({ clientX: r.left - 180, clientY: r.bottom + 4, preventDefault() {} }, track, rowKey, r.top - 4)
         }}
       >
         <More size={17} />

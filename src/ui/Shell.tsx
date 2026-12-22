@@ -293,9 +293,11 @@ export function Page({ title, children, flush }: { title?: string; children: Rea
   const nav = useStore(navStore)
   const ref = useRef<HTMLDivElement>(null)
   const [solid, setSolid] = useState(false)
+  const solidNow = useRef(false)
 
   useEffect(() => {
     ref.current?.scrollTo({ top: 0 })
+    solidNow.current = false
     setSolid(false)
   }, [nav.index, nav.stack.length])
 
@@ -313,7 +315,18 @@ export function Page({ title, children, flush }: { title?: string; children: Rea
         </div>
         <div className="spacer" data-tauri-drag-region />
       </div>
-      <div className="page scroll" ref={ref} onScroll={(e) => setSolid((e.target as HTMLElement).scrollTop > 40)}>
+      <div
+        className="page scroll"
+        ref={ref}
+        onScroll={(e) => {
+          // Scroll events come many times a frame: the page is told only when the bar changes.
+          const next = (e.target as HTMLElement).scrollTop > 40
+          if (next !== solidNow.current) {
+            solidNow.current = next
+            setSolid(next)
+          }
+        }}
+      >
         {flush ? children : <div className="page-inner">{children}</div>}
       </div>
     </>

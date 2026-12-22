@@ -78,12 +78,14 @@ export interface MenuState {
   y: number
   track: Track
   key: string
+  /** Opened from a button: its top edge, where the menu opens upwards from when it does not fit below. */
+  above?: number
 }
 
 export const menuStore = createStore<MenuState | null>(null)
 addLayer({ isOpen: () => !!menuStore.get(), close: () => menuStore.set(null) })
 
-export function openTrackMenu(e: { clientX: number; clientY: number; preventDefault(): void }, track: Track, key: string) {
+export function openTrackMenu(e: { clientX: number; clientY: number; preventDefault(): void }, track: Track, key: string, above?: number) {
   e.preventDefault()
-  menuStore.set({ x: e.clientX, y: e.clientY, track, key })
+  menuStore.set({ x: e.clientX, y: e.clientY, track, key, above })
 }

@@ -486,13 +486,23 @@ function SettingsNav({ sections }: { sections: { id: SectionId; label: string }[
       picked.current = null
       update()
     }
+    // Scroll events come many times a frame: the sections are measured once a frame at most.
+    let frame = 0
+    const soon = () => {
+      if (!frame)
+        frame = requestAnimationFrame(() => {
+          frame = 0
+          update()
+        })
+    }
     update()
-    scroller.addEventListener("scroll", update, { passive: true })
+    scroller.addEventListener("scroll", soon, { passive: true })
     scroller.addEventListener("wheel", release, { passive: true })
     scroller.addEventListener("touchstart", release, { passive: true })
     scroller.addEventListener("keydown", release)
     return () => {
-      scroller.removeEventListener("scroll", update)
+      cancelAnimationFrame(frame)
+      scroller.removeEventListener("scroll", soon)
       scroller.removeEventListener("wheel", release)
       scroller.removeEventListener("touchstart", release)
       scroller.removeEventListener("keydown", release)

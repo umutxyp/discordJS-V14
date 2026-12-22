@@ -58,6 +58,10 @@ async function start() {
     }
   }
 
+  // Scrolling is heard from the start: hover rests while the listener scrolls (src/lib/scrolling.ts).
+  const { installScrollWatch } = await import("./lib/scrolling")
+  installScrollWatch()
+
   // The web view's own context menu (Reload, Inspect…) has no place in the app.
   // No browser menu on the app's own surfaces; text fields keep Copy and Paste.
   if (!import.meta.env.DEV)
