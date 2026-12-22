@@ -20,6 +20,52 @@ use crate::error::{AppError, AppResult};
 use crate::AppState;
 
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(25);
+/// The resolver window and the attestation's window (two whole web views, a
+/// process each on Windows) are closed when no song has been resolved for
+/// this long; the next one opens them again. The next song in the list is
+/// resolved 40 s ahead (src/player/player.ts), so it never waits for that.
+const CLOSE_UNUSED_AFTER: Duration = Duration::from_secs(600);
+/// Bumped as a resolve starts and ends: a close planned earlier is called off.
+static USE: AtomicU64 = AtomicU64::new(0);
+
+/// Marks the resolver windows in use while it lives; when it goes, they are
+/// closed once nothing has used them for CLOSE_UNUSED_AFTER.
+struct InUse(AppHandle);
+
+impl InUse {
+    fn new(app: &AppHandle) -> Self {
+        USE.fetch_add(1, Ordering::AcqRel);
+        Self(app.clone())
+    }
+}
+
+impl Drop for InUse {
+    fn drop(&mut self) {
+        close_when_unused(&self.0);
+    }
+}
+
+fn close_when_unused(app: &AppHandle) {
+    let at = USE.fetch_add(1, Ordering::AcqRel) + 1;
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(CLOSE_UNUSED_AFTER).await;
+        if USE.load(Ordering::Acquire) != at {
+            return;
+        }
+        let bridge = &app.state::<AppState>().extractor;
+        if bridge.pending.lock().map(|p| !p.is_empty()).unwrap_or(true) {
+            return;
+        }
+        bridge.ready_tx.send_replace(false);
+        for label in ["extractor", "attest"] {
+            if let Some(window) = app.get_webview_window(label) {
+                let _ = window.destroy();
+            }
+        }
+        log::info!("resolver: no song resolved for {} min, its windows are closed", CLOSE_UNUSED_AFTER.as_secs() / 60);
+    });
+}
 const READY_TIMEOUT: Duration = Duration::from_secs(20);
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -167,6 +213,7 @@ impl ExtractorBridge {
         if let Err(e) = self.window(app) {
             log::warn!("resolver window could not open: {e:?}");
         }
+        close_when_unused(app);
     }
 
     /// Resolve a video's best audio stream. `prefer` is "opus" (WebM) or "aac"
@@ -193,6 +240,7 @@ impl ExtractorBridge {
         }
 
         log::info!("resolve {video_id}: prefer {prefer}, cap {max_kbps} kbps{}", if refresh { ", fresh URL" } else { "" });
+        let _in_use = InUse::new(app);
         if let Err(e) = self.window(app) {
             log::error!("resolve {video_id}: resolver window could not open: {e:?}");
             return Err(e);

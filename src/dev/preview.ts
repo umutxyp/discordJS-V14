@@ -140,6 +140,7 @@ const settings = {
   developerMode: false,
   discordPresence: true,
   discordOwnFiles: false,
+  coverMotion: "pulse",
 }
 
 const user = { id: "1", name: "Alex Morgan", avatar: null, plan: { tier: "free", isPremium: false }, links: { premium: "", account: "" } }

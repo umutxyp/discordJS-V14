@@ -22,3 +22,18 @@ export function artworkSize(url: string | null, size: "sm" | "lg"): string | nul
   if (size === "sm" && kind !== "mq" && !query) return `${base}mqdefault${ext}`
   return url
 }
+
+/**
+ * The sharpest version of a YouTube thumbnail, for the big cover in Now
+ * Playing: maxres (1280×720, no black bars), which not every video has, so the
+ * page falls back to the usual one when it fails to load. Null when there is
+ * nothing sharper to try (other covers, signed addresses, maxres already).
+ */
+export function artworkLargest(url: string | null): string | null {
+  if (!url) return null
+  const m = YT_THUMB.exec(url)
+  if (!m) return null
+  const [, base, kind, ext, query] = m
+  if (query || kind === "maxres") return null
+  return `${base}maxresdefault${ext}`
+}

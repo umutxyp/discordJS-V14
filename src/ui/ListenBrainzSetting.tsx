@@ -3,6 +3,7 @@ import { fill, formatCount, useT } from "../lib/i18n"
 import { errorCode, integrationsIpc, type ListenBrainzStatus } from "../lib/ipc"
 import { settingsStore, toast, updateSettings } from "../lib/app"
 import { useStore } from "../lib/store"
+import { appVisibility } from "../lib/visibility"
 import { confirmStore } from "./Dialog"
 import { Switch } from "./common"
 import { External } from "./icons"
@@ -31,7 +32,7 @@ export function ListenBrainzSetting() {
       )
     void load()
     // The waiting count and a refused token change while Settings is open.
-    const timer = window.setInterval(() => document.visibilityState === "visible" && void load(), 15_000)
+    const timer = window.setInterval(() => !appVisibility.hidden && void load(), 15_000)
     return () => {
       live = false
       clearInterval(timer)

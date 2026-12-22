@@ -23,6 +23,8 @@ async function start() {
   // The diagnostic log (Settings → Developer mode) hears about errors from the start.
   const { installDevLog } = await import("./lib/devlog")
   installDevLog()
+  // The device's power tier, before anything is drawn (src/lib/power.ts).
+  await import("./lib/power")
 
   const { createRoot } = await import("react-dom/client")
   const { App } = await import("./App")

@@ -47,11 +47,17 @@ export function featuresOf(videoId: string | null | undefined): AudioFeatures | 
   return videoId ? featuresStore.get()[videoId] ?? null : null
 }
 
+/** A song is analysed once and the next comes minutes later: an idle worker (a thread and its heap) is let go. */
+const WORKER_IDLE_MS = 20_000
 let worker: Worker | null = null
+let jobs = 0
+let idleTimer: number | undefined
 function getWorker() {
   if (!worker) {
     worker = new AnalyzeWorker()
     worker.onmessage = (e: MessageEvent<{ id: string; features?: AudioFeatures; error?: string }>) => {
+      jobs = Math.max(0, jobs - 1)
+      if (!jobs) letGoWhenIdle()
       const { id, features } = e.data
       if (!features || !features.bpm) return
       save({ ...featuresStore.get(), [id]: { ...features, at: Date.now() } })
@@ -61,8 +67,19 @@ function getWorker() {
   return worker
 }
 
+function letGoWhenIdle() {
+  clearTimeout(idleTimer)
+  idleTimer = window.setTimeout(() => {
+    if (jobs || !worker) return
+    worker.terminate()
+    worker = null
+  }, WORKER_IDLE_MS)
+}
+
 /** Hand a captured stretch of audio to the worker. */
 export function analyzeCapture(msg: { id: string; rate: number; samples: Float32Array }) {
+  clearTimeout(idleTimer)
+  jobs++
   getWorker().postMessage(msg, [msg.samples.buffer])
 }
 

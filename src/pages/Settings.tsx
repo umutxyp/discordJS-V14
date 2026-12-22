@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { getVersion } from "@tauri-apps/api/app"
 import { useStore } from "../lib/store"
+import { appVisibility } from "../lib/visibility"
 import { fill, formatPercent, langStore, useT, LANGUAGES } from "../lib/i18n"
 import { ipc, type AudioStatus } from "../lib/ipc"
 import { formatBytes } from "../lib/format"
@@ -577,7 +578,7 @@ function useDiscordStatus(on: boolean) {
     const refresh = () => void ipc.discordStatus().then((s) => alive && setStatus(s), () => {})
     refresh()
     // Connecting takes a moment, and Discord may be opened or closed meanwhile.
-    const timer = on ? window.setInterval(() => document.visibilityState === "visible" && refresh(), 3000) : undefined
+    const timer = on ? window.setInterval(() => !appVisibility.hidden && refresh(), 3000) : undefined
     return () => {
       alive = false
       clearInterval(timer)
@@ -604,7 +605,7 @@ function DevLog() {
   useEffect(() => {
     void refresh()
     const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") void refresh()
+      if (!appVisibility.hidden) void refresh()
     }, 2000)
     return () => clearInterval(timer)
   }, [])

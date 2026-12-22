@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { useStore } from "../lib/store"
+import { appVisibility } from "../lib/visibility"
 import { fill, useT } from "../lib/i18n"
 import { formatTime } from "../lib/format"
 import { playerStore } from "../player/player"
@@ -26,8 +27,13 @@ export function SleepTimer() {
   // The time left, kept current while it shows.
   useEffect(() => {
     if (!active) return
-    const timer = window.setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(timer)
+    const tick = () => !appVisibility.hidden && setNow(Date.now())
+    const timer = window.setInterval(tick, 1000)
+    appVisibility.addEventListener("visibilitychange", tick)
+    return () => {
+      clearInterval(timer)
+      appVisibility.removeEventListener("visibilitychange", tick)
+    }
   }, [active])
 
   useEffect(() => {

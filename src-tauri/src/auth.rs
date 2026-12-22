@@ -495,6 +495,7 @@ pub async fn auth_sign_in(app: AppHandle, window: tauri::WebviewWindow, state: S
         let _ = main.show();
         let _ = main.set_focus();
     }
+    crate::windows::memory_follow(&app);
     let _ = app.emit("auth:changed", json!({ "signedIn": true }));
     Ok(AuthStatus { signed_in: true, offline: false, user })
 }

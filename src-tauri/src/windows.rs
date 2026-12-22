@@ -207,22 +207,35 @@ fn place_mini(app: &AppHandle, mini: &WebviewWindow) {
     }
 }
 
-/// Windows: while the main window cannot be seen (minimised, or closed to the
-/// tray, or behind the mini player) WebView2 is asked to keep its memory low:
-/// it gives back what it can, and takes it again as the window shows. Called
-/// as the window changes (lib.rs) and wherever the app hides or shows it.
-/// Elsewhere the system's web view does this by itself.
-#[cfg(target_os = "windows")]
+/// Whether the main window can be seen: not while minimised, closed to the
+/// tray, or behind the mini player.
+fn main_is_hidden(main: &WebviewWindow) -> bool {
+    !main.is_visible().unwrap_or(true) || main.is_minimized().unwrap_or(false)
+}
+
+/// Follows whether the main window can be seen. Called as the window changes
+/// (lib.rs) and wherever the app hides or shows it. When that changes:
+/// - the page is told ("window:visibility"), so it stops drawing what nobody
+///   sees (src/lib/visibility.ts): WebView2 does not tell it by itself;
+/// - the native engine reports once a second instead of eight times
+///   (audio::MAIN_HIDDEN);
+/// - on Windows, WebView2 is asked to keep its memory low: it gives back what
+///   it can, and takes it again as the window shows (elsewhere the system's
+///   web view does this by itself).
 pub fn memory_follow(app: &AppHandle) {
     use std::sync::atomic::{AtomicU8, Ordering};
-    // 0: not told yet, 1: normal, 2: low.
+    // 0: not told yet, 1: in view, 2: hidden.
     static TOLD: AtomicU8 = AtomicU8::new(0);
     let Some(main) = app.get_webview_window("main") else { return };
-    let hidden = !main.is_visible().unwrap_or(true) || main.is_minimized().unwrap_or(false);
+    let hidden = main_is_hidden(&main);
     let level = if hidden { 2 } else { 1 };
     if TOLD.swap(level, Ordering::AcqRel) == level {
         return;
     }
+    crate::audio::MAIN_HIDDEN.store(hidden, Ordering::Relaxed);
+    let _ = app.emit_to("main", "window:visibility", hidden);
+
+    #[cfg(target_os = "windows")]
     let _ = main.with_webview(move |webview| {
         use webview2_com::Microsoft::Web::WebView2::Win32::{
             ICoreWebView2_19, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL,
@@ -241,8 +254,12 @@ pub fn memory_follow(app: &AppHandle) {
     });
 }
 
-#[cfg(not(target_os = "windows"))]
-pub fn memory_follow(_app: &AppHandle) {}
+/// The page asks, as it starts, whether its window can be seen (it is told of
+/// every change after that by "window:visibility").
+#[tauri::command]
+pub fn main_hidden(app: AppHandle) -> bool {
+    app.get_webview_window("main").is_some_and(|main| main_is_hidden(&main))
+}
 
 /// A mini player put away is closed once it has stayed hidden this long: its
 /// web view holds tens of megabytes, and making a new one takes a moment only.

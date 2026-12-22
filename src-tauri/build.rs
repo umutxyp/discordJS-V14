@@ -48,6 +48,7 @@ fn main() {
             "audio_capture_take",
             // Settings → Audio → Output (audio/mod.rs)
             "audio_devices",
+            "audio_meter",
             "extract_reply",
             "attest_call",
             "yt_fetch",
@@ -65,6 +66,8 @@ fn main() {
             "notify_releases",
             "open_external",
             "window_action",
+            "main_hidden",
+            "device_info",
             "mini_toggle",
             "player_broadcast",
             "player_command",

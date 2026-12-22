@@ -69,6 +69,10 @@ pub struct Settings {
     pub accent: String,
     /// Shorter song rows.
     pub compact_lists: bool,
+    /// How the big cover in Now Playing moves: "still", "pulse" (with the
+    /// beat; the default), "glow" (a halo in its colours, with the beat) or
+    /// "vinyl" (turns like a record while playing). src/ui/coverMotion.ts.
+    pub cover_motion: String,
 
     // ── Integrations: ListenBrainz and the now playing file ──
     /// Send listens to ListenBrainz (listenbrainz.rs); off by default. The
@@ -100,6 +104,8 @@ fn theme_before_choice() -> String {
     "dark".into()
 }
 pub const ACCENTS: &[&str] = &["beatra", "purple", "pink", "red", "orange", "yellow", "green", "teal", "artwork"];
+/// The ways the big cover in Now Playing can move (src/ui/coverMotion.ts).
+pub const COVER_MOTIONS: &[&str] = &["still", "pulse", "glow", "vinyl"];
 
 /// The longest output device id kept (Windows' are about 60 characters).
 pub const MAX_DEVICE_ID: usize = 512;
@@ -141,6 +147,7 @@ impl Default for Settings {
             theme: "system".into(),
             accent: "beatra".into(),
             compact_lists: false,
+            cover_motion: "pulse".into(),
             listenbrainz_enabled: false,
             lastfm_enabled: true,
             now_playing_file_enabled: false,
@@ -210,6 +217,9 @@ impl Settings {
         }
         if !ACCENTS.contains(&self.accent.as_str()) {
             self.accent = "beatra".into();
+        }
+        if !COVER_MOTIONS.contains(&self.cover_motion.as_str()) {
+            self.cover_motion = "pulse".into();
         }
         // Integrations: a template on one line, of at most 200 characters; an absolute folder.
         if !crate::nowplaying_file::format_ok(&self.now_playing_format) || self.now_playing_format.trim().is_empty() {
@@ -473,6 +483,22 @@ mod crossfade_default {
         for (theme, accent) in [("Light", "Blue"), ("", ""), ("dark ", "#ff0000"), ("auto", "url(x)")] {
             let s = Settings { theme: theme.into(), accent: accent.into(), ..Settings::default() }.sanitized();
             assert_eq!((s.theme.as_str(), s.accent.as_str()), ("system", "beatra"), "{theme:?} {accent:?}");
+        }
+    }
+
+    #[test]
+    fn cover_motion_is_one_of_the_known_ways() {
+        // A file from before the option, and a new install: the beat.
+        let old: Settings = serde_json::from_str(r#"{"volume":0.5,"settingsVersion":3}"#).unwrap();
+        assert_eq!(old.sanitized().cover_motion, "pulse");
+        assert_eq!(Settings::default().cover_motion, "pulse");
+        for way in super::COVER_MOTIONS {
+            let s: Settings = serde_json::from_str(&format!(r#"{{"coverMotion":"{way}"}}"#)).unwrap();
+            assert_eq!(s.sanitized().cover_motion, *way);
+        }
+        for bad in ["", "Pulse", "spin", "pulse ", "url(x)"] {
+            let s = Settings { cover_motion: bad.into(), ..Settings::default() }.sanitized();
+            assert_eq!(s.cover_motion, "pulse", "{bad:?}");
         }
     }
 

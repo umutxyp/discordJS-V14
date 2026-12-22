@@ -23,6 +23,8 @@ interface NativeState {
   hasSource: boolean
   ended: boolean
   level: number
+  /** The low end's strongest moment since the last report (0–1), for the cover's beat; -1 when unknown. */
+  bass?: number
   bufferedAhead: number
   /** Where the song ends once its silent end is cut off (src-tauri/src/audio/smart.rs). */
   effectiveEnd: number | null
@@ -140,6 +142,9 @@ export class NativeEngine implements PlaybackEngine {
 
   get level() {
     return this.s.level
+  }
+  get bass() {
+    return this.s.bass ?? -1
   }
 
   get fading() {
@@ -464,6 +469,9 @@ export class HybridEngine implements PlaybackEngine {
   }
   get level() {
     return this.current.level
+  }
+  get bass() {
+    return this.current.bass
   }
   get fading() {
     return this.current.fading

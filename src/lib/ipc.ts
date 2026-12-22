@@ -114,6 +114,10 @@ export const ipc = {
   notifyReleases: (title: string, body: string) => invoke<void>("notify_releases", { title, body }),
   openExternal: (url: string) => invoke<void>("open_external", { url }),
   windowAction: (action: "minimize" | "toggle_maximize" | "close" | "quit" | "show_main") => invoke<void>("window_action", { action }),
+  /** Whether the main window cannot be seen; "window:visibility" tells each change after that. */
+  mainHidden: () => invoke<boolean>("main_hidden"),
+  /** The processor's threads and the installed memory, for the power tier (src/lib/power.ts). */
+  deviceInfo: () => invoke<{ threads: number; memoryMib: number }>("device_info"),
   miniToggle: () => invoke<void>("mini_toggle"),
   playerBroadcast: (state: unknown) => invoke<void>("player_broadcast", { state }),
   playerCommand: (action: string, value: number | null = null) => invoke<void>("player_command", { action, value }),
@@ -131,6 +135,8 @@ export const ipc = {
 
   /** Settings → Audio → Output: the devices the music can come out of (audio/mod.rs). */
   audioDevices: () => invoke<AudioDevices>("audio_devices"),
+  /** Quick reports with the low end, while the cover's beat is drawn (src/ui/coverMotion.ts). */
+  audioMeter: (on: boolean) => invoke<void>("audio_meter", { on }),
   /** A device's id from audioDevices, or null for the system's default. Music moves at once. */
   setOutputDevice: (id: string | null) => invoke<Settings & PlatformSettings>("settings_set", { patch: { outputDevice: id } }),
   /** Settings → General → Global shortcuts (shortcuts.rs). */

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react"
 import { whileVisible } from "./visible-core"
+import { appVisibility } from "./visibility"
 
 /** A tiny observable value — enough state management for this app, no library. */
 export interface Store<T> {
@@ -45,7 +46,7 @@ const visibleSubscriptions = new WeakMap<Store<unknown>, (listener: () => void) 
 export function useVisibleStore<T, S>(store: Store<T>, select: (v: T) => S): S {
   let subscribe = visibleSubscriptions.get(store as Store<unknown>)
   if (!subscribe) {
-    subscribe = whileVisible(store.subscribe, typeof document === "undefined" ? undefined : document)
+    subscribe = whileVisible(store.subscribe, typeof document === "undefined" ? undefined : appVisibility)
     visibleSubscriptions.set(store as Store<unknown>, subscribe)
   }
   return useSyncExternalStore(subscribe, () => select(store.get()))

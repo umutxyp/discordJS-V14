@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { artworkSize } from "../src/lib/artwork-core.ts"
+import { artworkLargest, artworkSize } from "../src/lib/artwork-core.ts"
 
 const id = "dQw4w9WgXcQ"
 
@@ -27,4 +27,15 @@ test("other covers and signed thumbnails are left as they are", () => {
   assert.equal(artworkSize("https://i.scdn.co/image/ab67616d0000b273", "sm"), "https://i.scdn.co/image/ab67616d0000b273")
   assert.equal(artworkSize(`https://i.ytimg.com/vi/${id}/hq720.jpg`, "sm"), `https://i.ytimg.com/vi/${id}/hq720.jpg`)
   assert.equal(artworkSize(null, "sm"), null)
+})
+
+test("the big cover in Now Playing tries YouTube's largest thumbnail first", () => {
+  assert.equal(artworkLargest(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`), `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`)
+  assert.equal(artworkLargest(`https://i.ytimg.com/vi/${id}/mqdefault.jpg`), `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`)
+  assert.equal(artworkLargest(`https://i.ytimg.com/vi_webp/${id}/sddefault.webp`), `https://i.ytimg.com/vi_webp/${id}/maxresdefault.webp`)
+  // Nothing sharper to try: already the largest, a signed address, another cover, none.
+  assert.equal(artworkLargest(`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`), null)
+  assert.equal(artworkLargest(`https://i.ytimg.com/vi/${id}/hqdefault.jpg?sqp=-oaymwE&rs=AOn4CL`), null)
+  assert.equal(artworkLargest("https://lh3.googleusercontent.com/abc=w120-h120-l90-rj"), null)
+  assert.equal(artworkLargest(null), null)
 })

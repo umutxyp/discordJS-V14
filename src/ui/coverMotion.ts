@@ -1,0 +1,119 @@
+import { useEffect, useRef, type RefObject } from "react"
+import { BeatFollower } from "../lib/beat-core"
+import { meter } from "../player/player"
+import { ipc } from "../lib/ipc"
+import { appVisibility } from "../lib/visibility"
+import { powerStore, watchFrame } from "../lib/power"
+import type { Settings } from "../lib/types"
+
+export type CoverMotion = Settings["coverMotion"]
+export const COVER_MOTIONS: readonly CoverMotion[] = ["still", "pulse", "glow", "vinyl"]
+
+export function isCoverMotion(v: unknown): v is CoverMotion {
+  return typeof v === "string" && (COVER_MOTIONS as readonly string[]).includes(v)
+}
+
+/** The system asks for less motion: the cover keeps still whatever was chosen. */
+export function prefersLessMotion(): boolean {
+  return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches
+}
+
+let meterOn = false
+/** The native engine reports quicker, with the low end, only while the beat is drawn. */
+function wantMeter(on: boolean) {
+  if (on === meterOn) return
+  meterOn = on
+  void ipc.audioMeter(on).catch(() => {})
+}
+
+/**
+ * The big cover's beat in Now Playing ("pulse" and "glow"): on each frame the
+ * low end of the music (the peak, on the native engine) goes through a
+ * BeatFollower and the result goes straight to the elements' style, without
+ * React. The loop runs only while the view is open, the music plays and the
+ * window is in view; it then eases the cover back to rest and stops. "still"
+ * and "vinyl" (a CSS animation) run nothing here.
+ */
+export function useCoverBeat(motion: CoverMotion, playing: boolean, beat: RefObject<HTMLElement | null>, glow: RefObject<HTMLElement | null>) {
+  const follower = useRef(new BeatFollower())
+  useEffect(() => {
+    const beatEl = beat.current
+    const clear = () => {
+      if (beatEl) beatEl.style.transform = ""
+      if (glow.current) {
+        glow.current.style.opacity = ""
+        glow.current.style.transform = ""
+      }
+    }
+    if ((motion !== "pulse" && motion !== "glow") || prefersLessMotion() || !beatEl) {
+      clear()
+      return
+    }
+    const f = follower.current
+    let frame = 0
+    let last = performance.now()
+    let running = playing && !appVisibility.hidden
+    if (running) f.reset()
+
+    const draw = (v: number) => {
+      if (motion === "pulse") {
+        beatEl.style.transform = v > 0 ? `scale(${(1 + v * 0.06).toFixed(4)})` : ""
+      } else if (glow.current) {
+        glow.current.style.opacity = (0.3 + v * 0.7).toFixed(3)
+        glow.current.style.transform = `scale(${(0.9 + v * 0.22).toFixed(4)})`
+      }
+    }
+    // A modest device draws the beat at 30 frames a second.
+    const minDt = powerStore.get() === "lite" ? 30 : 0
+    const tick = (now: number) => {
+      frame = 0
+      const dt = now - last
+      if (dt < minDt) {
+        frame = requestAnimationFrame(tick)
+        return
+      }
+      last = now
+      if (running && !minDt) watchFrame(dt)
+      let v: number
+      if (running) {
+        const bass = meter.bass
+        v = f.step(bass >= 0 ? bass : meter.level, dt)
+      } else {
+        v = f.decay(dt)
+      }
+      draw(v)
+      // On while playing; once stopped, only until the cover is back at rest.
+      if (running || v > 0) frame = requestAnimationFrame(tick)
+    }
+    const start = () => {
+      if (!frame) {
+        last = performance.now()
+        frame = requestAnimationFrame(tick)
+      }
+    }
+    // Out of view (minimized, hidden in the tray, another tab of the system):
+    // no frames at all; back in view, it picks up where the music is.
+    const onVisibility = () => {
+      running = playing && !appVisibility.hidden
+      wantMeter(running)
+      if (appVisibility.hidden) {
+        cancelAnimationFrame(frame)
+        frame = 0
+        f.reset()
+        draw(0)
+      } else if (running) {
+        f.reset()
+        start()
+      }
+    }
+    appVisibility.addEventListener("visibilitychange", onVisibility)
+    wantMeter(running)
+    start()
+    return () => {
+      appVisibility.removeEventListener("visibilitychange", onVisibility)
+      wantMeter(false)
+      cancelAnimationFrame(frame)
+      clear()
+    }
+  }, [motion, playing, beat, glow])
+}

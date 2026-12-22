@@ -126,6 +126,8 @@ export interface Settings {
   accent: string
   /** Shorter song rows. */
   compactLists: boolean
+  /** How the big cover in Now Playing moves (src/ui/coverMotion.ts). */
+  coverMotion: "still" | "pulse" | "glow" | "vinyl"
 
   // ── Integrations: ListenBrainz, Last.fm and the now playing file ──
   /** Send listens to ListenBrainz (src-tauri/src/listenbrainz.rs); the token is in the keychain. */

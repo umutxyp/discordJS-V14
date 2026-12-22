@@ -101,6 +101,21 @@ function remember(track: Track) {
 
 /** The native engine when the system's audio output works, else the web view's (see native.ts). */
 const engine = new HybridEngine()
+
+/**
+ * What the music is doing just now, for the cover's motion in Now Playing
+ * (ui/coverMotion.ts): read on each frame, nothing is computed unless read.
+ */
+export const meter = {
+  /** The low end, 0–1; -1 when the engine cannot tell (the native one). */
+  get bass() {
+    return engine.bass
+  },
+  /** The peak, 0–1; -1 when unknown. */
+  get level() {
+    return engine.level
+  },
+}
 engine.onCapture((msg) => {
   if (msg.id === capturing) capturing = null
   analyzeCapture(msg)

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import type { Track } from "../lib/types"
 import { useStore } from "../lib/store"
 import { useT } from "../lib/i18n"
 import { artworkAt, cachedImage, trackKey } from "../lib/format"
@@ -8,18 +9,30 @@ import { ContextLink, LyricsTimingBar, LyricsView } from "./Panels"
 import { Art, usePresence } from "./common"
 import { NOW_PLAYING_MS } from "./motion"
 import { ArtistLink } from "./Cards"
-import { Close, Heart, More, Radio } from "./icons"
+import { Close, Heart, More, Radio, Sparkle } from "./icons"
 import { featuresStore } from "../analysis/features"
 import { KEY_NAMES } from "../analysis/analyze"
 import { fill } from "../lib/i18n"
+import { artworkLargest } from "../lib/artwork-core"
+import { settingsStore, toast, updateSettings } from "../lib/app"
+import { COVER_MOTIONS, isCoverMotion, useCoverBeat, type CoverMotion } from "./coverMotion"
 
 /** Full-window now playing: big artwork over its own blurred colours, lyrics alongside. */
 export function NowPlaying() {
   const t = useT()
   const open = useStore(uiStore, (s) => s.nowPlaying)
-  const s = useStore(playerStore)
-  const track = s.index >= 0 ? s.queue[s.index] : null
+  // Each part on its own: the view does not redraw as the volume or the download moves.
+  const index = useStore(playerStore, (s) => s.index)
+  const track = useStore(playerStore, (s) => (s.index >= 0 ? s.queue[s.index] ?? null : null))
+  const context = useStore(playerStore, (s) => s.context)
+  const playing = useStore(playerStore, (s) => s.playing)
+  const liked = useStore(playerStore, (s) => {
+    const id = s.index >= 0 ? s.queue[s.index]?.videoId : undefined
+    return !!(id && s.liked[id])
+  })
   const features = useStore(featuresStore, (all) => (track?.videoId ? all[track.videoId] ?? null : null))
+  const motionPref = useStore(settingsStore, (st) => st?.coverMotion)
+  const motion: CoverMotion = isCoverMotion(motionPref) ? motionPref : "pulse"
 
   useEffect(() => {
     if (!open) return
@@ -61,16 +74,17 @@ export function NowPlaying() {
   }, [visible])
   if (!mounted || !track) return null
   const art = artworkAt(track.artwork, "lg")
-  const liked = !!(track.videoId && s.liked[track.videoId])
+  const motionNames: Record<CoverMotion, string> = { still: t.coverMotionStill, pulse: t.coverMotionPulse, glow: t.coverMotionGlow, vinyl: t.coverMotionVinyl }
+  const nextMotion = COVER_MOTIONS[(COVER_MOTIONS.indexOf(motion) + 1) % COVER_MOTIONS.length]
   return (
     <section ref={view} className={`now-view ${shown ? "open" : ""}`} aria-hidden={!open} aria-label={t.nowPlaying}>
       <div className="bg">{art && <img src={cachedImage(art) ?? art} alt="" referrerPolicy="no-referrer" />}</div>
       {/* The window can still be moved by its top edge, as everywhere else. */}
       <div className="now-drag" data-tauri-drag-region />
-      {s.context && (
+      {context && (
         <div className="now-from">
           <span>{t.playingFrom}</span>
-          <ContextLink context={s.context} />
+          <ContextLink context={context} />
         </div>
       )}
       {/* Plainly in view at the top corner (Escape, Back and the cover in the player bar close it too). */}
@@ -78,8 +92,8 @@ export function NowPlaying() {
         <Close size={18} />
       </button>
       <div className="left">
-        <Art className={`big-art ${s.playing ? "" : "paused"}`} src={art} />
-        <div className="info" onContextMenu={(e) => openTrackMenu(e, track, `now:${s.index}`)}>
+        <BigCover track={track} art={art} playing={playing} motion={motion} />
+        <div className="info" onContextMenu={(e) => openTrackMenu(e, track, `now:${index}`)}>
           <div className="t">
             <h2 title={track.title}>{track.title}</h2>
             <p>
@@ -104,7 +118,19 @@ export function NowPlaying() {
             <button className={`icon-btn ${liked ? "on" : ""}`} aria-label={liked ? t.liked : t.like} title={`${liked ? t.liked : t.like} (L)`} aria-keyshortcuts="L" aria-pressed={liked} onClick={() => void like()} hidden={!!track?.localId}>
               <Heart size={22} filled={liked} />
             </button>
-            <MoreButton track={track} menuKey={`now:${s.index}`} size={22} />
+            {/* The cover's motion, one click to the next (Settings → Appearance has them all). */}
+            <button
+              className={`icon-btn ${motion === "still" ? "" : "on"}`}
+              aria-label={fill(t.coverMotionNow, { motion: motionNames[motion] })}
+              title={fill(t.coverMotionNow, { motion: motionNames[motion] })}
+              onClick={() => {
+                void updateSettings({ coverMotion: nextMotion })
+                toast(fill(t.coverMotionNow, { motion: motionNames[nextMotion] }))
+              }}
+            >
+              <Sparkle size={20} />
+            </button>
+            <MoreButton track={track} menuKey={`now:${index}`} size={22} />
           </div>
         </div>
       </div>
@@ -127,6 +153,47 @@ export function NowPlaying() {
         </div>
       </div>
     </section>
+  )
+}
+
+/**
+ * The big cover: always a square of one size (the frame sets it; the picture
+ * fills it, whatever its own shape), with YouTube's sharpest thumbnail laid
+ * over the usual one once it has loaded, and the chosen motion
+ * (ui/coverMotion.ts): the beat scales the frame, the glow is a blurred copy
+ * behind it, the record turns the picture.
+ */
+function BigCover({ track, art, playing, motion }: { track: Track; art: string | null; playing: boolean; motion: CoverMotion }) {
+  const sharp = artworkLargest(art)
+  // The sharper picture's state: loading, shown, or not there (then never asked again for this song).
+  const [sharpState, setSharpState] = useState<"loading" | "ready" | "none">("loading")
+  useEffect(() => setSharpState("loading"), [sharp])
+  const beat = useRef<HTMLDivElement>(null)
+  const glow = useRef<HTMLImageElement>(null)
+  useCoverBeat(motion, playing, beat, glow)
+  const glowSrc = sharpState === "ready" && sharp ? sharp : art
+  return (
+    <div ref={beat} className={`big-art-wrap motion-${motion} ${playing ? "" : "paused"}`}>
+      {motion === "glow" && glowSrc && <img ref={glow} className="art-glow" src={cachedImage(glowSrc) ?? glowSrc} alt="" aria-hidden="true" referrerPolicy="no-referrer" draggable={false} />}
+      <div className="cover-disc">
+        <div className="cover-spin">
+          <Art className="big-art" src={art} name={track.title} />
+          {sharp && sharpState !== "none" && (
+            <img
+              className={`big-art-sharp ${sharpState === "ready" ? "ready" : ""}`}
+              src={cachedImage(sharp) ?? sharp}
+              alt=""
+              referrerPolicy="no-referrer"
+              draggable={false}
+              decoding="async"
+              // YouTube answers a missing one with a 120×90 grey stand-in (outside the app's image cache).
+              onLoad={(e) => setSharpState(e.currentTarget.naturalWidth > 120 ? "ready" : "none")}
+              onError={() => setSharpState("none")}
+            />
+          )}
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -159,7 +226,8 @@ const UP_NEXT = 12
 /** The songs to come, a click plays one (the full list is the queue's). */
 function UpNext() {
   const t = useT()
-  const { queue, index } = useStore(playerStore)
+  const queue = useStore(playerStore, (s) => s.queue)
+  const index = useStore(playerStore, (s) => s.index)
   const next = queue.slice(index + 1, index + 1 + UP_NEXT)
   if (!next.length) return <div className="empty">{t.emptyQueue}</div>
   return (

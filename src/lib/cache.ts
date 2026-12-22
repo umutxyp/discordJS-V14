@@ -30,7 +30,13 @@ const PREFIX = "beatra:c:"
 const OWNER_KEY = "beatra:c-owner"
 const BUDGET = 3 * 1024 * 1024
 const MAX_ENTRY = 400 * 1024
-const MAX_MEMORY = 300
+/** Answers kept in memory; the device's power tier sets it (power.ts). */
+let maxMemory = 300
+
+export function setMemoryLimit(entries: number) {
+  maxMemory = Math.max(20, Math.floor(entries))
+  while (memory.size > maxMemory) memory.delete(memory.keys().next().value as string)
+}
 
 const memory = new Map<string, Entry>()
 const inflight = new Map<string, Promise<unknown>>()
@@ -80,7 +86,7 @@ function load(key: string): Entry | undefined {
 function remember(key: string, entry: Entry) {
   memory.delete(key)
   memory.set(key, entry)
-  while (memory.size > MAX_MEMORY) memory.delete(memory.keys().next().value as string)
+  while (memory.size > maxMemory) memory.delete(memory.keys().next().value as string)
 }
 
 /** Saved entries, oldest first, with their sizes. */

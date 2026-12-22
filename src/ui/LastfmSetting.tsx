@@ -4,6 +4,7 @@ import { errorCode, integrationsIpc } from "../lib/ipc"
 import { authStore, settingsStore, toast, updateSettings } from "../lib/app"
 import { lastfmStore, refreshLastfm } from "../lib/lastfm"
 import { useStore } from "../lib/store"
+import { appVisibility } from "../lib/visibility"
 import { confirmStore } from "./Dialog"
 import { Switch } from "./common"
 import { External } from "./icons"
@@ -32,7 +33,7 @@ export function LastfmSetting() {
   useEffect(() => {
     if (!signedIn) return
     void refreshLastfm(true)
-    const timer = window.setInterval(() => document.visibilityState === "visible" && void refreshLastfm(false), 15_000)
+    const timer = window.setInterval(() => !appVisibility.hidden && void refreshLastfm(false), 15_000)
     return () => clearInterval(timer)
   }, [signedIn])
 

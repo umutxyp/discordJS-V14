@@ -619,3 +619,29 @@ fn the_thread_rests_when_nothing_plays_and_looks_closer_at_the_moments_that_need
     assert!(h.edges().contains(&"ended"));
     assert_eq!(h.mixer.wait_hint(), ms(250));
 }
+
+#[test]
+fn the_low_end_follows_the_kick_not_the_cymbals() {
+    use super::mixer::low_end;
+    let rate = 48_000u32;
+    let tone = |hz: f32, amp: f32| -> Vec<f32> {
+        (0..4096).flat_map(|i| {
+            let v = amp * (2.0 * std::f32::consts::PI * hz * i as f32 / rate as f32).sin();
+            [v, v]
+        }).collect()
+    };
+    let measure = |block: &[f32]| {
+        let mut lp = 0.0;
+        // The filter settles over the first block; the second is what counts.
+        low_end(&block[..2048], &mut lp, rate);
+        low_end(&block[2048..], &mut lp, rate)
+    };
+    let kick = measure(&tone(60.0, 0.5));
+    let cymbal = measure(&tone(5000.0, 0.5));
+    assert!(kick > 0.6, "60 Hz at half scale: {kick}");
+    assert!(cymbal < 0.05, "5 kHz at half scale: {cymbal}");
+    assert_eq!(measure(&vec![0.0; 8192]), 0.0);
+    // Never above 1.
+    let loud = measure(&tone(40.0, 1.0));
+    assert!((0.0..=1.0).contains(&loud));
+}

@@ -4,11 +4,12 @@ import { useStore } from "../lib/store"
 import { settingsStore, updateSettings } from "../lib/app"
 import { ACCENTS, DEFAULT_ACCENT, THEMES, isAccentPref, isThemePref, type AccentPref, type ThemePref } from "../lib/theme-core"
 import { Switch } from "./common"
+import { COVER_MOTIONS, isCoverMotion, type CoverMotion } from "./coverMotion"
 
 /**
  * Settings → Appearance: the theme (dark, light, or the computer's), the
- * accent colour (eight presets, or the playing song's cover) and compact
- * lists. Each change shows at once (src/lib/theme.ts follows the settings);
+ * accent colour (eight presets, or the playing song's cover), compact lists
+ * and how the big cover moves in Now Playing. Each change shows at once (src/lib/theme.ts follows the settings);
  * the window's glass and title bar follow from Rust (windows.rs).
  */
 export function AppearanceSetting() {
@@ -19,6 +20,8 @@ export function AppearanceSetting() {
   const accent: AccentPref = isAccentPref(s.accent) ? s.accent : DEFAULT_ACCENT
   const themeNames: Record<ThemePref, string> = { dark: t.themeDark, light: t.themeLight, system: t.themeSystem }
   const accentName = accent === "artwork" ? t.accentFromArtwork : t.accents[accent]
+  const motion: CoverMotion = isCoverMotion(s.coverMotion) ? s.coverMotion : "pulse"
+  const motionNames: Record<CoverMotion, string> = { still: t.coverMotionStill, pulse: t.coverMotionPulse, glow: t.coverMotionGlow, vinyl: t.coverMotionVinyl }
 
   return (
     <>
@@ -69,6 +72,19 @@ export function AppearanceSetting() {
           <div className="s-hint">{t.compactListsHint}</div>
         </div>
         <Switch label={t.compactLists} on={s.compactLists === true} onChange={(v) => void updateSettings({ compactLists: v })} />
+      </div>
+      <div className="setting appearance-row">
+        <div className="s-text">
+          <div id="appearance-motion-label">{t.coverMotion}</div>
+          <div className="s-hint">{t.coverMotionHint}</div>
+        </div>
+        <RadioGroup
+          className="segmented motion-picker"
+          labelledBy="appearance-motion-label"
+          value={motion}
+          options={COVER_MOTIONS.map((id) => ({ id, label: motionNames[id], content: motionNames[id] }))}
+          onChange={(v) => void updateSettings({ coverMotion: v })}
+        />
       </div>
     </>
   )

@@ -179,7 +179,10 @@ function sections(queue: QueueTrack[], index: number): { section: Section; at: n
 
 function QueueList() {
   const t = useT()
-  const { queue, index, context } = useStore(playerStore)
+  // Each part on its own: the list does not redraw as the volume or the download moves.
+  const queue = useStore(playerStore, (s) => s.queue)
+  const index = useStore(playerStore, (s) => s.index)
+  const context = useStore(playerStore, (s) => s.context)
   const history = useStore(historyStore)
   const [historyOpen, setHistoryOpen] = useState(false)
   const current = queue[index]

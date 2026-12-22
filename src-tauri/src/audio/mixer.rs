@@ -24,8 +24,17 @@ use super::source::{Avail, Progress};
 
 /// Frames rendered at a time.
 pub const BLOCK: usize = 512;
-/// State reports while playing (8 a second).
+/// State reports while playing (8 a second),
 const EMIT_EVERY: Duration = Duration::from_millis(125);
+/// while Now Playing shows the cover's beat (25 a second; super::METER_WANTED),
+const METER_EVERY: Duration = Duration::from_millis(40);
+/// and while the main window cannot be seen (once a second; super::MAIN_HIDDEN),
+const HIDDEN_EVERY: Duration = Duration::from_secs(1);
+/// except this close to the song's end (the longest crossfade is 12 s), where
+/// the page times the crossfade and the next song.
+const NEAR_END_SEC: f64 = 20.0;
+/// The low end's corner (Hz) for the cover's beat: the kick and the bass.
+const BASS_HZ: f32 = 150.0;
 /// A song that runs dry this long is reported as waiting (a seek refilling is not).
 const WAITING_AFTER: Duration = Duration::from_millis(200);
 /// Paused (or nothing loaded) this long: the output stream rests.
@@ -55,6 +64,9 @@ pub struct StateEvent {
     pub ended: bool,
     /// Peak of the mix just rendered (both decks, before EQ and volume); -1 when unknown.
     pub level: f64,
+    /// The low end's strongest moment since the last report (0–1, before EQ and
+    /// volume), for the cover's beat in Now Playing; -1 when unknown.
+    pub bass: f64,
     pub buffered_ahead: f64,
     /// Where the song ends once its silent end is cut off (smart.rs), when it
     /// has one: the player starts the crossfade from here.
@@ -240,6 +252,9 @@ pub struct Mixer {
     capture: Option<Capture>,
     capture_out: Arc<Mutex<Option<CaptureResult>>>,
     level: f32,
+    /// The low-pass filter's state for `bass`, and the strongest block since the last report.
+    bass_lp: f32,
+    bass_max: f32,
     floor: f64,
     starving: bool,
     starving_since: Option<Instant>,
@@ -280,6 +295,8 @@ impl Mixer {
             capture: None,
             capture_out,
             level: -1.0,
+            bass_lp: 0.0,
+            bass_max: 0.0,
             floor: 0.0,
             starving: false,
             starving_since: None,
@@ -749,6 +766,7 @@ impl Mixer {
             }
         }
         self.level = block.iter().fold(0f32, |m, v| m.max(v.abs()));
+        self.bass_max = self.bass_max.max(low_end(block, &mut self.bass_lp, self.rate));
         self.eq.process(block);
         let vol = (self.volume * self.volume) as f32;
         self.limiter.process(block, vol);
@@ -805,6 +823,7 @@ impl Mixer {
         self.starving = false;
         let block = &mut self.mix[..m * 2];
         self.level = block.iter().fold(0f32, |acc, v| acc.max(v.abs()));
+        self.bass_max = self.bass_max.max(low_end(block, &mut self.bass_lp, self.rate));
         self.eq.process(block);
         let vol = (self.volume * self.volume) as f32;
         self.limiter.process(block, vol);
@@ -999,6 +1018,7 @@ impl Mixer {
             has_source: slot.is_some(),
             ended: slot.is_some_and(|s| s.ended),
             level: if self.level < 0.0 { -1.0 } else { self.level as f64 },
+            bass: if self.level < 0.0 { -1.0 } else { self.bass_max as f64 },
             buffered_ahead: self.buffered_ahead(position),
             effective_end: slot.and_then(|s| s.deck.effective_end()),
             error: self.error.clone(),
@@ -1010,14 +1030,36 @@ impl Mixer {
 
     fn emit(&mut self, force: bool) {
         let now = Instant::now();
-        let periodic = !self.paused && self.active_slot().is_some() && now.duration_since(self.last_emit) >= EMIT_EVERY;
+        let periodic = !self.paused && self.active_slot().is_some() && now.duration_since(self.last_emit) >= self.emit_every();
         if !(force || self.dirty || !self.edges.is_empty() || periodic) {
             return;
         }
         self.dirty = false;
         self.last_emit = now;
         let event = self.snapshot_event();
+        self.bass_max = 0.0;
         self.events.state(&event);
+    }
+
+    /// How often the state goes out while playing: quicker for the cover's
+    /// beat, once a second while nobody sees the window (but at the usual
+    /// pace near the song's end, and the edges always at once).
+    fn emit_every(&self) -> Duration {
+        if super::MAIN_HIDDEN.load(Ordering::Relaxed) {
+            return if self.near_end() { EMIT_EVERY } else { HIDDEN_EVERY };
+        }
+        if super::METER_WANTED.load(Ordering::Relaxed) {
+            METER_EVERY
+        } else {
+            EMIT_EVERY
+        }
+    }
+
+    /// The playhead is within NEAR_END_SEC of where the song ends (or its length is unknown).
+    fn near_end(&self) -> bool {
+        let Some(slot) = self.active_slot() else { return true };
+        let end = slot.deck.effective_end().unwrap_or_else(|| slot.duration());
+        end <= 0.0 || end - self.position() < NEAR_END_SEC
     }
 
     /// Reports a failure of the mixer itself (its thread ends after this).
@@ -1075,3 +1117,23 @@ fn feed_capture(cap: &mut Capture, block: &[f32]) -> bool {
     }
     false
 }
+
+/// The low end of a block (stereo, interleaved): a one-pole low-pass at
+/// BASS_HZ on the mono mix, its RMS, scaled to about 0–1. `lp` carries the
+/// filter from block to block.
+pub(super) fn low_end(block: &[f32], lp: &mut f32, rate: u32) -> f32 {
+    let frames = block.len() / 2;
+    if frames == 0 || rate == 0 {
+        return 0.0;
+    }
+    let a = 1.0 - (-2.0 * std::f32::consts::PI * BASS_HZ / rate as f32).exp();
+    let mut y = *lp;
+    let mut sum = 0.0f32;
+    for pair in block.chunks_exact(2) {
+        y += a * ((pair[0] + pair[1]) * 0.5 - y);
+        sum += y * y;
+    }
+    *lp = if y.is_finite() { y } else { 0.0 };
+    ((sum / frames as f32).sqrt() * 3.0).min(1.0)
+}
+

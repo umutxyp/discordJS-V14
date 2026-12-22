@@ -5,6 +5,7 @@ import { devlog } from "../lib/devlog"
 import { artworkAt, cachedImage, imageUrl } from "../lib/format"
 import { EASE, LAYOUT_MS, reducedMotion } from "./motion"
 import { onStale, peek, subscribe } from "../lib/cache"
+import { appVisibility } from "../lib/visibility"
 
 /**
  * Remote artwork. While it loads, or when there is none, a quiet tile of the
@@ -284,14 +285,14 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[], key?: string,
   useEffect(() => {
     let last = Date.now()
     const again = () => {
-      if (document.visibilityState !== "visible" || Date.now() - last < 15_000) return
+      if (appVisibility.hidden || Date.now() - last < 15_000) return
       last = Date.now()
       setNonce((n) => n + 1)
     }
-    const onVisible = () => document.visibilityState === "visible" && again()
+    const onVisible = () => !appVisibility.hidden && again()
     const timer = window.setInterval(again, REVALIDATE_MS)
     window.addEventListener("focus", again)
-    document.addEventListener("visibilitychange", onVisible)
+    appVisibility.addEventListener("visibilitychange", onVisible)
     const watched = key ?? watch
     const offStale = watched
       ? onStale((prefix) => {
@@ -303,7 +304,7 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[], key?: string,
     return () => {
       window.clearInterval(timer)
       window.removeEventListener("focus", again)
-      document.removeEventListener("visibilitychange", onVisible)
+      appVisibility.removeEventListener("visibilitychange", onVisible)
       offStale?.()
     }
   }, [key, watch])

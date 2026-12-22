@@ -53,6 +53,8 @@ export class AudioEngine implements PlaybackEngine {
   /** The loudness correction for what's on the active deck (linear). */
   private trackGain = 1
   private fadeTimer: number | null = null
+  /** After a while paused the AudioContext is suspended: it stops pulling silence through the graph. */
+  private sleepTimer: number | null = null
   /** Counts loads, so a hush that is still on its way leaves a newer song alone. */
   private loads = 0
 
@@ -126,6 +128,10 @@ export class AudioEngine implements PlaybackEngine {
 
   /** The graph is built on first play: an AudioContext may only start after a user gesture. */
   private ensureGraph() {
+    if (this.sleepTimer) {
+      clearTimeout(this.sleepTimer)
+      this.sleepTimer = null
+    }
     if (this.ctx) {
       if (this.ctx.state === "suspended") void this.ctx.resume()
       return
@@ -294,19 +300,44 @@ export class AudioEngine implements PlaybackEngine {
 
   private analyser: AnalyserNode | null = null
   private probe: Float32Array<ArrayBuffer> | null = null
-  /** The mix's loudest sample just now (both decks, before volume; 0 = digital silence, -1 = no graph). */
-  get level(): number {
-    if (!this.ctx || !this.mix) return -1
+  private bins: Uint8Array<ArrayBuffer> | null = null
+  /** A tap on the mix (both decks, before volume), made the first time it is read. */
+  private meterTap(): AnalyserNode | null {
+    if (!this.ctx || !this.mix) return null
     if (!this.analyser) {
       this.analyser = this.ctx.createAnalyser()
       this.analyser.fftSize = 2048
+      // Quicker than the default 0.8, so a kick drum shows as a kick.
+      this.analyser.smoothingTimeConstant = 0.55
       this.mix.connect(this.analyser)
       this.probe = new Float32Array(this.analyser.fftSize)
+      this.bins = new Uint8Array(this.analyser.frequencyBinCount)
     }
-    this.analyser.getFloatTimeDomainData(this.probe!)
+    return this.analyser
+  }
+  /** The mix's loudest sample just now (both decks, before volume; 0 = digital silence, -1 = no graph). */
+  get level(): number {
+    const tap = this.meterTap()
+    if (!tap) return -1
+    tap.getFloatTimeDomainData(this.probe!)
     let peak = 0
     for (const v of this.probe!) peak = Math.max(peak, Math.abs(v))
     return peak
+  }
+  /**
+   * The low end's strength just now, 0–1 (about 20–170 Hz, where the kick and
+   * the bass are; before volume), or -1 with no graph: what the cover's beat
+   * follows in Now Playing.
+   */
+  get bass(): number {
+    const tap = this.meterTap()
+    if (!tap || !this.ctx) return -1
+    tap.getByteFrequencyData(this.bins!)
+    const hz = this.ctx.sampleRate / tap.fftSize
+    const last = Math.max(1, Math.min(this.bins!.length - 1, Math.round(170 / hz)))
+    let sum = 0
+    for (let i = 1; i <= last; i++) sum += this.bins![i]
+    return sum / last / 255
   }
 
   /** In a crossfade (the silence guard leaves those alone). */
@@ -421,6 +452,11 @@ export class AudioEngine implements PlaybackEngine {
       this.fadeTimer = null
       for (const d of this.decks) if (d !== this.current) this.stopDeck(d)
     }
+    if (this.sleepTimer) clearTimeout(this.sleepTimer)
+    this.sleepTimer = window.setTimeout(() => {
+      this.sleepTimer = null
+      if (this.ctx?.state === "running" && this.decks.every((d) => d.el.paused)) void this.ctx.suspend()
+    }, 30_000)
   }
 
   /**
@@ -456,6 +492,7 @@ export class AudioEngine implements PlaybackEngine {
   nudge() {
     const el = this.current.el
     if (!el.src) return
+    this.ensureGraph()
     el.currentTime = el.currentTime
     void el.play().catch(() => undefined)
   }
@@ -467,6 +504,7 @@ export class AudioEngine implements PlaybackEngine {
     if (!el.src) return
     const at = el.currentTime
     deck.quietPause = false
+    this.ensureGraph()
     el.src = el.src
     el.currentTime = at
     void el.play().catch(() => undefined)

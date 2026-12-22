@@ -15,6 +15,7 @@ mod browser;
 mod controls;
 mod crash;
 mod deeplink;
+mod device;
 mod devlog;
 mod discord;
 mod error;
@@ -208,6 +209,7 @@ pub fn run() {
             audio::audio_capture_stop,
             audio::audio_capture_take,
             audio::audio_devices,
+            audio::audio_meter,
             settings::settings_get,
             settings::settings_set,
             updater::update_status,
@@ -218,6 +220,8 @@ pub fn run() {
             windows::notify_releases,
             windows::open_external,
             windows::window_action,
+            windows::main_hidden,
+            device::device_info,
             windows::mini_toggle,
             windows::player_broadcast,
             windows::player_command,

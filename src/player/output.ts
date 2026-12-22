@@ -64,6 +64,8 @@ export interface PlaybackEngine {
   readonly hasSource: boolean
   /** Peak of the mix just now (before volume); 0 = digital silence, -1 = unknown. */
   readonly level: number
+  /** The low end's strength just now, 0–1 (before volume); -1 = unknown (the native engine reports only the peak). */
+  readonly bass: number
   /** In a crossfade. */
   readonly fading: boolean
   /** Seconds of the song buffered ahead of the playhead. */
