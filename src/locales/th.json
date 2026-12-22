@@ -815,6 +815,7 @@
   "discordOwnFiles": "แสดงไฟล์ของฉันเองด้วย",
   "discordOwnFilesHint": "เมื่อปิดไว้ Discord จะไม่แสดงชื่อไฟล์เพลงของคุณเอง แสดงเพียงว่าคุณกำลังฟังเพลงของตัวเอง",
   "discordOwnMusic": "กำลังฟังเพลงของตัวเอง",
+  "discordPaused": "หยุดชั่วคราว",
   "discordConnected": "เชื่อมต่อกับ Discord แล้ว",
   "discordNotRunning": "Discord ไม่ได้เปิดอยู่ Beatra จะเชื่อมต่อเมื่อ Discord เริ่มทำงาน",
   "recapTitle": "สรุปการฟังของคุณ",

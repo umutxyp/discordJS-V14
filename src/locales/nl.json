@@ -817,6 +817,7 @@
   "discordOwnFiles": "Ook mijn eigen bestanden tonen",
   "discordOwnFilesHint": "Als dit uit staat, toont Discord niet de naam van je eigen muziekbestanden, alleen dat je naar je eigen muziek luistert.",
   "discordOwnMusic": "Luistert naar eigen muziek",
+  "discordPaused": "Gepauzeerd",
   "discordConnected": "Verbonden met Discord.",
   "discordNotRunning": "Discord is niet geopend. Beatra maakt verbinding zodra het start.",
   "recapTitle": "Jouw overzicht",

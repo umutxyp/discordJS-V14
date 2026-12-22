@@ -103,6 +103,8 @@ export const ipc = {
     getLabel: string
     /** What Discord says while one of the listener's own files plays and they keep those off it. */
     ownMusicLabel: string
+    /** "Paused" in the listener's language: Discord shows "⏸ Paused · Artist" while paused. */
+    pausedLabel: string
     local?: boolean
     /** For the tray: the song's heart, Shuffle and Repeat. */
     liked?: boolean | null

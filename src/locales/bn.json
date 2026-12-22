@@ -817,6 +817,7 @@
   "discordOwnFiles": "আমার নিজের ফাইলও দেখান",
   "discordOwnFilesHint": "বন্ধ থাকলে Discord আপনার নিজের গানের ফাইলের নাম দেখায় না, শুধু দেখায় যে আপনি নিজের গান শুনছেন।",
   "discordOwnMusic": "নিজের গান শুনছেন",
+  "discordPaused": "বিরতিতে",
   "discordConnected": "Discord-এ সংযুক্ত।",
   "discordNotRunning": "Discord খোলা নেই। Discord চালু হলে Beatra সংযুক্ত হবে।",
   "recapTitle": "আপনার শোনার সারসংক্ষেপ",

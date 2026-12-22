@@ -34,8 +34,10 @@ const LOGO: &str = "https://beatra.app/logo.png";
 
 /// At most one change sent to Discord per this long.
 const MIN_INTERVAL: Duration = Duration::from_secs(5);
-/// A pause longer than this clears the status.
-const PAUSE_CLEAR: Duration = Duration::from_secs(30);
+/// While paused the status says so (⏸ and the word in the listener's
+/// language) and stays; a pause longer than this clears it, so a song left
+/// paused overnight is not shown as if it were still on.
+const PAUSE_CLEAR: Duration = Duration::from_secs(15 * 60);
 /// While Discord is not reachable, how often to look for it again.
 const RETRY: Duration = Duration::from_secs(20);
 /// A seek (or a drifting clock) moves the shown start by more than this: resend.
@@ -69,6 +71,8 @@ pub struct Song {
     /// The buttons' labels in the listener's language: "Play this song on Beatra", "Listen with Beatra too".
     pub listen_label: Option<String>,
     pub get_label: Option<String>,
+    /// "Paused" in the listener's language, shown before the artist while paused.
+    pub paused_label: Option<String>,
     /// One of the listener's own files (local.rs): shown without Beatra's
     /// links and buttons (it is not a song anyone else can open).
     pub local: bool,
@@ -234,7 +238,7 @@ impl Shown {
         Self {
             key: song.key.clone(),
             details: field(&song.title, "Beatra"),
-            state: field(song.artist.as_deref().unwrap_or(""), "Beatra"),
+            state: state_line(song),
             image: song.artwork.as_deref().and_then(crate::images::cover_source).filter(|u| u.len() <= 256).unwrap_or_else(|| LOGO.into()),
             link: song_link(song.track_id.as_deref()).unwrap_or_else(|| DOWNLOAD.into()),
             has_song: song_link(song.track_id.as_deref()).is_some(),
@@ -310,6 +314,19 @@ impl Shown {
 }
 
 /// Discord takes 2 to 128 characters per line.
+/// The second line: the artist, and while paused "⏸ Paused · Artist".
+fn state_line(song: &Song) -> String {
+    let artist = song.artist.as_deref().map(str::trim).filter(|a| a.chars().count() >= 2);
+    if song.playing {
+        return field(artist.unwrap_or(""), "Beatra");
+    }
+    let paused = label(song.paused_label.as_deref(), "Paused");
+    match artist {
+        Some(artist) => field(&format!("⏸ {paused} · {artist}"), "Beatra"),
+        None => field(&format!("⏸ {paused}"), "Beatra"),
+    }
+}
+
 fn field(text: &str, fallback: &str) -> String {
     let clean: String = text.chars().filter(|c| !c.is_control()).collect();
     let clean = clean.trim();
@@ -491,6 +508,7 @@ mod tests {
             track_id: Some("d558f590f0fb6b4ac349acd7".into()),
             listen_label: Some("Dinle".into()),
             get_label: None,
+            paused_label: Some("Duraklatıldı".into()),
             local: false,
         }
     }
@@ -566,9 +584,16 @@ mod tests {
         // A seek: sent.
         let c = Shown::from_song(&song(true, 60.0), 105_200);
         assert!(c.differs(&a));
-        // Paused: sent.
+        // Paused: sent, and it says so.
         let d = Shown::from_song(&song(false, 15.0), 105_000);
         assert!(d.differs(&a));
+        assert_eq!(d.state, "⏸ Duraklatıldı · Artist");
+        assert_eq!(a.state, "Artist");
+        // No artist (one's own music), no label from the page.
+        let mut bare = song(false, 15.0);
+        bare.artist = None;
+        bare.paused_label = None;
+        assert_eq!(Shown::from_song(&bare, 105_000).state, "⏸ Paused");
     }
 
     /// The whole exchange with a stand-in for Discord's local socket: the

@@ -819,6 +819,7 @@
   "discordOwnFiles": "Mostrar também meus arquivos",
   "discordOwnFilesHint": "Quando desativado, o Discord não mostra o nome dos seus arquivos de música, só que você está ouvindo sua própria música.",
   "discordOwnMusic": "Ouvindo a própria música",
+  "discordPaused": "Pausado",
   "discordConnected": "Conectado ao Discord.",
   "discordNotRunning": "O Discord não está aberto. O Beatra se conecta quando ele iniciar.",
   "recapTitle": "Sua retrospectiva",

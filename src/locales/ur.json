@@ -817,6 +817,7 @@
   "discordOwnFiles": "میری اپنی فائلیں بھی دکھائیں",
   "discordOwnFilesHint": "بند ہونے پر Discord آپ کی اپنی موسیقی فائلوں کا نام نہیں دکھاتا، صرف یہ دکھاتا ہے کہ آپ اپنی موسیقی سن رہے ہیں۔",
   "discordOwnMusic": "اپنی موسیقی سن رہے ہیں",
+  "discordPaused": "رکا ہوا",
   "discordConnected": "Discord سے منسلک ہے۔",
   "discordNotRunning": "Discord کھلا نہیں ہے۔ Discord شروع ہونے پر Beatra منسلک ہو جائے گا۔",
   "recapTitle": "آپ کی سماعت کا خلاصہ",

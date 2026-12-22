@@ -817,6 +817,7 @@
   "discordOwnFiles": "Show my own files too",
   "discordOwnFilesHint": "When off, Discord doesn't show the name of your own music files, only that you're listening to your own music.",
   "discordOwnMusic": "Listening to their own music",
+  "discordPaused": "Paused",
   "discordConnected": "Connected to Discord.",
   "discordNotRunning": "Discord isn't open. Beatra connects when it starts.",
   "recapTitle": "Your recap",

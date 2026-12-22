@@ -817,6 +817,7 @@
   "discordOwnFiles": "Kendi dosyalarımı da göster",
   "discordOwnFilesHint": "Kapalıyken Discord'da kendi müzik dosyalarının adı görünmez; yalnızca kendi müziğini dinlediğin yazar.",
   "discordOwnMusic": "Kendi müziğini dinliyor",
+  "discordPaused": "Duraklatıldı",
   "discordConnected": "Discord'a bağlı.",
   "discordNotRunning": "Discord açık değil. Beatra, Discord açılınca bağlanır.",
   "recapTitle": "Dinleme özetin",

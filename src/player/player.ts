@@ -574,6 +574,7 @@ function pushControls(playing: boolean) {
     listenLabel: t().discordListen,
     getLabel: t().discordGet,
     ownMusicLabel: t().discordOwnMusic,
+    pausedLabel: t().discordPaused,
     // For the tray's Like and its Shuffle and Repeat checkboxes.
     liked: track?.videoId ? !!playerStore.get().liked[track.videoId] : null,
     // One of the listener's own files: Discord shows it without Beatra's links (discord.rs).

@@ -815,6 +815,7 @@
   "discordOwnFiles": "Hiển thị cả tệp của tôi",
   "discordOwnFilesHint": "Khi tắt, Discord sẽ không hiển thị tên các tệp nhạc của bạn, chỉ cho biết bạn đang nghe nhạc của riêng mình.",
   "discordOwnMusic": "Đang nghe nhạc của riêng mình",
+  "discordPaused": "Đã tạm dừng",
   "discordConnected": "Đã kết nối với Discord.",
   "discordNotRunning": "Discord chưa mở. Beatra sẽ kết nối khi Discord khởi động.",
   "recapTitle": "Tổng kết nghe nhạc của bạn",

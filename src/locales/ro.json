@@ -819,6 +819,7 @@
   "discordOwnFiles": "Afișează și fișierele mele",
   "discordOwnFilesHint": "Când e dezactivat, Discord nu afișează numele fișierelor tale de muzică, ci doar faptul că asculți muzica ta.",
   "discordOwnMusic": "Ascultă muzica proprie",
+  "discordPaused": "Pe pauză",
   "discordConnected": "Conectat la Discord.",
   "discordNotRunning": "Discord nu este deschis. Beatra se conectează când pornește.",
   "recapTitle": "Recapitularea ta",

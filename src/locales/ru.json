@@ -821,6 +821,7 @@
   "discordOwnFiles": "Показывать и мои файлы",
   "discordOwnFilesHint": "Если выключено, Discord не показывает названия ваших музыкальных файлов, а только то, что вы слушаете свою музыку.",
   "discordOwnMusic": "Слушает свою музыку",
+  "discordPaused": "На паузе",
   "discordConnected": "Подключено к Discord.",
   "discordNotRunning": "Discord не запущен. Beatra подключится, когда он откроется.",
   "recapTitle": "Ваши итоги",

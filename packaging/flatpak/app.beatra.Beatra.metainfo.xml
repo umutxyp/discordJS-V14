@@ -114,6 +114,7 @@
         <ul>
           <li>The big cover in the now playing view always stays square and sharper, and can pulse or glow with the beat or spin like a record</li>
           <li>Lighter effects on modest computers, and even less processor and memory while the window is minimised or hidden</li>
+          <li>Discord shows when the music is paused instead of clearing the status</li>
         </ul>
       </description>
       <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.13</url>

@@ -817,6 +817,7 @@
   "discordOwnFiles": "Ipakita rin ang sarili kong mga file",
   "discordOwnFilesHint": "Kapag naka-off, hindi makikita sa Discord ang pangalan ng sarili mong mga music file; makikita lang na nakikinig ka sa sarili mong musika.",
   "discordOwnMusic": "Nakikinig sa sarili niyang musika",
+  "discordPaused": "Naka-pause",
   "discordConnected": "Nakakonekta sa Discord.",
   "discordNotRunning": "Hindi bukas ang Discord. Kokonekta ang Beatra kapag nagsimula ito.",
   "recapTitle": "Ang recap mo",

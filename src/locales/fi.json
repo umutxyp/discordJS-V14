@@ -817,6 +817,7 @@
   "discordOwnFiles": "Näytä myös omat tiedostoni",
   "discordOwnFilesHint": "Kun asetus on pois päältä, Discord ei näytä omien musiikkitiedostojesi nimiä vaan vain sen, että kuuntelet omaa musiikkiasi.",
   "discordOwnMusic": "Kuuntelee omaa musiikkiaan",
+  "discordPaused": "Tauolla",
   "discordConnected": "Yhdistetty Discordiin.",
   "discordNotRunning": "Discord ei ole auki. Beatra yhdistää, kun se käynnistyy.",
   "recapTitle": "Kuuntelukoosteesi",

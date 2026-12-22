@@ -815,6 +815,7 @@
   "discordOwnFiles": "내 파일도 표시",
   "discordOwnFilesHint": "끄면 Discord에 내 음악 파일 이름은 표시되지 않고, 내 음악을 듣고 있다는 것만 표시돼요.",
   "discordOwnMusic": "자신의 음악을 듣는 중",
+  "discordPaused": "일시정지됨",
   "discordConnected": "Discord에 연결했어요.",
   "discordNotRunning": "Discord가 열려 있지 않아요. Discord가 시작되면 Beatra가 연결해요.",
   "recapTitle": "나의 감상 기록",

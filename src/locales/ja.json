@@ -815,6 +815,7 @@
   "discordOwnFiles": "自分のファイルも表示",
   "discordOwnFilesHint": "オフにすると、自分の音楽ファイルの名前は Discord に表示されず、自分の音楽を聴いていることだけが表示されます。",
   "discordOwnMusic": "自分の音楽を聴いています",
+  "discordPaused": "一時停止中",
   "discordConnected": "Discord に接続しました。",
   "discordNotRunning": "Discord が開いていません。起動すると Beatra が接続します。",
   "recapTitle": "あなたのリスニング記録",

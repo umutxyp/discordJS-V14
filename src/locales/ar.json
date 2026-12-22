@@ -825,6 +825,7 @@
   "discordOwnFiles": "عرض ملفاتي الخاصة أيضًا",
   "discordOwnFilesHint": "عند إيقافه، لا يعرض Discord أسماء ملفات الموسيقى الخاصة بك، بل يوضح فقط أنك تستمع إلى موسيقاك الخاصة.",
   "discordOwnMusic": "يستمع إلى موسيقاه الخاصة",
+  "discordPaused": "متوقف مؤقتًا",
   "discordConnected": "متصل بـ Discord.",
   "discordNotRunning": "Discord غير مفتوح. سيتصل Beatra عند تشغيله.",
   "recapTitle": "حصاد استماعك",

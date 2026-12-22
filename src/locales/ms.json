@@ -815,6 +815,7 @@
   "discordOwnFiles": "Tunjukkan juga fail saya sendiri",
   "discordOwnFilesHint": "Apabila dimatikan, Discord tidak menunjukkan nama fail muzik anda sendiri, hanya menunjukkan bahawa anda sedang mendengar muzik anda sendiri.",
   "discordOwnMusic": "Mendengar muziknya sendiri",
+  "discordPaused": "Dijeda",
   "discordConnected": "Disambungkan ke Discord.",
   "discordNotRunning": "Discord tidak dibuka. Beatra akan bersambung apabila ia dimulakan.",
   "recapTitle": "Imbasan pendengaran anda",

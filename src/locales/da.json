@@ -817,6 +817,7 @@
   "discordOwnFiles": "Vis også mine egne filer",
   "discordOwnFilesHint": "Når den er slået fra, viser Discord ikke navnet på dine egne musikfiler, kun at du lytter til din egen musik.",
   "discordOwnMusic": "Lytter til sin egen musik",
+  "discordPaused": "På pause",
   "discordConnected": "Forbundet til Discord.",
   "discordNotRunning": "Discord er ikke åben. Beatra opretter forbindelse, når Discord starter.",
   "recapTitle": "Dit overblik",

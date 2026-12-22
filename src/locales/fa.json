@@ -817,6 +817,7 @@
   "discordOwnFiles": "فایل‌های خودم هم نشان داده شود",
   "discordOwnFilesHint": "وقتی خاموش است، Discord نام فایل‌های موسیقی خودتان را نشان نمی‌دهد؛ فقط نشان می‌دهد که به موسیقی خودتان گوش می‌دهید.",
   "discordOwnMusic": "در حال گوش دادن به موسیقی خودش",
+  "discordPaused": "متوقف شده",
   "discordConnected": "به Discord وصل است.",
   "discordNotRunning": "Discord باز نیست. Beatra با اجرای آن وصل می‌شود.",
   "recapTitle": "خلاصهٔ شنیدن شما",
