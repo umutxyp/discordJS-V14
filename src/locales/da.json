@@ -421,7 +421,11 @@
     "privateFilesTitle": "Dine egne filer forbliver private på Discord",
     "privateFilesText": "Mens en af dine egne musikfiler spiller, viser Discord kun, at du lytter til din egen musik. Vil du også vise navnene, så slå Vis også mine egne filer til under Indstillinger.",
     "linkOfferTitle": "Links afbryder ikke din musik",
-    "linkOfferText": "Åbner du et link til en sang, mens noget andet spiller, bliver det ikke længere erstattet: vælg Afspil nu eller Føj til kø."
+    "linkOfferText": "Åbner du et link til en sang, mens noget andet spiller, bliver det ikke længere erstattet: vælg Afspil nu eller Føj til kø.",
+    "coverMotionTitle": "Et cover, der bevæger sig med musikken",
+    "coverMotionText": "Det store cover i visningen Afspilles nu er nu altid kvadratisk og står skarpere. Det kan pulsere eller gløde i takt eller dreje rundt som en vinylplade: vælg med gnistknappen ved siden af eller under Indstillinger → Udseende.",
+    "adaptiveTitle": "Tilpasser sig din computer",
+    "adaptiveText": "Beatra ser, hvad din computer kan klare, og bruger lettere effekter på mindre kraftige maskiner. Når vinduet er minimeret eller skjult, tegner det ingenting og bruger endnu mindre processor og hukommelse."
   },
   "welcomeExisting": "Bruger du allerede Beatra-botten eller webafspilleren? Dine playlister venter.",
   "offline": "Du er offline. Sange, du har afspillet før, kan stadig afspilles.",

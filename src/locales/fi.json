@@ -421,7 +421,11 @@
     "privateFilesTitle": "Omat tiedostosi pysyvät yksityisinä Discordissa",
     "privateFilesText": "Kun jokin omista musiikkitiedostoistasi soi, Discord näyttää vain, että kuuntelet omaa musiikkiasi. Jos haluat näyttää myös niiden nimet, laita Asetuksista päälle Näytä myös omat tiedostoni.",
     "linkOfferTitle": "Linkit eivät keskeytä musiikkiasi",
-    "linkOfferText": "Kun avaat kappaleen linkin jonkin muun soidessa, soiva musiikki ei enää vaihdu: valitse Toista nyt tai Lisää jonoon."
+    "linkOfferText": "Kun avaat kappaleen linkin jonkin muun soidessa, soiva musiikki ei enää vaihdu: valitse Toista nyt tai Lisää jonoon.",
+    "coverMotionTitle": "Kansikuva, joka liikkuu musiikin mukana",
+    "coverMotionText": "Nyt soi -näkymän iso kansikuva pysyy nyt aina neliönä ja näkyy tarkempana. Se voi sykkiä tai hehkua rytmissä tai pyöriä kuin levy: valitse vieressä olevalla kipinäpainikkeella tai kohdassa Asetukset → Ulkoasu.",
+    "adaptiveTitle": "Mukautuu tietokoneeseesi",
+    "adaptiveText": "Beatra katsoo, mihin tietokoneesi pystyy, ja käyttää kevyempiä tehosteita vaatimattomammilla koneilla. Kun ikkuna on pienennetty tai piilotettu, se ei piirrä mitään ja kuluttaa vielä vähemmän suoritinta ja muistia."
   },
   "welcomeExisting": "Käytätkö jo Beatra-bottia tai verkkosoitinta? Soittolistasi odottavat.",
   "offline": "Olet offline-tilassa. Aiemmin soittamasi kappaleet soivat silti.",

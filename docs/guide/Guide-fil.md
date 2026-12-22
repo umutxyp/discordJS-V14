@@ -121,6 +121,7 @@ Sa **Mga Setting → Itsura**:
 - **Tema**: **Madilim**, **Maliwanag** o **System** (sinusunod ang computer mo; ito ang default).
 - **Kulay ng accent**: walong kulay, o **Mula sa cover**, na kumukuha ng kulay mula sa cover ng tumutugtog na kanta.
 - **Siksik na listahan**: mas maiikling row ng kanta, kaya mas marami ang kasya sa screen.
+- **Galaw ng cover**: kung paano gagalaw ang malaking cover sa Tumutugtog ngayon: **Nakatigil**, **Pintig** o **Liwanag** (parehong sumusunod sa beat ng musika) o **Plaka** (umiikot ito na parang plaka habang tumutugtog ang musika). Mapapalitan mo rin ang mga ito gamit ang kumikislap na button sa tabi ng cover.
 
 ## Mga integration
 

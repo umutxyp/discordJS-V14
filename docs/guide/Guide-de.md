@@ -121,6 +121,7 @@ Unter **Einstellungen → Erscheinungsbild**:
 - **Design**: **Dunkel**, **Hell** oder **System** (folgt deinem Computer; das ist die Voreinstellung).
 - **Akzentfarbe**: acht Farben oder **Aus dem Cover**, das die Farbe vom Cover des laufenden Songs übernimmt.
 - **Kompakte Listen**: niedrigere Songzeilen, damit mehr auf den Bildschirm passen.
+- **Cover-Bewegung**: wie sich das große Cover in der Ansicht „Läuft gerade“ bewegt: **Statisch**, **Puls** oder **Leuchten** (beide folgen dem Beat der Musik) oder **Schallplatte** (es dreht sich wie eine Platte, solange Musik läuft). Mit der Funkel-Schaltfläche neben dem Cover wechselst du direkt zwischen ihnen.
 
 ## Integrationen
 

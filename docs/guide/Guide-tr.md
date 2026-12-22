@@ -121,6 +121,7 @@ Yine **Ayarlar → Ses** altında: **Çıkış aygıtı**, sesin nereden çıkac
 - **Tema**: **Koyu**, **Açık** ya da **Sistem** (bilgisayarının ayarını izler; varsayılan budur).
 - **Vurgu rengi**: sekiz renkten biri ya da çalan şarkının kapağından rengini alan **Kapak rengi**.
 - **Kompakt listeler**: şarkı satırları daha ince olur, ekrana daha çok şarkı sığar.
+- **Kapak hareketi**: tam ekran oynatıcıdaki büyük kapağın nasıl hareket edeceği: **Sabit**, **Nabız** ya da **Işıltı** (ikisi de müziğin ritmine uyar) veya **Plak** (müzik çalarken plak gibi döner). Kapağın yanındaki ışıltılı düğmeyle de bunlar arasında geçebilirsin.
 
 ## Entegrasyonlar
 

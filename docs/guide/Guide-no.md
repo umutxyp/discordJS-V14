@@ -121,6 +121,7 @@ Under **Innstillinger → Utseende**:
 - **Tema**: **Mørkt**, **Lyst** eller **System** (følger datamaskinen din; dette er standard).
 - **Aksentfarge**: åtte farger, eller **Fra omslaget**, som henter fargen fra omslaget til låten som spilles.
 - **Kompakte lister**: lavere låtrader, så flere får plass på skjermen.
+- **Omslagsbevegelse**: hvordan det store omslaget beveger seg i visningen Spilles nå: **Stille**, **Puls** eller **Glød** (begge følger takten i musikken) eller **Plate** (det snurrer som en vinylplate mens musikken spiller). Med gnistknappen ved siden av omslaget bytter du mellom dem.
 
 ## Integrasjoner
 

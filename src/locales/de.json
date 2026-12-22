@@ -421,7 +421,11 @@
     "privateFilesTitle": "Deine eigenen Dateien bleiben auf Discord privat",
     "privateFilesText": "Während eine deiner eigenen Musikdateien läuft, zeigt Discord nur, dass du deine eigene Musik hörst. Sollen auch die Namen erscheinen, schalte in den Einstellungen „Auch meine eigenen Dateien anzeigen“ ein.",
     "linkOfferTitle": "Links unterbrechen deine Musik nicht",
-    "linkOfferText": "Öffnest du einen Link zu einem Song, während etwas anderes läuft, wird es nicht mehr ersetzt: Wähle „Jetzt abspielen“ oder „Zur Warteschlange hinzufügen“."
+    "linkOfferText": "Öffnest du einen Link zu einem Song, während etwas anderes läuft, wird es nicht mehr ersetzt: Wähle „Jetzt abspielen“ oder „Zur Warteschlange hinzufügen“.",
+    "coverMotionTitle": "Ein Cover, das sich zur Musik bewegt",
+    "coverMotionText": "Das große Cover in der Ansicht „Läuft gerade“ bleibt jetzt immer quadratisch und wirkt schärfer. Es kann im Takt pulsieren oder leuchten oder sich wie eine Schallplatte drehen: Wähle das mit der Funkel-Schaltfläche daneben oder unter Einstellungen → Erscheinungsbild.",
+    "adaptiveTitle": "Passt sich deinem Computer an",
+    "adaptiveText": "Beatra erkennt, was dein Computer leisten kann, und nutzt auf schwächeren Geräten leichtere Effekte. Ist das Fenster minimiert oder ausgeblendet, zeichnet es nichts und braucht noch weniger Prozessor und Arbeitsspeicher."
   },
   "welcomeExisting": "Du nutzt schon den Beatra-Bot oder den Web-Player? Deine Playlists warten auf dich.",
   "offline": "Du bist offline. Songs, die du schon gehört hast, laufen trotzdem.",

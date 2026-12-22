@@ -421,7 +421,11 @@
     "privateFilesTitle": "Dina egna filer förblir privata på Discord",
     "privateFilesText": "Medan en av dina egna musikfiler spelas visar Discord bara att du lyssnar på din egen musik. Vill du visa namnen också slår du på Visa även mina egna filer under Inställningar.",
     "linkOfferTitle": "Länkar avbryter inte din musik",
-    "linkOfferText": "Öppnar du en länk till en låt medan något annat spelas ersätts det inte längre: välj Spela nu eller Lägg till i kön."
+    "linkOfferText": "Öppnar du en länk till en låt medan något annat spelas ersätts det inte längre: välj Spela nu eller Lägg till i kön.",
+    "coverMotionTitle": "Ett omslag som rör sig med musiken",
+    "coverMotionText": "Det stora omslaget i vyn Spelas nu är nu alltid kvadratiskt och ser skarpare ut. Det kan pulsera eller glöda i takt, eller snurra som en skiva: välj med gnistknappen bredvid eller under Inställningar → Utseende.",
+    "adaptiveTitle": "Anpassar sig efter din dator",
+    "adaptiveText": "Beatra ser vad din dator klarar av och använder lättare effekter på enklare datorer. När fönstret är minimerat eller dolt ritar det ingenting och använder ännu mindre processor och minne."
   },
   "welcomeExisting": "Använder du redan Beatra-boten eller webbspelaren? Dina spellistor väntar.",
   "offline": "Du är offline. Låtar du har spelat tidigare fungerar fortfarande.",

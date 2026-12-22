@@ -121,6 +121,7 @@ Under **Indstillinger → Udseende**:
 - **Tema**: **Mørkt**, **Lyst** eller **System** (følger din computer; det er standard).
 - **Accentfarve**: otte farver eller **Fra coveret**, som henter farven fra coveret på den sang, der spiller.
 - **Kompakte lister**: lavere sangrækker, så der er plads til flere på skærmen.
+- **Coverbevægelse**: hvordan det store cover bevæger sig i visningen Afspilles nu: **Stille**, **Puls** eller **Glød** (begge følger musikkens beat) eller **Vinyl** (det drejer rundt som en plade, mens musikken spiller). Med gnistknappen ved siden af coveret skifter du mellem dem.
 
 ## Integrationer
 

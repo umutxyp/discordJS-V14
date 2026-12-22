@@ -121,6 +121,7 @@ Under **Inställningar → Utseende**:
 - **Tema**: **Mörkt**, **Ljust** eller **System** (följer datorn; det är standard).
 - **Accentfärg**: åtta färger, eller **Från omslaget**, som tar färgen från omslaget till låten som spelas.
 - **Kompakta listor**: lägre låtrader, så att fler får plats på skärmen.
+- **Omslagsrörelse**: hur det stora omslaget rör sig i vyn Spelas nu: **Stilla**, **Puls** eller **Glöd** (båda följer musikens takt) eller **Skiva** (det snurrar som en vinylskiva medan musiken spelas). Med gnistknappen bredvid omslaget växlar du mellan dem.
 
 ## Integrationer
 

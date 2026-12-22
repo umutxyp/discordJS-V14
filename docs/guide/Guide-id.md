@@ -121,6 +121,7 @@ Di **Pengaturan → Tampilan**:
 - **Tema**: **Gelap**, **Terang**, atau **Sistem** (mengikuti komputer Anda; ini pilihan bawaan).
 - **Warna aksen**: delapan warna, atau **Dari sampul**, yang mengambil warna dari sampul lagu yang sedang diputar.
 - **Daftar ringkas**: baris lagu lebih pendek, sehingga lebih banyak lagu muat di layar.
+- **Gerakan sampul**: cara sampul besar bergerak di tampilan Sedang diputar: **Diam**, **Denyut**, atau **Pendar** (keduanya mengikuti ketukan musik), atau **Piringan hitam** (sampul berputar seperti piringan hitam selama musik diputar). Tombol kilau di samping sampul juga bisa berpindah di antara pilihan itu.
 
 ## Integrasi
 

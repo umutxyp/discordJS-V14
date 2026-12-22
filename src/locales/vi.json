@@ -421,7 +421,11 @@
     "privateFilesTitle": "Tệp của riêng bạn được giữ kín trên Discord",
     "privateFilesText": "Khi đang phát một tệp nhạc của riêng bạn, Discord chỉ cho biết bạn đang nghe nhạc của riêng mình. Để hiện cả tên tệp, hãy bật Hiển thị cả tệp của tôi trong Cài đặt.",
     "linkOfferTitle": "Liên kết không cắt ngang nhạc của bạn",
-    "linkOfferText": "Mở liên kết bài hát khi đang phát thứ khác sẽ không còn thay thế bài đang phát: hãy chọn Phát ngay hoặc Thêm vào hàng đợi."
+    "linkOfferText": "Mở liên kết bài hát khi đang phát thứ khác sẽ không còn thay thế bài đang phát: hãy chọn Phát ngay hoặc Thêm vào hàng đợi.",
+    "coverMotionTitle": "Ảnh bìa chuyển động theo nhạc",
+    "coverMotionText": "Ảnh bìa lớn trong màn hình Đang phát giờ luôn giữ hình vuông và trông sắc nét hơn. Ảnh có thể đập hoặc phát sáng theo nhịp, hay xoay như đĩa than: chọn bằng nút lấp lánh bên cạnh hoặc trong Cài đặt → Giao diện.",
+    "adaptiveTitle": "Tự điều chỉnh theo máy tính của bạn",
+    "adaptiveText": "Beatra xem máy tính của bạn chịu được đến đâu và dùng hiệu ứng nhẹ hơn trên máy cấu hình khiêm tốn. Khi cửa sổ được thu nhỏ hoặc ẩn đi, ứng dụng không vẽ gì cả và dùng bộ xử lý cũng như bộ nhớ còn ít hơn nữa."
   },
   "welcomeExisting": "Đã dùng bot Beatra hoặc trình phát web? Danh sách phát của bạn đang chờ.",
   "offline": "Bạn đang ngoại tuyến. Những bài đã từng phát vẫn nghe được.",

@@ -421,7 +421,11 @@
     "privateFilesTitle": "Seus próprios arquivos ficam privados no Discord",
     "privateFilesText": "Enquanto um dos seus arquivos de música toca, o Discord mostra só que você está ouvindo sua própria música. Para mostrar também os nomes, ative “Mostrar também meus arquivos” em Configurações.",
     "linkOfferTitle": "Links não interrompem sua música",
-    "linkOfferText": "Abrir o link de uma música enquanto outra coisa toca não a substitui mais: escolha “Tocar agora” ou “Adicionar à fila”."
+    "linkOfferText": "Abrir o link de uma música enquanto outra coisa toca não a substitui mais: escolha “Tocar agora” ou “Adicionar à fila”.",
+    "coverMotionTitle": "Uma capa que se mexe com a música",
+    "coverMotionText": "A capa grande da tela Tocando agora mantém sempre o formato quadrado e aparece mais nítida. Ela pode pulsar ou brilhar no ritmo, ou girar como um vinil: escolha no botão de brilho ao lado ou em Configurações → Aparência.",
+    "adaptiveTitle": "Se ajusta ao seu computador",
+    "adaptiveText": "O Beatra vê o que o seu computador aguenta e usa efeitos mais leves em máquinas modestas. Com a janela minimizada ou oculta, ele não desenha nada e usa ainda menos processador e memória."
   },
   "welcomeExisting": "Já usa o bot ou o player web do Beatra? Suas playlists estão esperando.",
   "offline": "Você está offline. As músicas que você já ouviu continuam tocando.",

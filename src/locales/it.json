@@ -421,7 +421,11 @@
     "privateFilesTitle": "I tuoi file restano privati su Discord",
     "privateFilesText": "Mentre suona uno dei tuoi file musicali, Discord mostra solo che stai ascoltando la tua musica. Per mostrare anche i nomi, attiva «Mostra anche i miei file» nelle Impostazioni.",
     "linkOfferTitle": "I link non interrompono la tua musica",
-    "linkOfferText": "Se apri il link di un brano mentre suona qualcos'altro, la musica in corso non viene più sostituita: scegli «Riproduci ora» o «Aggiungi alla coda»."
+    "linkOfferText": "Se apri il link di un brano mentre suona qualcos'altro, la musica in corso non viene più sostituita: scegli «Riproduci ora» o «Aggiungi alla coda».",
+    "coverMotionTitle": "Una copertina che si muove con la musica",
+    "coverMotionText": "La copertina grande nella vista In riproduzione mantiene sempre la forma quadrata e appare più nitida. Può pulsare o brillare a ritmo, oppure girare come un vinile: scegli con il pulsante a scintilla lì accanto o in Impostazioni → Aspetto.",
+    "adaptiveTitle": "Si adatta al tuo computer",
+    "adaptiveText": "Beatra valuta cosa può gestire il tuo computer e usa effetti più leggeri sulle macchine meno potenti. Con la finestra ridotta a icona o nascosta non disegna nulla e usa ancora meno processore e memoria."
   },
   "welcomeExisting": "Usi già il bot o il web player di Beatra? Le tue playlist ti aspettano.",
   "offline": "Sei offline. I brani che hai già ascoltato funzionano comunque.",

@@ -421,7 +421,11 @@
     "privateFilesTitle": "Your own files stay private on Discord",
     "privateFilesText": "While one of your own music files plays, Discord shows only that you're listening to your own music. To show their names too, turn on Show my own files too in Settings.",
     "linkOfferTitle": "Links don't cut into your music",
-    "linkOfferText": "Opening a link to a song while something else plays no longer replaces it: choose Play now or Add to queue."
+    "linkOfferText": "Opening a link to a song while something else plays no longer replaces it: choose Play now or Add to queue.",
+    "coverMotionTitle": "A cover that moves with the music",
+    "coverMotionText": "The big cover in the now playing view always keeps its square shape and looks sharper. It can pulse or glow with the beat, or spin like a record: choose with the sparkle button next to it, or in Settings → Appearance.",
+    "adaptiveTitle": "Adapts to your computer",
+    "adaptiveText": "Beatra checks what your computer can handle and uses lighter effects on modest machines. While its window is minimised or hidden, it draws nothing and uses even less processor and memory."
   },
   "welcomeExisting": "Already use the Beatra bot or web player? Your playlists are waiting.",
   "offline": "You're offline. Songs you've played before still play.",

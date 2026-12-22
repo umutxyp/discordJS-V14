@@ -421,7 +421,11 @@
     "privateFilesTitle": "Fișierele tale rămân private pe Discord",
     "privateFilesText": "Cât timp se redă unul dintre fișierele tale de muzică, Discord arată doar că asculți muzica ta. Ca să apară și numele lor, activează „Afișează și fișierele mele” din Setări.",
     "linkOfferTitle": "Linkurile nu-ți întrerup muzica",
-    "linkOfferText": "Dacă deschizi linkul unei melodii în timp ce asculți altceva, acesta nu mai înlocuiește ce se redă: alege „Redă acum” sau „Adaugă în coadă”."
+    "linkOfferText": "Dacă deschizi linkul unei melodii în timp ce asculți altceva, acesta nu mai înlocuiește ce se redă: alege „Redă acum” sau „Adaugă în coadă”.",
+    "coverMotionTitle": "O copertă care se mișcă odată cu muzica",
+    "coverMotionText": "Coperta mare din ecranul Se redă acum își păstrează mereu forma pătrată și arată mai clar. Poate pulsa sau străluci pe ritm ori se poate roti ca un vinil: alege din butonul cu sclipire de lângă ea sau din Setări → Aspect.",
+    "adaptiveTitle": "Se adaptează la computerul tău",
+    "adaptiveText": "Beatra vede ce poate duce computerul tău și folosește efecte mai ușoare pe mașinile modeste. Cât fereastra e minimizată sau ascunsă, nu desenează nimic și folosește și mai puțin procesor și memorie."
   },
   "welcomeExisting": "Folosești deja botul sau playerul web Beatra? Playlisturile tale te așteaptă.",
   "offline": "Ești offline. Piesele redate anterior merg în continuare.",

@@ -421,7 +421,11 @@
     "privateFilesTitle": "Twoje pliki pozostają prywatne na Discordzie",
     "privateFilesText": "Gdy gra jeden z Twoich plików muzycznych, Discord pokazuje tylko, że słuchasz własnej muzyki. Jeśli chcesz, by widać było też ich nazwy, włącz „Pokazuj też moje pliki” w Ustawieniach.",
     "linkOfferTitle": "Linki nie przerywają muzyki",
-    "linkOfferText": "Otwarcie linku do utworu, gdy gra coś innego, już tego nie zastępuje: wybierz „Odtwórz teraz” lub „Dodaj do kolejki”."
+    "linkOfferText": "Otwarcie linku do utworu, gdy gra coś innego, już tego nie zastępuje: wybierz „Odtwórz teraz” lub „Dodaj do kolejki”.",
+    "coverMotionTitle": "Okładka, która porusza się z muzyką",
+    "coverMotionText": "Duża okładka w widoku Teraz odtwarzane zawsze zachowuje kwadratowy kształt i jest ostrzejsza. Może pulsować lub świecić w rytm albo kręcić się jak płyta: wybierz przyciskiem z iskrą obok niej lub w Ustawienia → Wygląd.",
+    "adaptiveTitle": "Dopasowuje się do komputera",
+    "adaptiveText": "Beatra sprawdza, na co stać twój komputer, i na słabszych maszynach używa lżejszych efektów. Gdy okno jest zminimalizowane lub ukryte, niczego nie rysuje i zużywa jeszcze mniej procesora i pamięci."
   },
   "welcomeExisting": "Korzystasz już z bota lub odtwarzacza internetowego Beatra? Twoje playlisty czekają.",
   "offline": "Jesteś offline. Wcześniej odtwarzane utwory nadal będą grać.",

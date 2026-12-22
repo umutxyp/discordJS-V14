@@ -121,6 +121,7 @@ W **Ustawienia → Wygląd**:
 - **Motyw**: **Ciemny**, **Jasny** albo **Systemowy** (zgodny z ustawieniem komputera; to ustawienie domyślne).
 - **Kolor akcentu**: osiem kolorów albo **Z okładki**, czyli kolor okładki odtwarzanego utworu.
 - **Kompaktowe listy**: niższe wiersze utworów, więc na ekranie mieści się ich więcej.
+- **Ruch okładki**: jak porusza się duża okładka w widoku Teraz odtwarzane: **Bez ruchu**, **Puls** lub **Poświata** (oba podążają za rytmem muzyki) albo **Winyl** (okładka kręci się jak płyta, gdy gra muzyka). Przyciskiem z iskrą obok okładki przełączasz się między nimi.
 
 ## Integracje
 

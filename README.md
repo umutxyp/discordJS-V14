@@ -74,7 +74,8 @@ idles at a fraction of the memory of an Electron app.
   equalizer with presets. Boosting a band automatically lowers the level just
   enough, and a limiter at the end keeps anything from clipping.
 - **Lyrics** – time-synced where available, in a full-window Now Playing view;
-  click a line to jump there, and shift the timing per song if it is off.
+  click a line to jump there, and shift the timing per song if it is off. Its
+  big cover can stay still, pulse or glow with the beat, or spin like a record.
 - **Offline cache** – 1 to 50 GB (the largest sizes depend on your plan), always
   leaving at least 2 GB of the disk free; oldest songs go first; clear it any time.
 - **Desktop integration** – media keys and the system's now-playing controls
@@ -84,7 +85,8 @@ idles at a fraction of the memory of an Electron app.
   that open songs, playlists and artists from the website.
 - **Look** – dark, light or following the system (the default), eight accent
   colours or one taken from the cover of the song playing, compact lists, and
-  frosted-glass menus and bars.
+  frosted-glass menus and bars. On modest computers Beatra picks lighter
+  effects by itself, and while its window is hidden it draws nothing.
 - **Integrations** – ListenBrainz listens, a now playing file for OBS and other
   streaming apps, Discord status, a sleep timer.
 - **30 languages** – starts in your computer's language; RTL for Arabic,

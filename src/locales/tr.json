@@ -421,7 +421,11 @@
     "privateFilesTitle": "Kendi dosyaların Discord'da gizli",
     "privateFilesText": "Kendi müzik dosyalarından biri çalarken Discord'da yalnızca kendi müziğini dinlediğin görünür. Adlarının da görünmesini istersen Ayarlar'dan Kendi dosyalarımı da göster'i aç.",
     "linkOfferTitle": "Bağlantılar müziğini kesmez",
-    "linkOfferText": "Başka bir şey çalarken bir şarkı bağlantısını açtığında artık çalan değişmiyor: Şimdi çal'ı ya da Sıraya ekle'yi seç."
+    "linkOfferText": "Başka bir şey çalarken bir şarkı bağlantısını açtığında artık çalan değişmiyor: Şimdi çal'ı ya da Sıraya ekle'yi seç.",
+    "coverMotionTitle": "Müzikle hareket eden kapak",
+    "coverMotionText": "Tam ekran oynatıcıdaki büyük kapak artık hep kare kalıyor ve daha net görünüyor. Ritimle birlikte nabız gibi atabilir, ışıldayabilir ya da plak gibi dönebilir: yanındaki ışıltılı düğmeden ya da Ayarlar → Görünüm'den seç.",
+    "adaptiveTitle": "Bilgisayarına göre ayarlanır",
+    "adaptiveText": "Beatra bilgisayarının neyi kaldırabileceğine bakıyor, daha mütevazı makinelerde efektleri hafifletiyor. Penceresi küçültülmüş ya da gizliyken hiçbir şey çizmiyor, işlemciyi ve belleği daha da az kullanıyor."
   },
   "welcomeExisting": "Beatra botunu ya da web oynatıcısını zaten kullanıyor musun? Çalma listelerin seni bekliyor.",
   "offline": "Çevrimdışısın. Daha önce çaldığın şarkılar yine de çalar.",

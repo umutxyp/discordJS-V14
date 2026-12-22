@@ -121,6 +121,7 @@ In **Impostazioni → Aspetto**:
 - **Tema**: **Scuro**, **Chiaro** o **Sistema** (segue l'impostazione del computer; è quello predefinito).
 - **Colore di evidenziazione**: otto colori, oppure **Dalla copertina**, che prende il colore della copertina del brano in riproduzione.
 - **Elenchi compatti**: righe dei brani più basse, così ne entrano di più sullo schermo.
+- **Movimento della copertina**: come si muove la copertina grande nella vista In riproduzione: **Ferma**, **Pulsazione** o **Bagliore** (entrambi seguono il ritmo della musica) oppure **Vinile** (gira come un disco mentre la musica suona). Con il pulsante a scintilla accanto alla copertina passi dall'uno all'altro.
 
 ## Integrazioni
 

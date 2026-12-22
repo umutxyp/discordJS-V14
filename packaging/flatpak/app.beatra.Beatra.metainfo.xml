@@ -108,6 +108,16 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.13" date="2026-12-22">
+      <description>
+        <p>A cover that moves with the music, and an app that adapts to your computer.</p>
+        <ul>
+          <li>The big cover in the now playing view always stays square and sharper, and can pulse or glow with the beat or spin like a record</li>
+          <li>Lighter effects on modest computers, and even less processor and memory while the window is minimised or hidden</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.13</url>
+    </release>
     <release version="0.3.12" date="2026-12-21">
       <description>
         <p>No changes to the app itself: this version is built by a safer release process, where the signing keys never share a machine with the code that is compiled.</p>

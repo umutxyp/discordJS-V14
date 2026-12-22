@@ -121,6 +121,7 @@ En **Ajustes → Apariencia**:
 - **Tema**: **Oscuro**, **Claro** o **Sistema** (sigue al de tu ordenador; es el predeterminado).
 - **Color de énfasis**: ocho colores, o **Según la portada**, que toma el color de la portada de la canción que suena.
 - **Listas compactas**: filas de canciones más bajas, para que quepan más en pantalla.
+- **Movimiento de la portada**: cómo se mueve la portada grande en la vista Reproduciendo ahora: **Fija**, **Pulso** o **Brillo** (ambos siguen el ritmo de la música) o **Vinilo** (gira como un disco mientras suena la música). Con el botón del destello junto a la portada puedes pasar de uno a otro.
 
 ## Integraciones
 

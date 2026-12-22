@@ -421,7 +421,11 @@
     "privateFilesTitle": "Je eigen bestanden blijven privé op Discord",
     "privateFilesText": "Terwijl een van je eigen muziekbestanden speelt, toont Discord alleen dat je naar je eigen muziek luistert. Wil je ook de namen tonen, zet dan Ook mijn eigen bestanden tonen aan in Instellingen.",
     "linkOfferTitle": "Links onderbreken je muziek niet",
-    "linkOfferText": "Open je een link naar een nummer terwijl er iets anders speelt, dan wordt dat niet meer vervangen: kies Nu afspelen of Toevoegen aan wachtrij."
+    "linkOfferText": "Open je een link naar een nummer terwijl er iets anders speelt, dan wordt dat niet meer vervangen: kies Nu afspelen of Toevoegen aan wachtrij.",
+    "coverMotionTitle": "Een hoes die meebeweegt met de muziek",
+    "coverMotionText": "De grote hoes in de weergave Speelt nu blijft altijd vierkant en is scherper. Hij kan op de beat pulseren of gloeien, of draaien als een plaat: kies met de sterretjesknop ernaast of via Instellingen → Weergave.",
+    "adaptiveTitle": "Past zich aan je computer aan",
+    "adaptiveText": "Beatra kijkt wat je computer aankan en gebruikt lichtere effecten op eenvoudigere machines. Als het venster geminimaliseerd of verborgen is, tekent het niets en gebruikt het nog minder processor en geheugen."
   },
   "welcomeExisting": "Gebruik je de Beatra-bot of webplayer al? Je afspeellijsten staan klaar.",
   "offline": "Je bent offline. Nummers die je eerder hebt afgespeeld, blijven gewoon spelen.",

@@ -421,7 +421,11 @@
     "privateFilesTitle": "Fail anda sendiri kekal peribadi di Discord",
     "privateFilesText": "Semasa salah satu fail muzik anda sendiri dimainkan, Discord hanya menunjukkan bahawa anda sedang mendengar muzik anda sendiri. Untuk turut menunjukkan namanya, hidupkan Tunjukkan juga fail saya sendiri dalam Tetapan.",
     "linkOfferTitle": "Pautan tidak mengganggu muzik anda",
-    "linkOfferText": "Membuka pautan lagu semasa sesuatu yang lain sedang dimainkan tidak lagi menggantikannya: pilih Main sekarang atau Tambah ke baris gilir."
+    "linkOfferText": "Membuka pautan lagu semasa sesuatu yang lain sedang dimainkan tidak lagi menggantikannya: pilih Main sekarang atau Tambah ke baris gilir.",
+    "coverMotionTitle": "Kulit album yang bergerak mengikut muzik",
+    "coverMotionText": "Kulit album besar dalam paparan Sedang dimainkan kini sentiasa kekal segi empat sama dan kelihatan lebih tajam. Ia boleh berdenyut atau bercahaya mengikut rentak, atau berputar seperti piring hitam: pilih dengan butang kilauan di sebelahnya atau dalam Tetapan → Penampilan.",
+    "adaptiveTitle": "Menyesuaikan diri dengan komputer anda",
+    "adaptiveText": "Beatra melihat keupayaan komputer anda dan menggunakan kesan yang lebih ringan pada mesin yang sederhana. Apabila tetingkapnya diminimumkan atau disembunyikan, ia tidak melukis apa-apa dan menggunakan pemproses serta memori lebih sedikit lagi."
   },
   "welcomeExisting": "Sudah menggunakan bot atau pemain web Beatra? Senarai main anda sedang menunggu.",
   "offline": "Anda di luar talian. Lagu yang pernah dimainkan masih boleh dimainkan.",
