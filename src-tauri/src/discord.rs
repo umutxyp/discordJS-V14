@@ -29,8 +29,10 @@ pub const DISCORD_APP_ID: &str = "774043716797071371";
 
 /// The image shown when a song has no usable cover, and as the small badge:
 /// Beatra's logo, by URL (Discord shows https images), so nothing has to be
-/// uploaded to the application's Rich Presence assets.
-const LOGO: &str = "https://beatra.app/logo.png";
+/// uploaded to the application's Rich Presence assets. Discord keeps its own
+/// copy of an outside image for a long time, per address, so a new logo gets a
+/// new `v`: the old picture stays in Discord's cache under the old address.
+const LOGO: &str = "https://beatra.app/logo.png?v=2";
 
 /// At most one change sent to Discord per this long.
 const MIN_INTERVAL: Duration = Duration::from_secs(5);
