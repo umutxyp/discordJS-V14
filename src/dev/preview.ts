@@ -199,6 +199,13 @@ function api(path: string): unknown {
   if (path === "/api/playlists") return { playlists }
   if (path.startsWith("/api/playlists/")) return { playlist: { ...playlists[0], description: "", tracks: tracks(14) }, owner: { globalName: "Beatra" } }
   if (path === "/api/library/liked") return { items: tracks(12, 1) }
+  // The unified search (#preview/search/<words>): a top result, artists, songs and playlists.
+  if (path === "/api/desktop/v1/search") {
+    const songs = tracks(10, 3)
+    return { top: { type: "song", song: songs[0] }, artists: followed.slice(0, 4).map(({ id, name, image }) => ({ id, name, image })), songs, playlists: playlists.slice(0, 4) }
+  }
+  // Settings → Invite friends: a link and its counts.
+  if (path === "/api/desktop/v1/referral") return { link: "https://beatra.app/desktop?invite=PREVIEW2", joined: 3, active: 2 }
   if (path === "/api/music/songs/search") return { songs: tracks(6, 3) }
   if (path === "/api/web-player/search") return { results: tracks(10, 6) }
   if (path === "/api/web-player/lyrics")

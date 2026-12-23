@@ -108,6 +108,16 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.23" date="2026-12-24">
+      <description>
+        <p>Beatra's new logo, in the app and in your Discord status.</p>
+        <ul>
+          <li>The welcome screen, sidebar, player bar, mini player and About show the new mark</li>
+          <li>The Beatra badge in your Discord status is the new logo</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.23</url>
+    </release>
     <release version="0.3.22" date="2026-12-23">
       <description>
         <p>Manage your Premium subscription in the app, and a cleaner sign-in.</p>

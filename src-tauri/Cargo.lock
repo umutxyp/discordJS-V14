@@ -324,7 +324,7 @@ checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 
 [[package]]
 name = "beatra-player"
-version = "0.3.22"
+version = "0.3.23"
 dependencies = [
  "base64 0.23.1",
  "cpal",
