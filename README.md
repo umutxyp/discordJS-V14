@@ -61,6 +61,12 @@ idles at a fraction of the memory of an Electron app.
   them private.
 - **Invite friends** – your own invite link in Settings → Account, with how
   many friends joined through it and still listen. Counts only, no rewards.
+- **Premium subscription** – if you pay for Premium monthly or yearly, Settings
+  → Premium subscription shows your plan, the next renewal and its price, and
+  lets you pause, resume or cancel it, turn on a reminder before each renewal,
+  or change the payment method on PayPal's own page, without leaving the app.
+  Premium from a gift code, a one-time purchase or Discord has nothing to manage
+  and shows no such section.
 - **Radio** – keeps going with recommendations once the queue ends. Songs whose
   tempo and key follow the current one move up a little, so transitions feel
   natural.

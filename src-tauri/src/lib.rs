@@ -34,6 +34,7 @@ mod local;
 mod media;
 mod nowplaying_file;
 mod plays;
+mod premium;
 mod presence;
 mod retry_queue;
 mod saved_pages;
@@ -270,6 +271,7 @@ pub fn run() {
             lastfm::lastfm_now_playing,
             lastfm::lastfm_scrobble,
             lastfm::lastfm_open_apps,
+            premium::premium_update_payment,
             plays::plays_report,
             plays::plays_progress,
             plays::plays_wake,

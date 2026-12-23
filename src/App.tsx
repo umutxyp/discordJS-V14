@@ -34,6 +34,7 @@ import { ShortcutsSheet, shortcutsStore, toggleShortcuts } from "./ui/Shortcuts"
 import { WhatsNew } from "./ui/WhatsNew"
 import { LocalFiles } from "./pages/LocalFiles"
 import { ImportDialog } from "./ui/ImportDialog"
+import { StopSubscriptionDialog } from "./ui/SubscriptionSetting"
 import { AlertCircle, CheckCircle } from "./ui/states"
 import { shortcutKey } from "./lib/keys-core"
 import { FocusMode, toggleFocusMode } from "./ui/FocusMode"
@@ -78,6 +79,7 @@ const TrackMenuPart = memo(TrackMenu)
 const PlaylistDialogPart = memo(PlaylistDialog)
 const ConfirmDialogPart = memo(ConfirmDialog)
 const ImportDialogPart = memo(ImportDialog)
+const StopSubscriptionDialogPart = memo(StopSubscriptionDialog)
 const WindowControlsPart = memo(WindowControls)
 const UpdateCardPart = memo(UpdateCard)
 const ShortcutsSheetPart = memo(ShortcutsSheet)
@@ -174,6 +176,7 @@ function Main() {
       <PlaylistDialogPart />
       <ConfirmDialogPart />
       <ImportDialogPart />
+      <StopSubscriptionDialogPart />
       <NowPlayingPart />
       <WindowControlsPart />
       <PlayerBarPart />

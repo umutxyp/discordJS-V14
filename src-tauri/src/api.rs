@@ -48,6 +48,8 @@ const ALLOWED_PATHS: &[&str] = &[
     "/api/desktop/v1/summary",
     // "Invite friends": the listener's link and counts
     "/api/desktop/v1/referral",
+    // Settings → Premium subscription: GET the plan, POST an action (EXACT_ONLY below)
+    "/api/desktop/v1/membership",
     "/api/web-player/search",
     "/api/web-player/resolve",
     "/api/web-player/lyrics",
@@ -59,6 +61,10 @@ const ALLOWED_PATHS: &[&str] = &[
     "/api/music/songs/locale-top",
     "/api/search/suggest",
 ];
+
+/// Entries that match only themselves (no deeper path), with the only methods
+/// they take: a billing action must never ride on a path or method nobody wrote.
+const EXACT_ONLY: &[(&str, &[&str])] = &[("/api/desktop/v1/membership", &["GET", "POST"])];
 
 const MAX_BODY_BYTES: usize = 256 * 1024;
 
@@ -79,9 +85,18 @@ fn path_allowed(path: &str) -> bool {
     if !path.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '/' | '-' | '_')) {
         return false;
     }
-    ALLOWED_PATHS
-        .iter()
-        .any(|p| path == *p || (path.starts_with(p) && path.as_bytes().get(p.len()) == Some(&b'/')))
+    ALLOWED_PATHS.iter().any(|p| {
+        path == *p
+            || (path.starts_with(p) && path.as_bytes().get(p.len()) == Some(&b'/') && !EXACT_ONLY.iter().any(|(e, _)| e == p))
+    })
+}
+
+/// The method is one the path takes (every method, except for the EXACT_ONLY entries).
+fn method_allowed(path: &str, method: &Method) -> bool {
+    match EXACT_ONLY.iter().find(|(p, _)| *p == path) {
+        Some((_, methods)) => methods.contains(&method.as_str()),
+        None => true,
+    }
 }
 
 /// The allow-list entry a path falls under, for the diagnostic log: the rest
@@ -102,7 +117,7 @@ pub async fn request(
     query: Option<&HashMap<String, String>>,
     body: Option<&Value>,
 ) -> AppResult<ApiResponse> {
-    if !path_allowed(path) {
+    if !path_allowed(path) || !method_allowed(path, &method) {
         return Err(AppError::Forbidden);
     }
     let url = format!("{}{}", base_url(), path);
@@ -174,7 +189,8 @@ pub async fn api_request(
 
 #[cfg(test)]
 mod tests {
-    use super::path_allowed;
+    use super::{method_allowed, path_allowed};
+    use reqwest::Method;
 
     #[test]
     fn allow_list() {
@@ -211,5 +227,20 @@ mod tests {
         assert!(path_allowed("/api/desktop/v1/referral"));
         assert!(!path_allowed("/api/desktop/v1/summaryX"));
         assert!(!path_allowed("/api/summary"));
+        assert!(path_allowed("/api/desktop/v1/membership"));
+        assert!(!path_allowed("/api/desktop/v1/membership/x"));
+        assert!(!path_allowed("/api/desktop/v1/membershipX"));
+        assert!(!path_allowed("/api/membership/details"));
+        assert!(!path_allowed("/api/premium/cancel"));
+    }
+
+    #[test]
+    fn methods() {
+        assert!(method_allowed("/api/desktop/v1/membership", &Method::GET));
+        assert!(method_allowed("/api/desktop/v1/membership", &Method::POST));
+        assert!(!method_allowed("/api/desktop/v1/membership", &Method::DELETE));
+        assert!(!method_allowed("/api/desktop/v1/membership", &Method::PUT));
+        assert!(!method_allowed("/api/desktop/v1/membership", &Method::PATCH));
+        assert!(method_allowed("/api/playlists/abc", &Method::DELETE));
     }
 }

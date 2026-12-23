@@ -3,7 +3,7 @@ import { createStore } from "./store"
 import { ipc } from "./ipc"
 import { cached, onWipe, peek, DAY, MINUTE } from "./cache"
 import { langStore } from "./i18n"
-import { authStore, isOffline, onBackOnline } from "./app"
+import { authStore, isOffline, onBackOnline, refreshAuth } from "./app"
 
 /**
  * What the listener's plan allows, as Beatra's server decides it
@@ -74,6 +74,19 @@ onBackOnline(() => void refreshPlan(true))
 // ask the server again rather than show the free plan's limits.
 authStore.subscribe(() => {
   if (authStore.get().user?.plan.isPremium && planStore.get().monetized && !planStore.get().premium) void refreshPlan(true)
+})
+
+// The other way round: Premium ended (or began) and the plan already knows,
+// but the account the sidebar shows is from earlier. It is read again, at
+// most every 5 minutes, so an ended Premium shows as ended (and the Premium
+// page comes back) without waiting for the next start.
+let accountAsked = 0
+planStore.subscribe(() => {
+  const plan = planStore.get()
+  const user = authStore.get().user
+  if (!plan.monetized || !user || plan.premium === user.plan.isPremium || Date.now() - accountAsked < 5 * MINUTE) return
+  accountAsked = Date.now()
+  void refreshAuth()
 })
 
 // The audio quality cap lives in Rust, where streams are chosen.

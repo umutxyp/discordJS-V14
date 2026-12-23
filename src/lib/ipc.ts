@@ -122,6 +122,12 @@ export const ipc = {
   /** New releases of followed artists: one notification, words in the app's language (shown unless turned off in Settings). */
   notifyReleases: (title: string, body: string) => invoke<void>("notify_releases", { title, body }),
   openExternal: (url: string) => invoke<void>("open_external", { url }),
+  /**
+   * Settings → Premium subscription: Rust asks the server for PayPal's page to
+   * change the payment method and opens it only if it is PayPal's own
+   * (src-tauri/src/premium.rs). The page never sees the link.
+   */
+  premiumUpdatePayment: () => invoke<{ ok: boolean; error?: string }>("premium_update_payment"),
   /** fullscreen_on/off: focus mode (src/ui/FocusMode.tsx); off only undoes what on did. */
   windowAction: (action: "minimize" | "toggle_maximize" | "close" | "quit" | "show_main" | "fullscreen_on" | "fullscreen_off") => invoke<void>("window_action", { action }),
   /** Keeps the display from dimming and locking while focus mode is open (src-tauri/src/awake.rs). */

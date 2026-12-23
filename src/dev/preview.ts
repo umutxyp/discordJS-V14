@@ -206,6 +206,45 @@ function api(path: string): unknown {
   return {}
 }
 
+/**
+ * Settings → Premium subscription: ?sub=active|suspended|failed|cancelled
+ * shows one (with ?plan=premium); without it, nothing to manage. Actions
+ * change it here as the server would.
+ */
+const subVariant = () => new URLSearchParams(location.hash.split("?")[1] ?? "").get("sub")
+const day = (n: number) => new Date(Date.now() + n * 86400_000).toISOString()
+const previewSub = {
+  manageable: true,
+  tier: "plus",
+  interval: "monthly",
+  state: ({ suspended: "suspended", failed: "renewal_failed", cancelled: "cancelled" } as Record<string, string>)[subVariant() ?? ""] ?? "active",
+  paidThrough: day(18),
+  nextBillingAt: day(18),
+  price: { amount: "2.99", currency: "EUR" },
+  memberSince: day(-120),
+  renewalReminder: false,
+}
+function subActions(state: string) {
+  return {
+    suspend: state === "active",
+    resume: state === "suspended",
+    cancel: state === "active" || state === "suspended",
+    reminder: state === "active" || state === "suspended",
+    updatePayment: state === "active" || state === "renewal_failed",
+  }
+}
+function membership(method: string, body: any): unknown {
+  if (!subVariant()) return { manageable: false }
+  if (method === "POST") {
+    if (body?.action === "cancel") previewSub.state = "cancelled"
+    else if (body?.action === "suspend") previewSub.state = "suspended"
+    else if (body?.action === "resume") previewSub.state = "active"
+    else if (body?.action === "reminder") previewSub.renewalReminder = !!body.on
+    return { ok: true, state: previewSub.state }
+  }
+  return { ...previewSub, nextBillingAt: previewSub.state === "active" ? previewSub.nextBillingAt : null, actions: subActions(previewSub.state) }
+}
+
 const settings = {
   language: "auto",
   closeToTray: true,
@@ -240,6 +279,23 @@ export function installPreview() {
   // player bar's quick panel on that tab (with ?np=1, so the bar has its buttons).
   const fx = new URLSearchParams(location.hash.split("?")[1] ?? "").get("fx")
   if (fx) settings.fxMode = fx
+  // ?theme=light|dark. With ?sub=…: ?subDialog=cancel|pause opens that question, ?subReason=0–8 picks an answer.
+  const themeQ = previewQuery().get("theme")
+  if (themeQ === "light" || themeQ === "dark") (settings as Record<string, unknown>).theme = themeQ
+  const subDialog = previewQuery().get("subDialog")
+  if (subDialog) {
+    // Once the section is on the page (it waits for the subscription's answer).
+    const open = (tries: number) => {
+      const button = document.querySelector<HTMLElement>(`#settings-subscription [data-action=${subDialog === "cancel" ? "cancel" : "pause"}]`)
+      if (!button) return void (tries > 0 && setTimeout(() => open(tries - 1), 200))
+      button.click()
+      const reason = previewQuery().get("subReason")
+      if (reason) setTimeout(() => document.querySelectorAll<HTMLElement>(".sub-reason")[Number(reason)]?.click(), 300)
+      // Headless screenshots run no animation frames: show the sheet without its entrance.
+      setTimeout(() => document.querySelector(".dialog-backdrop")?.classList.add("open"), 600)
+    }
+    setTimeout(() => open(50), 500)
+  }
   const qeq = new URLSearchParams(location.hash.split("?")[1] ?? "").get("qeq")
   if (qeq)
     setTimeout(() => {
@@ -292,7 +348,10 @@ export function installPreview() {
         case "settings_set":
           return Object.assign(settings, args.patch)
         case "api_request":
+          if (args.path === "/api/desktop/v1/membership") return { status: 200, data: membership(args.method, args.body) }
           return { status: 200, data: api(args.path) }
+        case "premium_update_payment":
+          return { ok: true }
         case "audio_devices": {
           // A long name, to see it end in "…" on the button and in the list.
           const devices = [

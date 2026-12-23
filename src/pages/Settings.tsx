@@ -26,6 +26,7 @@ import { ListenBrainzSetting } from "../ui/ListenBrainzSetting"
 import { LastfmSetting } from "../ui/LastfmSetting"
 import { NowPlayingFileSetting } from "../ui/NowPlayingFileSetting"
 import { InviteSetting } from "../ui/InviteSetting"
+import { SubscriptionSetting, useSubscriptionSection } from "../ui/SubscriptionSetting"
 import { Art, Segmented, Switch, VSlider } from "../ui/common"
 import { RELEASES_URL, checkForUpdates, restartToUpdate, updateStore, type UpdateStatus } from "../lib/update"
 
@@ -49,6 +50,8 @@ export function Settings() {
   const update = useStore(updateStore)
   const discord = useDiscordStatus(!!s?.discordPresence)
   const radio = useStore(playerStore, (p) => p.radio)
+  // Settings → Premium subscription: only for a real subscription the account pays for (the server decides).
+  const subscription = useSubscriptionSection(!!user, !!(plan.premium || user?.plan.isPremium))
   useSettingsTarget(!!s)
 
   useEffect(() => {
@@ -81,6 +84,7 @@ export function Settings() {
 
   const sections: { id: SectionId; label: string }[] = [
     ...(user ? [{ id: "account" as const, label: t.account }] : []),
+    ...(subscription ? [{ id: "subscription" as const, label: t.subscription.title }] : []),
     { id: "playback", label: t.playback },
     { id: "audio", label: t.audio },
     { id: "storage", label: t.storage },
@@ -154,6 +158,12 @@ export function Settings() {
                   {t.signOut}
                 </button>
               </div>
+            </Section>
+          )}
+
+          {subscription && (
+            <Section id="subscription" title={t.subscription.title}>
+              <SubscriptionSetting />
             </Section>
           )}
 
@@ -471,7 +481,7 @@ function useSettingsTarget(ready: boolean) {
   }, [target, ready])
 }
 
-type SectionId = "account" | "playback" | "audio" | "storage" | "localFiles" | "appearance" | "general" | "integrations" | "updates" | "troubleshooting" | "about"
+type SectionId = "account" | "subscription" | "playback" | "audio" | "storage" | "localFiles" | "appearance" | "general" | "integrations" | "updates" | "troubleshooting" | "about"
 
 function Section({ id, title, children }: { id: SectionId; title: string; children: ReactNode }) {
   return (

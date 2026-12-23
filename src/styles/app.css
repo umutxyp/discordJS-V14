@@ -4197,6 +4197,109 @@ html[dir="rtl"] .mood-tile::after {
   max-width: 45%;
 }
 
+/* Settings → Premium subscription (ui/SubscriptionSetting.tsx): the plan with
+   its state, and the cancel / pause question. */
+.sub-plan {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-weight: 650;
+}
+.sub-state {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+  box-shadow: inset 0 0 0 1px var(--hair-strong);
+}
+.sub-state.active {
+  color: var(--success);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--success) 45%, transparent);
+}
+.sub-state.renewal_failed {
+  color: var(--warning);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warning) 45%, transparent);
+}
+.stop-sub-dialog {
+  width: min(480px, 100%);
+}
+.stop-sub-dialog .dialog-text {
+  margin-bottom: 12px;
+}
+.stop-sub-dialog .sub-until {
+  padding: 9px 11px;
+  border-radius: var(--r);
+  background: var(--fill-2);
+  color: var(--text);
+}
+.sub-reasons {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+.sub-reason {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: var(--r);
+  text-align: start;
+  color: var(--text-2);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.sub-reason:hover,
+.sub-reason:focus-visible {
+  background: var(--fill-2);
+  color: var(--text);
+}
+.sub-reason.on {
+  color: var(--text);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  background: rgba(var(--accent-rgb), 0.1);
+}
+.sub-dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--hair-strong);
+}
+.sub-reason.on .sub-dot {
+  background: var(--accent);
+  box-shadow: none;
+  color: #fff;
+}
+.sub-offer {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  margin-bottom: 12px;
+  padding: 11px 12px;
+  border-radius: var(--r);
+  background: rgba(var(--accent-rgb), 0.08);
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.25);
+}
+.sub-offer-title {
+  font-weight: 650;
+}
+.sub-offer .s-hint {
+  line-height: 1.45;
+}
+.sub-note {
+  margin-bottom: 4px;
+}
+.field > .sub-count {
+  justify-self: end;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
 /* Settings → Integrations: the ListenBrainz token and the now playing template. */
 .lb-token {
   display: grid;

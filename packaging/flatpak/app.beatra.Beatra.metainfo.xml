@@ -108,6 +108,17 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.22" date="2026-12-23">
+      <description>
+        <p>Manage your Premium subscription in the app, and a cleaner sign-in.</p>
+        <ul>
+          <li>Settings → Premium subscription: pause, resume or cancel, a renewal reminder, and the payment method on PayPal</li>
+          <li>When Premium ends, the app shows it within minutes</li>
+          <li>The browser tab for signing in closes by itself when the browser allows it</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.22</url>
+    </release>
     <release version="0.3.21" date="2026-12-23">
       <description>
         <p>Sound effects and focus mode open right away for Premium.</p>

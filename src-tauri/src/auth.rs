@@ -385,21 +385,50 @@ async fn fetch_me(state: &AppState, app: &AppHandle) -> AppResult<Value> {
 
 // ── loopback listener ────────────────────────────────────────────────────────
 
-fn callback_page(lang: &str, title: &str, message: &str) -> String {
+/// Beatra's mark (the seven bars of the app icon), for the page below.
+const CALLBACK_MARK: &str = "<svg viewBox=\"0 0 252 130\" aria-hidden=\"true\"><rect x=\"0\" y=\"48\" width=\"28\" height=\"48\" rx=\"7\"/>\
+<rect x=\"37\" y=\"34\" width=\"28\" height=\"83\" rx=\"7\"/><rect x=\"75\" y=\"14\" width=\"28\" height=\"116\" rx=\"7\"/>\
+<rect x=\"112\" y=\"19\" width=\"28\" height=\"89\" rx=\"7\"/><rect x=\"149\" y=\"0\" width=\"28\" height=\"101\" rx=\"7\"/>\
+<rect x=\"187\" y=\"24\" width=\"28\" height=\"82\" rx=\"7\"/><rect x=\"224\" y=\"48\" width=\"28\" height=\"48\" rx=\"7\"/></svg>";
+
+/// The page the browser shows once it is back at the app, in the app's own
+/// colours (the sign-in page on beatra.app uses the same). With `close`, it
+/// tries to close its tab after a moment: browsers allow that when the tab
+/// holds this one page in its history (beatra.app replaces itself with this
+/// address, so it does unless the person went through a Discord sign-in on
+/// the way). When the browser refuses, the message ("you can close this tab")
+/// stays, which is what it says anyway.
+fn callback_page(lang: &str, title: &str, message: &str, close: bool) -> String {
     let dir = if crate::auth_page::is_rtl(lang) { "rtl" } else { "ltr" };
-    format!(
-        "<!doctype html><html lang=\"{lang}\" dir=\"{dir}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">\
-<title>{title}</title><style>html,body{{margin:0;height:100%;background:#05060a;color:#f5f5f7;\
-font:15px -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}}main{{height:100%;display:grid;place-items:center}}\
-div{{text-align:center;max-width:360px;padding:24px}}h1{{font-size:20px;margin:0 0 8px}}p{{color:#a1a1aa;margin:0}}</style></head>\
-<body><main><div><h1>{title}</h1><p>{message}</p></div></main></body></html>"
-    )
+    let script = if close { "<script>setTimeout(function(){window.close()},1500)</script>" } else { "" };
+    let mut page = String::with_capacity(2048);
+    page.push_str("<!doctype html><html lang=\"");
+    page.push_str(lang);
+    page.push_str("\" dir=\"");
+    page.push_str(dir);
+    page.push_str("\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"color-scheme\" content=\"dark\"><title>");
+    page.push_str(title);
+    page.push_str("</title><style>html,body{margin:0;height:100%;background:#1c1c1e;color:#fff;\
+font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased}\
+main{min-height:100%;display:grid;place-items:center;padding:24px;box-sizing:border-box}div{text-align:center;max-width:360px}\
+svg{width:56px;height:auto;fill:#3a85ff;display:block;margin:0 auto 22px}h1{font-size:22px;line-height:1.25;letter-spacing:-.01em;margin:0 0 8px}\
+p{color:rgba(235,235,245,.6);margin:0}</style></head><body><main><div>");
+    page.push_str(CALLBACK_MARK);
+    page.push_str("<h1>");
+    page.push_str(title);
+    page.push_str("</h1><p>");
+    page.push_str(message);
+    page.push_str("</p></div></main>");
+    page.push_str(script);
+    page.push_str("</body></html>");
+    page
 }
 
 async fn respond(stream: &mut TcpStream, status: &str, body: &str) {
     let response = format!(
         "HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\n\
-Cache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n{body}",
+Cache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\n\
+Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'\r\nConnection: close\r\n\r\n{body}",
         body.len()
     );
     let _ = stream.write_all(response.as_bytes()).await;
@@ -476,15 +505,15 @@ async fn callback(mut stream: TcpStream, expected_state: &str) -> Option<AppResu
     };
     let get = |k: &str| url.query_pairs().find(|(key, _)| key == k).map(|(_, v)| v.into_owned());
     if get("state").as_deref() != Some(expected_state) {
-        respond(&mut stream, "400 Bad Request", &callback_page(lang, "Beatra", text.other_window)).await;
+        respond(&mut stream, "400 Bad Request", &callback_page(lang, "Beatra", text.other_window, false)).await;
         return None;
     }
     if let Some(error) = get("error") {
         if error == "access_denied" {
-            respond(&mut stream, "200 OK", &callback_page(lang, text.cancelled_title, text.close_tab)).await;
+            respond(&mut stream, "200 OK", &callback_page(lang, text.cancelled_title, text.close_tab, true)).await;
             return Some(Err(AppError::SignInDenied));
         }
-        respond(&mut stream, "200 OK", &callback_page(lang, "Beatra", text.failed)).await;
+        respond(&mut stream, "200 OK", &callback_page(lang, "Beatra", text.failed, false)).await;
         return Some(Err(AppError::SignInFailed));
     }
     match get("code") {
@@ -492,13 +521,13 @@ async fn callback(mut stream: TcpStream, expected_state: &str) -> Option<AppResu
             respond(
                 &mut stream,
                 "200 OK",
-                &callback_page(lang, text.done_title, text.done_text),
+                &callback_page(lang, text.done_title, text.done_text, true),
             )
             .await;
             return Some(Ok(code));
         }
         _ => {
-            respond(&mut stream, "400 Bad Request", &callback_page(lang, "Beatra", text.failed)).await;
+            respond(&mut stream, "400 Bad Request", &callback_page(lang, "Beatra", text.failed, false)).await;
             return Some(Err(AppError::SignInFailed));
         }
     }
@@ -681,6 +710,17 @@ pub async fn auth_sign_out(app: AppHandle, state: State<'_, AppState>) -> AppRes
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn callback_page_closes_its_tab_only_when_done() {
+        let done = super::callback_page("tr", "Giriş yapıldı", "Bu sekmeyi kapatıp Beatra'ya dönebilirsin.", true);
+        assert!(done.contains("window.close()"));
+        assert!(done.contains("<html lang=\"tr\" dir=\"ltr\">"));
+        assert!(done.contains("<h1>Giriş yapıldı</h1>"));
+        let failed = super::callback_page("ar", "Beatra", "x", false);
+        assert!(!failed.contains("<script"));
+        assert!(failed.contains("dir=\"rtl\""));
+    }
     use super::*;
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
 

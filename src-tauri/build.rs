@@ -121,6 +121,8 @@ fn main() {
             "lastfm_now_playing",
             "lastfm_scrobble",
             "lastfm_open_apps",
+            // Settings → Premium subscription: PayPal's page for the payment method (premium.rs)
+            "premium_update_payment",
             // plays reported to Beatra, queued on disk until sent (plays.rs)
             "plays_report",
             "plays_progress",
