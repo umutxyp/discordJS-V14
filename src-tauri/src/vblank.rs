@@ -480,9 +480,10 @@ mod linux {
 mod tests {
     use super::*;
 
-    /// The structures match libdrm's on the 64-bit Linux systems Beatra ships for.
+    /// The structures match libdrm's on the 64-bit Linux systems Beatra ships
+    /// for (only there: Windows' C long has 32 bits, and libdrm is Linux's).
     #[test]
-    #[cfg(target_pointer_width = "64")]
+    #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
     fn structures_match_libdrm() {
         use std::mem::{align_of, size_of};
         assert_eq!(size_of::<DrmVBlankReq>(), 16);
