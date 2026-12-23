@@ -9,6 +9,7 @@ mod announcements;
 mod api;
 mod attest;
 mod audio;
+mod awake;
 mod auth;
 mod auth_page;
 mod browser;
@@ -22,6 +23,7 @@ mod error;
 mod body;
 mod extractor;
 mod fallback;
+mod focus_picture;
 mod images;
 mod importlink;
 mod instance;
@@ -38,6 +40,8 @@ mod saved_pages;
 mod settings;
 mod shortcuts;
 mod sponsor;
+// Called from main() (Linux AppImage), before run().
+pub mod system_webkit;
 mod updater;
 mod watchdog;
 mod windows;
@@ -83,6 +87,8 @@ fn forbidden() -> tauri::http::Response<Vec<u8>> {
 pub fn run() {
     // First, so that whatever goes wrong from here on is in the diagnostic log.
     devlog::init();
+    #[cfg(target_os = "linux")]
+    system_webkit::log_choice();
     crash::install_panic_hook();
     let repair = instance::preflight().repair;
     let app = tauri::Builder::default()
@@ -213,6 +219,7 @@ pub fn run() {
             audio::audio_set_volume,
             audio::audio_set_track_gain,
             audio::audio_set_eq,
+            audio::audio_set_fx,
             audio::audio_reload,
             audio::audio_capture,
             audio::audio_capture_stop,
@@ -229,6 +236,10 @@ pub fn run() {
             windows::notify_releases,
             windows::open_external,
             windows::window_action,
+            awake::keep_awake,
+            focus_picture::focus_picture_pick,
+            focus_picture::focus_picture_get,
+            focus_picture::focus_picture_remove,
             windows::main_hidden,
             device::device_info,
             windows::mini_toggle,
@@ -290,6 +301,8 @@ pub fn run() {
     };
     app.run(|app, event| {
             if let RunEvent::Exit = event {
+                // Focus mode's hold on the display goes with the app.
+                awake::release_now();
                 before_exit(app);
                 updater::install_on_exit(app);
             }

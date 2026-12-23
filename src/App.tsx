@@ -36,6 +36,7 @@ import { LocalFiles } from "./pages/LocalFiles"
 import { ImportDialog } from "./ui/ImportDialog"
 import { AlertCircle, CheckCircle } from "./ui/states"
 import { shortcutKey } from "./lib/keys-core"
+import { FocusMode, toggleFocusMode } from "./ui/FocusMode"
 
 export function App() {
   // The last line of defence: without it a failure anywhere blanked the
@@ -82,6 +83,7 @@ const UpdateCardPart = memo(UpdateCard)
 const ShortcutsSheetPart = memo(ShortcutsSheet)
 const WhatsNewPart = memo(WhatsNew)
 const ToastsPart = memo(Toasts)
+const FocusModePart = memo(FocusMode)
 
 /** The page for a route, as an element. */
 function pageFor(route: Route) {
@@ -181,6 +183,7 @@ function Main() {
       <ShortcutsSheetPart />
       <WhatsNewPart />
       <ToastsPart />
+      <FocusModePart />
     </div>
   )
 }
@@ -310,6 +313,8 @@ const LETTER_KEYS: Record<string, () => void> = {
   m: toggleMute,
   q: () => togglePanel("queue"),
   j: () => togglePanel("lyrics"),
+  // Focus mode (ui/FocusMode.tsx, which takes F itself to close it again).
+  f: toggleFocusMode,
 }
 
 /** Space, arrows, letters and the usual navigation keys — never while typing. */

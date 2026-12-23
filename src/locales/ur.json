@@ -28,7 +28,7 @@
   "localFolderInvalid": "یہ فولڈر استعمال نہیں ہو سکتا۔ وہ فولڈر منتخب کریں جس میں آپ کی موسیقی ہے۔",
   "localFolderRemoved": "فولڈر فہرست سے ہٹا دیا گیا۔ آپ کی فائلیں اپنی جگہ پر موجود ہیں۔",
   "localLibraryCount": "آپ کی لوکل لائبریری میں {songs}",
-  "localUnsupported": "Opus فائلیں جو ابھی نہیں چل سکتیں: {count}",
+  "localUnsupported": "جو فائلیں نہیں چل سکتیں: {count}",
   "localLimited": "صرف پہلی 50,000 موسیقی فائلیں شامل کی گئیں۔",
   "localCantPlay": "یہ فائل نہیں چلائی جا سکتی۔ ہو سکتا ہے اسے منتقل کر دیا گیا ہو، یا اس کا فارمیٹ معاون نہ ہو۔",
   "localNeedsNative": "لوکل فائلوں کے لیے Beatra کا اپنا آڈیو انجن ضروری ہے، جو ابھی اس کمپیوٹر پر دستیاب نہیں ہے۔",
@@ -383,7 +383,8 @@
     "shortcuts": "کی بورڈ شارٹ کٹس",
     "close": "ونڈو یا مینو بند کریں",
     "keySpace": "اسپیس",
-    "keyEsc": "Esc"
+    "keyEsc": "Esc",
+    "focusMode": "فوکس موڈ آن یا آف"
   },
   "whatsNewTitle": "Beatra {version} میں نیا کیا ہے",
   "whatsNewNotes": "مکمل ریلیز نوٹس",
@@ -854,5 +855,63 @@
   "inviteHint": "اپنا لنک شیئر کریں۔ جو دوست اس کے ذریعے پہلی بار اپنے کمپیوٹر پر Beatra میں لاگ ان کرتے ہیں، انہیں یہاں گنا جاتا ہے۔",
   "inviteLinkLabel": "آپ کا دعوتی لنک",
   "inviteJoined": "شامل ہونے والے دوست: {count}",
-  "inviteActive": "اب بھی سن رہے ہیں: {count}"
+  "inviteActive": "اب بھی سن رہے ہیں: {count}",
+  "focusMode": "فوکس موڈ",
+  "focusModeExit": "فوکس موڈ سے باہر نکلیں",
+  "focusModePremium": "فوکس موڈ Premium کا حصہ ہے۔",
+  "focusNothing": "ابھی کچھ نہیں چل رہا۔ آپ کی موسیقی شروع ہوتے ہی یہاں نظر آئے گی۔",
+  "focusCustomise": "کسٹمائز کریں",
+  "focusTheme": "تھیم",
+  "focusThemeHint": "بدلنے کے لیے T دبائیں",
+  "focusClockFont": "گھڑی کا فونٹ",
+  "focusThemes": {
+    "ambient": "کور",
+    "dawn": "پہاڑوں پر صبح",
+    "city": "رات کا شہر",
+    "milkyway": "کہکشاں",
+    "flip": "فلپ گھڑی",
+    "minimal": "سادہ",
+    "picture": "آپ کی تصویر"
+  },
+  "focusFonts": {
+    "system": "کلاسک",
+    "serif": "نفیس",
+    "mono": "مونو",
+    "poster": "پوسٹر",
+    "soft": "نرم",
+    "thin": "باریک"
+  },
+  "focusPictureChoose": "تصویر منتخب کریں…",
+  "focusPictureChange": "تصویر بدلیں…",
+  "focusPictureRemove": "تصویر ہٹائیں",
+  "focusPictureTitle": "پس منظر کی تصویر منتخب کریں",
+  "focusPhotoCredit": "تصویر: {name}",
+  "focusPictureFailed": "یہ تصویر استعمال نہیں ہو سکی۔ 40 MB سے چھوٹی JPEG یا PNG آزمائیں۔",
+  "eqAndEffects": "ایکولائزر اور ایفیکٹس",
+  "effects": "ایفیکٹس",
+  "effectsHint": "وہ ماحول بدلیں جس میں آپ کی موسیقی بجتی ہے۔",
+  "fxIntensity": "شدت",
+  "fxPremium": "ساؤنڈ ایفیکٹس Premium کا حصہ ہیں۔",
+  "fxModes": {
+    "off": "بند",
+    "8d": "8D آڈیو",
+    "hall": "کنسرٹ ہال",
+    "wide": "وائیڈ اسٹیریو",
+    "karaoke": "کراؤکے",
+    "lofi": "لو-فائی ریڈیو",
+    "nextroom": "پڑوس کی پارٹی"
+  },
+  "fxHints": {
+    "off": "موسیقی جیسی ہے ویسی",
+    "8d": "آواز آپ کے سر کے گرد گھومتی ہے",
+    "hall": "جیسے آپ لائیو کنسرٹ میں ہوں",
+    "wide": "زیادہ کھلی اور وسیع آواز",
+    "karaoke": "گلوکار کی آواز پیچھے چلی جاتی ہے",
+    "lofi": "پرانے ریڈیو جیسی گرم آواز",
+    "nextroom": "دیوار کے پار سے آتی موسیقی"
+  },
+  "perkEffects": "ساؤنڈ ایفیکٹس",
+  "perkEffectsText": "8D آڈیو، کنسرٹ ہال، کراؤکے اور بہت کچھ۔",
+  "perkFocus": "فوکس موڈ",
+  "perkFocusText": "آپ کی موسیقی کے ساتھ فل اسکرین گھڑی۔"
 }

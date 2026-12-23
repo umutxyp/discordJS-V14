@@ -28,7 +28,7 @@
   "localFolderInvalid": "ใช้โฟลเดอร์นี้ไม่ได้ โปรดเลือกโฟลเดอร์ที่เก็บเพลงของคุณ",
   "localFolderRemoved": "นำโฟลเดอร์ออกจากรายการแล้ว ไฟล์ของคุณยังอยู่ที่เดิม",
   "localLibraryCount": "{songs} ในคลังเพลงในเครื่อง",
-  "localUnsupported": "ไฟล์ Opus ที่ยังเล่นไม่ได้: {count}",
+  "localUnsupported": "ไฟล์ที่เล่นไม่ได้: {count}",
   "localLimited": "เพิ่มเฉพาะไฟล์เพลง 50,000 ไฟล์แรกเท่านั้น",
   "localCantPlay": "เล่นไฟล์นี้ไม่ได้ ไฟล์อาจถูกย้าย หรือไม่รองรับรูปแบบไฟล์นี้",
   "localNeedsNative": "ไฟล์ในเครื่องต้องใช้เอนจินเสียงของ Beatra เอง ซึ่งขณะนี้ใช้งานไม่ได้บนคอมพิวเตอร์เครื่องนี้",
@@ -383,7 +383,8 @@
     "shortcuts": "แป้นพิมพ์ลัด",
     "close": "ปิดหน้าต่างหรือเมนู",
     "keySpace": "Spacebar",
-    "keyEsc": "Esc"
+    "keyEsc": "Esc",
+    "focusMode": "เปิดหรือปิดโหมดโฟกัส"
   },
   "whatsNewTitle": "มีอะไรใหม่ใน Beatra {version}",
   "whatsNewNotes": "บันทึกประจำรุ่นฉบับเต็ม",
@@ -852,5 +853,63 @@
   "inviteHint": "แชร์ลิงก์ของคุณ เพื่อนที่ลงชื่อเข้าใช้ Beatra บนคอมพิวเตอร์เป็นครั้งแรกผ่านลิงก์นี้จะถูกนับไว้ที่นี่",
   "inviteLinkLabel": "ลิงก์คำเชิญของคุณ",
   "inviteJoined": "เพื่อนที่เข้าร่วม: {count}",
-  "inviteActive": "ยังฟังอยู่: {count}"
+  "inviteActive": "ยังฟังอยู่: {count}",
+  "focusMode": "โหมดโฟกัส",
+  "focusModeExit": "ออกจากโหมดโฟกัส",
+  "focusModePremium": "โหมดโฟกัสเป็นส่วนหนึ่งของ Premium",
+  "focusNothing": "ยังไม่มีเพลงที่กำลังเล่น เพลงของคุณจะแสดงที่นี่เมื่อเริ่มเล่น",
+  "focusCustomise": "ปรับแต่ง",
+  "focusTheme": "ธีม",
+  "focusThemeHint": "กด T เพื่อเปลี่ยน",
+  "focusClockFont": "ฟอนต์นาฬิกา",
+  "focusThemes": {
+    "ambient": "ปกเพลง",
+    "dawn": "รุ่งอรุณบนภูเขา",
+    "city": "เมืองยามค่ำคืน",
+    "milkyway": "ทางช้างเผือก",
+    "flip": "นาฬิกาพลิก",
+    "minimal": "มินิมอล",
+    "picture": "รูปของคุณ"
+  },
+  "focusFonts": {
+    "system": "คลาสสิก",
+    "serif": "หรูหรา",
+    "mono": "โมโน",
+    "poster": "โปสเตอร์",
+    "soft": "นุ่มนวล",
+    "thin": "บาง"
+  },
+  "focusPictureChoose": "เลือกรูป…",
+  "focusPictureChange": "เปลี่ยนรูป…",
+  "focusPictureRemove": "ลบรูป",
+  "focusPictureTitle": "เลือกรูปพื้นหลัง",
+  "focusPhotoCredit": "ภาพ: {name}",
+  "focusPictureFailed": "ใช้รูปนี้ไม่ได้ ลองใช้ไฟล์ JPEG หรือ PNG ขนาดไม่เกิน 40 MB",
+  "eqAndEffects": "อีควอไลเซอร์และเอฟเฟกต์",
+  "effects": "เอฟเฟกต์",
+  "effectsHint": "เปลี่ยนบรรยากาศของพื้นที่ที่เพลงของคุณเล่น",
+  "fxIntensity": "ความเข้ม",
+  "fxPremium": "เอฟเฟกต์เสียงเป็นส่วนหนึ่งของ Premium",
+  "fxModes": {
+    "off": "ปิด",
+    "8d": "เสียง 8D",
+    "hall": "ห้องคอนเสิร์ต",
+    "wide": "สเตอริโอกว้าง",
+    "karaoke": "คาราโอเกะ",
+    "lofi": "วิทยุโลไฟ",
+    "nextroom": "ปาร์ตี้ห้องข้างๆ"
+  },
+  "fxHints": {
+    "off": "เพลงตามต้นฉบับ",
+    "8d": "เสียงวนรอบศีรษะ",
+    "hall": "เหมือนอยู่ในคอนเสิร์ตจริง",
+    "wide": "เสียงกว้างและโปร่งขึ้น",
+    "karaoke": "เสียงร้องถอยไปด้านหลัง",
+    "lofi": "อบอุ่นเหมือนวิทยุเก่า",
+    "nextroom": "เสียงเพลงลอดผนังมา"
+  },
+  "perkEffects": "เอฟเฟกต์เสียง",
+  "perkEffectsText": "เสียง 8D ห้องคอนเสิร์ต คาราโอเกะ และอีกมากมาย",
+  "perkFocus": "โหมดโฟกัส",
+  "perkFocusText": "นาฬิกาเต็มจอพร้อมเพลงของคุณ"
 }

@@ -28,7 +28,7 @@
   "localFolderInvalid": "이 폴더는 사용할 수 없어요. 음악이 들어 있는 폴더를 선택하세요.",
   "localFolderRemoved": "폴더를 목록에서 뺐어요. 파일은 그대로 있어요.",
   "localLibraryCount": "로컬 보관함에 {songs}",
-  "localUnsupported": "아직 재생할 수 없는 Opus 파일: {count}",
+  "localUnsupported": "재생할 수 없는 파일: {count}",
   "localLimited": "처음 50,000개의 음악 파일만 추가했어요.",
   "localCantPlay": "이 파일을 재생할 수 없어요. 파일이 옮겨졌거나 지원하지 않는 형식일 수 있어요.",
   "localNeedsNative": "로컬 파일은 Beatra 자체 오디오 엔진으로 재생하는데, 지금 이 컴퓨터에서는 사용할 수 없어요.",
@@ -383,7 +383,8 @@
     "shortcuts": "키보드 단축키",
     "close": "창 또는 메뉴 닫기",
     "keySpace": "스페이스바",
-    "keyEsc": "Esc"
+    "keyEsc": "Esc",
+    "focusMode": "집중 모드 켜기 또는 끄기"
   },
   "whatsNewTitle": "Beatra {version}의 새로운 기능",
   "whatsNewNotes": "전체 릴리스 노트",
@@ -852,5 +853,63 @@
   "inviteHint": "내 링크를 공유해 보세요. 이 링크로 컴퓨터에서 Beatra에 처음 로그인한 친구가 여기에 집계돼요.",
   "inviteLinkLabel": "내 초대 링크",
   "inviteJoined": "참여한 친구: {count}",
-  "inviteActive": "아직 듣고 있는 친구: {count}"
+  "inviteActive": "아직 듣고 있는 친구: {count}",
+  "focusMode": "집중 모드",
+  "focusModeExit": "집중 모드 종료",
+  "focusModePremium": "집중 모드는 Premium에 포함돼요.",
+  "focusNothing": "재생 중인 음악이 없어요. 음악을 재생하면 여기에 표시돼요.",
+  "focusCustomise": "맞춤 설정",
+  "focusTheme": "테마",
+  "focusThemeHint": "T 키로 바꾸기",
+  "focusClockFont": "시계 글꼴",
+  "focusThemes": {
+    "ambient": "앨범 아트",
+    "dawn": "산의 새벽",
+    "city": "밤의 도시",
+    "milkyway": "은하수",
+    "flip": "플립 시계",
+    "minimal": "미니멀",
+    "picture": "내 사진"
+  },
+  "focusFonts": {
+    "system": "클래식",
+    "serif": "엘레강스",
+    "mono": "모노",
+    "poster": "포스터",
+    "soft": "소프트",
+    "thin": "슬림"
+  },
+  "focusPictureChoose": "사진 선택…",
+  "focusPictureChange": "사진 변경…",
+  "focusPictureRemove": "사진 제거",
+  "focusPictureTitle": "배경 사진 선택",
+  "focusPhotoCredit": "사진: {name}",
+  "focusPictureFailed": "이 사진은 사용할 수 없어요. 40 MB 미만의 JPEG 또는 PNG를 사용해 보세요.",
+  "eqAndEffects": "이퀄라이저 및 효과",
+  "effects": "효과",
+  "effectsHint": "음악이 울리는 공간을 바꿔 보세요.",
+  "fxIntensity": "강도",
+  "fxPremium": "사운드 효과는 Premium에 포함돼요.",
+  "fxModes": {
+    "off": "끔",
+    "8d": "8D 오디오",
+    "hall": "콘서트홀",
+    "wide": "와이드 스테레오",
+    "karaoke": "가라오케",
+    "lofi": "Lo-fi 라디오",
+    "nextroom": "옆집 파티"
+  },
+  "fxHints": {
+    "off": "원래 그대로의 음악",
+    "8d": "소리가 머리 주위를 맴돌아요",
+    "hall": "라이브 콘서트에 온 듯한 느낌",
+    "wide": "더 넓고 탁 트인 소리",
+    "karaoke": "보컬은 뒤로 물러나요",
+    "lofi": "오래된 라디오처럼 따뜻하게",
+    "nextroom": "벽 너머로 들리는 음악"
+  },
+  "perkEffects": "사운드 효과",
+  "perkEffectsText": "8D 오디오, 콘서트홀, 가라오케 등.",
+  "perkFocus": "집중 모드",
+  "perkFocusText": "음악과 함께하는 전체 화면 시계."
 }

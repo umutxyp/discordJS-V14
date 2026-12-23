@@ -38,6 +38,8 @@ test("monetized free account gets ads, limits and the package", () => {
   assert.deepEqual(p.ads, { intervalMinutes: 30, firstPlay: true })
   assert.equal(p.limits.maxBitrateKbps, 128)
   assert.equal(p.limits.customEq, false)
+  assert.equal(p.limits.effects, false)
+  assert.equal(p.limits.focusMode, false)
   assert.deepEqual(p.package, { monthly: "1.49", yearly: "14.99", currency: "USD" })
   assert.equal(p.checkoutUrl, "https://beatra.app/en/desktop/premium?from=app")
 })
@@ -68,6 +70,23 @@ test("checkout only ever opens on beatra.app over https", () => {
     assert.equal(safeCheckoutUrl(bad), null, String(bad))
   }
   assert.equal(parsePlan({ ...monetizedFree, checkoutUrl: "https://evil.com/pay" }).checkoutUrl, null)
+})
+
+test("sound effects and focus mode: free for all, in Premium, or when the free plan says so", () => {
+  assert.equal(FREE_FOR_ALL.limits.effects, true)
+  assert.equal(FREE_FOR_ALL.limits.focusMode, true)
+  const premium = parsePlan({ ...monetizedFree, premium: true })
+  assert.equal(premium.limits.effects, true)
+  assert.equal(premium.limits.focusMode, true)
+  const granted = parsePlan({ ...monetizedFree, limits: { ...monetizedFree.limits, effects: true, focusMode: true } })
+  assert.equal(granted.limits.effects, true)
+  assert.equal(granted.limits.focusMode, true)
+  // Anything but true (or an older server that does not send them) leaves them out.
+  for (const v of [undefined, null, "true", 1, {}]) {
+    const p = parsePlan({ ...monetizedFree, limits: { ...monetizedFree.limits, effects: v, focusMode: v } })
+    assert.equal(p.limits.effects, false, String(v))
+    assert.equal(p.limits.focusMode, false, String(v))
+  }
 })
 
 test("out-of-range or wrong-typed numbers are refused", () => {

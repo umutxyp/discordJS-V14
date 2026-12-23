@@ -10,6 +10,10 @@ export interface PlanLimits {
   crossfade: boolean
   playlistLimit: number | null
   tracksPerPlaylist: number | null
+  /** Sound effects (8D audio, concert hall, karaoke…; src/player/dsp-fx.ts). */
+  effects: boolean
+  /** Focus mode: the full-screen clock with the song. */
+  focusMode: boolean
 }
 
 export interface Plan {
@@ -29,7 +33,7 @@ export const FREE_FOR_ALL: Plan = {
   premium: false,
   tier: "free",
   ads: null,
-  limits: { maxBitrateKbps: null, cacheLimitMb: 51200, customEq: true, crossfade: true, playlistLimit: null, tracksPerPlaylist: null },
+  limits: { maxBitrateKbps: null, cacheLimitMb: 51200, customEq: true, crossfade: true, playlistLimit: null, tracksPerPlaylist: null, effects: true, focusMode: true },
   package: null,
   checkoutUrl: null,
 }
@@ -77,6 +81,9 @@ export function parsePlan(raw: any): Plan {
           crossfade: l.crossfade === true,
           playlistLimit: l.playlistLimit === null ? null : num(l.playlistLimit, 0, 100000),
           tracksPerPlaylist: l.tracksPerPlaylist === null ? null : num(l.tracksPerPlaylist, 0, 100000),
+          // An older server that does not send these yet: not in the free plan.
+          effects: l.effects === true,
+          focusMode: l.focusMode === true,
         },
     package: !premium && monthly ? { monthly, yearly: yearly ?? "", currency: typeof pkg?.currency === "string" && /^[A-Z]{3}$/.test(pkg.currency) ? pkg.currency : "USD" } : null,
     checkoutUrl: premium ? null : safeCheckoutUrl(raw.checkoutUrl),

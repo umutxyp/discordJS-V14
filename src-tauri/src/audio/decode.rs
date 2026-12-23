@@ -1,24 +1,27 @@
 //! Decoding a song to stereo samples with Symphonia: AAC in MP4 (YouTube's
-//! itag 140) from a file that may still be downloading, and the listener's own
-//! files (local.rs): MP3, FLAC, ALAC, Ogg Vorbis, WAV and AIFF.
+//! itag 140) and Opus in WebM (itag 251, decoded by opus-pure: see `Opus`)
+//! from a file that may still be downloading, and the listener's own files
+//! (local.rs): MP3, FLAC, ALAC, Ogg Vorbis, Ogg Opus, WAV and AIFF.
 
 use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 
+use symphonia::core::codecs::audio::well_known::CODEC_ID_OPUS;
 use symphonia::core::codecs::audio::{AudioDecoder, AudioDecoderOptions};
 use symphonia::core::errors::{Error as SymError, SeekErrorKind};
 use symphonia::core::formats::probe::Hint;
 use symphonia::core::formats::{FormatOptions, FormatReader, SeekMode, SeekTo, TrackType};
 use symphonia::core::io::{MediaSourceStream, MediaSourceStreamOptions};
 use symphonia::core::meta::MetadataOptions;
-use symphonia::core::units::{Time, TimeBase};
+use symphonia::core::packet::Packet;
+use symphonia::core::units::{Time, TimeBase, Timestamp};
 
 use super::source::{failure_of, Media, ProgressiveReader, ReadFailure};
 
 /// Why a song cannot be (or stopped being) decoded.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SourceError {
-    /// Not a format or codec the native engine decodes (Opus/WebM, HE-AAC, …).
+    /// Not a format or codec the native engine decodes (HE-AAC, surround Opus, …).
     Unsupported(String),
     /// The file could not be read: the download failed or stood still.
     Io(String),
@@ -68,9 +71,94 @@ pub trait PcmSource: Send {
 /// the demuxer's state is not trusted; or for `audio_reload`).
 pub type Reopen = Box<dyn FnMut() -> Result<Box<dyn PcmSource>, SourceError> + Send>;
 
+/// Opus (RFC 6716) through opus-pure, a pure-Rust port of libopus: Symphonia
+/// has no Opus decoder. The stream's own header (OpusHead, RFC 7845) says how
+/// many samples the encoder put before the song (the pre-skip, dropped here so
+/// the song starts on its first sample) and its output gain. A seek starts
+/// decoding 200 ms early: Opus needs at least 80 ms to settle (RFC 7845 §4.6),
+/// and its level takes about 150 ms to come right after a reset.
+///
+/// Always decoded to stereo at 48 kHz, whatever the stream: a mono stream
+/// comes out on both channels (opus-pure's own downmix of stereo to mono is
+/// the part of it that does not match libopus; it is never used).
+struct Opus {
+    decoder: opus_pure::OpusDecoder,
+    pre_skip: usize,
+    /// Seconds a packet's timestamp is ahead of the song's time: Ogg counts
+    /// the pre-skip in, WebM does not (its CodecDelay is taken off already).
+    offset: f64,
+    /// The stream's first packet: where the pre-skip is.
+    first_pts: Option<Timestamp>,
+    /// Pre-skip samples still to drop (a pre-skip may be longer than a packet).
+    discard: usize,
+}
+
+/// Samples per channel in the longest Opus packet (120 ms at 48 kHz).
+const OPUS_MAX_FRAMES: usize = 5760;
+const OPUS_RATE: u32 = 48_000;
+/// How far before a seek's target decoding starts (see `Opus`).
+const OPUS_PREROLL_SEC: f64 = 0.2;
+
+impl Opus {
+    /// From the OpusHead (WebM's CodecPrivate, Ogg's first packet).
+    fn new(head: &[u8], time_base: Option<TimeBase>, delay: Option<u32>) -> Result<Self, SourceError> {
+        if head.len() < 19 || &head[..8] != b"OpusHead" || head[8] >> 4 != 0 {
+            return Err(SourceError::Unsupported("opus: no valid OpusHead".into()));
+        }
+        let channels = head[9];
+        // Family 0 is mono or stereo in one stream; the others are surround.
+        if head[18] != 0 || !(1..=2).contains(&channels) {
+            return Err(SourceError::Unsupported(format!("opus: {channels} channels, mapping family {}", head[18])));
+        }
+        let pre_skip = u16::from_le_bytes([head[10], head[11]]) as usize;
+        let gain_q8 = i16::from_le_bytes([head[16], head[17]]);
+        let mut decoder = opus_pure::OpusDecoder::new(OPUS_RATE as i32, 2).map_err(|e| SourceError::Unsupported(format!("opus: {e}")))?;
+        decoder.gain_q8 = i32::from(gain_q8);
+        let offset = match (time_base, delay) {
+            (Some(tb), Some(d)) => tb.calc_time(Timestamp::from(i64::from(d))).map(|t| t.as_secs_f64()).unwrap_or(0.0),
+            _ => 0.0,
+        };
+        Ok(Self { decoder, pre_skip, offset, first_pts: None, discard: 0 })
+    }
+
+    /// Decodes a packet into `out` (interleaved stereo), without the pre-skip
+    /// and the padding after the end; the song's time of its first sample.
+    fn decode(&mut self, packet: &Packet, time_base: Option<TimeBase>, out: &mut Vec<f32>) -> Result<Option<f64>, String> {
+        out.clear();
+        out.resize(OPUS_MAX_FRAMES * 2, 0.0);
+        let frames = match self.decoder.decode(&packet.data, OPUS_MAX_FRAMES, out) {
+            Ok(n) => n.min(OPUS_MAX_FRAMES),
+            Err(e) => {
+                out.clear();
+                return Err(e.to_string());
+            }
+        };
+        let secs = |ts: Timestamp| time_base.and_then(|tb| tb.calc_time(ts)).map(|t| t.as_secs_f64());
+        let first = self.first_pts.is_some_and(|p| p == packet.pts);
+        if first {
+            self.discard = self.pre_skip;
+        }
+        // The first packet's time from the pre-skip, to the sample (a WebM
+        // timestamp is rounded to the millisecond).
+        let start = if first { Some(-(self.pre_skip as f64) / OPUS_RATE as f64) } else { secs(packet.pts).map(|t| t - self.offset) };
+        let front = self.discard.min(frames);
+        self.discard -= front;
+        // Ogg marks the padding after the song's end on its last packet.
+        let back = secs(Timestamp::from(packet.trim_end.get() as i64)).map_or(0, |t| (t * OPUS_RATE as f64).round() as usize).min(frames - front);
+        out.truncate((frames - back) * 2);
+        out.drain(..front * 2);
+        Ok(start.map(|t| t + front as f64 / OPUS_RATE as f64))
+    }
+}
+
+enum Codec {
+    Symphonia(Box<dyn AudioDecoder>),
+    Opus(Box<Opus>),
+}
+
 pub struct SymphoniaSource {
     format: Box<dyn FormatReader + 'static>,
-    decoder: Box<dyn AudioDecoder>,
+    decoder: Codec,
     track_id: u32,
     time_base: Option<TimeBase>,
     rate: u32,
@@ -83,6 +171,13 @@ pub struct SymphoniaSource {
     scratch: Vec<f32>,
     codec: String,
     bad_packets: u32,
+    /// Read ahead at open (Opus: its timestamp marks the stream's start).
+    pending: Option<Packet>,
+    /// The demuxer has read to the end of the file.
+    ended: bool,
+    /// What it was opened from, to start afresh (see `seek`).
+    media: Media,
+    waiting: Arc<AtomicBool>,
 }
 
 fn io_error(err: &std::io::Error, abort: &AtomicBool) -> SourceError {
@@ -116,6 +211,7 @@ fn extension_for(mime: &str) -> &'static str {
         "audio/wav" => "wav",
         "audio/aiff" => "aiff",
         "audio/aac" => "aac",
+        "audio/webm" => "webm",
         _ => "m4a",
     }
 }
@@ -124,10 +220,7 @@ impl SymphoniaSource {
     /// Opens the song: reads the container's header (which waits for its
     /// bytes if the download has not got that far) and sets up the decoder.
     pub fn open(media: &Media, abort: Arc<AtomicBool>, waiting: Arc<AtomicBool>) -> Result<Self, SourceError> {
-        if media.mime.starts_with("audio/webm") {
-            return Err(SourceError::Unsupported(format!("{} (Opus/WebM)", media.mime)));
-        }
-        let reader = ProgressiveReader::open(media, abort.clone(), waiting).map_err(|e| SourceError::Io(e.to_string()))?;
+        let reader = ProgressiveReader::open(media, abort.clone(), waiting.clone()).map_err(|e| SourceError::Io(e.to_string()))?;
         let mss = MediaSourceStream::new(Box::new(reader), MediaSourceStreamOptions::default());
         let mut hint = Hint::new();
         hint.with_extension(extension_for(&media.mime));
@@ -135,10 +228,10 @@ impl SymphoniaSource {
         let format = symphonia::default::get_probe()
             .probe(&hint, mss, FormatOptions::default(), MetadataOptions::default())
             .map_err(|e| sym_error(e, &abort))?;
-        Self::from_format(format, abort)
+        Self::from_format(format, media, abort, waiting)
     }
 
-    fn from_format(format: Box<dyn FormatReader + 'static>, abort: Arc<AtomicBool>) -> Result<Self, SourceError> {
+    fn from_format(format: Box<dyn FormatReader + 'static>, media: &Media, abort: Arc<AtomicBool>, waiting: Arc<AtomicBool>) -> Result<Self, SourceError> {
         let track = format.default_track(TrackType::Audio).ok_or_else(|| SourceError::Unsupported("no audio track".into()))?;
         let params = track
             .codec_params
@@ -146,14 +239,28 @@ impl SymphoniaSource {
             .and_then(|p| p.audio())
             .ok_or_else(|| SourceError::Unsupported("no audio codec parameters".into()))?
             .clone();
-        let decoder = symphonia::default::get_codecs()
-            .make_audio_decoder(&params, &AudioDecoderOptions::default())
-            .map_err(|e| sym_error(e, &abort))?;
-        let rate = decoder.codec_params().sample_rate.or(params.sample_rate).filter(|r| (8000..=384_000).contains(r));
-        let Some(rate) = rate else {
-            return Err(SourceError::Unsupported("unknown sample rate".into()));
-        };
         let time_base = track.time_base;
+        let (decoder, rate, codec) = if params.codec == CODEC_ID_OPUS {
+            let head = params.extra_data.as_deref().unwrap_or_default();
+            let opus = Opus::new(head, time_base, track.delay)?;
+            let channels = head[9];
+            (Codec::Opus(Box::new(opus)), OPUS_RATE, format!("opus {OPUS_RATE} Hz {channels} ch"))
+        } else {
+            let decoder = symphonia::default::get_codecs()
+                .make_audio_decoder(&params, &AudioDecoderOptions::default())
+                .map_err(|e| sym_error(e, &abort))?;
+            let rate = decoder.codec_params().sample_rate.or(params.sample_rate).filter(|r| (8000..=384_000).contains(r));
+            let Some(rate) = rate else {
+                return Err(SourceError::Unsupported("unknown sample rate".into()));
+            };
+            let codec = format!(
+                "{} {} Hz {} ch",
+                decoder.codec_info().short_name,
+                rate,
+                decoder.codec_params().channels.as_ref().map(|c| c.count()).unwrap_or(0)
+            );
+            (Codec::Symphonia(decoder), rate, codec)
+        };
         let duration = match (time_base, track.duration) {
             (Some(tb), Some(d)) => tb.calc_duration(d).map(|t| t.as_secs_f64()),
             _ => None,
@@ -166,13 +273,7 @@ impl SymphoniaSource {
             }
         })
         .filter(|d| d.is_finite() && *d > 0.0);
-        let codec = format!(
-            "{} {} Hz {} ch",
-            decoder.codec_info().short_name,
-            rate,
-            decoder.codec_params().channels.as_ref().map(|c| c.count()).unwrap_or(0)
-        );
-        Ok(Self {
+        let mut src = Self {
             track_id: track.id,
             format,
             decoder,
@@ -185,11 +286,77 @@ impl SymphoniaSource {
             scratch: Vec::new(),
             codec,
             bad_packets: 0,
-        })
+            pending: None,
+            ended: false,
+            media: media.clone(),
+            waiting,
+        };
+        if matches!(src.decoder, Codec::Opus(_)) {
+            // The first packet's timestamp is the stream's start, where the
+            // pre-skip applies (also after a seek back to it).
+            src.pending = src.next_packet()?;
+            if let (Codec::Opus(opus), Some(p)) = (&mut src.decoder, &src.pending) {
+                opus.first_pts = Some(p.pts);
+            }
+        }
+        Ok(src)
     }
 
-    fn seconds(&self, ts: symphonia::core::units::Timestamp) -> Option<f64> {
-        self.time_base.and_then(|tb| tb.calc_time(ts)).map(|t| t.as_secs_f64())
+    /// The next packet of the song's track; None at the end.
+    fn next_packet(&mut self) -> Result<Option<Packet>, SourceError> {
+        if let Some(p) = self.pending.take() {
+            return Ok(Some(p));
+        }
+        loop {
+            match self.format.next_packet() {
+                Ok(Some(p)) if p.track_id != self.track_id => {}
+                Ok(Some(p)) => return Ok(Some(p)),
+                Ok(None) | Err(SymError::ResetRequired) => break,
+                Err(SymError::IoError(e)) if e.kind() == std::io::ErrorKind::UnexpectedEof && failure_of(&e).is_none() => break,
+                Err(e) => return Err(sym_error(e, &self.abort)),
+            }
+        }
+        self.ended = true;
+        Ok(None)
+    }
+
+    /// `afresh`: may open the song again when the demuxer cannot seek any more.
+    fn seek_to(&mut self, sec: f64, afresh: bool) -> Result<(), SourceError> {
+        let sec = sec.max(0.0);
+        // Opus starts decoding a little earlier, in its own timeline (see `Opus`).
+        let from = match &self.decoder {
+            Codec::Opus(opus) => (sec - OPUS_PREROLL_SEC).max(0.0) + opus.offset,
+            Codec::Symphonia(_) => sec,
+        };
+        let time = Time::try_from_secs_f64(from).ok_or_else(|| SourceError::Decode("seek time".into()))?;
+        self.at_end = false;
+        self.pending = None;
+        match self.format.seek(SeekMode::Accurate, SeekTo::Time { time, track_id: Some(self.track_id) }) {
+            Ok(_) => {
+                match &mut self.decoder {
+                    Codec::Symphonia(d) => d.reset(),
+                    Codec::Opus(opus) => {
+                        let _ = opus.decoder.reset_state();
+                        opus.discard = 0;
+                    }
+                }
+                self.skip_until = Some(sec);
+                Ok(())
+            }
+            Err(SymError::SeekError(SeekErrorKind::OutOfRange)) => {
+                // Past the last packet: the song is over.
+                self.at_end = true;
+                Ok(())
+            }
+            Err(e) if afresh && self.ended && !self.abort.load(std::sync::atomic::Ordering::Acquire) => {
+                // Symphonia's WebM reader cannot seek once it has read to the
+                // end (the deck reads a song's last seconds ahead): start afresh.
+                log::info!("audio: seek after the end failed ({e}), opening the song again");
+                *self = Self::open(&self.media, self.abort.clone(), self.waiting.clone())?;
+                self.seek_to(sec, false)
+            }
+            Err(e) => Err(sym_error(e, &self.abort)),
+        }
     }
 }
 
@@ -207,22 +374,7 @@ impl PcmSource for SymphoniaSource {
     }
 
     fn seek(&mut self, sec: f64) -> Result<(), SourceError> {
-        let sec = sec.max(0.0);
-        let time = Time::try_from_secs_f64(sec).ok_or_else(|| SourceError::Decode("seek time".into()))?;
-        self.at_end = false;
-        match self.format.seek(SeekMode::Accurate, SeekTo::Time { time, track_id: Some(self.track_id) }) {
-            Ok(_) => {
-                self.decoder.reset();
-                self.skip_until = Some(sec);
-                Ok(())
-            }
-            Err(SymError::SeekError(SeekErrorKind::OutOfRange)) => {
-                // Past the last packet: the song is over.
-                self.at_end = true;
-                Ok(())
-            }
-            Err(e) => Err(sym_error(e, &self.abort)),
-        }
+        self.seek_to(sec, true)
     }
 
     fn next(&mut self, out: &mut Vec<f32>) -> Result<bool, SourceError> {
@@ -231,37 +383,38 @@ impl PcmSource for SymphoniaSource {
             return Ok(false);
         }
         loop {
-            let packet = match self.format.next_packet() {
-                Ok(Some(p)) => p,
-                Ok(None) => return Ok(false),
-                Err(SymError::IoError(e)) if e.kind() == std::io::ErrorKind::UnexpectedEof && failure_of(&e).is_none() => return Ok(false),
-                Err(SymError::ResetRequired) => return Ok(false),
-                Err(e) => return Err(sym_error(e, &self.abort)),
+            let Some(packet) = self.next_packet()? else { return Ok(false) };
+            let decoded = match &mut self.decoder {
+                Codec::Symphonia(decoder) => match decoder.decode(&packet) {
+                    Ok(buf) => {
+                        let channels = buf.spec().channels().count().max(1);
+                        let frames = buf.frames();
+                        if frames > 0 {
+                            buf.copy_to_vec_interleaved::<f32>(&mut self.scratch);
+                        }
+                        Ok((self.time_base.and_then(|tb| tb.calc_time(packet.pts)).map(|t| t.as_secs_f64()), channels, frames))
+                    }
+                    Err(SymError::DecodeError(m)) => Err(m.to_string()),
+                    Err(e) => return Err(sym_error(e, &self.abort)),
+                },
+                Codec::Opus(opus) => opus.decode(&packet, self.time_base, &mut self.scratch).map(|t| (t, 2, self.scratch.len() / 2)),
             };
-            if packet.track_id != self.track_id {
-                continue;
-            }
-            let pts = self.seconds(packet.pts);
-            let buf = match self.decoder.decode(&packet) {
-                Ok(buf) => buf,
-                Err(SymError::DecodeError(m)) => {
+            let (pts, channels, frames) = match decoded {
+                Ok(d) => d,
+                Err(m) => {
                     self.bad_packets += 1;
                     if self.bad_packets % 50 == 1 {
                         log::warn!("audio: skipped a broken packet ({m}), {} so far", self.bad_packets);
                     }
                     if self.bad_packets > 500 {
-                        return Err(SourceError::Decode(m.to_string()));
+                        return Err(SourceError::Decode(m));
                     }
                     continue;
                 }
-                Err(e) => return Err(sym_error(e, &self.abort)),
             };
-            let channels = buf.spec().channels().count().max(1);
-            let frames = buf.frames();
             if frames == 0 {
                 continue;
             }
-            buf.copy_to_vec_interleaved::<f32>(&mut self.scratch);
             // Frames before a seek's target are dropped (the packet starts earlier).
             let mut skip = 0usize;
             if let Some(target) = self.skip_until {
@@ -506,6 +659,112 @@ pub mod tests {
             src.seek(1.5).unwrap();
             let rest = decode_all(&mut src).len() / 2;
             assert!((rest as f64 / 44100.0 - 0.5).abs() < slack, "{path:?}: {rest} frames after the seek");
+        }
+    }
+
+    /// Opus, as YouTube sends it (WebM, Cues before the music) and as an Ogg
+    /// .opus file: made with ffmpeg 6.0 and libopus at 48 kbps, 1.5 s of
+    /// stereo, silent until 0.75 s, then a 1 kHz tone at 0.5 left and 0.25
+    /// right (a 312-sample pre-skip). Remade with:
+    /// `ffmpeg -f lavfi -i "aevalsrc=if(gte(t\,0.75)\,0.5*sin(2*PI*1000*t)\,0)|if(gte(t\,0.75)\,0.25*sin(2*PI*1000*t)\,0):s=48000:d=1.5"
+    ///  -c:a libopus -b:a 48k -application audio -map_metadata -1 -fflags +bitexact`
+    /// then `-cues_to_front 1 -f webm tone.webm` or `-f ogg tone.opus`.
+    const OPUS_WEBM: &[u8] = include_bytes!("testdata/tone.webm");
+    const OPUS_OGG: &[u8] = include_bytes!("testdata/tone.opus");
+
+    fn opus_media(name: &str, bytes: &[u8], mime: &str, progress: Arc<dyn super::super::source::Progress>) -> Media {
+        let path = super::super::source::tests::temp_file(name, bytes);
+        Media { video_id: "test".into(), path, total: bytes.len() as u64, mime: mime.into(), cached: true, progress }
+    }
+
+    /// Where the tone starts: the first frame whose left sample is over 0.25.
+    fn onset(pcm: &[f32]) -> Option<f64> {
+        pcm.chunks(2).position(|f| f[0].abs() > 0.25).map(|i| i as f64 / 48000.0)
+    }
+
+    #[test]
+    fn decodes_opus_in_webm_and_ogg() {
+        let flags = || (Arc::new(AtomicBool::new(false)), Arc::new(AtomicBool::new(false)));
+        // Ogg marks the padding after the end, so its length is exact; WebM
+        // does not here (Symphonia leaves DiscardPadding out): up to one
+        // packet (20 ms) more.
+        for (name, bytes, mime, padding) in [("tone.webm", OPUS_WEBM, "audio/webm", 960), ("tone.opus", OPUS_OGG, "audio/ogg", 0)] {
+            let m = opus_media(name, bytes, mime, Arc::new(super::super::source::Complete));
+            let open = || {
+                let (abort, waiting) = flags();
+                SymphoniaSource::open(&m, abort, waiting).unwrap_or_else(|e| panic!("{name}: {e}"))
+            };
+            let mut src = open();
+            assert_eq!(src.rate(), 48000, "{name}");
+            assert!(src.describe().starts_with("opus 48000 Hz 2 ch"), "{name}: {}", src.describe());
+            let d = src.duration().unwrap_or_else(|| panic!("{name}: no duration"));
+            assert!((d - 1.5).abs() < 0.03, "{name}: duration {d}");
+            let all = decode_all(&mut src);
+            let frames = all.len() / 2;
+            assert!((72000..=72000 + padding).contains(&frames), "{name}: {frames} frames");
+            // The pre-skip is gone: the tone starts on time, to the sample
+            // (it would be 6.5 ms late with the pre-skip left in).
+            let at = onset(&all).unwrap();
+            assert!((at - 0.75).abs() < 0.001, "{name}: tone at {at}");
+            // Left is left, and the levels are the tone's.
+            let peak = |c: usize| all.chunks(2).fold(0f32, |m, f| m.max(f[c].abs()));
+            assert!((peak(0) - 0.5).abs() < 0.05 && (peak(1) - 0.25).abs() < 0.04, "{name}: peaks {} {}", peak(0), peak(1));
+            assert!(all.chunks(2).take(30000).all(|f| f[0].abs() < 0.01), "{name}: the silence before the tone is silent");
+
+            // A seek lands where asked (decoded from a little before it): the
+            // tone, 0.75 s in, comes 0.15 s after a seek to 0.6.
+            let mut src = open();
+            src.seek(0.6).unwrap();
+            let rest = decode_all(&mut src);
+            let at = onset(&rest).unwrap();
+            assert!((at - 0.15).abs() < 0.002, "{name}: tone {at} s after the seek");
+            assert!(((rest.len() / 2) as f64 - 0.9 * 48000.0).abs() <= padding as f64 + 48.0, "{name}: {} frames after the seek", rest.len() / 2);
+            // Into the tone: it plays from the first sample on.
+            src.seek(1.2).unwrap();
+            let rest = decode_all(&mut src);
+            assert!(rest.chunks(2).take(480).all(|f| f[0].abs() < 0.6), "{name}: no burst after a seek");
+            let level = rest.chunks(2).skip(24).take(48).fold(0f32, |m, f| m.max(f[0].abs()));
+            assert!((level - 0.5).abs() < 0.04, "{name}: the tone at {level} after a seek into it");
+            // Past the end is the end.
+            src.seek(60.0).unwrap();
+            assert!(!src.next(&mut Vec::new()).unwrap(), "{name}");
+        }
+    }
+
+    #[test]
+    fn opens_opus_webm_while_its_download_is_at_its_start() {
+        use super::super::source::tests::FakeDownload;
+        use std::sync::atomic::AtomicU64;
+        // YouTube's WebM has its Cues before the music: it opens and plays
+        // without waiting for the end of the file.
+        let total = OPUS_WEBM.len() as u64;
+        let dl = Arc::new(FakeDownload { downloaded: AtomicU64::new(total / 3), failed: AtomicBool::new(false), total });
+        let m = opus_media("tone-progressive.webm", OPUS_WEBM, "audio/webm", dl.clone());
+        let started = std::time::Instant::now();
+        let mut src = SymphoniaSource::open(&m, Arc::new(AtomicBool::new(false)), Arc::new(AtomicBool::new(false))).unwrap();
+        let mut block = Vec::new();
+        assert!(src.next(&mut block).unwrap());
+        assert!(started.elapsed() < std::time::Duration::from_secs(2), "{:?}", started.elapsed());
+    }
+
+    /// Damaged Opus packets are skipped, never a panic or a sample that is not a number.
+    #[test]
+    fn broken_opus_packets_are_skipped() {
+        let m = opus_media("tone-broken.webm", OPUS_WEBM, "audio/webm", Arc::new(super::super::source::Complete));
+        let mut src = SymphoniaSource::open(&m, Arc::new(AtomicBool::new(false)), Arc::new(AtomicBool::new(false))).unwrap();
+        let Codec::Opus(opus) = &mut src.decoder else { panic!("not opus") };
+        let mut out = Vec::new();
+        let mut seed = 0x2545_f491_4f6c_dd1du64;
+        for i in 0..2000u32 {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            let len = (seed % 300) as usize;
+            let data: Vec<u8> = (0..len).map(|j| (seed >> (j % 56)) as u8 ^ (j as u8).wrapping_mul(31)).collect();
+            let packet = Packet::new(1, Timestamp::from(i64::from(i) * 20), symphonia::core::units::Duration::from(0u64), data);
+            if opus.decode(&packet, src.time_base, &mut out).is_ok() {
+                assert!(out.iter().all(|v| v.is_finite()) && out.len() <= OPUS_MAX_FRAMES * 2);
+            }
         }
     }
 

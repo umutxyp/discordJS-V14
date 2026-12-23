@@ -1,0 +1,251 @@
+/* ── Sound effects (src/ui/EffectsPicker.tsx, ui/QuickEq.tsx) ──────────────
+   The effect tiles, their intensity and the Premium note, in the player bar's
+   quick panel (compact: two columns) and in Settings → Audio. The same faint
+   fills and hairlines as the equalizer's chips; the chosen tile in the accent.
+   Loaded with the picker; app.css holds the rest of the quick panel. */
+
+.fx-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fx-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.fx-picker.compact .fx-tiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+/* Off across the whole row: the six effects then pair up evenly. */
+.fx-tile[data-mode="off"] {
+  grid-column: 1 / -1;
+}
+@media (max-width: 900px) {
+  .fx-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.fx-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding-block: 8px;
+  padding-inline: 8px 10px;
+  border-radius: var(--r-lg);
+  text-align: start;
+  color: var(--text);
+  background: rgba(var(--ink-rgb), 0.06);
+  box-shadow: inset 0 0 0 0.5px var(--hair);
+  transition:
+    background-color 0.14s ease,
+    box-shadow 0.14s ease,
+    transform 0.12s ease;
+}
+.fx-tile:hover {
+  background: rgba(var(--ink-rgb), 0.1);
+}
+.fx-tile:active {
+  transform: scale(0.98);
+}
+.fx-tile.on {
+  background: rgba(var(--accent-rgb), 0.16);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.fx-tile.on:hover {
+  background: rgba(var(--accent-rgb), 0.22);
+}
+.fx-tile:focus-visible {
+  outline: 2px solid rgba(var(--accent-rgb), 0.7);
+  outline-offset: 1px;
+}
+
+.fx-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: var(--text-2);
+  background: rgba(var(--ink-rgb), 0.08);
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease,
+    box-shadow 0.14s ease;
+}
+.fx-picker:not(.compact) .fx-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+}
+.fx-tile:hover .fx-ico {
+  color: var(--text);
+}
+.fx-tile.on .fx-ico {
+  color: var(--on-accent);
+  background: var(--accent);
+  box-shadow: 0 2px 8px rgba(var(--accent-rgb), 0.45);
+}
+/* 8D, while it plays: the sound goes round the head in the picture too. */
+.fx-tile.on[data-mode="8d"] .fx-ico svg {
+  animation: fx-orbit 8.3s linear infinite;
+}
+@keyframes fx-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fx-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.fx-name {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.fx-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--text-2);
+}
+.fx-picker:not(.compact) .fx-name {
+  font-size: 12.5px;
+}
+.fx-picker:not(.compact) .fx-desc {
+  font-size: 11.5px;
+}
+
+/* Locked (not in the plan): visible, faint, with a small gold lock on the
+   picture's corner (where it takes no room from the name). */
+.fx-tile.locked .fx-ico > svg,
+.fx-tile.locked .fx-txt {
+  opacity: 0.55;
+}
+.fx-ico {
+  position: relative;
+}
+.fx-tile.locked:active {
+  transform: none;
+}
+.fx-lock {
+  position: absolute;
+  bottom: -4px;
+  inset-inline-end: -4px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  color: var(--gold);
+  background: var(--sheet-solid);
+  box-shadow: inset 0 0 0 1px rgba(245, 196, 81, 0.5);
+}
+/* The choice saved before the plan left effects out: kept, not playing. */
+.fx-tile.saved {
+  box-shadow: inset 0 0 0 1px rgba(245, 196, 81, 0.45);
+}
+
+.fx-amount {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 24px;
+  font-size: 12px;
+}
+.fx-amount label {
+  flex: none;
+  color: var(--text-2);
+}
+.fx-amount .range {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+.fx-amount-value {
+  flex: none;
+  min-width: 3.2em;
+  text-align: end;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.fx-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px 7px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text-2);
+  background: rgba(245, 196, 81, 0.07);
+  box-shadow: inset 0 0 0 0.5px rgba(245, 196, 81, 0.25);
+}
+.fx-note > svg {
+  flex: none;
+  color: var(--gold);
+}
+.fx-note > span {
+  flex: 1;
+  min-width: 0;
+}
+.fx-note .premium-lock {
+  padding: 2px 9px;
+  font-size: 11px;
+}
+
+/* ── The quick panel's two tabs (Equalizer | Effects) ── */
+.quick-eq.has-fx {
+  width: 316px;
+}
+.qeq-tabs {
+  min-width: 0;
+}
+.qeq-tabs button {
+  font-weight: 500;
+}
+.qeq-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.qeq-foot.only-more {
+  justify-content: flex-end;
+}
+
+/* Settings → Audio: the effects row and its tiles, under the equalizer. */
+.fx-setting {
+  border-top: 0.5px solid var(--hair);
+}
+.fx-setting .fx-picker {
+  padding: 2px 14px 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-tile,
+  .fx-ico {
+    transition: none;
+  }
+  .fx-tile:active {
+    transform: none;
+  }
+  .fx-tile.on[data-mode="8d"] .fx-ico svg {
+    animation: none;
+  }
+}

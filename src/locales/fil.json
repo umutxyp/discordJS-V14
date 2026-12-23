@@ -28,7 +28,7 @@
   "localFolderInvalid": "Hindi magagamit ang folder na ito. Piliin ang folder kung nasaan ang musika mo.",
   "localFolderRemoved": "Inalis sa listahan ang folder. Nandoon pa rin ang mga file mo.",
   "localLibraryCount": "{songs} sa lokal mong library",
-  "localUnsupported": "Mga Opus file na hindi pa mapapatugtog: {count}",
+  "localUnsupported": "Mga file na hindi mapatugtog: {count}",
   "localLimited": "Ang unang 50,000 music file lang ang naidagdag.",
   "localCantPlay": "Hindi mapatugtog ang file na ito. Baka nailipat ito, o hindi suportado ang format nito.",
   "localNeedsNative": "Kailangan ng mga lokal na file ang sariling audio engine ng Beatra, na hindi available sa computer na ito ngayon.",
@@ -383,7 +383,8 @@
     "shortcuts": "Mga keyboard shortcut",
     "close": "Isara ang window o menu",
     "keySpace": "Space",
-    "keyEsc": "Esc"
+    "keyEsc": "Esc",
+    "focusMode": "I-on o i-off ang focus mode"
   },
   "whatsNewTitle": "Bago sa Beatra {version}",
   "whatsNewNotes": "Buong release notes",
@@ -854,5 +855,63 @@
   "inviteHint": "Ibahagi ang link mo. Binibilang dito ang mga kaibigang unang beses na nag-log in sa Beatra sa computer nila gamit ito.",
   "inviteLinkLabel": "Ang invite link mo",
   "inviteJoined": "Mga kaibigang sumali: {count}",
-  "inviteActive": "Nakikinig pa rin: {count}"
+  "inviteActive": "Nakikinig pa rin: {count}",
+  "focusMode": "Focus mode",
+  "focusModeExit": "Lumabas sa focus mode",
+  "focusModePremium": "Bahagi ng Premium ang focus mode.",
+  "focusNothing": "Walang tumutugtog. Lalabas dito ang musika mo kapag nagsimula na ito.",
+  "focusCustomise": "I-customize",
+  "focusTheme": "Tema",
+  "focusThemeHint": "Pindutin ang T para magpalit",
+  "focusClockFont": "Font ng orasan",
+  "focusThemes": {
+    "ambient": "Cover",
+    "dawn": "Bukang-liwayway sa bundok",
+    "city": "Lungsod sa gabi",
+    "milkyway": "Milky Way",
+    "flip": "Flip clock",
+    "minimal": "Minimal",
+    "picture": "Sarili mong larawan"
+  },
+  "focusFonts": {
+    "system": "Classic",
+    "serif": "Elegante",
+    "mono": "Mono",
+    "poster": "Poster",
+    "soft": "Malambot",
+    "thin": "Manipis"
+  },
+  "focusPictureChoose": "Pumili ng larawan…",
+  "focusPictureChange": "Palitan ang larawan…",
+  "focusPictureRemove": "Alisin ang larawan",
+  "focusPictureTitle": "Pumili ng larawan sa background",
+  "focusPhotoCredit": "Larawan: {name}",
+  "focusPictureFailed": "Hindi magamit ang larawang iyan. Subukan ang JPEG o PNG na mas maliit sa 40 MB.",
+  "eqAndEffects": "Equalizer at mga effect",
+  "effects": "Mga effect",
+  "effectsHint": "Baguhin ang espasyong pinagtutugtugan ng musika mo.",
+  "fxIntensity": "Lakas",
+  "fxPremium": "Bahagi ng Premium ang mga sound effect.",
+  "fxModes": {
+    "off": "Naka-off",
+    "8d": "8D Audio",
+    "hall": "Concert Hall",
+    "wide": "Wide Stereo",
+    "karaoke": "Karaoke",
+    "lofi": "Lo-fi Radio",
+    "nextroom": "Party sa Kapitbahay"
+  },
+  "fxHints": {
+    "off": "Ang musika, walang binago",
+    "8d": "Umiikot ang tunog sa paligid ng ulo mo",
+    "hall": "Parang nasa live na concert",
+    "wide": "Mas malawak at maluwag na tunog",
+    "karaoke": "Nakababa ang vocals",
+    "lofi": "Mainit, parang lumang radyo",
+    "nextroom": "Musikang tumatagos sa pader"
+  },
+  "perkEffects": "Mga sound effect",
+  "perkEffectsText": "8D audio, concert hall, karaoke, at iba pa.",
+  "perkFocus": "Focus mode",
+  "perkFocusText": "Orasang full screen kasama ng musika mo."
 }

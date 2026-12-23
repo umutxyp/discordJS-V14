@@ -146,7 +146,7 @@ struct Entry {
     cover: Option<String>,
     /// ReplayGain's track gain (dB), when the file has it.
     gain_db: Option<f64>,
-    /// A format the native engine decodes (Opus does not: listed, not played).
+    /// A format the native engine decodes (by the file's content).
     supported: bool,
 }
 
@@ -219,7 +219,7 @@ pub struct LocalStatus {
     scanned: u32,
     /// Songs that play.
     tracks: u32,
-    /// Files found that the engine cannot play (Opus).
+    /// Files found that the engine cannot play (by their content).
     unsupported: u32,
     /// The scan stopped at MAX_FILES.
     limited: bool,
@@ -432,8 +432,10 @@ fn scan_folders(roots: &[PathBuf], skip: &[PathBuf], old: &HashMap<PathBuf, Entr
                 if entries.contains_key(&id) {
                     continue;
                 }
+                // A file the engine could not play is looked at again: it may
+                // play now (Opus files, once not decoded).
                 let kept = old.get(&path).filter(|e| {
-                    e.size == size && e.mtime == mtime && e.id == id && e.cover.as_ref().is_none_or(|c| covers.is_some_and(|d| d.join(format!("{c}.jpg")).is_file()))
+                    e.supported && e.size == size && e.mtime == mtime && e.id == id && e.cover.as_ref().is_none_or(|c| covers.is_some_and(|d| d.join(format!("{c}.jpg")).is_file()))
                 });
                 let entry = match kept {
                     Some(e) => e.clone(),
@@ -479,7 +481,7 @@ fn read_entry(path: &Path, id: String, size: u64, mtime: u64, covers: Option<&Pa
         cover: None,
         gain_db: None,
         // By the extension until the content says otherwise.
-        supported: !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("opus")),
+        supported: true,
     };
     let probed = lofty::probe::Probe::open(path).and_then(|p| p.guess_file_type().map_err(Into::into)).and_then(|p| p.read());
     let file = match probed {
@@ -489,7 +491,7 @@ fn read_entry(path: &Path, id: String, size: u64, mtime: u64, covers: Option<&Pa
             return entry;
         }
     };
-    entry.supported = matches!(file.file_type(), FileType::Aac | FileType::Aiff | FileType::Flac | FileType::Mpeg | FileType::Mp4 | FileType::Vorbis | FileType::Wav);
+    entry.supported = matches!(file.file_type(), FileType::Aac | FileType::Aiff | FileType::Flac | FileType::Mpeg | FileType::Mp4 | FileType::Opus | FileType::Vorbis | FileType::Wav);
     let length = file.properties().duration().as_secs_f64();
     if length.is_finite() && length > 0.0 && length < 24.0 * 3600.0 {
         entry.duration = length;
@@ -690,7 +692,7 @@ fn mime_for(path: &Path) -> &'static str {
     match path.extension().and_then(|e| e.to_str()).map(|e| e.to_ascii_lowercase()).as_deref() {
         Some("mp3") => "audio/mpeg",
         Some("flac") => "audio/flac",
-        Some("ogg" | "oga") => "audio/ogg",
+        Some("ogg" | "oga" | "opus") => "audio/ogg",
         Some("wav" | "wave") => "audio/wav",
         Some("aif" | "aiff" | "aifc") => "audio/aiff",
         Some("aac") => "audio/aac",
@@ -886,7 +888,7 @@ pub fn local_track(library: State<'_, Arc<LocalLibrary>>, id: String) -> Option<
 }
 
 /// The songs, ordered by artist, album, disc, number and title. Files the
-/// engine cannot play (Opus) are left out: Settings says how many there are.
+/// engine cannot play are left out: Settings says how many there are.
 #[tauri::command(async)]
 pub fn local_library(library: State<'_, Arc<LocalLibrary>>) -> Vec<LocalTrack> {
     let mut lib = library.lib.lock().unwrap_or_else(|e| e.into_inner());
@@ -1064,6 +1066,13 @@ mod tests {
         let j = read_entry(&junk, id_for(&junk), 1, 1, None);
         assert_eq!(j.title, "Broken Song");
         assert_eq!(j.artist, None);
+        // An Ogg Opus file plays (the native engine decodes Opus: decode.rs).
+        let opus = dir.join("tone.opus");
+        std::fs::write(&opus, include_bytes!("audio/testdata/tone.opus")).unwrap();
+        let o = read_entry(&opus, id_for(&opus), 1, 1, None);
+        assert!(o.supported);
+        assert!((o.duration - 1.5).abs() < 0.05, "{}", o.duration);
+        assert_eq!(mime_for(&opus), "audio/ogg");
         let _ = std::fs::remove_dir_all(dir);
     }
 

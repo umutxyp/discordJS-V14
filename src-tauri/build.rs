@@ -10,6 +10,13 @@ fn main() {
         println!("cargo:rustc-link-arg=-Wl,-weak_framework,CoreAudio");
     }
 
+    // Linux: the program's drmWaitVBlank (src/vblank.rs) in its dynamic symbol
+    // table, so that WebKitGTK's calls reach it before libdrm's. Only that one
+    // symbol; GNU ld 2.35+ and lld know the option.
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux") {
+        println!("cargo:rustc-link-arg-bin=Beatra=-Wl,--export-dynamic-symbol=drmWaitVBlank");
+    }
+
     // Every app command is listed here so that capabilities/*.json can grant
     // each window exactly the commands it needs and nothing else.
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(
@@ -43,6 +50,7 @@ fn main() {
             "audio_set_volume",
             "audio_set_track_gain",
             "audio_set_eq",
+            "audio_set_fx",
             "audio_reload",
             "audio_capture",
             "audio_capture_stop",
@@ -67,6 +75,12 @@ fn main() {
             "notify_releases",
             "open_external",
             "window_action",
+            // the display kept awake while focus mode is open (awake.rs)
+            "keep_awake",
+            // focus mode's own background picture (focus_picture.rs)
+            "focus_picture_pick",
+            "focus_picture_get",
+            "focus_picture_remove",
             "main_hidden",
             "device_info",
             "mini_toggle",

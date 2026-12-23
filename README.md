@@ -49,7 +49,7 @@ idles at a fraction of the memory of an Electron app.
   account data, Apple Music / iTunes exports, M3U and plain text. Songs are
   matched on your computer and you check them before saving.
 - **Your own files** – add music folders and play your MP3, AAC/ALAC, FLAC,
-  Ogg Vorbis, WAV and AIFF files with the same player, by song, album or
+  Ogg Vorbis, Opus, WAV and AIFF files with the same player, by song, album or
   artist. Nothing about them leaves your computer.
 - **Follow artists** – follow from an artist's page; their new albums, singles
   and EPs show on Home and on the Following page, with one grouped notification
@@ -70,7 +70,18 @@ idles at a fraction of the memory of an Electron app.
 - **Sound** – loudness normalization, crossfade (0–12 s, or gapless), a 10-band
   equalizer with presets, on by default and one click away in the player bar.
   Boosting a band automatically lowers the level just enough, and a limiter at
-  the end keeps anything from clipping.
+  the end keeps anything from clipping. Streams are decoded by Beatra's own
+  audio engine and reach the sound card without the browser's resampling; with
+  Premium, songs come in Opus (about 160 kbps) instead of AAC at 128 kbps.
+- **Sound effects** – 8D audio, concert hall, wide stereo, karaoke, lo-fi radio
+  and party next door, each with an intensity slider, next to the equalizer in
+  the player bar. Part of Premium where beatra.app offers it.
+- **Focus mode** – the whole screen becomes a big clock with the date and the
+  song playing, over the blurred cover, a photo (mountain dawn, city at night,
+  Milky Way), a flip clock, plain black or a picture of your own, with six clock
+  fonts. Press F to open it; the display stays awake while it is open, and the
+  computer still sleeps when you close the lid. Part of Premium where beatra.app
+  offers it.
 - **Lyrics** – time-synced where available, in a full-window Now Playing view;
   click a line to jump there, and shift the timing per song if it is off. Its
   big cover can stay still, pulse or glow with the beat, or spin like a record.
@@ -152,16 +163,16 @@ view as much as by the app.
 | Linux AppImage | A distribution with glibc 2.35 or newer (Ubuntu 22.04's) and FUSE 2 (`libfuse2`) | It is built on Ubuntu 22.04 and runs where that system's libraries would. |
 
 **Linux with an NVIDIA graphics card:** smooth scrolling depends on the
-WebKitGTK version. The AppImage carries Ubuntu 22.04's older WebKitGTK, which
-cannot draw on NVIDIA's driver with the graphics card, so the window is drawn on
-the processor and scrolling can stutter. The `.deb` and `.rpm` packages use your
-system's WebKitGTK instead, and so does the Arch package in
-[packaging/aur/beatra-bin](packaging/aur/beatra-bin) (`makepkg -si` there): with
-WebKitGTK 2.54 or newer on Wayland, Beatra draws on the graphics card. On NVIDIA,
-prefer one of those over the AppImage. GTK 3 and NVIDIA's driver may still hold
-scrolling near 60 frames a second on faster monitors (GTK 3 paces such windows
-with a fixed 16.7 ms frame clock, and nvidia-drm has no vertical-blank wait);
-those are limits of the system, not of Beatra.
+WebKitGTK version: with 2.54 or newer on Wayland, Beatra draws on the graphics
+card; older versions draw on the processor, and scrolling can stutter. The
+`.deb` and `.rpm` packages and the Arch package in
+[packaging/aur/beatra-bin](packaging/aur/beatra-bin) (`makepkg -si` there) use
+your system's WebKitGTK. The AppImage carries Ubuntu 22.04's older one, but uses
+your system's instead whenever it is newer and starts (set
+`BEATRA_BUNDLED_WEBKIT=1` to keep the bundled one). NVIDIA's driver has no
+vertical-blank wait, which held WebKitGTK at 60 frames a second on faster
+monitors; Beatra now paces it at the monitor's own refresh rate there
+(`BEATRA_NO_VBLANK_FIX=1` turns that off).
 
 Windows 10 versions before 1709 may work but are not supported by WebView2.
 Windows installs the WebView2 runtime by itself on almost every Windows 10

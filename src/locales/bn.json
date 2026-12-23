@@ -28,7 +28,7 @@
   "localFolderInvalid": "এই ফোল্ডারটি ব্যবহার করা যাবে না। যে ফোল্ডারে আপনার গান আছে সেটি বেছে নিন।",
   "localFolderRemoved": "ফোল্ডারটি তালিকা থেকে সরানো হয়েছে। আপনার ফাইলগুলো আগের জায়গাতেই আছে।",
   "localLibraryCount": "আপনার লোকাল লাইব্রেরিতে {songs}",
-  "localUnsupported": "যেসব Opus ফাইল এখনও চালানো যায় না: {count}",
+  "localUnsupported": "যেসব ফাইল চালানো যায় না: {count}",
   "localLimited": "শুধু প্রথম 50,000টি গানের ফাইল যোগ করা হয়েছে।",
   "localCantPlay": "এই ফাইলটি চালানো যাচ্ছে না। হয়তো এটি সরানো হয়েছে, বা এর ফরম্যাট সমর্থিত নয়।",
   "localNeedsNative": "লোকাল ফাইল চালাতে Beatra-র নিজস্ব অডিও ইঞ্জিন লাগে, যা এখন এই কম্পিউটারে পাওয়া যাচ্ছে না।",
@@ -383,7 +383,8 @@
     "shortcuts": "কিবোর্ড শর্টকাট",
     "close": "উইন্ডো বা মেনু বন্ধ করুন",
     "keySpace": "স্পেস",
-    "keyEsc": "Esc"
+    "keyEsc": "Esc",
+    "focusMode": "ফোকাস মোড চালু বা বন্ধ"
   },
   "whatsNewTitle": "Beatra {version}-এ নতুন যা আছে",
   "whatsNewNotes": "সম্পূর্ণ রিলিজ নোট",
@@ -854,5 +855,63 @@
   "inviteHint": "আপনার লিংক শেয়ার করুন। যে বন্ধুরা এর মাধ্যমে প্রথমবার নিজের কম্পিউটারে Beatra-তে সাইন ইন করবেন, তাদের এখানে গোনা হবে।",
   "inviteLinkLabel": "আপনার আমন্ত্রণ লিংক",
   "inviteJoined": "যোগ দেওয়া বন্ধু: {count}",
-  "inviteActive": "এখনো শুনছেন: {count}"
+  "inviteActive": "এখনো শুনছেন: {count}",
+  "focusMode": "ফোকাস মোড",
+  "focusModeExit": "ফোকাস মোড থেকে বেরোন",
+  "focusModePremium": "ফোকাস মোড Premium-এর অংশ।",
+  "focusNothing": "এখন কিছু চলছে না। গান শুরু হলেই এখানে দেখা যাবে।",
+  "focusCustomise": "কাস্টমাইজ করুন",
+  "focusTheme": "থিম",
+  "focusThemeHint": "বদলাতে T চাপুন",
+  "focusClockFont": "ঘড়ির ফন্ট",
+  "focusThemes": {
+    "ambient": "কভার",
+    "dawn": "পাহাড়ে ভোর",
+    "city": "রাতের শহর",
+    "milkyway": "ছায়াপথ",
+    "flip": "ফ্লিপ ঘড়ি",
+    "minimal": "মিনিমাল",
+    "picture": "আপনার ছবি"
+  },
+  "focusFonts": {
+    "system": "ক্লাসিক",
+    "serif": "মার্জিত",
+    "mono": "মোনো",
+    "poster": "পোস্টার",
+    "soft": "কোমল",
+    "thin": "সরু"
+  },
+  "focusPictureChoose": "ছবি বেছে নিন…",
+  "focusPictureChange": "ছবি বদলান…",
+  "focusPictureRemove": "ছবি সরান",
+  "focusPictureTitle": "ব্যাকগ্রাউন্ডের জন্য একটি ছবি বেছে নিন",
+  "focusPhotoCredit": "ছবি: {name}",
+  "focusPictureFailed": "এই ছবিটি ব্যবহার করা গেল না। 40 MB-এর চেয়ে ছোট একটি JPEG বা PNG দিয়ে চেষ্টা করুন।",
+  "eqAndEffects": "ইকুয়ালাইজার ও ইফেক্ট",
+  "effects": "ইফেক্ট",
+  "effectsHint": "আপনার গান কেমন পরিবেশে বাজবে, তা বদলান।",
+  "fxIntensity": "তীব্রতা",
+  "fxPremium": "সাউন্ড ইফেক্ট Premium-এর অংশ।",
+  "fxModes": {
+    "off": "বন্ধ",
+    "8d": "8D অডিও",
+    "hall": "কনসার্ট হল",
+    "wide": "ওয়াইড স্টেরিও",
+    "karaoke": "কারাওকে",
+    "lofi": "লো-ফাই রেডিও",
+    "nextroom": "পাশের বাড়ির পার্টি"
+  },
+  "fxHints": {
+    "off": "গান যেমন আছে তেমনই",
+    "8d": "শব্দ আপনার মাথার চারপাশে ঘোরে",
+    "hall": "যেন লাইভ কনসার্টে আছেন",
+    "wide": "আরও চওড়া, খোলামেলা শব্দ",
+    "karaoke": "কণ্ঠ পেছনে সরে যায়",
+    "lofi": "পুরোনো রেডিওর মতো উষ্ণ",
+    "nextroom": "দেয়ালের ওপার থেকে আসা গান"
+  },
+  "perkEffects": "সাউন্ড ইফেক্ট",
+  "perkEffectsText": "8D অডিও, কনসার্ট হল, কারাওকে আর আরও অনেক কিছু।",
+  "perkFocus": "ফোকাস মোড",
+  "perkFocusText": "আপনার গানের সঙ্গে ফুল-স্ক্রিন ঘড়ি।"
 }

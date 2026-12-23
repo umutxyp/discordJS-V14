@@ -157,6 +157,14 @@ export const Close = (p: P) => (
     <path d="m6 6 12 12M18 6 6 18" />
   </Svg>
 )
+/** Focus mode: the screen's four corners around a small clock. */
+export const Focus = (p: P) => (
+  <Svg {...p}>
+    <path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5" />
+    <circle cx="12" cy="12" r="3.75" />
+    <path d="M12 10.25V12l1.1.8" />
+  </Svg>
+)
 export const ThumbDown = (p: P) => (
   <Svg {...p}>
     <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.7a2 2 0 0 0-2 1.7l-1.4 9A2 2 0 0 0 4.3 15zM17 2h2.7A2.3 2.3 0 0 1 22 4.3v6.4a2.3 2.3 0 0 1-2.3 2.3H17" />
@@ -240,5 +248,68 @@ export const Sliders = (p: P) => (
     <circle cx="6" cy="14.5" r="2" />
     <circle cx="12" cy="8.5" r="2" />
     <circle cx="18" cy="12.5" r="2" />
+  </Svg>
+)
+/** Locked (part of Premium): a small padlock. */
+export const Lock = (p: P) => (
+  <Svg {...p}>
+    <rect x="5" y="10.5" width="14" height="10" rx="2" />
+    <path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" />
+  </Svg>
+)
+
+/* Sound effects (ui/EffectsPicker.tsx): one picture each. */
+/** No effect: the music as it is, one calm wave. */
+export const FxOff = (p: P) => (
+  <Svg {...p}>
+    <path d="M3 12c1.5 0 1.5-3 3-3s1.5 6 3 6 1.5-6 3-6 1.5 6 3 6 1.5-3 3-3 1.5 3 3 3" opacity="0.55" />
+    <path d="M4 20 20 4" />
+  </Svg>
+)
+/** 8D audio: a head with the sound circling round it. */
+export const Fx8d = (p: P) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="3.5" />
+    <ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-20 12 12)" />
+    <circle cx="19.6" cy="8.4" r="1" fill="currentColor" stroke="none" />
+  </Svg>
+)
+/** Concert hall: a hall's front, columns under a roof. */
+export const FxHall = (p: P) => (
+  <Svg {...p}>
+    <path d="M3.5 9 12 4l8.5 5zM4 20.5h16M5.5 18h13" />
+    <path d="M7 11.5V18M10.3 11.5V18M13.7 11.5V18M17 11.5V18" />
+  </Svg>
+)
+/** Wide stereo: the sound pushed out to both sides. */
+export const FxWide = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 7v10" />
+    <path d="M8.5 12H3m0 0 2.8-2.8M3 12l2.8 2.8M15.5 12H21m0 0-2.8-2.8M21 12l-2.8 2.8" />
+  </Svg>
+)
+/** Karaoke: a hand-held microphone. */
+export const FxKaraoke = (p: P) => (
+  <Svg {...p}>
+    <circle cx="15.5" cy="8.5" r="4" />
+    <path d="m12.6 11.4-7.4 7.4a1.3 1.3 0 0 0 1.8 1.8l7.4-7.4" />
+    <path d="m13 6 4.9 4.9" />
+  </Svg>
+)
+/** Lo-fi radio: an old radio with its aerial. */
+export const FxRadio = (p: P) => (
+  <Svg {...p}>
+    <rect x="3.5" y="8.5" width="17" height="11.5" rx="2.5" />
+    <path d="M7 8.5 16 4" />
+    <circle cx="9" cy="14.25" r="2.75" />
+    <path d="M15 12.5h2.5M15 16h2.5" />
+  </Svg>
+)
+/** Party next door: a closed door, the music coming through. */
+export const FxDoor = (p: P) => (
+  <Svg {...p}>
+    <path d="M4.5 20.5V5A1.5 1.5 0 0 1 6 3.5h7A1.5 1.5 0 0 1 14.5 5v15.5M2.5 20.5h14" />
+    <path d="M11.5 12.5v.01" />
+    <path d="M17.5 9.5a3.5 3.5 0 0 1 0 5M20 7.5a6.5 6.5 0 0 1 0 9" />
   </Svg>
 )

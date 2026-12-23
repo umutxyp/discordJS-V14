@@ -28,7 +28,7 @@
   "localFolderInvalid": "لا يمكن استخدام هذا المجلد. اختر المجلد الذي توجد فيه موسيقاك.",
   "localFolderRemoved": "أُزيل المجلد من القائمة. ملفاتك باقية في مكانها.",
   "localLibraryCount": "{songs} في مكتبتك المحلية",
-  "localUnsupported": "ملفات Opus لا يمكن تشغيلها بعد: {count}",
+  "localUnsupported": "ملفات لا يمكن تشغيلها: {count}",
   "localLimited": "لم يُضَف سوى أول 50,000 ملف موسيقى.",
   "localCantPlay": "تعذّر تشغيل هذا الملف. ربما نُقل، أو أن صيغته غير مدعومة.",
   "localNeedsNative": "تحتاج الملفات المحلية إلى محرك الصوت الخاص بـ Beatra، وهو غير متاح على هذا الحاسوب حاليًا.",
@@ -383,7 +383,8 @@
     "shortcuts": "اختصارات لوحة المفاتيح",
     "close": "إغلاق نافذة أو قائمة",
     "keySpace": "مسافة",
-    "keyEsc": "Esc"
+    "keyEsc": "Esc",
+    "focusMode": "تشغيل وضع التركيز أو إيقافه"
   },
   "whatsNewTitle": "ما الجديد في Beatra {version}",
   "whatsNewNotes": "ملاحظات الإصدار كاملة",
@@ -862,5 +863,63 @@
   "inviteHint": "شارك رابطك. يُحتسب هنا الأصدقاء الذين يسجّلون الدخول إلى Beatra على حواسيبهم لأول مرة عبره.",
   "inviteLinkLabel": "رابط دعوتك",
   "inviteJoined": "الأصدقاء المنضمون: {count}",
-  "inviteActive": "ما زالوا يستمعون: {count}"
+  "inviteActive": "ما زالوا يستمعون: {count}",
+  "focusMode": "وضع التركيز",
+  "focusModeExit": "الخروج من وضع التركيز",
+  "focusModePremium": "وضع التركيز متاح مع Premium.",
+  "focusNothing": "لا شيء قيد التشغيل الآن. ستظهر موسيقاك هنا عندما تبدأ.",
+  "focusCustomise": "تخصيص",
+  "focusTheme": "السمة",
+  "focusThemeHint": "اضغط T للتبديل",
+  "focusClockFont": "خط الساعة",
+  "focusThemes": {
+    "ambient": "الغلاف",
+    "dawn": "فجر الجبال",
+    "city": "المدينة ليلًا",
+    "milkyway": "درب التبانة",
+    "flip": "ساعة قلّابة",
+    "minimal": "بسيطة",
+    "picture": "صورتك"
+  },
+  "focusFonts": {
+    "system": "كلاسيكي",
+    "serif": "أنيق",
+    "mono": "مونو",
+    "poster": "عريض",
+    "soft": "ناعم",
+    "thin": "رفيع"
+  },
+  "focusPictureChoose": "اختيار صورة…",
+  "focusPictureChange": "تغيير الصورة…",
+  "focusPictureRemove": "إزالة الصورة",
+  "focusPictureTitle": "اختر صورة للخلفية",
+  "focusPhotoCredit": "تصوير: {name}",
+  "focusPictureFailed": "تعذّر استخدام هذه الصورة. جرّب صورة JPEG أو PNG أصغر من 40 ميغابايت.",
+  "eqAndEffects": "المعادل الصوتي والمؤثرات",
+  "effects": "المؤثرات",
+  "effectsHint": "غيّر المكان الذي تُسمع فيه موسيقاك.",
+  "fxIntensity": "الشدة",
+  "fxPremium": "المؤثرات الصوتية متاحة مع Premium.",
+  "fxModes": {
+    "off": "إيقاف",
+    "8d": "صوت 8D",
+    "hall": "قاعة حفلات",
+    "wide": "ستيريو واسع",
+    "karaoke": "كاريوكي",
+    "lofi": "راديو لو-فاي",
+    "nextroom": "حفلة الجيران"
+  },
+  "fxHints": {
+    "off": "الموسيقى كما هي",
+    "8d": "الصوت يدور حول رأسك",
+    "hall": "كأنك في حفلة حيّة",
+    "wide": "صوت أوسع وأكثر رحابة",
+    "karaoke": "صوت المغني في الخلفية",
+    "lofi": "دافئ مثل راديو قديم",
+    "nextroom": "الموسيقى من خلف الجدار"
+  },
+  "perkEffects": "المؤثرات الصوتية",
+  "perkEffectsText": "صوت 8D وقاعة الحفلات والكاريوكي والمزيد.",
+  "perkFocus": "وضع التركيز",
+  "perkFocusText": "ساعة بملء الشاشة مع موسيقاك."
 }

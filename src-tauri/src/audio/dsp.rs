@@ -137,6 +137,10 @@ pub enum Kind {
     LowShelf,
     HighShelf,
     Peaking,
+    /// Second-order lowpass/highpass (the sound effects use them with
+    /// q = 1/√2, Butterworth); `gain_db` plays no part.
+    LowPass,
+    HighPass,
 }
 
 pub fn band_kind(i: usize) -> Kind {
@@ -175,6 +179,11 @@ pub fn coefficients(kind: Kind, f0: f64, gain_db: f64, q: f64, rate: f64) -> Coe
         Kind::Peaking => {
             let alpha = sin / (2.0 * q);
             (1.0 + alpha * a, -2.0 * cos, 1.0 - alpha * a, 1.0 + alpha / a, -2.0 * cos, 1.0 - alpha / a)
+        }
+        Kind::LowPass | Kind::HighPass => {
+            let alpha = sin / (2.0 * q);
+            let (b0, b1) = if kind == Kind::LowPass { ((1.0 - cos) / 2.0, 1.0 - cos) } else { ((1.0 + cos) / 2.0, -(1.0 + cos)) };
+            (b0, b1, b0, 1.0 + alpha, -2.0 * cos, 1.0 - alpha)
         }
         Kind::LowShelf | Kind::HighShelf => {
             let alpha = sin / 2.0 * SQRT_2;
@@ -241,14 +250,14 @@ pub fn eq_preamp_db(enabled: bool, bands: &[f64]) -> f64 {
 
 /// One biquad, transposed direct form II, one channel.
 #[derive(Debug, Clone, Copy, Default)]
-struct BiquadState {
-    z1: f64,
-    z2: f64,
+pub(super) struct BiquadState {
+    pub(super) z1: f64,
+    pub(super) z2: f64,
 }
 
 impl BiquadState {
     #[inline]
-    fn process(&mut self, c: &Coefs, x: f64) -> f64 {
+    pub(super) fn process(&mut self, c: &Coefs, x: f64) -> f64 {
         let y = c.b0 * x + self.z1;
         self.z1 = c.b1 * x - c.a1 * y + self.z2;
         self.z2 = c.b2 * x - c.a2 * y;
@@ -517,6 +526,22 @@ mod tests {
         assert!(close(c.b2, 0.9052398226, 1e-9), "{c:?}");
         assert!(close(c.a1, -1.9201576605, 1e-9), "{c:?}");
         assert!(close(c.a2, 0.9367266253, 1e-9), "{c:?}");
+    }
+
+    #[test]
+    fn butterworth_lowpass_and_highpass() {
+        let q = std::f64::consts::FRAC_1_SQRT_2;
+        for rate in [44100.0, 48000.0] {
+            let lp = coefficients(Kind::LowPass, 1000.0, 0.0, q, rate);
+            let hp = coefficients(Kind::HighPass, 1000.0, 0.0, q, rate);
+            // −3 dB at the corner, unity in the passband, nothing at the far end.
+            assert!(close(20.0 * magnitude(&lp, 1000.0, rate).log10(), -3.0103, 1e-3));
+            assert!(close(20.0 * magnitude(&hp, 1000.0, rate).log10(), -3.0103, 1e-3));
+            assert!(close(magnitude(&lp, 0.0, rate), 1.0, 1e-12));
+            assert!(close(magnitude(&hp, rate / 2.0, rate), 1.0, 1e-9));
+            assert!(magnitude(&lp, rate / 2.0, rate) < 1e-9);
+            assert!(magnitude(&hp, 0.0, rate) < 1e-12);
+        }
     }
 
     #[test]

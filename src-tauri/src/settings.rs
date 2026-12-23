@@ -36,6 +36,12 @@ pub struct Settings {
     pub eq_preset: String,
     /// Gain in dB for 32, 64, 125, 250, 500, 1k, 2k, 4k, 8k, 16k Hz.
     pub eq_bands: [f32; 10],
+    /// The sound effect after the equalizer (audio/fx.rs, src/player/dsp-fx.ts):
+    /// one of FX_MODES, "off" by default. Played only when the plan includes
+    /// effects (the page decides; the choice stays saved either way).
+    pub fx_mode: String,
+    /// How strong the effect is: a whole number 0..=100, 60 by default.
+    pub fx_amount: f32,
     /// Perceived volume 0..1 (squared on the way out). Full by default: with
     /// loudness correction on, songs then play at the streaming reference level
     /// and the system volume does the rest; the limiter keeps peaks under -1 dBFS.
@@ -112,6 +118,10 @@ fn theme_before_choice() -> String {
 pub const ACCENTS: &[&str] = &["beatra", "purple", "pink", "red", "orange", "yellow", "green", "teal", "artwork"];
 /// The ways the big cover in Now Playing can move (src/ui/coverMotion.ts).
 pub const COVER_MOTIONS: &[&str] = &["still", "pulse", "glow", "vinyl"];
+/// The sound effects (src/player/dsp-fx.ts FX_MODES).
+pub const FX_MODES: &[&str] = &["off", "8d", "hall", "wide", "karaoke", "lofi", "nextroom"];
+/// The effect amount of new installs (and of a file with a broken one).
+const DEFAULT_FX_AMOUNT: f32 = 60.0;
 
 /// The longest output device id kept (Windows' are about 60 characters).
 pub const MAX_DEVICE_ID: usize = 512;
@@ -141,6 +151,8 @@ impl Default for Settings {
             eq_enabled: true,
             eq_preset: "flat".into(),
             eq_bands: [0.0; 10],
+            fx_mode: "off".into(),
+            fx_amount: DEFAULT_FX_AMOUNT,
             volume: DEFAULT_VOLUME,
             cache_limit_mb: 2048,
             mini_on_top: true,
@@ -228,6 +240,10 @@ impl Settings {
         if self.eq_preset.len() > 32 || !self.eq_preset.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
             self.eq_preset = "custom".into();
         }
+        if !FX_MODES.contains(&self.fx_mode.as_str()) {
+            self.fx_mode = "off".into();
+        }
+        self.fx_amount = if self.fx_amount.is_finite() { self.fx_amount.clamp(0.0, 100.0).round() } else { DEFAULT_FX_AMOUNT };
         self.volume = if self.volume.is_finite() { self.volume.clamp(0.0, 1.0) } else { DEFAULT_VOLUME };
         self.cache_limit_mb = self.cache_limit_mb.clamp(256, 51_200);
         // An id as cpal writes it ("<host>:<device>"); anything else is the default.
@@ -618,5 +634,33 @@ mod crossfade_default {
         // The file as 0.3.15 wrote it, round-tripped through JSON: on.
         let written = serde_json::to_string(&Settings { eq_enabled: false, settings_version: 3, ..Settings::default() }).unwrap();
         assert!(serde_json::from_str::<Settings>(&written).unwrap().sanitized().eq_enabled);
+    }
+
+    #[test]
+    fn sound_effect_is_off_and_checked() {
+        // New installs, and files from before effects existed: off, at 60.
+        let d = Settings::default().sanitized();
+        assert_eq!((d.fx_mode.as_str(), d.fx_amount), ("off", 60.0));
+        let old: Settings = serde_json::from_str(r#"{"volume":0.5,"settingsVersion":5}"#).unwrap();
+        let old = old.sanitized();
+        assert_eq!((old.fx_mode.as_str(), old.fx_amount), ("off", 60.0));
+        for mode in super::FX_MODES {
+            let s: Settings = serde_json::from_str(&format!(r#"{{"fxMode":"{mode}","fxAmount":35}}"#)).unwrap();
+            let s = s.sanitized();
+            assert_eq!((s.fx_mode.as_str(), s.fx_amount), (*mode, 35.0));
+        }
+        for bad in ["", "8D", "Hall", "reverb", "off ", "url(x)"] {
+            let s = Settings { fx_mode: bad.into(), ..Settings::default() }.sanitized();
+            assert_eq!(s.fx_mode, "off", "{bad:?}");
+        }
+        // The amount: within 0..=100, whole, and the default when it is not a number.
+        for (given, kept) in [(-5.0, 0.0), (150.0, 100.0), (42.4, 42.0), (0.0, 0.0), (100.0, 100.0), (f32::NAN, 60.0), (f32::INFINITY, 60.0)] {
+            let s = Settings { fx_amount: given, ..Settings::default() }.sanitized();
+            assert_eq!(s.fx_amount, kept, "{given}");
+        }
+        // Round-tripped through JSON as the page reads it.
+        let written = serde_json::to_string(&Settings { fx_mode: "hall".into(), fx_amount: 80.0, ..Settings::default() }).unwrap();
+        let back = serde_json::from_str::<Settings>(&written).unwrap().sanitized();
+        assert_eq!((back.fx_mode.as_str(), back.fx_amount), ("hall", 80.0));
     }
 }

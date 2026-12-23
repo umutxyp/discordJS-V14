@@ -28,7 +28,7 @@
   "localFolderInvalid": "Folder ini tidak boleh digunakan. Pilih folder tempat muzik anda disimpan.",
   "localFolderRemoved": "Folder dialih keluar daripada senarai. Fail anda masih di tempatnya.",
   "localLibraryCount": "{songs} dalam pustaka setempat anda",
-  "localUnsupported": "Fail Opus yang belum boleh dimainkan: {count}",
+  "localUnsupported": "Fail yang tidak boleh dimainkan: {count}",
   "localLimited": "Hanya 50,000 fail muzik pertama ditambah.",
   "localCantPlay": "Fail ini tidak boleh dimainkan. Mungkin ia telah dialihkan, atau formatnya tidak disokong.",
   "localNeedsNative": "Fail setempat memerlukan enjin audio Beatra sendiri, yang tidak tersedia pada komputer ini buat masa ini.",
@@ -383,7 +383,8 @@
     "shortcuts": "Pintasan papan kekunci",
     "close": "Tutup tetingkap atau menu",
     "keySpace": "Bar ruang",
-    "keyEsc": "Esc"
+    "keyEsc": "Esc",
+    "focusMode": "Hidupkan atau matikan mod fokus"
   },
   "whatsNewTitle": "Apa yang baharu dalam Beatra {version}",
   "whatsNewNotes": "Nota keluaran penuh",
@@ -852,5 +853,63 @@
   "inviteHint": "Kongsi pautan anda. Rakan yang log masuk ke Beatra pada komputer mereka buat kali pertama melalui pautan ini dikira di sini.",
   "inviteLinkLabel": "Pautan jemputan anda",
   "inviteJoined": "Rakan yang menyertai: {count}",
-  "inviteActive": "Masih mendengar: {count}"
+  "inviteActive": "Masih mendengar: {count}",
+  "focusMode": "Mod fokus",
+  "focusModeExit": "Keluar daripada mod fokus",
+  "focusModePremium": "Mod fokus ialah sebahagian daripada Premium.",
+  "focusNothing": "Tiada apa-apa yang dimainkan. Muzik anda akan dipaparkan di sini apabila ia bermula.",
+  "focusCustomise": "Sesuaikan",
+  "focusTheme": "Tema",
+  "focusThemeHint": "Tekan T untuk menukar",
+  "focusClockFont": "Fon jam",
+  "focusThemes": {
+    "ambient": "Kulit album",
+    "dawn": "Fajar di gunung",
+    "city": "Kota waktu malam",
+    "milkyway": "Bima Sakti",
+    "flip": "Jam flip",
+    "minimal": "Minimalis",
+    "picture": "Gambar anda"
+  },
+  "focusFonts": {
+    "system": "Klasik",
+    "serif": "Elegan",
+    "mono": "Mono",
+    "poster": "Poster",
+    "soft": "Lembut",
+    "thin": "Nipis"
+  },
+  "focusPictureChoose": "Pilih gambar…",
+  "focusPictureChange": "Tukar gambar…",
+  "focusPictureRemove": "Alih keluar gambar",
+  "focusPictureTitle": "Pilih gambar latar belakang",
+  "focusPhotoCredit": "Foto: {name}",
+  "focusPictureFailed": "Gambar itu tidak boleh digunakan. Cuba JPEG atau PNG di bawah 40 MB.",
+  "eqAndEffects": "Penyama dan kesan",
+  "effects": "Kesan",
+  "effectsHint": "Ubah ruang tempat muzik anda dimainkan.",
+  "fxIntensity": "Keamatan",
+  "fxPremium": "Kesan bunyi ialah sebahagian daripada Premium.",
+  "fxModes": {
+    "off": "Mati",
+    "8d": "Audio 8D",
+    "hall": "Dewan Konsert",
+    "wide": "Stereo Lebar",
+    "karaoke": "Karaoke",
+    "lofi": "Radio Lo-fi",
+    "nextroom": "Parti Jiran"
+  },
+  "fxHints": {
+    "off": "Muzik seadanya",
+    "8d": "Bunyi berpusing di sekeliling kepala anda",
+    "hall": "Seperti berada di konsert langsung",
+    "wide": "Bunyi yang lebih luas dan lapang",
+    "karaoke": "Vokal diperlahankan",
+    "lofi": "Hangat, seperti radio lama",
+    "nextroom": "Muzik dari sebalik dinding"
+  },
+  "perkEffects": "Kesan bunyi",
+  "perkEffectsText": "Audio 8D, dewan konsert, karaoke dan banyak lagi.",
+  "perkFocus": "Mod fokus",
+  "perkFocusText": "Jam skrin penuh bersama muzik anda."
 }

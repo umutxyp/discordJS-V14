@@ -1,0 +1,38 @@
+/* Focus mode's clock fonts (src/ui/FocusMode.tsx → Customise → Clock font),
+   loaded only when focus mode opens. Each is cut down to what a clock needs
+   (digits, the colon and AM/PM: a few kilobytes); anything else a language
+   writes falls back to the app's own font. All under the SIL Open Font
+   License 1.1: the licence sits next to each file in src/assets/fonts/focus/.
+   Playfair Display and Quicksand reserve their names, so their cut-down
+   copies are renamed (FocusSerif, FocusSoft: "Beatra Focus Serif/Soft"). */
+
+@font-face {
+  font-family: "Focus Serif";
+  src: url("../assets/fonts/focus/FocusSerif.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Focus Mono";
+  src: url("../assets/fonts/focus/JetBrainsMono.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Focus Poster";
+  src: url("../assets/fonts/focus/BebasNeue.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Focus Soft";
+  src: url("../assets/fonts/focus/FocusSoft.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Focus Thin";
+  src: url("../assets/fonts/focus/Outfit.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}

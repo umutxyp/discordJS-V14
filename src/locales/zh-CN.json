@@ -28,7 +28,7 @@
   "localFolderInvalid": "无法使用此文件夹。请选择存放音乐的文件夹。",
   "localFolderRemoved": "已从列表中移除文件夹，文件仍保留在原处。",
   "localLibraryCount": "本地音乐库中有 {songs}",
-  "localUnsupported": "暂时无法播放的 Opus 文件：{count}",
+  "localUnsupported": "无法播放的文件：{count}",
   "localLimited": "只添加了前 50,000 个音乐文件。",
   "localCantPlay": "无法播放此文件。它可能已被移动，或格式不受支持。",
   "localNeedsNative": "本地文件需要用 Beatra 自带的音频引擎播放，但这台电脑目前无法使用该引擎。",
@@ -383,7 +383,8 @@
     "shortcuts": "键盘快捷键",
     "close": "关闭窗口或菜单",
     "keySpace": "空格键",
-    "keyEsc": "Esc"
+    "keyEsc": "Esc",
+    "focusMode": "开启或关闭专注模式"
   },
   "whatsNewTitle": "Beatra {version} 新功能",
   "whatsNewNotes": "完整更新说明",
@@ -852,5 +853,63 @@
   "inviteHint": "分享你的链接。通过它首次在电脑上登录 Beatra 的好友会计入这里。",
   "inviteLinkLabel": "你的邀请链接",
   "inviteJoined": "已加入的好友：{count}",
-  "inviteActive": "仍在收听：{count}"
+  "inviteActive": "仍在收听：{count}",
+  "focusMode": "专注模式",
+  "focusModeExit": "退出专注模式",
+  "focusModePremium": "专注模式属于 Premium 功能。",
+  "focusNothing": "当前没有播放。开始播放后，音乐会显示在这里。",
+  "focusCustomise": "自定义",
+  "focusTheme": "主题",
+  "focusThemeHint": "按 T 切换",
+  "focusClockFont": "时钟字体",
+  "focusThemes": {
+    "ambient": "封面",
+    "dawn": "山间黎明",
+    "city": "城市夜景",
+    "milkyway": "银河",
+    "flip": "翻页时钟",
+    "minimal": "极简",
+    "picture": "我的图片"
+  },
+  "focusFonts": {
+    "system": "经典",
+    "serif": "优雅",
+    "mono": "等宽",
+    "poster": "海报",
+    "soft": "柔和",
+    "thin": "纤细"
+  },
+  "focusPictureChoose": "选择图片…",
+  "focusPictureChange": "更换图片…",
+  "focusPictureRemove": "移除图片",
+  "focusPictureTitle": "选择背景图片",
+  "focusPhotoCredit": "摄影：{name}",
+  "focusPictureFailed": "无法使用这张图片。请换一张小于 40 MB 的 JPEG 或 PNG 图片。",
+  "eqAndEffects": "均衡器和音效",
+  "effects": "音效",
+  "effectsHint": "改变音乐播放的空间感。",
+  "fxIntensity": "强度",
+  "fxPremium": "音效属于 Premium 功能。",
+  "fxModes": {
+    "off": "关闭",
+    "8d": "8D 环绕",
+    "hall": "音乐厅",
+    "wide": "宽广立体声",
+    "karaoke": "卡拉 OK",
+    "lofi": "Lo-fi 电台",
+    "nextroom": "隔壁派对"
+  },
+  "fxHints": {
+    "off": "原汁原味的音乐",
+    "8d": "声音绕着你的头旋转",
+    "hall": "仿佛置身现场音乐会",
+    "wide": "更宽广、更开阔的声音",
+    "karaoke": "弱化人声",
+    "lofi": "像老式收音机一样温暖",
+    "nextroom": "隔着墙传来的音乐"
+  },
+  "perkEffects": "音效",
+  "perkEffectsText": "8D 环绕、音乐厅、卡拉 OK 等。",
+  "perkFocus": "专注模式",
+  "perkFocusText": "全屏时钟，伴你听歌。"
 }

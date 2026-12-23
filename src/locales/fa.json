@@ -28,7 +28,7 @@
   "localFolderInvalid": "از این پوشه نمی‌توان استفاده کرد. پوشه‌ای را که موسیقی‌تان در آن است انتخاب کنید.",
   "localFolderRemoved": "پوشه از فهرست حذف شد. فایل‌هایتان سر جایشان هستند.",
   "localLibraryCount": "{songs} در کتابخانهٔ محلی شما",
-  "localUnsupported": "فایل‌های Opus که هنوز قابل پخش نیستند: {count}",
+  "localUnsupported": "فایل‌هایی که قابل پخش نیستند: {count}",
   "localLimited": "فقط ۵۰٬۰۰۰ فایل موسیقیِ اول اضافه شد.",
   "localCantPlay": "این فایل قابل پخش نیست. شاید جابه‌جا شده یا قالب آن پشتیبانی نمی‌شود.",
   "localNeedsNative": "فایل‌های محلی به موتور صوتی خود Beatra نیاز دارند که اکنون روی این رایانه در دسترس نیست.",
@@ -383,7 +383,8 @@
     "shortcuts": "میان‌برهای صفحه‌کلید",
     "close": "بستن پنجره یا منو",
     "keySpace": "فاصله",
-    "keyEsc": "Esc"
+    "keyEsc": "Esc",
+    "focusMode": "روشن یا خاموش کردن حالت تمرکز"
   },
   "whatsNewTitle": "تازه‌های Beatra {version}",
   "whatsNewNotes": "یادداشت‌های کامل انتشار",
@@ -854,5 +855,63 @@
   "inviteHint": "لینک خود را به اشتراک بگذارید. دوستانی که از طریق آن برای اولین بار در رایانه‌شان وارد Beatra می‌شوند، اینجا شمرده می‌شوند.",
   "inviteLinkLabel": "لینک دعوت شما",
   "inviteJoined": "دوستانی که پیوستند: {count}",
-  "inviteActive": "هنوز گوش می‌دهند: {count}"
+  "inviteActive": "هنوز گوش می‌دهند: {count}",
+  "focusMode": "حالت تمرکز",
+  "focusModeExit": "خروج از حالت تمرکز",
+  "focusModePremium": "حالت تمرکز بخشی از Premium است.",
+  "focusNothing": "چیزی در حال پخش نیست. وقتی موسیقی‌تان شروع شود، اینجا نمایش داده می‌شود.",
+  "focusCustomise": "سفارشی‌سازی",
+  "focusTheme": "پوسته",
+  "focusThemeHint": "برای تغییر، T را بزنید",
+  "focusClockFont": "قلم ساعت",
+  "focusThemes": {
+    "ambient": "کاور",
+    "dawn": "سپیده‌دم کوهستان",
+    "city": "شهر در شب",
+    "milkyway": "کهکشان راه شیری",
+    "flip": "ساعت ورقی",
+    "minimal": "ساده",
+    "picture": "تصویر شما"
+  },
+  "focusFonts": {
+    "system": "کلاسیک",
+    "serif": "شیک",
+    "mono": "مونو",
+    "poster": "پوستری",
+    "soft": "نرم",
+    "thin": "باریک"
+  },
+  "focusPictureChoose": "انتخاب تصویر…",
+  "focusPictureChange": "تغییر تصویر…",
+  "focusPictureRemove": "حذف تصویر",
+  "focusPictureTitle": "یک تصویر پس‌زمینه انتخاب کنید",
+  "focusPhotoCredit": "عکس: {name}",
+  "focusPictureFailed": "از این تصویر نمی‌توان استفاده کرد. یک JPEG یا PNG کمتر از ۴۰ مگابایت امتحان کنید.",
+  "eqAndEffects": "اکولایزر و افکت‌ها",
+  "effects": "افکت‌ها",
+  "effectsHint": "فضایی را که موسیقی‌تان در آن پخش می‌شود تغییر دهید.",
+  "fxIntensity": "شدت",
+  "fxPremium": "افکت‌های صوتی بخشی از Premium هستند.",
+  "fxModes": {
+    "off": "خاموش",
+    "8d": "صدای 8D",
+    "hall": "سالن کنسرت",
+    "wide": "استریوی پهن",
+    "karaoke": "کارائوکه",
+    "lofi": "رادیوی لوفای",
+    "nextroom": "مهمانی همسایه"
+  },
+  "fxHints": {
+    "off": "موسیقی همان‌طور که هست",
+    "8d": "صدا دور سرتان می‌چرخد",
+    "hall": "انگار در کنسرت زنده‌اید",
+    "wide": "صدایی پهن‌تر و بازتر",
+    "karaoke": "صدای خواننده عقب‌تر می‌رود",
+    "lofi": "گرم، مثل یک رادیوی قدیمی",
+    "nextroom": "موسیقی از پشت دیوار"
+  },
+  "perkEffects": "افکت‌های صوتی",
+  "perkEffectsText": "صدای 8D، سالن کنسرت، کارائوکه و بیشتر.",
+  "perkFocus": "حالت تمرکز",
+  "perkFocusText": "یک ساعت تمام‌صفحه همراه با موسیقی‌تان."
 }

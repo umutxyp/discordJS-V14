@@ -28,7 +28,7 @@
   "localFolderInvalid": "Acest folder nu poate fi folosit. Alege folderul în care se află muzica ta.",
   "localFolderRemoved": "Folderul a fost scos din listă. Fișierele tale au rămas la locul lor.",
   "localLibraryCount": "{songs} în biblioteca ta locală",
-  "localUnsupported": "Fișiere Opus care nu pot fi redate încă: {count}",
+  "localUnsupported": "Fișiere care nu pot fi redate: {count}",
   "localLimited": "Au fost adăugate doar primele 50.000 de fișiere muzicale.",
   "localCantPlay": "Fișierul nu poate fi redat. Poate a fost mutat sau formatul lui nu este acceptat.",
   "localNeedsNative": "Fișierele locale au nevoie de motorul audio propriu al Beatra, care acum nu este disponibil pe acest computer.",
@@ -383,7 +383,8 @@
     "shortcuts": "Comenzi rapide de la tastatură",
     "close": "Închide o fereastră sau un meniu",
     "keySpace": "Spațiu",
-    "keyEsc": "Esc"
+    "keyEsc": "Esc",
+    "focusMode": "Activează sau dezactivează modul concentrare"
   },
   "whatsNewTitle": "Ce e nou în Beatra {version}",
   "whatsNewNotes": "Notele complete ale versiunii",
@@ -856,5 +857,63 @@
   "inviteHint": "Distribuie linkul tău. Prietenii care se conectează pentru prima dată la Beatra pe computer prin el sunt numărați aici.",
   "inviteLinkLabel": "Linkul tău de invitație",
   "inviteJoined": "Prieteni care s-au alăturat: {count}",
-  "inviteActive": "Încă ascultă: {count}"
+  "inviteActive": "Încă ascultă: {count}",
+  "focusMode": "Mod concentrare",
+  "focusModeExit": "Ieși din modul concentrare",
+  "focusModePremium": "Modul concentrare face parte din Premium.",
+  "focusNothing": "Nu se redă nimic. Muzica ta apare aici când pornește.",
+  "focusCustomise": "Personalizează",
+  "focusTheme": "Temă",
+  "focusThemeHint": "Apasă T pentru a schimba",
+  "focusClockFont": "Fontul ceasului",
+  "focusThemes": {
+    "ambient": "Copertă",
+    "dawn": "Zori la munte",
+    "city": "Oraș noaptea",
+    "milkyway": "Calea Lactee",
+    "flip": "Ceas cu palete",
+    "minimal": "Minimal",
+    "picture": "Imaginea ta"
+  },
+  "focusFonts": {
+    "system": "Clasic",
+    "serif": "Elegant",
+    "mono": "Mono",
+    "poster": "Afiș",
+    "soft": "Moale",
+    "thin": "Subțire"
+  },
+  "focusPictureChoose": "Alege imaginea…",
+  "focusPictureChange": "Schimbă imaginea…",
+  "focusPictureRemove": "Elimină imaginea",
+  "focusPictureTitle": "Alege o imagine de fundal",
+  "focusPhotoCredit": "Foto: {name}",
+  "focusPictureFailed": "Imaginea nu a putut fi folosită. Încearcă un JPEG sau PNG sub 40 MB.",
+  "eqAndEffects": "Egalizator și efecte",
+  "effects": "Efecte",
+  "effectsHint": "Schimbă spațiul în care se aude muzica ta.",
+  "fxIntensity": "Intensitate",
+  "fxPremium": "Efectele sonore fac parte din Premium.",
+  "fxModes": {
+    "off": "Oprit",
+    "8d": "Sunet 8D",
+    "hall": "Sală de concert",
+    "wide": "Stereo larg",
+    "karaoke": "Karaoke",
+    "lofi": "Radio lo-fi",
+    "nextroom": "Petrecere la vecini"
+  },
+  "fxHints": {
+    "off": "Muzica exact cum e",
+    "8d": "Sunetul se rotește în jurul capului",
+    "hall": "Ca la un concert live",
+    "wide": "Un sunet mai larg, mai aerisit",
+    "karaoke": "Vocea dată în spate",
+    "lofi": "Cald, ca un radio vechi",
+    "nextroom": "Muzica prin perete"
+  },
+  "perkEffects": "Efecte sonore",
+  "perkEffectsText": "Sunet 8D, sală de concert, karaoke și altele.",
+  "perkFocus": "Mod concentrare",
+  "perkFocusText": "Un ceas pe tot ecranul, cu muzica ta."
 }

@@ -28,7 +28,7 @@
   "localFolderInvalid": "Deze map kan niet worden gebruikt. Kies de map waarin je muziek staat.",
   "localFolderRemoved": "Map uit de lijst gehaald. Je bestanden staan er nog.",
   "localLibraryCount": "{songs} in je lokale bibliotheek",
-  "localUnsupported": "Opus-bestanden die nog niet kunnen worden afgespeeld: {count}",
+  "localUnsupported": "Bestanden die niet kunnen worden afgespeeld: {count}",
   "localLimited": "Alleen de eerste 50.000 muziekbestanden zijn toegevoegd.",
   "localCantPlay": "Dit bestand kan niet worden afgespeeld. Misschien is het verplaatst, of wordt het formaat niet ondersteund.",
   "localNeedsNative": "Lokale bestanden hebben de eigen audio-engine van Beatra nodig, en die is op deze computer nu niet beschikbaar.",
@@ -383,7 +383,8 @@
     "shortcuts": "Sneltoetsen",
     "close": "Een venster of menu sluiten",
     "keySpace": "Spatiebalk",
-    "keyEsc": "Esc"
+    "keyEsc": "Esc",
+    "focusMode": "Focusmodus aan of uit"
   },
   "whatsNewTitle": "Nieuw in Beatra {version}",
   "whatsNewNotes": "Volledige releasenotes",
@@ -854,5 +855,63 @@
   "inviteHint": "Deel je link. Vrienden die zich hiermee voor het eerst op hun computer aanmelden bij Beatra, worden hier geteld.",
   "inviteLinkLabel": "Je uitnodigingslink",
   "inviteJoined": "Vrienden die meedoen: {count}",
-  "inviteActive": "Luisteren nog: {count}"
+  "inviteActive": "Luisteren nog: {count}",
+  "focusMode": "Focusmodus",
+  "focusModeExit": "Focusmodus verlaten",
+  "focusModePremium": "Focusmodus hoort bij Premium.",
+  "focusNothing": "Er speelt niets. Zodra je muziek begint, zie je die hier.",
+  "focusCustomise": "Aanpassen",
+  "focusTheme": "Thema",
+  "focusThemeHint": "Druk op T om te wisselen",
+  "focusClockFont": "Lettertype van de klok",
+  "focusThemes": {
+    "ambient": "Hoes",
+    "dawn": "Bergen bij dageraad",
+    "city": "Stad bij nacht",
+    "milkyway": "Melkweg",
+    "flip": "Flipklok",
+    "minimal": "Minimaal",
+    "picture": "Eigen afbeelding"
+  },
+  "focusFonts": {
+    "system": "Klassiek",
+    "serif": "Elegant",
+    "mono": "Mono",
+    "poster": "Poster",
+    "soft": "Zacht",
+    "thin": "Dun"
+  },
+  "focusPictureChoose": "Afbeelding kiezen…",
+  "focusPictureChange": "Afbeelding wijzigen…",
+  "focusPictureRemove": "Afbeelding verwijderen",
+  "focusPictureTitle": "Kies een achtergrondafbeelding",
+  "focusPhotoCredit": "Foto: {name}",
+  "focusPictureFailed": "Die afbeelding kan niet worden gebruikt. Probeer een JPEG of PNG kleiner dan 40 MB.",
+  "eqAndEffects": "Equalizer en effecten",
+  "effects": "Effecten",
+  "effectsHint": "Verander de ruimte waarin je muziek speelt.",
+  "fxIntensity": "Sterkte",
+  "fxPremium": "Geluidseffecten horen bij Premium.",
+  "fxModes": {
+    "off": "Uit",
+    "8d": "8D-audio",
+    "hall": "Concertzaal",
+    "wide": "Breed stereo",
+    "karaoke": "Karaoke",
+    "lofi": "Lo-fi-radio",
+    "nextroom": "Feestje bij de buren"
+  },
+  "fxHints": {
+    "off": "De muziek zonder effecten",
+    "8d": "Het geluid draait om je hoofd",
+    "hall": "Alsof je bij een liveconcert bent",
+    "wide": "Een breder, opener geluid",
+    "karaoke": "Zang naar de achtergrond",
+    "lofi": "Warm, als een oude radio",
+    "nextroom": "Muziek door de muur heen"
+  },
+  "perkEffects": "Geluidseffecten",
+  "perkEffectsText": "8D-audio, concertzaal, karaoke en meer.",
+  "perkFocus": "Focusmodus",
+  "perkFocusText": "Een klok op volledig scherm bij je muziek."
 }

@@ -29,6 +29,90 @@ function cover(i: number): string {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }
 
+/**
+ * Covers that look like real album art, for focus mode's screenshots (?vivid=1,
+ * and with ?focus=1; ?focusCover=0–2 picks one): a sea at golden hour, dunes
+ * at dusk, a pine forest in fog, drawn here with gradients, a little blur and
+ * film grain, each with its title and artist set small, as a sleeve would.
+ */
+function artCover(i: number, title: string, artist: string): string {
+  const k = Number(previewQuery().get("focusCover") ?? i) % 3
+  const esc = (v: string) => v.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
+  const grain = `<filter id="gr" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="${k + 3}" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .7 0"/></filter><radialGradient id="vg" cx=".5" cy=".48" r=".72"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>`
+  const finish = `<rect width="600" height="600" filter="url(#gr)" opacity=".22" style="mix-blend-mode:overlay"/><rect width="600" height="600" fill="url(#vg)"/>`
+  let body = ""
+  if (k === 0) {
+    // A sea at golden hour: the sun half set, its path on the water.
+    // The sun's path: broken glints on the swell, narrowing and fading towards the shore.
+    let seed = 7
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+    const streaks = Array.from({ length: 70 }, (_, n) => {
+      const row = n / 70
+      const y = 396 + row * row * 190 + rnd() * 4
+      const spread = 70 + row * 60
+      const w = 6 + rnd() * (34 - row * 20)
+      const x = 300 + (rnd() * 2 - 1) * spread * (0.4 + rnd() * 0.6) - w / 2
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(1.2 + row * 2).toFixed(1)}" rx="1" fill="#ffd7a0" opacity="${(0.85 - row * 0.6).toFixed(2)}"/>`
+    }).join("")
+    body = `<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f2b48"/><stop offset=".42" stop-color="#6e5f86"/><stop offset=".6" stop-color="#d48f78"/><stop offset=".66" stop-color="#f4bd8a"/></linearGradient><linearGradient id="se" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#52496a"/><stop offset=".35" stop-color="#2b2c47"/><stop offset="1" stop-color="#0e1224"/></linearGradient><radialGradient id="su"><stop offset="0" stop-color="#fff3d4"/><stop offset=".18" stop-color="#ffd69c" stop-opacity=".85"/><stop offset="1" stop-color="#f6a46e" stop-opacity="0"/></radialGradient><filter id="bl"><feGaussianBlur stdDeviation="1.1"/></filter><filter id="cl"><feGaussianBlur stdDeviation="7"/></filter>${grain}</defs>
+<rect width="600" height="600" fill="url(#sk)"/><g filter="url(#cl)" fill="#f2b089" opacity=".35"><ellipse cx="170" cy="300" rx="190" ry="9"/><ellipse cx="460" cy="276" rx="170" ry="7"/><ellipse cx="330" cy="330" rx="240" ry="6"/></g>
+<circle cx="300" cy="388" r="190" fill="url(#su)"/><circle cx="300" cy="392" r="27" fill="#fff0cf"/><rect y="392" width="600" height="208" fill="url(#se)"/><g filter="url(#bl)">${streaks}</g><rect y="391" width="600" height="1.4" fill="#ffd9a2" opacity=".55"/>
+<text x="300" y="86" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="25" letter-spacing="9" fill="#fff" fill-opacity=".86">${esc(artist.toUpperCase())}</text><text x="300" y="116" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="17" fill="#fff" fill-opacity=".7">${esc(title)}</text>`
+  } else if (k === 1) {
+    // Dunes at dusk: lit ridges, long shadows, the sky going violet.
+    body = `<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#191d38"/><stop offset=".45" stop-color="#5b3f66"/><stop offset=".72" stop-color="#c77b67"/><stop offset=".8" stop-color="#e9a77c"/></linearGradient><linearGradient id="d1" x1=".1" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#eaa97e"/><stop offset=".35" stop-color="#b8705a"/><stop offset="1" stop-color="#3b2032"/></linearGradient><linearGradient id="d2" x1=".9" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#dc9573"/><stop offset=".4" stop-color="#8a4c4c"/><stop offset="1" stop-color="#2e1726"/></linearGradient><linearGradient id="d3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c1626"/><stop offset="1" stop-color="#12080f"/></linearGradient><filter id="hz"><feGaussianBlur stdDeviation="2.5"/></filter>${grain}</defs>
+<rect width="600" height="600" fill="url(#sk)"/><circle cx="430" cy="150" r="2" fill="#fff" opacity=".8"/><circle cx="120" cy="90" r="1.4" fill="#fff" opacity=".6"/>
+<path filter="url(#hz)" d="M0 372 C120 352 210 330 300 344 S470 372 600 350 V600 H0Z" fill="#8c5560" opacity=".75"/>
+<path d="M0 430 C90 410 170 360 262 356 C330 360 420 420 600 440 V600 H0Z" fill="url(#d1)"/>
+<path d="M0 520 C110 500 200 470 300 455 C350 450 380 452 420 470 C480 496 540 506 600 508 V600 H0Z" fill="url(#d2)"/>
+<path d="M0 560 C160 548 300 540 600 566 V600 H0Z" fill="url(#d3)"/>
+<text x="44" y="548" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="300" font-size="30" letter-spacing="1" fill="#fff" fill-opacity=".9">${esc(title.toLowerCase())}</text><text x="46" y="574" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" letter-spacing="4" fill="#fff" fill-opacity=".6">${esc(artist.toUpperCase())}</text>`
+  } else {
+    // A pine forest in fog: three rows of trees, paler with distance.
+    const pines = (y: number, h: number, seed: number) =>
+      Array.from({ length: 16 }, (_, n) => {
+        const x = n * 40 + ((n * seed * 17) % 23) - 10
+        const t = h * (0.75 + ((n * seed * 13) % 10) / 22)
+        const w = t * 0.32
+        const tiers = [0, 0.22, 0.44, 0.66].map((f) => `M${x} ${y - t + t * f} L${x + w * (0.45 + f)} ${y - t + t * (f + 0.38)} L${x - w * (0.45 + f)} ${y - t + t * (f + 0.38)}Z`).join("")
+        return `<path d="${tiers}M${x - 3} ${y - t * 0.1} h6 V${y + 4} h-6Z"/>`
+      }).join("") + `<rect y="${y}" width="600" height="${600 - y}"/>`
+    body = `<defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c3bd"/><stop offset=".55" stop-color="#8c9a94"/><stop offset="1" stop-color="#3f4d48"/></linearGradient><linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7cfca" stop-opacity="0"/><stop offset=".5" stop-color="#c7cfca" stop-opacity=".55"/><stop offset="1" stop-color="#c7cfca" stop-opacity="0"/></linearGradient><filter id="f1"><feGaussianBlur stdDeviation="3"/></filter><filter id="f2"><feGaussianBlur stdDeviation="1.2"/></filter>${grain}</defs>
+<rect width="600" height="600" fill="url(#fg)"/>
+<g filter="url(#f1)" fill="#76857f" opacity=".6">${pines(330, 150, 3)}</g><rect y="250" width="600" height="140" fill="url(#mist)"/>
+<g filter="url(#f2)" fill="#4c5b55" opacity=".85">${pines(420, 210, 5)}</g><rect y="350" width="600" height="120" fill="url(#mist)" opacity=".7"/>
+<g fill="#1c2522">${pines(540, 300, 7)}</g>
+<text x="300" y="74" text-anchor="middle" font-family="'Avenir Next Condensed', 'Arial Narrow', sans-serif" font-weight="600" font-size="22" letter-spacing="10" fill="#1d2623" fill-opacity=".8">${esc(artist.toUpperCase())}</text><text x="300" y="100" text-anchor="middle" font-family="Georgia, serif" font-size="15" letter-spacing="2" fill="#1d2623" fill-opacity=".65">${esc(title)}</text>`
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">${body}${finish}</svg>`
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+const previewQuery = () => new URLSearchParams(location.hash.split("?")[1] ?? "")
+const vivid = () => !!(previewQuery().get("vivid") || previewQuery().get("focus"))
+
+/**
+ * A picture of the listener's own for focus mode (?picture=1), as Rust would
+ * hand one back (a JPEG data: URL): a close crop of one of the app's own
+ * public-domain photographs, so it looks like a photograph someone chose.
+ */
+function samplePicture(): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+    img.onload = () => {
+      const c = document.createElement("canvas")
+      c.width = 1600
+      c.height = 1000
+      const g = c.getContext("2d")!
+      // The towers on the right and their reflections, closer.
+      const w = img.naturalWidth * 0.48
+      g.drawImage(img, img.naturalWidth * 0.5, img.naturalHeight * 0.3, w, w * (1000 / 1600), 0, 0, 1600, 1000)
+      resolve(c.toDataURL("image/jpeg", 0.88))
+    }
+    img.onerror = reject
+    img.src = new URL("../assets/focus/city.webp", import.meta.url).href
+  })
+}
+
 const ids = ["kJQP7kiw5Fk", "fJ9rUzIMcZQ", "JGwWNGJdvx8", "RgKAFK5djSk", "OPf0YbXqDm0", "09R8_2nJtjg", "hT_nvWreIhg", "60ItHLz5WEA", "CevxZvSJLk8", "2Vv-BfVoq4g", "lp-EO5I60KA", "YLsb-XZbfVQ"]
 const titles = ["Midnight Drive", "Glass Houses", "Afterglow", "Northern Lights", "Paper Planes", "Slow Motion", "Golden Hour", "Echoes", "Satellite", "Blue Velvet", "Open Roads", "Static"]
 const artists = ["Lumen", "The Harbors", "Nova Reyes", "Aria Vale", "Kites", "Marlow", "June & The Tide", "Oslo", "Wren", "Cass Avery", "Pilot Season", "Holloway"]
@@ -39,7 +123,7 @@ const track = (i: number) => ({
   title: titles[i % titles.length],
   artist: artists[(i * 5) % artists.length],
   duration: 150 + ((i * 37) % 120),
-  thumbnail: cover(i),
+  thumbnail: vivid() ? artCover(i, titles[i % titles.length], artists[(i * 5) % artists.length]) : cover(i),
 })
 const tracks = (n: number, offset = 0) => Array.from({ length: n }, (_, i) => track(i + offset))
 
@@ -66,7 +150,7 @@ function plan(): unknown {
       premium: false,
       tier: "free",
       ads: { intervalMinutes: 30, firstPlay: true },
-      limits: { maxBitrateKbps: 128, cacheLimitMb: 1024, customEq: false, crossfade: false, playlistLimit: null, tracksPerPlaylist: null },
+      limits: { maxBitrateKbps: 128, cacheLimitMb: 1024, customEq: false, crossfade: false, playlistLimit: null, tracksPerPlaylist: null, effects: false, focusMode: false },
       package: { monthly: "1.49", yearly: "14.99", currency: "USD" },
       checkoutUrl: "https://beatra.app/premium",
     }
@@ -133,6 +217,8 @@ const settings = {
   eqEnabled: true,
   eqPreset: "flat",
   eqBands: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  fxMode: "off",
+  fxAmount: 60,
   volume: 1,
   cacheLimitMb: 2048,
   miniOnTop: true,
@@ -150,6 +236,31 @@ export function installPreview() {
   // #preview/<page>?lang=en shows that language (screenshots for the README).
   const lang = new URLSearchParams(location.hash.split("?")[1] ?? "").get("lang")
   if (lang) settings.language = lang
+  // ?fx=8d plays (or, with ?plan=free, keeps locked) that sound effect; ?qeq=eq|fx opens the
+  // player bar's quick panel on that tab (with ?np=1, so the bar has its buttons).
+  const fx = new URLSearchParams(location.hash.split("?")[1] ?? "").get("fx")
+  if (fx) settings.fxMode = fx
+  const qeq = new URLSearchParams(location.hash.split("?")[1] ?? "").get("qeq")
+  if (qeq)
+    setTimeout(() => {
+      document.querySelector<HTMLElement>(".quick-eq-btn")?.click()
+      setTimeout(() => document.querySelectorAll<HTMLElement>(".qeq-tabs [role=tab]")[qeq === "fx" ? 1 : 0]?.click(), 100)
+    }, 1500)
+  // ?focus=1 opens focus mode (as the button does: with ?plan=free, the Premium page); add ?np=1 for a song in it.
+  // ?focusTheme=city&focusFont=serif choose its theme and clock font; ?focusPanel=1 opens Customise;
+  // ?picture=1 gives it a picture of the listener's own.
+  if (previewQuery().get("focus")) {
+    const theme = previewQuery().get("focusTheme")
+    const font = previewQuery().get("focusFont")
+    if (theme || font) localStorage.setItem("beatra.focus", JSON.stringify({ theme: theme ?? "ambient", font: font ?? "system" }))
+    // As soon as the app is drawn (its player bar is there), however long the start takes.
+    const wait = setInterval(() => {
+      if (!document.querySelector(".player-bar")) return
+      clearInterval(wait)
+      void import("../ui/FocusMode").then((m) => m.openFocusMode())
+      if (previewQuery().get("focusPanel")) setTimeout(() => document.querySelector<HTMLElement>(".focus-custom-btn")?.click(), 400)
+    }, 100)
+  }
   const signedIn = !location.hash.includes("welcome")
   let cb = 0
   // ?ad=1 shows a 15-second ad (the card, the player bar), then the song again.
@@ -208,6 +319,17 @@ export function installPreview() {
         }
         case "media_prepare":
           throw "unavailable"
+        case "audio_set_fx":
+          return null
+        // Focus mode: full screen and the display kept awake are the system's; nothing to do here.
+        case "keep_awake":
+        case "window_action":
+        case "focus_picture_remove":
+          return null
+        case "focus_picture_get":
+          return previewQuery().get("picture") ? samplePicture() : null
+        case "focus_picture_pick":
+          return samplePicture()
         case "fallback_command":
           return { state: "error", position: 0, duration: 0, error: "preview" }
         case "discord_status":

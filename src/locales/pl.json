@@ -28,7 +28,7 @@
   "localFolderInvalid": "Nie można użyć tego folderu. Wybierz folder, w którym jest Twoja muzyka.",
   "localFolderRemoved": "Usunięto folder z listy. Twoje pliki zostały na miejscu.",
   "localLibraryCount": "{songs} w lokalnej bibliotece",
-  "localUnsupported": "Pliki Opus, których nie można jeszcze odtworzyć: {count}",
+  "localUnsupported": "Pliki, których nie można odtworzyć: {count}",
   "localLimited": "Dodano tylko pierwsze 50 000 plików muzycznych.",
   "localCantPlay": "Nie można odtworzyć tego pliku. Mógł zostać przeniesiony albo jego format nie jest obsługiwany.",
   "localNeedsNative": "Pliki lokalne wymagają własnego silnika audio Beatry, który nie jest teraz dostępny na tym komputerze.",
@@ -383,7 +383,8 @@
     "shortcuts": "Skróty klawiszowe",
     "close": "Zamknij okno lub menu",
     "keySpace": "Spacja",
-    "keyEsc": "Esc"
+    "keyEsc": "Esc",
+    "focusMode": "Włącz lub wyłącz tryb skupienia"
   },
   "whatsNewTitle": "Co nowego w Beatrze {version}",
   "whatsNewNotes": "Pełne informacje o wydaniu",
@@ -858,5 +859,63 @@
   "inviteHint": "Udostępnij swój link. Znajomi, którzy dzięki niemu po raz pierwszy zalogują się do Beatry na komputerze, są tu liczeni.",
   "inviteLinkLabel": "Twój link z zaproszeniem",
   "inviteJoined": "Dołączyli znajomi: {count}",
-  "inviteActive": "Nadal słuchają: {count}"
+  "inviteActive": "Nadal słuchają: {count}",
+  "focusMode": "Tryb skupienia",
+  "focusModeExit": "Wyjdź z trybu skupienia",
+  "focusModePremium": "Tryb skupienia to część Premium.",
+  "focusNothing": "Nic nie gra. Twoja muzyka pojawi się tutaj, gdy zacznie grać.",
+  "focusCustomise": "Dostosuj",
+  "focusTheme": "Motyw",
+  "focusThemeHint": "Naciśnij T, aby zmienić",
+  "focusClockFont": "Czcionka zegara",
+  "focusThemes": {
+    "ambient": "Okładka",
+    "dawn": "Świt w górach",
+    "city": "Miasto nocą",
+    "milkyway": "Droga Mleczna",
+    "flip": "Zegar klapkowy",
+    "minimal": "Minimalny",
+    "picture": "Własne zdjęcie"
+  },
+  "focusFonts": {
+    "system": "Klasyczna",
+    "serif": "Elegancka",
+    "mono": "Mono",
+    "poster": "Plakatowa",
+    "soft": "Miękka",
+    "thin": "Cienka"
+  },
+  "focusPictureChoose": "Wybierz zdjęcie…",
+  "focusPictureChange": "Zmień zdjęcie…",
+  "focusPictureRemove": "Usuń zdjęcie",
+  "focusPictureTitle": "Wybierz zdjęcie tła",
+  "focusPhotoCredit": "Zdjęcie: {name}",
+  "focusPictureFailed": "Nie można użyć tego zdjęcia. Spróbuj pliku JPEG lub PNG mniejszego niż 40 MB.",
+  "eqAndEffects": "Korektor i efekty",
+  "effects": "Efekty",
+  "effectsHint": "Zmień przestrzeń, w której gra Twoja muzyka.",
+  "fxIntensity": "Intensywność",
+  "fxPremium": "Efekty dźwiękowe to część Premium.",
+  "fxModes": {
+    "off": "Wyłączone",
+    "8d": "Dźwięk 8D",
+    "hall": "Sala koncertowa",
+    "wide": "Szerokie stereo",
+    "karaoke": "Karaoke",
+    "lofi": "Radio lo-fi",
+    "nextroom": "Impreza za ścianą"
+  },
+  "fxHints": {
+    "off": "Muzyka bez zmian",
+    "8d": "Dźwięk krąży wokół głowy",
+    "hall": "Jak na koncercie na żywo",
+    "wide": "Szerszy, bardziej przestrzenny dźwięk",
+    "karaoke": "Wokal schowany w tle",
+    "lofi": "Ciepły jak stare radio",
+    "nextroom": "Muzyka zza ściany"
+  },
+  "perkEffects": "Efekty dźwiękowe",
+  "perkEffectsText": "Dźwięk 8D, sala koncertowa, karaoke i więcej.",
+  "perkFocus": "Tryb skupienia",
+  "perkFocusText": "Zegar na pełnym ekranie z Twoją muzyką."
 }

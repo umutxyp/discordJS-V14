@@ -28,7 +28,7 @@
   "localFolderInvalid": "Không thể dùng thư mục này. Hãy chọn thư mục chứa nhạc của bạn.",
   "localFolderRemoved": "Đã xóa thư mục khỏi danh sách. Tệp của bạn vẫn còn nguyên.",
   "localLibraryCount": "{songs} trong thư viện trên máy",
-  "localUnsupported": "Tệp Opus chưa phát được: {count}",
+  "localUnsupported": "Tệp không phát được: {count}",
   "localLimited": "Chỉ 50.000 tệp nhạc đầu tiên được thêm vào.",
   "localCantPlay": "Không thể phát tệp này. Có thể tệp đã bị di chuyển hoặc định dạng không được hỗ trợ.",
   "localNeedsNative": "Tệp trên máy cần công cụ âm thanh riêng của Beatra, hiện không khả dụng trên máy tính này.",
@@ -383,7 +383,8 @@
     "shortcuts": "Phím tắt",
     "close": "Đóng cửa sổ hoặc menu",
     "keySpace": "Phím cách",
-    "keyEsc": "Esc"
+    "keyEsc": "Esc",
+    "focusMode": "Bật hoặc tắt chế độ tập trung"
   },
   "whatsNewTitle": "Có gì mới trong Beatra {version}",
   "whatsNewNotes": "Ghi chú phát hành đầy đủ",
@@ -852,5 +853,63 @@
   "inviteHint": "Chia sẻ liên kết của bạn. Những người bạn đăng nhập Beatra lần đầu trên máy tính qua liên kết này sẽ được tính ở đây.",
   "inviteLinkLabel": "Liên kết mời của bạn",
   "inviteJoined": "Bạn bè đã tham gia: {count}",
-  "inviteActive": "Vẫn đang nghe: {count}"
+  "inviteActive": "Vẫn đang nghe: {count}",
+  "focusMode": "Chế độ tập trung",
+  "focusModeExit": "Thoát chế độ tập trung",
+  "focusModePremium": "Chế độ tập trung có trong gói Premium.",
+  "focusNothing": "Chưa có bài nào đang phát. Nhạc của bạn sẽ hiện ở đây khi bắt đầu phát.",
+  "focusCustomise": "Tùy chỉnh",
+  "focusTheme": "Chủ đề",
+  "focusThemeHint": "Nhấn T để đổi",
+  "focusClockFont": "Phông chữ đồng hồ",
+  "focusThemes": {
+    "ambient": "Ảnh bìa",
+    "dawn": "Bình minh trên núi",
+    "city": "Thành phố về đêm",
+    "milkyway": "Dải Ngân Hà",
+    "flip": "Đồng hồ lật",
+    "minimal": "Tối giản",
+    "picture": "Ảnh của bạn"
+  },
+  "focusFonts": {
+    "system": "Cổ điển",
+    "serif": "Thanh lịch",
+    "mono": "Mono",
+    "poster": "Áp phích",
+    "soft": "Mềm mại",
+    "thin": "Mảnh"
+  },
+  "focusPictureChoose": "Chọn ảnh…",
+  "focusPictureChange": "Đổi ảnh…",
+  "focusPictureRemove": "Xóa ảnh",
+  "focusPictureTitle": "Chọn ảnh nền",
+  "focusPhotoCredit": "Ảnh: {name}",
+  "focusPictureFailed": "Không dùng được ảnh này. Hãy thử ảnh JPEG hoặc PNG dưới 40 MB.",
+  "eqAndEffects": "Bộ chỉnh âm và hiệu ứng",
+  "effects": "Hiệu ứng",
+  "effectsHint": "Thay đổi không gian mà nhạc của bạn vang lên.",
+  "fxIntensity": "Cường độ",
+  "fxPremium": "Hiệu ứng âm thanh có trong gói Premium.",
+  "fxModes": {
+    "off": "Tắt",
+    "8d": "Âm thanh 8D",
+    "hall": "Phòng hòa nhạc",
+    "wide": "Stereo rộng",
+    "karaoke": "Karaoke",
+    "lofi": "Radio lo-fi",
+    "nextroom": "Tiệc nhà bên"
+  },
+  "fxHints": {
+    "off": "Nhạc nguyên bản",
+    "8d": "Âm thanh xoay quanh đầu bạn",
+    "hall": "Như đang ở buổi hòa nhạc trực tiếp",
+    "wide": "Âm thanh rộng và thoáng hơn",
+    "karaoke": "Giọng hát lùi ra phía sau",
+    "lofi": "Ấm áp như radio cũ",
+    "nextroom": "Nhạc vọng qua bức tường"
+  },
+  "perkEffects": "Hiệu ứng âm thanh",
+  "perkEffectsText": "Âm thanh 8D, phòng hòa nhạc, karaoke và nhiều hơn nữa.",
+  "perkFocus": "Chế độ tập trung",
+  "perkFocusText": "Đồng hồ toàn màn hình cùng nhạc của bạn."
 }

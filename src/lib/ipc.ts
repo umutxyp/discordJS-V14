@@ -30,6 +30,8 @@ export interface AudioStatus {
   channels: number
   format: string | null
   error: string | null
+  /** The native engine decodes Opus (WebM, YouTube's best stream): Premium fetches it. */
+  opus?: boolean
 }
 
 export interface AudioLoadResult {
@@ -80,6 +82,8 @@ export const ipc = {
   audioSetVolume: (volume: number) => invoke<void>("audio_set_volume", { volume }),
   audioSetTrackGain: (gainDb: number) => invoke<void>("audio_set_track_gain", { gainDb }),
   audioSetEq: (enabled: boolean, bands: number[]) => invoke<void>("audio_set_eq", { enabled, bands }),
+  /** The sound effect after the EQ: one of FX_MODES (src/player/dsp-fx.ts), amount 0–100. */
+  audioSetFx: (mode: string, amount: number) => invoke<void>("audio_set_fx", { mode, amount }),
   audioReload: () => invoke<void>("audio_reload"),
   audioCapture: (id: string, seconds: number) => invoke<void>("audio_capture", { id, seconds }),
   audioCaptureStop: () => invoke<void>("audio_capture_stop"),
@@ -118,7 +122,14 @@ export const ipc = {
   /** New releases of followed artists: one notification, words in the app's language (shown unless turned off in Settings). */
   notifyReleases: (title: string, body: string) => invoke<void>("notify_releases", { title, body }),
   openExternal: (url: string) => invoke<void>("open_external", { url }),
-  windowAction: (action: "minimize" | "toggle_maximize" | "close" | "quit" | "show_main") => invoke<void>("window_action", { action }),
+  /** fullscreen_on/off: focus mode (src/ui/FocusMode.tsx); off only undoes what on did. */
+  windowAction: (action: "minimize" | "toggle_maximize" | "close" | "quit" | "show_main" | "fullscreen_on" | "fullscreen_off") => invoke<void>("window_action", { action }),
+  /** Keeps the display from dimming and locking while focus mode is open (src-tauri/src/awake.rs). */
+  keepAwake: (on: boolean) => invoke<void>("keep_awake", { on }),
+  /** Focus mode's own background picture (src-tauri/src/focus_picture.rs): Rust's picker, a data: URL back; null when cancelled. */
+  focusPicturePick: (title: string) => invoke<string | null>("focus_picture_pick", { title }),
+  focusPictureGet: () => invoke<string | null>("focus_picture_get"),
+  focusPictureRemove: () => invoke<void>("focus_picture_remove"),
   /** Whether the main window cannot be seen; "window:visibility" tells each change after that. */
   mainHidden: () => invoke<boolean>("main_hidden"),
   /** The processor's threads and the installed memory, for the power tier (src/lib/power.ts). */

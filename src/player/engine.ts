@@ -2,17 +2,26 @@
  * Audio output: two <audio> decks (for crossfades) feeding one Web Audio graph.
  *
  *   deck A ─┐
- *           ├─ mix ─ EQ preamp ─ 10-band EQ ─ master (volume) ─ limiter ─ trim ─ speakers
+ *           ├─ mix ─ EQ preamp ─ 10-band EQ ─ [effect] ─ master (volume) ─ limiter ─ trim ─ speakers
  *   deck B ─┘
  *
  * Each deck has its own gain, which carries both the crossfade and the
  * per-song loudness correction. The EQ preamp takes back the largest boost so
  * a raised band doesn't clip, and the limiter catches the rest (a song
- * normalized upwards, overlapping songs in a crossfade). Below about -1 dBFS
- * it does nothing. The browser decodes; nothing is re-encoded on the way.
+ * normalized upwards, overlapping songs in a crossfade, an effect's reverb).
+ * Below about -1 dBFS it does nothing. The browser decodes; nothing is
+ * re-encoded on the way.
+ *
+ * The sound effect (setFx: 8D, hall, wide, karaoke, lo-fi, next room; the
+ * numbers in dsp-fx.ts) is a small graph of the browser's own nodes, built
+ * when one is chosen: with none, the last EQ band feeds master directly and
+ * nothing else is in the graph. A new effect fades in while the old one fades
+ * out, and the old one's nodes are taken apart once it is silent.
  */
 
 import { EQ_FREQUENCIES, EQ_PRESETS, EQ_Q, LIMITER, db, eqPreampDb, fadeCurve, limiterMakeupDb } from "./dsp"
+import { BUTTERWORTH_Q_DB, FREEVERB_PRESETS, FX_DEFAULT_AMOUNT, freeverbImpulse, fxFraction, fxParams, isFxMode, softClipCurve } from "./dsp-fx"
+import type { FreeverbPresetName, FxMode, FxParams } from "./dsp-fx"
 import { devlog, originOf } from "../lib/devlog"
 import type { CaptureMessage, EngineEvent, LoadOptions, PlaybackEngine } from "./output"
 
@@ -32,6 +41,28 @@ interface Deck {
 
 type Listener = (type: EngineEvent) => void
 export type { EngineEvent } from "./output"
+
+/** A sound effect's nodes, between the last EQ band and master (see setFx). */
+interface FxGraph {
+  mode: FxMode
+  /** What the last EQ band feeds. */
+  input: GainNode
+  /** The effect's level: ramped up and down when switching, so nothing clicks. */
+  out: GainNode
+  /** Every node of it (input and out included), to take it apart. */
+  nodes: AudioNode[]
+  /** 8D's slow pan oscillator, stopped with the rest. */
+  osc: OscillatorNode | null
+  /** Moves its parameters to a new amount, smoothly. */
+  update: (p: FxParams, now: number) => void
+}
+
+/** Switching effects: each side's fade (s), at least the 40 ms that hide a click. */
+const FX_FADE_SEC = 0.06
+/** Parameter changes glide with this time constant (s). */
+const FX_TAU = 0.05
+/** The old effect is taken apart this long after it starts fading out (ms). */
+const FX_RETIRE_MS = 200
 
 export class AudioEngine implements PlaybackEngine {
   private ctx: AudioContext | null = null
@@ -57,6 +88,12 @@ export class AudioEngine implements PlaybackEngine {
   private sleepTimer: number | null = null
   /** Counts loads, so a hush that is still on its way leaves a newer song alone. */
   private loads = 0
+  private fxMode: FxMode = "off"
+  private fxAmount = FX_DEFAULT_AMOUNT
+  /** The effect in the graph now; null: the last EQ band feeds master directly. */
+  private fx: FxGraph | null = null
+  /** The reverbs' impulse responses, per sample rate and preset (computing one takes a moment). */
+  private impulses = new Map<string, AudioBuffer>()
 
   constructor() {
     this.decks = [this.makeDeck(0), this.makeDeck(1)]
@@ -171,6 +208,7 @@ export class AudioEngine implements PlaybackEngine {
     ctx.addEventListener("statechange", () => devlog.info("audio output:", ctx.state))
     this.decks[this.active].gain!.gain.value = this.trackGain
     this.applyEq()
+    this.applyFx()
   }
 
   /**
@@ -351,7 +389,7 @@ export class AudioEngine implements PlaybackEngine {
     const b = el.buffered
     const bufEnd = b.length ? b.end(b.length - 1).toFixed(1) : "-"
     const g = (n: GainNode | null | undefined) => (n ? n.gain.value.toFixed(3) : "-")
-    return `t=${el.currentTime.toFixed(2)} eldur=${el.duration.toFixed(1)} buf=${bufEnd}/${b.length} net=${el.networkState} ready=${el.readyState} ctx=${this.ctx?.state ?? "none"} ctxT=${this.ctx?.currentTime.toFixed(1)} act=${this.active} g0=${g(this.decks[0].gain)} g1=${g(this.decks[1].gain)} mix=${g(this.mix)} pre=${g(this.preamp)} master=${g(this.master)} elvol=${el.volume} elmuted=${el.muted} rate=${el.playbackRate}`
+    return `t=${el.currentTime.toFixed(2)} eldur=${el.duration.toFixed(1)} buf=${bufEnd}/${b.length} net=${el.networkState} ready=${el.readyState} ctx=${this.ctx?.state ?? "none"} ctxT=${this.ctx?.currentTime.toFixed(1)} act=${this.active} g0=${g(this.decks[0].gain)} g1=${g(this.decks[1].gain)} mix=${g(this.mix)} pre=${g(this.preamp)} master=${g(this.master)} fx=${this.fx?.mode ?? "off"} elvol=${el.volume} elmuted=${el.muted} rate=${el.playbackRate}`
   }
 
   /** Seconds of the active song that are buffered ahead of the playhead. */
@@ -555,6 +593,282 @@ export class AudioEngine implements PlaybackEngine {
       node.gain.setTargetAtTime(v, now, 0.03)
     })
     this.preamp!.gain.setTargetAtTime(db(eqPreampDb(this.eqEnabled, this.eqBands)), now, 0.03)
+  }
+
+  setFx(mode: FxMode, amount: number) {
+    this.fxMode = isFxMode(mode) ? mode : "off"
+    this.fxAmount = amount
+    this.applyFx()
+  }
+
+  /**
+   * Puts the chosen effect in the graph, or moves the one there to the new
+   * amount. A different effect is built anew and fades in while the old one
+   * (or the direct connection, through a stand-in gain) fades out.
+   */
+  private applyFx() {
+    const ctx = this.ctx
+    const master = this.master
+    if (!ctx || !master) return
+    const last = this.eq[this.eq.length - 1]
+    const now = ctx.currentTime
+    const p = fxParams(this.fxMode, fxFraction(this.fxAmount))
+    const current = this.fx
+    if ((current?.mode ?? "off") === p.mode) {
+      current?.update(p, now)
+      return
+    }
+    // The way out: the effect there, or the direct connection, which a gain at
+    // 1 takes over (in the same moment, so nothing changes) to fade it.
+    let old = current
+    if (!old) {
+      old = this.passThrough(ctx, 1)
+      old.out.connect(master)
+      last.connect(old.input)
+      last.disconnect(master)
+    }
+    const oldGain = old.out.gain
+    oldGain.cancelScheduledValues(now)
+    oldGain.setValueAtTime(oldGain.value, now)
+    oldGain.linearRampToValueAtTime(0, now + FX_FADE_SEC)
+    const retired = old
+    this.afterFade(now + FX_FADE_SEC, () => this.dismantle(retired))
+    // The way in.
+    const next = p.mode === "off" ? this.passThrough(ctx, 0) : this.buildFx(ctx, p)
+    next.out.gain.setValueAtTime(0, now)
+    next.out.gain.linearRampToValueAtTime(1, now + FX_FADE_SEC)
+    next.out.connect(master)
+    last.connect(next.input)
+    this.fx = next
+    // Back to no effect: once the stand-in is at 1, the direct connection takes over again.
+    if (p.mode === "off") {
+      this.afterFade(now + FX_FADE_SEC, () => {
+        if (this.fx !== next) return
+        this.fx = null
+        last.connect(master)
+        this.dismantle(next)
+      })
+    }
+  }
+
+  /** Runs `fn` once the graph's clock is past `at` (at once while the output sleeps: then it is silent). */
+  private afterFade(at: number, fn: () => void) {
+    const check = () => {
+      const ctx = this.ctx
+      if (ctx && ctx.state === "running" && ctx.currentTime < at + 0.02) window.setTimeout(check, 50)
+      else fn()
+    }
+    window.setTimeout(check, FX_RETIRE_MS)
+  }
+
+  private dismantle(g: FxGraph) {
+    try {
+      this.eq[this.eq.length - 1].disconnect(g.input)
+    } catch {
+      // already apart
+    }
+    try {
+      g.osc?.stop()
+    } catch {
+      // never started
+    }
+    for (const node of g.nodes) node.disconnect()
+  }
+
+  /** A single gain: the stand-in for the direct connection while it fades. */
+  private passThrough(ctx: AudioContext, level: number): FxGraph {
+    const node = ctx.createGain()
+    node.gain.value = level
+    return { mode: "off", input: node, out: node, nodes: [node], osc: null, update: () => undefined }
+  }
+
+  /** The reverb's impulse response (dsp-fx.ts freeverbImpulse), made once per sample rate and preset. */
+  private impulse(ctx: AudioContext, preset: FreeverbPresetName): AudioBuffer {
+    const key = `${ctx.sampleRate}:${preset}`
+    let buffer = this.impulses.get(key)
+    if (!buffer) {
+      const [l, r] = freeverbImpulse(ctx.sampleRate, FREEVERB_PRESETS[preset])
+      buffer = ctx.createBuffer(2, l.length, ctx.sampleRate)
+      buffer.copyToChannel(l, 0)
+      buffer.copyToChannel(r, 1)
+      this.impulses.set(key, buffer)
+    }
+    return buffer
+  }
+
+  /**
+   * One effect as the browser's own nodes (no worklet or script node: see
+   * startCapture), from the formulas in dsp-fx.ts. Its `out` starts silent.
+   */
+  private buildFx(ctx: AudioContext, p: FxParams): FxGraph {
+    const nodes: AudioNode[] = []
+    const add = <T extends AudioNode>(node: T): T => (nodes.push(node), node)
+    const gain = (v: number) => {
+      const g = add(ctx.createGain())
+      g.gain.value = v
+      return g
+    }
+    // Always two channels in: a mono song is spread to both sides, so the
+    // channel splits below see the same signal as for a stereo one.
+    const input = gain(1)
+    input.channelCount = 2
+    input.channelCountMode = "explicit"
+    input.channelInterpretation = "speakers"
+    const out = gain(0)
+    /** The reverb's input: the mono downmix (L + R) / 2. */
+    const mono = () => {
+      const g = gain(1)
+      g.channelCount = 1
+      g.channelCountMode = "explicit"
+      g.channelInterpretation = "speakers"
+      return g
+    }
+    const reverb = (preset: FreeverbPresetName) => {
+      const c = add(ctx.createConvolver())
+      // Before the buffer: the impulse response already has its level.
+      c.normalize = false
+      c.buffer = this.impulse(ctx, preset)
+      return c
+    }
+    const filter = (type: "lowpass" | "highpass", hz: number) => {
+      const f = add(ctx.createBiquadFilter())
+      f.type = type
+      f.frequency.value = hz
+      // Butterworth (Web Audio takes this Q in dB).
+      f.Q.value = BUTTERWORTH_Q_DB
+      return f
+    }
+    const glide = (param: AudioParam, v: number, now: number) => param.setTargetAtTime(v, now, FX_TAU)
+    let osc: OscillatorNode | null = null
+    let update: FxGraph["update"] = () => undefined
+
+    switch (p.mode) {
+      case "8d": {
+        // Web Audio's equal-power panner swung by a slow sine, plus a little room.
+        const pan = add(ctx.createStereoPanner())
+        pan.pan.value = 0
+        osc = add(ctx.createOscillator())
+        osc.frequency.value = p.rateHz
+        const depth = gain(p.depth)
+        osc.connect(depth).connect(pan.pan)
+        osc.start()
+        input.connect(pan).connect(out)
+        const wet = gain(p.wet)
+        input.connect(mono()).connect(reverb("room")).connect(wet).connect(out)
+        update = (q, now) => {
+          if (q.mode !== "8d") return
+          glide(depth.gain, q.depth, now)
+          glide(wet.gain, q.wet, now)
+        }
+        break
+      }
+      case "hall": {
+        const dry = gain(p.dry)
+        input.connect(dry).connect(out)
+        const wet = gain(p.wet)
+        input.connect(mono()).connect(reverb("hall")).connect(wet).connect(out)
+        update = (q, now) => {
+          if (q.mode !== "hall") return
+          glide(dry.gain, q.dry, now)
+          glide(wet.gain, q.wet, now)
+        }
+        break
+      }
+      case "wide": {
+        // The M/S widening as a 2×2 matrix: L' = same·L + cross·R, R' = cross·L + same·R.
+        const split = add(ctx.createChannelSplitter(2))
+        const merge = add(ctx.createChannelMerger(2))
+        const ll = gain(p.same)
+        const rl = gain(p.cross)
+        const lr = gain(p.cross)
+        const rr = gain(p.same)
+        input.connect(split)
+        split.connect(ll, 0)
+        split.connect(rl, 1)
+        split.connect(lr, 0)
+        split.connect(rr, 1)
+        ll.connect(merge, 0, 0)
+        rl.connect(merge, 0, 0)
+        lr.connect(merge, 0, 1)
+        rr.connect(merge, 0, 1)
+        merge.connect(out)
+        update = (q, now) => {
+          if (q.mode !== "wide") return
+          for (const g of [ll, rr]) glide(g.gain, q.same, now)
+          for (const g of [rl, lr]) glide(g.gain, q.cross, now)
+        }
+        break
+      }
+      case "karaoke": {
+        // Voices sit in the middle: keep the sides (S, mirrored on the right)
+        // and the middle's low end (bass, kick), mixed with the original.
+        const split = add(ctx.createChannelSplitter(2))
+        const merge = add(ctx.createChannelMerger(2))
+        input.connect(split)
+        const sideL = [gain(0.5), gain(-0.5)]
+        const sideR = [gain(-0.5), gain(0.5)]
+        split.connect(sideL[0], 0)
+        split.connect(sideL[1], 1)
+        split.connect(sideR[0], 0)
+        split.connect(sideR[1], 1)
+        for (const g of sideL) g.connect(merge, 0, 0)
+        for (const g of sideR) g.connect(merge, 0, 1)
+        const low = filter("lowpass", p.lowpassHz)
+        input.connect(mono()).connect(low)
+        low.connect(merge, 0, 0)
+        low.connect(merge, 0, 1)
+        const wet = gain(p.wet)
+        merge.connect(wet).connect(out)
+        const dry = gain(p.dry)
+        input.connect(dry).connect(out)
+        update = (q, now) => {
+          if (q.mode !== "karaoke") return
+          glide(dry.gain, q.dry, now)
+          glide(wet.gain, q.wet, now)
+        }
+        break
+      }
+      case "lofi": {
+        const hp = filter("highpass", p.highpassHz)
+        const lp = filter("lowpass", p.lowpassHz)
+        const shaper = add(ctx.createWaveShaper())
+        shaper.curve = softClipCurve(p.drive)
+        shaper.oversample = "none"
+        const level = gain(p.out)
+        input.connect(hp).connect(lp).connect(shaper).connect(level).connect(out)
+        let drive = p.drive
+        update = (q, now) => {
+          if (q.mode !== "lofi") return
+          glide(hp.frequency, q.highpassHz, now)
+          glide(lp.frequency, q.lowpassHz, now)
+          if (q.drive !== drive) {
+            drive = q.drive
+            try {
+              shaper.curve = softClipCurve(drive)
+            } catch {
+              // keeps the curve it has
+            }
+          }
+        }
+        break
+      }
+      case "nextroom": {
+        // Through a wall: the highs gone, and a little of the other room's echo.
+        const lp = filter("lowpass", p.lowpassHz)
+        input.connect(lp).connect(out)
+        const wet = gain(p.wet)
+        lp.connect(mono()).connect(reverb("small")).connect(wet).connect(out)
+        update = (q, now) => {
+          if (q.mode !== "nextroom") return
+          glide(lp.frequency, q.lowpassHz, now)
+          glide(wet.gain, q.wet, now)
+        }
+        break
+      }
+      default:
+        input.connect(out)
+    }
+    return { mode: p.mode, input, out, nodes, osc, update }
   }
 
   /**

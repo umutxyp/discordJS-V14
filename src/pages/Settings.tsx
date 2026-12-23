@@ -16,6 +16,7 @@ import { confirmStore } from "../ui/Dialog"
 import { openShortcuts, shortcutsKeys } from "../ui/Shortcuts"
 import { Page } from "../ui/Shell"
 import { OutputDevicePicker } from "../ui/OutputDevicePicker"
+import { EffectsPicker } from "../ui/EffectsPicker"
 import { Select } from "../ui/Select"
 import { GlobalShortcutsSetting } from "../ui/GlobalShortcutsSetting"
 import { AppearanceSetting } from "../ui/AppearanceSetting"
@@ -226,6 +227,16 @@ export function Settings() {
                 </div>
               </div>
             )}
+            {/* The same tiles as the player bar's quick panel (Effects tab). */}
+            <div className="fx-setting" id="settings-effects">
+              <div className="setting">
+                <div className="s-text">
+                  <div>{t.effects}</div>
+                  <div className="s-hint">{t.effectsHint}</div>
+                </div>
+              </div>
+              <EffectsPicker onPremium={() => navigate({ name: "premium" })} />
+            </div>
           </Section>
 
           <Section id="storage" title={t.storage}>
@@ -453,7 +464,8 @@ function useSettingsTarget(ready: boolean) {
       const top = scroller.scrollTop + el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 96
       const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches
       scroller.scrollTo({ top, behavior: smooth ? "smooth" : "auto" })
-      el.querySelector<HTMLElement>("[role=switch]")?.focus({ preventScroll: true })
+      // A part's switch, or for the effects the chosen tile.
+      el.querySelector<HTMLElement>("[role=switch], [role=radio][tabindex='0']")?.focus({ preventScroll: true })
     })
     return () => cancelAnimationFrame(frame)
   }, [target, ready])

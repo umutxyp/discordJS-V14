@@ -377,10 +377,10 @@ export function navigate(route: Route, replace = false) {
  * A part of Settings to bring into view once the page shows (the quick
  * equalizer's "More in Settings"); the page clears it when it has.
  */
-export const settingsTargetStore = createStore<"equalizer" | null>(null)
+export const settingsTargetStore = createStore<"equalizer" | "effects" | null>(null)
 
 /** Opens Settings at one of its parts, from Settings itself too. */
-export function openSettingsAt(target: "equalizer") {
+export function openSettingsAt(target: "equalizer" | "effects") {
   settingsTargetStore.set(target)
   navigate({ name: "settings" })
 }

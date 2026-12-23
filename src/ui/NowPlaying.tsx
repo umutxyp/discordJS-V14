@@ -9,7 +9,8 @@ import { ContextLink, LyricsTimingBar, LyricsView } from "./Panels"
 import { Art, usePresence } from "./common"
 import { NOW_PLAYING_MS } from "./motion"
 import { ArtistLink } from "./Cards"
-import { Close, Heart, More, Radio, Sparkle } from "./icons"
+import { Close, Focus, Heart, More, Radio, Sparkle } from "./icons"
+import { openFocusMode } from "./FocusMode"
 import { featuresStore } from "../analysis/features"
 import { KEY_NAMES } from "../analysis/analyze"
 import { fill } from "../lib/i18n"
@@ -128,6 +129,10 @@ export function NowPlaying() {
               }}
             >
               <Sparkle size={20} />
+            </button>
+            {/* Focus mode: this, full screen, with a large clock (ui/FocusMode.tsx). */}
+            <button className="icon-btn" aria-label={t.focusMode} title={`${t.focusMode} (F)`} aria-keyshortcuts="F" onClick={openFocusMode}>
+              <Focus size={21} />
             </button>
             <MoreButton track={track} menuKey={`now:${index}`} size={22} />
           </div>

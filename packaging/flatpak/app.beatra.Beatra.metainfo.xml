@@ -108,6 +108,18 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.20" date="2026-12-23">
+      <description>
+        <p>Sound effects, a full-screen focus mode, Premium sound in Opus, and Linux that uses your system's WebKitGTK and your monitor's full refresh rate.</p>
+        <ul>
+          <li>Sound effects next to the equalizer: 8D audio, concert hall, wide stereo, karaoke, lo-fi radio and party next door</li>
+          <li>Focus mode: a full-screen clock with the song playing, six themes, your own picture and six clock fonts</li>
+          <li>Premium songs come in Opus at about 160 kbps; your own Opus files play</li>
+          <li>The AppImage uses the system's WebKitGTK when it is newer, and NVIDIA systems are paced at the monitor's refresh rate</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.20</url>
+    </release>
     <release version="0.3.19" date="2026-12-23">
       <description>
         <p>Ads that never get stuck, a clear notice while one plays, and smoother scrolling on Linux with NVIDIA.</p>

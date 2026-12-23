@@ -28,7 +28,7 @@
   "localFolderInvalid": "Den här mappen kan inte användas. Välj mappen där din musik finns.",
   "localFolderRemoved": "Mappen har tagits bort från listan. Dina filer ligger kvar.",
   "localLibraryCount": "{songs} i ditt lokala bibliotek",
-  "localUnsupported": "Opus-filer som inte kan spelas än: {count}",
+  "localUnsupported": "Filer som inte kan spelas: {count}",
   "localLimited": "Bara de första 50 000 musikfilerna lades till.",
   "localCantPlay": "Filen kan inte spelas. Den kan ha flyttats, eller så stöds inte formatet.",
   "localNeedsNative": "Lokala filer kräver Beatras egen ljudmotor, som inte är tillgänglig på den här datorn just nu.",
@@ -383,7 +383,8 @@
     "shortcuts": "Kortkommandon",
     "close": "Stäng ett fönster eller en meny",
     "keySpace": "Mellanslag",
-    "keyEsc": "Esc"
+    "keyEsc": "Esc",
+    "focusMode": "Fokusläge på eller av"
   },
   "whatsNewTitle": "Nyheter i Beatra {version}",
   "whatsNewNotes": "Fullständiga versionsanteckningar",
@@ -854,5 +855,63 @@
   "inviteHint": "Dela din länk. Vänner som loggar in i Beatra på sin dator för första gången via den räknas här.",
   "inviteLinkLabel": "Din inbjudningslänk",
   "inviteJoined": "Vänner som gått med: {count}",
-  "inviteActive": "Lyssnar fortfarande: {count}"
+  "inviteActive": "Lyssnar fortfarande: {count}",
+  "focusMode": "Fokusläge",
+  "focusModeExit": "Avsluta fokusläge",
+  "focusModePremium": "Fokusläge ingår i Premium.",
+  "focusNothing": "Inget spelas just nu. Din musik visas här när den börjar.",
+  "focusCustomise": "Anpassa",
+  "focusTheme": "Tema",
+  "focusThemeHint": "Tryck på T för att byta",
+  "focusClockFont": "Klockans typsnitt",
+  "focusThemes": {
+    "ambient": "Omslag",
+    "dawn": "Gryning i bergen",
+    "city": "Stad om natten",
+    "milkyway": "Vintergatan",
+    "flip": "Flipklocka",
+    "minimal": "Minimal",
+    "picture": "Din bild"
+  },
+  "focusFonts": {
+    "system": "Klassisk",
+    "serif": "Elegant",
+    "mono": "Mono",
+    "poster": "Affisch",
+    "soft": "Mjuk",
+    "thin": "Tunn"
+  },
+  "focusPictureChoose": "Välj bild…",
+  "focusPictureChange": "Byt bild…",
+  "focusPictureRemove": "Ta bort bild",
+  "focusPictureTitle": "Välj en bakgrundsbild",
+  "focusPhotoCredit": "Foto: {name}",
+  "focusPictureFailed": "Bilden kunde inte användas. Prova en JPEG eller PNG under 40 MB.",
+  "eqAndEffects": "Equalizer och effekter",
+  "effects": "Effekter",
+  "effectsHint": "Ändra rummet som din musik spelas i.",
+  "fxIntensity": "Styrka",
+  "fxPremium": "Ljudeffekter ingår i Premium.",
+  "fxModes": {
+    "off": "Av",
+    "8d": "8D-ljud",
+    "hall": "Konsertsal",
+    "wide": "Bred stereo",
+    "karaoke": "Karaoke",
+    "lofi": "Lo-fi-radio",
+    "nextroom": "Fest hos grannen"
+  },
+  "fxHints": {
+    "off": "Musiken precis som den är",
+    "8d": "Ljudet cirklar runt huvudet",
+    "hall": "Som på en livekonsert",
+    "wide": "Ett bredare, öppnare ljud",
+    "karaoke": "Sången i bakgrunden",
+    "lofi": "Varmt, som en gammal radio",
+    "nextroom": "Musik genom väggen"
+  },
+  "perkEffects": "Ljudeffekter",
+  "perkEffectsText": "8D-ljud, konsertsal, karaoke och mer.",
+  "perkFocus": "Fokusläge",
+  "perkFocusText": "En helskärmsklocka till din musik."
 }

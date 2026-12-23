@@ -28,7 +28,7 @@
   "localFolderInvalid": "No se puede usar esta carpeta. Elige la carpeta donde está tu música.",
   "localFolderRemoved": "Carpeta quitada de la lista. Tus archivos siguen en su sitio.",
   "localLibraryCount": "{songs} en tu biblioteca local",
-  "localUnsupported": "Archivos Opus que aún no se pueden reproducir: {count}",
+  "localUnsupported": "Archivos que no se pueden reproducir: {count}",
   "localLimited": "Solo se añadieron los primeros 50.000 archivos de música.",
   "localCantPlay": "No se puede reproducir este archivo. Puede que se haya movido o que su formato no sea compatible.",
   "localNeedsNative": "Los archivos locales necesitan el motor de audio propio de Beatra, que ahora mismo no está disponible en este ordenador.",
@@ -383,7 +383,8 @@
     "shortcuts": "Atajos de teclado",
     "close": "Cerrar una ventana o un menú",
     "keySpace": "Espacio",
-    "keyEsc": "Esc"
+    "keyEsc": "Esc",
+    "focusMode": "Activar o desactivar el modo enfoque"
   },
   "whatsNewTitle": "Novedades de Beatra {version}",
   "whatsNewNotes": "Notas de la versión completas",
@@ -856,5 +857,63 @@
   "inviteHint": "Comparte tu enlace. Los amigos que inicien sesión en Beatra por primera vez en su ordenador a través de él se cuentan aquí.",
   "inviteLinkLabel": "Tu enlace de invitación",
   "inviteJoined": "Amigos que se unieron: {count}",
-  "inviteActive": "Siguen escuchando: {count}"
+  "inviteActive": "Siguen escuchando: {count}",
+  "focusMode": "Modo enfoque",
+  "focusModeExit": "Salir del modo enfoque",
+  "focusModePremium": "El modo enfoque es parte de Premium.",
+  "focusNothing": "No suena nada. Tu música aparecerá aquí cuando empiece.",
+  "focusCustomise": "Personalizar",
+  "focusTheme": "Tema",
+  "focusThemeHint": "Pulsa T para cambiar",
+  "focusClockFont": "Fuente del reloj",
+  "focusThemes": {
+    "ambient": "Portada",
+    "dawn": "Amanecer en la montaña",
+    "city": "Ciudad de noche",
+    "milkyway": "Vía Láctea",
+    "flip": "Reloj de paletas",
+    "minimal": "Minimalista",
+    "picture": "Tu imagen"
+  },
+  "focusFonts": {
+    "system": "Clásica",
+    "serif": "Elegante",
+    "mono": "Mono",
+    "poster": "Cartel",
+    "soft": "Suave",
+    "thin": "Fina"
+  },
+  "focusPictureChoose": "Elegir imagen…",
+  "focusPictureChange": "Cambiar imagen…",
+  "focusPictureRemove": "Quitar imagen",
+  "focusPictureTitle": "Elige una imagen de fondo",
+  "focusPhotoCredit": "Foto: {name}",
+  "focusPictureFailed": "No se puede usar esa imagen. Prueba con un JPEG o PNG de menos de 40 MB.",
+  "eqAndEffects": "Ecualizador y efectos",
+  "effects": "Efectos",
+  "effectsHint": "Cambia el espacio en el que suena tu música.",
+  "fxIntensity": "Intensidad",
+  "fxPremium": "Los efectos de sonido son parte de Premium.",
+  "fxModes": {
+    "off": "Desactivado",
+    "8d": "Audio 8D",
+    "hall": "Sala de conciertos",
+    "wide": "Estéreo amplio",
+    "karaoke": "Karaoke",
+    "lofi": "Radio lo-fi",
+    "nextroom": "Fiesta del vecino"
+  },
+  "fxHints": {
+    "off": "La música tal cual",
+    "8d": "El sonido gira alrededor de tu cabeza",
+    "hall": "Como en un concierto en directo",
+    "wide": "Un sonido más amplio y abierto",
+    "karaoke": "Voces en segundo plano",
+    "lofi": "Cálido, como una radio antigua",
+    "nextroom": "La música a través de la pared"
+  },
+  "perkEffects": "Efectos de sonido",
+  "perkEffectsText": "Audio 8D, sala de conciertos, karaoke y más.",
+  "perkFocus": "Modo enfoque",
+  "perkFocusText": "Un reloj a pantalla completa con tu música."
 }

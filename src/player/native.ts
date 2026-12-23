@@ -2,6 +2,9 @@ import { listen } from "@tauri-apps/api/event"
 import { ipc, errorCode } from "../lib/ipc"
 import { devlog } from "../lib/devlog"
 import { AudioEngine } from "./engine"
+import { FX_DEFAULT_AMOUNT, isFxMode, type FxMode } from "./dsp-fx"
+import { fetchCodec, OPUS_UNSUPPORTED } from "./codec"
+import { planStore } from "../lib/plan"
 import type { CaptureMessage, EngineEvent, LoadOptions, PlaybackEngine } from "./output"
 
 /**
@@ -254,6 +257,11 @@ export class NativeEngine implements PlaybackEngine {
     const clean = bands.slice(0, 16).map((b) => (Number.isFinite(b) ? Math.max(-12, Math.min(12, b)) : 0))
     void ipc.audioSetEq(enabled, clean).catch(() => undefined)
   }
+
+  setFx(mode: FxMode, amount: number) {
+    const clean = Number.isFinite(amount) ? Math.max(0, Math.min(100, amount)) : FX_DEFAULT_AMOUNT
+    void ipc.audioSetFx(isFxMode(mode) ? mode : "off", clean).catch(() => undefined)
+  }
 }
 
 /** localStorage override for testing: "web" or "native". */
@@ -263,7 +271,8 @@ const STATUS_TIMEOUT_MS = 5000
 /**
  * The engine the player uses: the native one when the system has a working
  * audio output, otherwise the web view's. A song the native engine cannot
- * decode (Opus/WebM, HE-AAC) plays in the web engine; when the native output
+ * decode (HE-AAC) plays in the web engine, except a WebM file: that one is
+ * fetched again as AAC (player.ts); when the native output
  * fails (no device any more, the mixer failed), the web engine carries the
  * song on from the same spot and plays the rest of the session.
  */
@@ -272,6 +281,8 @@ export class HybridEngine implements PlaybackEngine {
   private native: NativeEngine | null = null
   /** The native engine is chosen and still working. */
   private nativeOk = false
+  /** It decodes Opus (audio_status), and no Opus file has failed it this session. */
+  private nativeOpus = false
   private current: PlaybackEngine = this.web
   private listeners = new Set<Listener>()
   private captureListener: ((msg: CaptureMessage) => void) | null = null
@@ -280,6 +291,7 @@ export class HybridEngine implements PlaybackEngine {
   private volume: number | null = null
   private trackGain: number | null = null
   private eq: [boolean, number[]] | null = null
+  private fx: [FxMode, number] | null = null
   /** Settled once the engine is chosen (prepare waits for it: the codec depends on it). */
   readonly ready: Promise<void>
 
@@ -319,21 +331,33 @@ export class HybridEngine implements PlaybackEngine {
       }
       this.native = native
       this.nativeOk = true
+      this.nativeOpus = status.opus === true
       this.current = native
       native.on((t) => this.fromNative(t))
       native.onCapture((msg) => this.captureListener?.(msg))
       if (this.volume !== null) native.setVolume(this.volume)
       if (this.trackGain !== null) native.setTrackGain(this.trackGain)
       if (this.eq) native.setEq(...this.eq)
+      if (this.fx) native.setFx(...this.fx)
       devlog.info(`audio engine: native · ${status.device ?? "default output"} · ${status.rate} Hz · ${status.channels} ch · ${status.format ?? ""}`)
     } catch (e) {
       devlog.warn("audio engine: web (native status failed:", errorCode(e), ")")
     }
   }
 
-  /** The codec to fetch: AAC for the native engine (it decodes AAC/MP4), else what the web view plays best. */
+  /** The codec to fetch: Opus for the native engine with no bitrate cap (Premium), else AAC; the web engine: what the web view plays best (codec.ts). */
   codec(): "opus" | "aac" {
-    return this.nativeOk ? "aac" : AudioEngine.preferredCodec()
+    return fetchCodec({
+      native: this.nativeOk,
+      nativeOpus: this.nativeOpus,
+      maxBitrateKbps: planStore.get().limits.maxBitrateKbps,
+      web: this.nativeOk ? "aac" : AudioEngine.preferredCodec(),
+    })
+  }
+
+  /** The native engine plays this session (it alone reads the listener's own files). */
+  get usesNative(): boolean {
+    return this.nativeOk
   }
 
   /** Which engine plays the current song (diagnostics). */
@@ -392,6 +416,15 @@ export class HybridEngine implements PlaybackEngine {
       await this.native.load(url, opts)
     } catch (e) {
       const code = errorCode(e)
+      if (code === "unsupported" && opts.mime?.startsWith("audio/webm")) {
+        // Not to the web engine: on macOS it misreads a WebM file's length
+        // (engine.ts preferredCodec). AAC from now on; the player fetches
+        // this song again as AAC.
+        devlog.warn("audio engine:", opts.videoId ?? url, "Opus could not be decoded natively → AAC from now on")
+        this.nativeOpus = false
+        this.native.stop()
+        throw new Error(OPUS_UNSUPPORTED)
+      }
       if (code !== "unsupported" && code !== "audio_output") throw e
       devlog.warn("audio engine:", opts.videoId ?? url, code === "unsupported" ? "is in a format the native engine cannot decode" : "has no native output", "→ web engine")
       if (code === "audio_output") this.nativeOk = false
@@ -438,6 +471,12 @@ export class HybridEngine implements PlaybackEngine {
     this.eq = [enabled, bands]
     this.web.setEq(enabled, bands)
     this.native?.setEq(enabled, bands)
+  }
+
+  setFx(mode: FxMode, amount: number) {
+    this.fx = [mode, amount]
+    this.web.setFx(mode, amount)
+    this.native?.setFx(mode, amount)
   }
 
   startCapture(id: string, seconds: number) {

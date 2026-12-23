@@ -104,6 +104,10 @@ export interface Settings {
   eqEnabled: boolean
   eqPreset: string
   eqBands: number[]
+  /** The sound effect after the EQ: one of FX_MODES (src/player/dsp-fx.ts), "off" by default. */
+  fxMode: string
+  /** How strong the effect is, 0–100 (60 by default). */
+  fxAmount: number
   volume: number
   cacheLimitMb: number
   miniOnTop: boolean

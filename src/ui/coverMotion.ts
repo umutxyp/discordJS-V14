@@ -20,11 +20,19 @@ export function prefersLessMotion(): boolean {
 }
 
 let meterOn = false
-/** The native engine reports quicker, with the low end, only while the beat is drawn. */
-function wantMeter(on: boolean) {
-  if (on === meterOn) return
-  meterOn = on
-  void ipc.audioMeter(on).catch(() => {})
+const meterUsers = new Set<object>()
+/**
+ * The native engine reports quicker, with the low end, only while a beat is
+ * drawn: here, and focus mode's glow (ui/FocusMode.tsx), each as `user`. On
+ * while either wants it, so one closing does not stop the other's.
+ */
+export function wantMeter(user: object, on: boolean) {
+  if (on) meterUsers.add(user)
+  else meterUsers.delete(user)
+  const want = meterUsers.size > 0
+  if (want === meterOn) return
+  meterOn = want
+  void ipc.audioMeter(want).catch(() => {})
 }
 
 /**
@@ -98,7 +106,7 @@ export function useCoverBeat(motion: CoverMotion, playing: boolean, beat: RefObj
     // no frames at all; back in view, it picks up where the music is.
     const onVisibility = () => {
       running = playing && !appVisibility.hidden && !isScrolling()
-      wantMeter(playing && !appVisibility.hidden)
+      wantMeter(f, playing && !appVisibility.hidden)
       if (appVisibility.hidden) {
         cancelAnimationFrame(frame)
         frame = 0
@@ -116,12 +124,12 @@ export function useCoverBeat(motion: CoverMotion, playing: boolean, beat: RefObj
       if (running) start()
     })
     appVisibility.addEventListener("visibilitychange", onVisibility)
-    wantMeter(playing && !appVisibility.hidden)
+    wantMeter(f, playing && !appVisibility.hidden)
     start()
     return () => {
       offScrolling()
       appVisibility.removeEventListener("visibilitychange", onVisibility)
-      wantMeter(false)
+      wantMeter(f, false)
       cancelAnimationFrame(frame)
       clear()
     }

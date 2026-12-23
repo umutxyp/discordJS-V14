@@ -3,7 +3,18 @@
 // The executable is named "Beatra" (Cargo.toml), so is this crate.
 #![allow(non_snake_case)]
 
+// libdrm's drmWaitVBlank, replaced for NVIDIA on Wayland (vblank.rs). In the
+// executable, not the library: only there does it take libdrm's place.
+#[cfg(any(target_os = "linux", test))]
+mod vblank;
+
 fn main() {
+    // The AppImage: the system's WebKitGTK when it is newer and starts
+    // (system_webkit.rs). First of all: it may start this program again in
+    // its place, with the system's libraries.
+    #[cfg(target_os = "linux")]
+    beatra_desktop_lib::system_webkit::choose();
+
     // Linux with NVIDIA's own driver: WebKitGTK's DMA-BUF renderer draws blank,
     // flickering or garbled windows there. Its other renderer draws them right,
     // but on the CPU, which makes scrolling choppy. WebKitGTK 2.54 draws right
@@ -18,6 +29,13 @@ fn main() {
     {
         std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
     }
+    // WebKitGTK's frame pacing at the monitor's rate there too (vblank.rs).
+    #[cfg(target_os = "linux")]
+    vblank::decide(
+        std::path::Path::new("/proc/driver/nvidia/version").exists(),
+        wayland_session(),
+        webkit_at_least(2, 54),
+    );
     beatra_desktop_lib::run()
 }
 

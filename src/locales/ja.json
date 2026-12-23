@@ -28,7 +28,7 @@
   "localFolderInvalid": "このフォルダは使用できません。音楽が入っているフォルダを選んでください。",
   "localFolderRemoved": "フォルダをリストから外しました。ファイルはそのまま残っています。",
   "localLibraryCount": "ローカルライブラリに {songs}",
-  "localUnsupported": "まだ再生できない Opus ファイル: {count}",
+  "localUnsupported": "再生できないファイル: {count}",
   "localLimited": "最初の 50,000 個の音楽ファイルだけを追加しました。",
   "localCantPlay": "このファイルを再生できません。移動されたか、対応していない形式の可能性があります。",
   "localNeedsNative": "ローカルファイルの再生には Beatra 独自のオーディオエンジンが必要ですが、このパソコンでは現在使用できません。",
@@ -383,7 +383,8 @@
     "shortcuts": "キーボードショートカット",
     "close": "ウィンドウやメニューを閉じる",
     "keySpace": "スペース",
-    "keyEsc": "Esc"
+    "keyEsc": "Esc",
+    "focusMode": "フォーカスモードのオン / オフ"
   },
   "whatsNewTitle": "Beatra {version} の新機能",
   "whatsNewNotes": "リリースノートをすべて見る",
@@ -852,5 +853,63 @@
   "inviteHint": "あなたのリンクをシェアしましょう。このリンクから初めてパソコンで Beatra にログインした友だちがここに数えられます。",
   "inviteLinkLabel": "あなたの招待リンク",
   "inviteJoined": "参加した友だち：{count}",
-  "inviteActive": "今も聴いている友だち：{count}"
+  "inviteActive": "今も聴いている友だち：{count}",
+  "focusMode": "フォーカスモード",
+  "focusModeExit": "フォーカスモードを終了",
+  "focusModePremium": "フォーカスモードは Premium の機能です。",
+  "focusNothing": "再生中の曲はありません。再生を始めるとここに表示されます。",
+  "focusCustomise": "カスタマイズ",
+  "focusTheme": "テーマ",
+  "focusThemeHint": "T キーで切り替え",
+  "focusClockFont": "時計のフォント",
+  "focusThemes": {
+    "ambient": "アートワーク",
+    "dawn": "山の夜明け",
+    "city": "夜の街",
+    "milkyway": "天の川",
+    "flip": "パタパタ時計",
+    "minimal": "ミニマル",
+    "picture": "自分の画像"
+  },
+  "focusFonts": {
+    "system": "クラシック",
+    "serif": "エレガント",
+    "mono": "等幅",
+    "poster": "ポスター",
+    "soft": "ソフト",
+    "thin": "細字"
+  },
+  "focusPictureChoose": "画像を選択…",
+  "focusPictureChange": "画像を変更…",
+  "focusPictureRemove": "画像を外す",
+  "focusPictureTitle": "背景画像を選択",
+  "focusPhotoCredit": "写真: {name}",
+  "focusPictureFailed": "この画像は使用できません。40 MB 未満の JPEG または PNG をお試しください。",
+  "eqAndEffects": "イコライザーとエフェクト",
+  "effects": "エフェクト",
+  "effectsHint": "音楽が響く空間を変えられます。",
+  "fxIntensity": "強さ",
+  "fxPremium": "サウンドエフェクトは Premium の機能です。",
+  "fxModes": {
+    "off": "オフ",
+    "8d": "8D オーディオ",
+    "hall": "コンサートホール",
+    "wide": "ワイドステレオ",
+    "karaoke": "カラオケ",
+    "lofi": "Lo-fi ラジオ",
+    "nextroom": "隣の部屋"
+  },
+  "fxHints": {
+    "off": "そのままの音",
+    "8d": "音が頭のまわりを回ります",
+    "hall": "ライブ会場にいるような響き",
+    "wide": "より広く、開放的なサウンド",
+    "karaoke": "ボーカルを控えめに",
+    "lofi": "古いラジオのような温かい音",
+    "nextroom": "壁越しに聞こえる音楽"
+  },
+  "perkEffects": "サウンドエフェクト",
+  "perkEffectsText": "8D オーディオ、コンサートホール、カラオケなど。",
+  "perkFocus": "フォーカスモード",
+  "perkFocusText": "音楽と一緒に楽しむ全画面の時計。"
 }

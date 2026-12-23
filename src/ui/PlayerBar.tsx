@@ -29,7 +29,8 @@ import { SleepTimer } from "./SleepTimer"
 import { QuickEq } from "./QuickEq"
 import { contextName, contextRoute } from "./Panels"
 import { MoreButton } from "./NowPlaying"
-import { Heart, Mini, Next, Pause, Play, Prev, Quote, QueueIcon, Radio, Repeat, Shuffle, Volume } from "./icons"
+import { Focus, Heart, Mini, Next, Pause, Play, Prev, Quote, QueueIcon, Radio, Repeat, Shuffle, Volume } from "./icons"
+import { openFocusMode } from "./FocusMode"
 
 /** The keyboard shortcuts, as the tooltips name them (the keys themselves are App's). */
 const mac = typeof document !== "undefined" && document.documentElement.dataset.platform === "macos"
@@ -40,6 +41,7 @@ const KEYS = {
   repeat: { label: "R", aria: "R" },
   like: { label: "L", aria: "L" },
   mute: { label: "M", aria: "M" },
+  focus: { label: "F", aria: "F" },
 }
 const withKey = (label: string, key: keyof typeof KEYS) => `${label} (${KEYS[key].label})`
 
@@ -192,6 +194,9 @@ export function PlayerBar() {
         <QuickEqPart />
         <SleepTimerPart />
         <VolumeControl />
+        <button className="icon-btn" aria-label={t.focusMode} title={withKey(t.focusMode, "focus")} aria-keyshortcuts={KEYS.focus.aria} onClick={openFocusMode}>
+          <Focus size={17} />
+        </button>
         <button className="icon-btn" aria-label={t.miniPlayer} title={t.miniPlayer} onClick={() => void ipc.miniToggle()}>
           <Mini size={17} />
         </button>

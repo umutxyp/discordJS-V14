@@ -28,7 +28,7 @@
   "localFolderInvalid": "Denne mappe kan ikke bruges. Vælg den mappe, din musik ligger i.",
   "localFolderRemoved": "Mappen er fjernet fra listen. Dine filer ligger der stadig.",
   "localLibraryCount": "{songs} i dit lokale bibliotek",
-  "localUnsupported": "Opus-filer, der ikke kan afspilles endnu: {count}",
+  "localUnsupported": "Filer, der ikke kan afspilles: {count}",
   "localLimited": "Kun de første 50.000 musikfiler blev tilføjet.",
   "localCantPlay": "Filen kan ikke afspilles. Den er måske blevet flyttet, eller formatet understøttes ikke.",
   "localNeedsNative": "Lokale filer kræver Beatras egen lydmotor, som ikke er tilgængelig på denne computer lige nu.",
@@ -383,7 +383,8 @@
     "shortcuts": "Tastaturgenveje",
     "close": "Luk et vindue eller en menu",
     "keySpace": "Mellemrum",
-    "keyEsc": "Esc"
+    "keyEsc": "Esc",
+    "focusMode": "Fokustilstand til eller fra"
   },
   "whatsNewTitle": "Nyt i Beatra {version}",
   "whatsNewNotes": "Alle udgivelsesnoter",
@@ -854,5 +855,63 @@
   "inviteHint": "Del dit link. Venner, der logger ind på Beatra på deres computer for første gang via det, tælles med her.",
   "inviteLinkLabel": "Dit invitationslink",
   "inviteJoined": "Venner, der er kommet med: {count}",
-  "inviteActive": "Lytter stadig: {count}"
+  "inviteActive": "Lytter stadig: {count}",
+  "focusMode": "Fokustilstand",
+  "focusModeExit": "Afslut fokustilstand",
+  "focusModePremium": "Fokustilstand er en del af Premium.",
+  "focusNothing": "Der spiller ikke noget. Din musik vises her, når den starter.",
+  "focusCustomise": "Tilpas",
+  "focusTheme": "Tema",
+  "focusThemeHint": "Tryk på T for at skifte",
+  "focusClockFont": "Urets skrifttype",
+  "focusThemes": {
+    "ambient": "Cover",
+    "dawn": "Daggry i bjergene",
+    "city": "Byen om natten",
+    "milkyway": "Mælkevejen",
+    "flip": "Flipur",
+    "minimal": "Minimal",
+    "picture": "Dit eget billede"
+  },
+  "focusFonts": {
+    "system": "Klassisk",
+    "serif": "Elegant",
+    "mono": "Mono",
+    "poster": "Plakat",
+    "soft": "Blød",
+    "thin": "Tynd"
+  },
+  "focusPictureChoose": "Vælg billede…",
+  "focusPictureChange": "Skift billede…",
+  "focusPictureRemove": "Fjern billede",
+  "focusPictureTitle": "Vælg et baggrundsbillede",
+  "focusPhotoCredit": "Foto: {name}",
+  "focusPictureFailed": "Billedet kunne ikke bruges. Prøv en JPEG eller PNG under 40 MB.",
+  "eqAndEffects": "Equalizer og effekter",
+  "effects": "Effekter",
+  "effectsHint": "Skift det rum, din musik spiller i.",
+  "fxIntensity": "Styrke",
+  "fxPremium": "Lydeffekter er en del af Premium.",
+  "fxModes": {
+    "off": "Fra",
+    "8d": "8D-lyd",
+    "hall": "Koncertsal",
+    "wide": "Bred stereo",
+    "karaoke": "Karaoke",
+    "lofi": "Lo-fi-radio",
+    "nextroom": "Fest hos naboen"
+  },
+  "fxHints": {
+    "off": "Musikken, præcis som den er",
+    "8d": "Lyden kredser rundt om dit hoved",
+    "hall": "Som at være til en koncert",
+    "wide": "En bredere, mere åben lyd",
+    "karaoke": "Vokalen trukket i baggrunden",
+    "lofi": "Varm, som en gammel radio",
+    "nextroom": "Musik gennem væggen"
+  },
+  "perkEffects": "Lydeffekter",
+  "perkEffectsText": "8D-lyd, koncertsal, karaoke og meget mere.",
+  "perkFocus": "Fokustilstand",
+  "perkFocusText": "Et ur i fuld skærm med din musik."
 }

@@ -28,7 +28,7 @@
   "localFolderInvalid": "Tätä kansiota ei voi käyttää. Valitse kansio, jossa musiikkisi on.",
   "localFolderRemoved": "Kansio poistettu luettelosta. Tiedostosi ovat yhä tallessa.",
   "localLibraryCount": "{songs} paikallisessa kirjastossasi",
-  "localUnsupported": "Opus-tiedostoja, joita ei vielä voi soittaa: {count}",
+  "localUnsupported": "Tiedostoja, joita ei voi soittaa: {count}",
   "localLimited": "Vain ensimmäiset 50 000 musiikkitiedostoa lisättiin.",
   "localCantPlay": "Tätä tiedostoa ei voi soittaa. Se on ehkä siirretty, tai sen muotoa ei tueta.",
   "localNeedsNative": "Paikalliset tiedostot vaativat Beatran oman äänimoottorin, joka ei ole juuri nyt käytettävissä tällä tietokoneella.",
@@ -383,7 +383,8 @@
     "shortcuts": "Pikanäppäimet",
     "close": "Sulje ikkuna tai valikko",
     "keySpace": "Välilyönti",
-    "keyEsc": "Esc"
+    "keyEsc": "Esc",
+    "focusMode": "Keskittymistila päälle tai pois"
   },
   "whatsNewTitle": "Uutta Beatrassa {version}",
   "whatsNewNotes": "Kaikki julkaisutiedot",
@@ -854,5 +855,63 @@
   "inviteHint": "Jaa linkkisi. Ystävät, jotka kirjautuvat sen kautta Beatraan tietokoneellaan ensimmäistä kertaa, lasketaan tähän.",
   "inviteLinkLabel": "Kutsulinkkisi",
   "inviteJoined": "Liittyneet ystävät: {count}",
-  "inviteActive": "Kuuntelee yhä: {count}"
+  "inviteActive": "Kuuntelee yhä: {count}",
+  "focusMode": "Keskittymistila",
+  "focusModeExit": "Poistu keskittymistilasta",
+  "focusModePremium": "Keskittymistila kuuluu Premiumiin.",
+  "focusNothing": "Mitään ei soi. Musiikkisi näkyy tässä, kun se alkaa soida.",
+  "focusCustomise": "Muokkaa",
+  "focusTheme": "Teema",
+  "focusThemeHint": "Vaihda painamalla T",
+  "focusClockFont": "Kellon fontti",
+  "focusThemes": {
+    "ambient": "Kansikuva",
+    "dawn": "Aamunkoitto vuorilla",
+    "city": "Yökaupunki",
+    "milkyway": "Linnunrata",
+    "flip": "Läppäkello",
+    "minimal": "Pelkistetty",
+    "picture": "Oma kuva"
+  },
+  "focusFonts": {
+    "system": "Klassinen",
+    "serif": "Elegantti",
+    "mono": "Mono",
+    "poster": "Juliste",
+    "soft": "Pehmeä",
+    "thin": "Ohut"
+  },
+  "focusPictureChoose": "Valitse kuva…",
+  "focusPictureChange": "Vaihda kuva…",
+  "focusPictureRemove": "Poista kuva",
+  "focusPictureTitle": "Valitse taustakuva",
+  "focusPhotoCredit": "Kuva: {name}",
+  "focusPictureFailed": "Kuvaa ei voitu käyttää. Kokeile alle 40 MB:n JPEG- tai PNG-kuvaa.",
+  "eqAndEffects": "Taajuuskorjain ja tehosteet",
+  "effects": "Tehosteet",
+  "effectsHint": "Muuta tilaa, jossa musiikkisi soi.",
+  "fxIntensity": "Voimakkuus",
+  "fxPremium": "Äänitehosteet kuuluvat Premiumiin.",
+  "fxModes": {
+    "off": "Pois",
+    "8d": "8D-ääni",
+    "hall": "Konserttisali",
+    "wide": "Leveä stereo",
+    "karaoke": "Karaoke",
+    "lofi": "Lo-fi-radio",
+    "nextroom": "Naapurin bileet"
+  },
+  "fxHints": {
+    "off": "Musiikki sellaisenaan",
+    "8d": "Ääni kiertää pääsi ympäri",
+    "hall": "Kuin olisit livekonsertissa",
+    "wide": "Laajempi, avarampi ääni",
+    "karaoke": "Laulu taka-alalla",
+    "lofi": "Lämmin kuin vanha radio",
+    "nextroom": "Musiikki seinän takaa"
+  },
+  "perkEffects": "Äänitehosteet",
+  "perkEffectsText": "8D-ääni, konserttisali, karaoke ja paljon muuta.",
+  "perkFocus": "Keskittymistila",
+  "perkFocusText": "Koko näytön kello musiikkisi seurana."
 }

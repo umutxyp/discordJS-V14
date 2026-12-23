@@ -9,11 +9,13 @@ import type { LyricLine, Prepared, RepeatMode, Track } from "../lib/types"
 import { normalizeGainDb } from "./engine"
 import type { EngineEvent } from "./output"
 import { HybridEngine } from "./native"
+import { OPUS_UNSUPPORTED } from "./codec"
 import { RemoteDeck } from "./remote"
 import { analyzeCapture, featuresOf } from "../analysis/features"
 import { adPlaying, adStore, playAdIfDue, stopAd, toggleAd } from "./ads"
 import { planStore } from "../lib/plan"
 import { EQ_PRESETS } from "./dsp"
+import { FX_DEFAULT_AMOUNT, isFxMode } from "./dsp-fx"
 import { devlog } from "../lib/devlog"
 import { getLyricsOffset, lyricsOffsetKey } from "../lib/lyricsOffset"
 import { markStale } from "../lib/cache"
@@ -129,7 +131,7 @@ let usingRemote = false
 /** Whichever of the two is playing the current song. */
 const out = () => (usingRemote ? remote : engine)
 const sessionId = crypto.randomUUID()
-/** The codec to fetch: AAC for the native engine, else what the web view plays best. */
+/** The codec to fetch: for the native engine Opus with Premium (no bitrate cap), else AAC; for the web engine what the web view plays best (codec.ts). */
 const prefer = () => engine.codec()
 void engine.ready.then(() => devlog.info(
   "player: codec",
@@ -360,7 +362,19 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
       // YouTube's own length of this very file: macOS misreads some files' headers.
       // (Not the catalog's song length: a video can run longer than the song.)
       stage = "engine"
-      await engine.load(mediaUrl(videoId), { gainDb, fadeSec, autoplay, startAt: at, durationSec: prepared.durationSec, videoId, trimLead })
+      const loadOpts = { gainDb, fadeSec, autoplay, startAt: at, durationSec: prepared.durationSec, videoId, trimLead, mime: prepared.mime }
+      try {
+        await engine.load(mediaUrl(videoId), loadOpts)
+      } catch (e) {
+        if (errorCode(e) !== OPUS_UNSUPPORTED) throw e
+        // The native engine could not decode this Opus file: the song is
+        // fetched again as AAC (prefer() says AAC from now on).
+        const again = await ipc.mediaPrepare(videoId, prefer())
+        if (token !== loadToken) return
+        devlog.info("load", videoId, `again as ${again.mime}, ${again.cached ? "cached" : "downloading"}`)
+        if (!again.cached) downloads.set(videoId, { frac: 0, at: performance.now() })
+        await engine.load(mediaUrl(videoId), { ...loadOpts, durationSec: again.durationSec, mime: again.mime })
+      }
     } else {
       // The last resort: YouTube's own player, so the song plays all the same.
       engine.stop()
@@ -458,7 +472,7 @@ const LOCAL_NEEDS_NATIVE = "local_needs_native"
 async function nativeAvailable(): Promise<boolean> {
   await engine.ready
   // The web engine was chosen (no working output, or switched off).
-  if (engine.codec() !== "aac") return false
+  if (!engine.usesNative) return false
   const status = await ipc.audioStatus().catch(() => null)
   return !!status?.available
 }
@@ -1845,6 +1859,7 @@ function crossfadeSec(): number {
 }
 
 let appliedEq = ""
+let appliedFx = ""
 let appliedVolume: number | null = null
 
 export function applyAudioSettings() {
@@ -1857,6 +1872,14 @@ export function applyAudioSettings() {
   if (eq !== appliedEq) {
     appliedEq = eq
     engine.setEq(s.eqEnabled, bands)
+  }
+  // Sound effects only when the plan includes them; the choice stays saved either way.
+  const fxMode = planStore.get().limits.effects && isFxMode(s.fxMode) ? s.fxMode : "off"
+  const fxAmount = Number.isFinite(s.fxAmount) ? s.fxAmount : FX_DEFAULT_AMOUNT
+  const fx = `${fxMode}:${fxAmount}`
+  if (fx !== appliedFx) {
+    appliedFx = fx
+    engine.setFx(fxMode, fxAmount)
   }
   if (normalizeOn !== null && normalizeOn !== s.normalize) engine.setTrackGain(s.normalize ? normalizeGainDb(currentLoudness) : 0)
   normalizeOn = s.normalize

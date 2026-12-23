@@ -11,6 +11,8 @@
  * engine for a song (or the rest of the session) the native one cannot play.
  */
 
+import type { FxMode } from "./dsp-fx"
+
 export type EngineEvent = "time" | "ended" | "error" | "playing" | "pause" | "waiting" | "loaded"
 
 export interface LoadOptions {
@@ -29,6 +31,8 @@ export interface LoadOptions {
    * native engine may skip the silence it starts with. Never for a seek.
    */
   trimLead?: boolean
+  /** The file's type (media_prepare): a WebM file the native engine cannot decode never goes to the web engine (native.ts). */
+  mime?: string
 }
 
 export interface CaptureMessage {
@@ -53,6 +57,8 @@ export interface PlaybackEngine {
   setVolume(v: number): void
   setTrackGain(gainDb: number): void
   setEq(enabled: boolean, bands: number[]): void
+  /** The sound effect after the EQ (dsp-fx.ts), at 0–100; "off" passes the sound unchanged. */
+  setFx(mode: FxMode, amount: number): void
   /** Collect `seconds` of the music for tempo/key analysis; false when it cannot. */
   startCapture(id: string, seconds: number): boolean
   stopCapture(): void

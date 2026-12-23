@@ -85,6 +85,8 @@ export function Premium() {
     [t.perkQuality, t.perkQualityText],
     [t.perkOffline, fill(t.perkOfflineText, { free: formatGb(plan.limits.cacheLimitMb) })],
     [t.perkSound, t.perkSoundText],
+    [t.perkEffects, t.perkEffectsText],
+    [t.perkFocus, t.perkFocusText],
     [t.perkPlaylists, t.perkPlaylistsText],
     [t.perkEverywhere, t.perkEverywhereText],
   ]

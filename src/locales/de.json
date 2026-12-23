@@ -28,7 +28,7 @@
   "localFolderInvalid": "Dieser Ordner kann nicht verwendet werden. Wähle den Ordner, in dem deine Musik liegt.",
   "localFolderRemoved": "Ordner aus der Liste entfernt. Deine Dateien bleiben, wo sie sind.",
   "localLibraryCount": "{songs} in deiner lokalen Bibliothek",
-  "localUnsupported": "Opus-Dateien, die noch nicht abgespielt werden können: {count}",
+  "localUnsupported": "Dateien, die nicht abgespielt werden können: {count}",
   "localLimited": "Nur die ersten 50.000 Musikdateien wurden hinzugefügt.",
   "localCantPlay": "Diese Datei kann nicht abgespielt werden. Vielleicht wurde sie verschoben, oder ihr Format wird nicht unterstützt.",
   "localNeedsNative": "Lokale Dateien brauchen Beatras eigene Audio-Engine, die auf diesem Computer gerade nicht verfügbar ist.",
@@ -383,7 +383,8 @@
     "shortcuts": "Tastenkürzel",
     "close": "Fenster oder Menü schließen",
     "keySpace": "Leertaste",
-    "keyEsc": "Esc"
+    "keyEsc": "Esc",
+    "focusMode": "Fokusmodus ein oder aus"
   },
   "whatsNewTitle": "Neu in Beatra {version}",
   "whatsNewNotes": "Alle Versionshinweise",
@@ -854,5 +855,63 @@
   "inviteHint": "Teile deinen Link. Freunde, die sich darüber zum ersten Mal auf ihrem Computer bei Beatra anmelden, werden hier gezählt.",
   "inviteLinkLabel": "Dein Einladungslink",
   "inviteJoined": "Beigetretene Freunde: {count}",
-  "inviteActive": "Noch dabei: {count}"
+  "inviteActive": "Noch dabei: {count}",
+  "focusMode": "Fokusmodus",
+  "focusModeExit": "Fokusmodus beenden",
+  "focusModePremium": "Den Fokusmodus gibt es mit Premium.",
+  "focusNothing": "Gerade läuft nichts. Sobald deine Musik startet, erscheint sie hier.",
+  "focusCustomise": "Anpassen",
+  "focusTheme": "Design",
+  "focusThemeHint": "Mit T wechseln",
+  "focusClockFont": "Schriftart der Uhr",
+  "focusThemes": {
+    "ambient": "Cover",
+    "dawn": "Berge im Morgenrot",
+    "city": "Stadt bei Nacht",
+    "milkyway": "Milchstraße",
+    "flip": "Klappuhr",
+    "minimal": "Minimal",
+    "picture": "Dein Bild"
+  },
+  "focusFonts": {
+    "system": "Klassisch",
+    "serif": "Elegant",
+    "mono": "Mono",
+    "poster": "Plakativ",
+    "soft": "Weich",
+    "thin": "Dünn"
+  },
+  "focusPictureChoose": "Bild auswählen …",
+  "focusPictureChange": "Bild ändern …",
+  "focusPictureRemove": "Bild entfernen",
+  "focusPictureTitle": "Hintergrundbild auswählen",
+  "focusPhotoCredit": "Foto: {name}",
+  "focusPictureFailed": "Dieses Bild kann nicht verwendet werden. Versuch es mit einem JPEG oder PNG unter 40 MB.",
+  "eqAndEffects": "Equalizer und Effekte",
+  "effects": "Effekte",
+  "effectsHint": "Ändere den Raum, in dem deine Musik spielt.",
+  "fxIntensity": "Stärke",
+  "fxPremium": "Soundeffekte gibt es mit Premium.",
+  "fxModes": {
+    "off": "Aus",
+    "8d": "8D-Audio",
+    "hall": "Konzertsaal",
+    "wide": "Breites Stereo",
+    "karaoke": "Karaoke",
+    "lofi": "Lo-fi-Radio",
+    "nextroom": "Party nebenan"
+  },
+  "fxHints": {
+    "off": "Die Musik, wie sie ist",
+    "8d": "Der Klang kreist um deinen Kopf",
+    "hall": "Wie bei einem Live-Konzert",
+    "wide": "Ein breiterer, offenerer Klang",
+    "karaoke": "Gesang im Hintergrund",
+    "lofi": "Warm wie ein altes Radio",
+    "nextroom": "Musik durch die Wand"
+  },
+  "perkEffects": "Soundeffekte",
+  "perkEffectsText": "8D-Audio, Konzertsaal, Karaoke und mehr.",
+  "perkFocus": "Fokusmodus",
+  "perkFocusText": "Eine Vollbild-Uhr zu deiner Musik."
 }

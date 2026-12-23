@@ -1,21 +1,24 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { useStore } from "../lib/store"
 import { useT } from "../lib/i18n"
-import { openSettingsAt, settingsStore, updateSettings } from "../lib/app"
+import { navigate, openSettingsAt, settingsStore, updateSettings } from "../lib/app"
 import { planStore } from "../lib/plan"
 import { placeMenu, type MenuPlace } from "../lib/menu-core"
+import { radioStep } from "../lib/select-core"
 import { EQ_FREQUENCIES, EQ_MAX_DB, EQ_PRESETS, eqBandLabel, eqFlat, eqPresetShown, eqWithBand } from "../player/dsp"
 import { menuStyle } from "./menu"
 import { Switch, VSlider, useExit } from "./common"
 import { POP_EXIT_MS } from "./motion"
 import { Sliders } from "./icons"
+import { EffectsPicker } from "./EffectsPicker"
 
 /**
  * The player bar's quick equalizer: a button, and above it a small panel with
- * the switch, the presets and the ten bands, so the sound can be changed
- * without going to Settings. It changes the very same settings as Settings →
- * Audio (updateSettings), nothing of its own.
+ * two tabs, the equalizer (the switch, the presets and the ten bands) and the
+ * sound effects, so the sound can be changed without going to Settings. It
+ * changes the very same settings as Settings → Audio (updateSettings),
+ * nothing of its own.
  *
  * Kept apart from the bar: the button reads one yes/no from the settings, and
  * the panel reads the equalizer's values only while it is open, so neither
@@ -23,8 +26,9 @@ import { Sliders } from "./icons"
  */
 export function QuickEq() {
   const t = useT()
-  // Lit while the equalizer changes the sound (on, and not flat).
-  const shaping = useStore(settingsStore, (s) => !!s?.eqEnabled && !eqFlat(s.eqBands))
+  // Lit while the equalizer changes the sound (on, and not flat), or an effect plays.
+  const fxOn = useStore(planStore, (p) => p.limits.effects)
+  const shaping = useStore(settingsStore, (s) => (!!s?.eqEnabled && !eqFlat(s.eqBands)) || (fxOn && !!s?.fxMode && s.fxMode !== "off"))
   const ready = useStore(settingsStore, (s) => s != null)
   const [open, setOpen] = useState(false)
   // Once closed, the panel fades out where it was.
@@ -35,7 +39,8 @@ export function QuickEq() {
 
   useEffect(() => {
     if (!open) return
-    pop.current?.querySelector<HTMLElement>("[role=switch]")?.focus({ preventScroll: true })
+    // The equalizer's switch, or on the effects tab the chosen effect.
+    pop.current?.querySelector<HTMLElement>("[role=switch], .fx-tiles [role=radio][tabindex='0']")?.focus({ preventScroll: true })
     const close = (e: Event) => {
       if (e.type === "pointerdown" && (pop.current?.contains(e.target as Node) || button.current?.contains(e.target as Node))) return
       setOpen(false)
@@ -90,8 +95,8 @@ export function QuickEq() {
       <button
         ref={button}
         className={`icon-btn quick-eq-btn ${open ? "on" : ""} ${shaping ? "shaping" : ""}`}
-        aria-label={t.equalizer}
-        title={t.equalizer}
+        aria-label={t.eqAndEffects}
+        title={t.eqAndEffects}
         aria-haspopup="dialog"
         aria-expanded={open}
         disabled={!ready}
@@ -104,9 +109,9 @@ export function QuickEq() {
         createPortal(
           <div
             ref={pop}
-            className={`quick-eq ${leaving ? "leaving" : ""}`}
+            className={`quick-eq has-fx ${leaving ? "leaving" : ""}`}
             role="dialog"
-            aria-label={t.equalizer}
+            aria-label={t.eqAndEffects}
             style={{ ...menuStyle(pos), transformOrigin: rtl ? "bottom left" : "bottom right" }}
             inert={leaving}
             onBlur={(e) => {
@@ -116,9 +121,13 @@ export function QuickEq() {
             }}
           >
             <QuickEqPanel
-              onSettings={() => {
+              onSettings={(to) => {
                 setOpen(false)
-                openSettingsAt("equalizer")
+                openSettingsAt(to)
+              }}
+              onPremium={() => {
+                setOpen(false)
+                navigate({ name: "premium" })
               }}
             />
           </div>,
@@ -128,8 +137,73 @@ export function QuickEq() {
   )
 }
 
-/** What the panel shows: drawn only while it is open. */
-function QuickEqPanel({ onSettings }: { onSettings: () => void }) {
+type Tab = "eq" | "fx"
+/** The tab last looked at: the panel opens on it again (until the app restarts). */
+let lastTab: Tab = "eq"
+
+/** What the panel shows: drawn only while it is open. Two tabs, Equalizer and Effects. */
+function QuickEqPanel({ onSettings, onPremium }: { onSettings: (to: "equalizer" | "effects") => void; onPremium: () => void }) {
+  const t = useT()
+  const [tab, setTabState] = useState<Tab>(lastTab)
+  const enabled = useStore(settingsStore, (s) => !!s?.eqEnabled)
+  const id = useId()
+  const tabs = useRef<HTMLDivElement>(null)
+  const setTab = (v: Tab) => {
+    lastTab = v
+    setTabState(v)
+  }
+  // The tabs (WAI-ARIA): the arrows move between them and show each at once.
+  const onTabKey = (e: React.KeyboardEvent) => {
+    const next = radioStep(e.key, tab === "eq" ? 0 : 1, 2, getComputedStyle(e.currentTarget).direction === "rtl")
+    if (next == null) return
+    e.preventDefault()
+    setTab(next ? "fx" : "eq")
+    tabs.current?.querySelectorAll<HTMLElement>("[role=tab]")[next]?.focus()
+  }
+  const tabButton = (v: Tab, label: string) => (
+    <button
+      type="button"
+      role="tab"
+      id={`${id}-${v}`}
+      aria-selected={tab === v}
+      aria-controls={`${id}-${v}-panel`}
+      tabIndex={tab === v ? 0 : -1}
+      className={tab === v ? "on" : ""}
+      onClick={() => setTab(v)}
+    >
+      {label}
+    </button>
+  )
+
+  return (
+    <>
+      <div className="qeq-head">
+        <div className="segmented qeq-tabs" role="tablist" aria-label={t.eqAndEffects} ref={tabs} onKeyDown={onTabKey}>
+          {tabButton("eq", t.equalizer)}
+          {tabButton("fx", t.effects)}
+        </div>
+        {tab === "eq" && <Switch label={t.equalizer} on={enabled} onChange={(v) => void updateSettings({ eqEnabled: v })} />}
+      </div>
+      {tab === "eq" ? (
+        <div className="qeq-panel" role="tabpanel" id={`${id}-eq-panel`} aria-labelledby={`${id}-eq`}>
+          <EqTab onSettings={() => onSettings("equalizer")} />
+        </div>
+      ) : (
+        <div className="qeq-panel" role="tabpanel" id={`${id}-fx-panel`} aria-labelledby={`${id}-fx`}>
+          <EffectsPicker compact onPremium={onPremium} />
+          <div className="qeq-foot only-more">
+            <button type="button" className="link-btn qeq-more" onClick={() => onSettings("effects")}>
+              {t.eqMoreInSettings}
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
+/** The equalizer's tab: the presets, the ten bands, Reset. */
+function EqTab({ onSettings }: { onSettings: () => void }) {
   const t = useT()
   const enabled = useStore(settingsStore, (s) => !!s?.eqEnabled)
   const preset = useStore(settingsStore, (s) => s?.eqPreset ?? "flat")
@@ -178,10 +252,6 @@ function QuickEqPanel({ onSettings }: { onSettings: () => void }) {
 
   return (
     <>
-      <div className="qeq-head">
-        <span className="qeq-title">{t.equalizer}</span>
-        <Switch label={t.equalizer} on={enabled} onChange={(v) => void updateSettings({ eqEnabled: v })} />
-      </div>
       <div className={`qeq-body ${enabled ? "" : "off"}`}>
         <div className="qeq-presets" role="radiogroup" aria-label={t.preset} ref={group} onKeyDown={onGroupKey}>
           {presets.map((key) => {

@@ -1,10 +1,10 @@
-//! The mixer: two decks (A/B, for crossfades), the gains, EQ and limiter of
-//! the web engine's graph, and the clock the interface shows. It renders
+//! The mixer: two decks (A/B, for crossfades), the gains, EQ, sound effect
+//! and limiter of the web engine's graph, and the clock the interface shows. It renders
 //! ahead into the output ring on its own thread; the output callback only
 //! plays what is there.
 //!
 //!   deck A ─ gain ─┐
-//!                  ├─ mix ─ EQ preamp ─ 10-band EQ ─ limiter ─ ring ─ (callback: volume) ─ device
+//!                  ├─ mix ─ EQ preamp ─ 10-band EQ ─ effect ─ limiter ─ ring ─ (callback: volume) ─ device
 //!   deck B ─ gain ─┘
 //!
 //! Each deck's gain carries the crossfade and the loudness correction, as in
@@ -19,6 +19,7 @@ use serde::Serialize;
 
 use super::deck::Deck;
 use super::dsp::{db, fade_curve, Equalizer, Limiter, Param};
+use super::fx::{self, Effects};
 use super::output::{DeviceMsg, OutShared, OutputLink, HUSH_FADE_SEC, PAUSE_FADE_SEC, RING_FILL_SEC};
 use super::source::{Avail, Progress};
 
@@ -133,6 +134,8 @@ pub enum Cmd {
     Volume(f64),
     TrackGain(f64),
     Eq(bool, Vec<f64>),
+    /// The sound effect and its amount (0..100).
+    Fx(fx::Mode, f64),
     Capture(String, f64),
     CaptureStop,
     Output(OutputLink),
@@ -240,6 +243,7 @@ pub struct Mixer {
     slots: [Option<Slot>; 2],
     active: usize,
     eq: Equalizer,
+    fx: Effects,
     limiter: Limiter,
     volume: f64,
     track_gain: f32,
@@ -284,6 +288,7 @@ impl Mixer {
             slots: [None, None],
             active: 0,
             eq: Equalizer::new(rate),
+            fx: Effects::new(rate),
             limiter: Limiter::new(rate),
             volume: 1.0,
             track_gain: 1.0,
@@ -365,6 +370,7 @@ impl Mixer {
         }
         self.limiter.reset();
         self.eq.reset_state();
+        self.fx.reset_state();
         self.starving = false;
         self.starving_since = None;
     }
@@ -424,6 +430,7 @@ impl Mixer {
                 }
             }
             Cmd::Eq(enabled, bands) => self.eq.set(enabled, &bands, self.rate),
+            Cmd::Fx(mode, amount) => self.fx.set(mode, amount, self.rate),
             Cmd::Capture(id, seconds) => {
                 let ratio = ((self.rate as f64 / 11025.0).round() as usize).max(1);
                 let rate = self.rate as f64 / ratio as f64;
@@ -623,6 +630,7 @@ impl Mixer {
         self.rate = link.rate;
         if rate_changed {
             self.eq = self.eq.with_rate(self.rate);
+            self.fx = self.fx.with_rate(self.rate);
             self.limiter = Limiter::new(self.rate);
         }
         link.shared.set_volume((self.volume * self.volume) as f32);
@@ -768,6 +776,7 @@ impl Mixer {
         self.level = block.iter().fold(0f32, |m, v| m.max(v.abs()));
         self.bass_max = self.bass_max.max(low_end(block, &mut self.bass_lp, self.rate));
         self.eq.process(block);
+        self.fx.process(block);
         let vol = (self.volume * self.volume) as f32;
         self.limiter.process(block, vol);
         let Some(link) = self.link.as_mut() else { return false };
@@ -825,6 +834,7 @@ impl Mixer {
         self.level = block.iter().fold(0f32, |acc, v| acc.max(v.abs()));
         self.bass_max = self.bass_max.max(low_end(block, &mut self.bass_lp, self.rate));
         self.eq.process(block);
+        self.fx.process(block);
         let vol = (self.volume * self.volume) as f32;
         self.limiter.process(block, vol);
         if let Some(link) = self.link.as_mut() {
@@ -842,13 +852,14 @@ impl Mixer {
         true
     }
 
-    /// The end of a song: what the EQ and the limiter still hold comes out
+    /// The end of a song: what the EQ, the effect and the limiter still hold comes out
     /// (the limiter's look-ahead keeps the last few milliseconds).
     fn push_tail(&mut self) {
         let frames = self.limiter.latency().min(BLOCK);
         let block = &mut self.mix[..frames * 2];
         block.iter_mut().for_each(|v| *v = 0.0);
         self.eq.process(block);
+        self.fx.process(block);
         let vol = (self.volume * self.volume) as f32;
         self.limiter.process(block, vol);
         if let Some(link) = self.link.as_mut() {

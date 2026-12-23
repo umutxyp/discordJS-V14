@@ -164,10 +164,65 @@ pub fn create_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
             render_at_display_rate(&settings);
         }
     });
+    // macOS: the same for WKWebView, which holds requestAnimationFrame (and
+    // so src/lib/wheel.ts's scrolling) near 60 on a 120 Hz ProMotion display.
+    #[cfg(target_os = "macos")]
+    let _ = window.with_webview(|webview| render_at_display_rate_macos(webview.inner()));
     // "system": the colour the system is in now, and whenever it changes.
     paint_solid(&window);
     follow_system_theme(&window);
     Ok(window)
+}
+
+/// WebKit's "PreferPageRenderingUpdatesNear60FPSEnabled" preference (on by
+/// default) turned off for one WKWebView. WKPreferences has no setter of its
+/// own for it: it is one of the features listed by the private
+/// `+[WKPreferences _features]` (macOS 13.3+), set with
+/// `-[WKPreferences _setEnabled:forFeature:]`, the calls Safari's Feature
+/// Flags use. Each is asked for with respondsToSelector: first, so a system
+/// without them (or without the feature) simply skips this.
+#[cfg(target_os = "macos")]
+fn render_at_display_rate_macos(webview: *mut std::ffi::c_void) {
+    use objc2::rc::Retained;
+    use objc2::runtime::{AnyClass, AnyObject};
+    use objc2::{msg_send, sel};
+
+    const KEY: &std::ffi::CStr = c"PreferPageRenderingUpdatesNear60FPSEnabled";
+    if webview.is_null() {
+        return;
+    }
+    let Some(class) = AnyClass::get(c"WKPreferences") else { return };
+    // SAFETY: `webview` is the window's WKWebView (with_webview runs on the
+    // main thread); every message is one WebKit declares, sent only after
+    // respondsToSelector: confirms it, with the argument and return types of
+    // its declaration (WKWebView.h, WKPreferencesPrivate.h, _WKFeature.h).
+    unsafe {
+        let view = &*(webview as *mut AnyObject);
+        let class_answers: bool = msg_send![class, respondsToSelector: sel!(_features)];
+        if !class_answers {
+            return;
+        }
+        let Some(configuration): Option<Retained<AnyObject>> = msg_send![view, configuration] else { return };
+        let Some(preferences): Option<Retained<AnyObject>> = msg_send![&*configuration, preferences] else { return };
+        let answers: bool = msg_send![&*preferences, respondsToSelector: sel!(_setEnabled:forFeature:)];
+        if !answers {
+            return;
+        }
+        let Some(features): Option<Retained<AnyObject>> = msg_send![class, _features] else { return };
+        let count: usize = msg_send![&*features, count];
+        for i in 0..count {
+            let feature: Option<Retained<AnyObject>> = msg_send![&*features, objectAtIndex: i];
+            let Some(feature) = feature else { continue };
+            let key: Option<Retained<AnyObject>> = msg_send![&*feature, key];
+            let Some(key) = key else { continue };
+            let text: *const std::ffi::c_char = msg_send![&*key, UTF8String];
+            if !text.is_null() && std::ffi::CStr::from_ptr(text) == KEY {
+                let _: () = msg_send![&*preferences, _setEnabled: false, forFeature: &*feature];
+                log::info!("webkit: 60 FPS preference off");
+                return;
+            }
+        }
+    }
 }
 
 /// WebKitGTK 2.42 and newer can hold a page near 60 frames a second even on
@@ -712,6 +767,10 @@ pub fn tray_now_playing(app: &AppHandle, title: &str, artist: Option<&str>, stop
 
 // ── commands ─────────────────────────────────────────────────────────────────
 
+/// Focus mode put the main window in full screen (it was not already), so
+/// leaving focus mode takes it out again.
+static FOCUS_MADE_FULLSCREEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 #[tauri::command(async)]
 pub fn window_action(app: AppHandle, window: tauri::Window, state: State<'_, AppState>, action: String) -> AppResult<()> {
     match (window.label(), action.as_str()) {
@@ -732,6 +791,19 @@ pub fn window_action(app: AppHandle, window: tauri::Window, state: State<'_, App
             }
         }
         ("main", "quit") => app.exit(0),
+        // Focus mode (src/ui/FocusMode.tsx): full screen while it is open. A
+        // window that was full screen already stays so when it closes.
+        ("main", "fullscreen_on") => {
+            if !window.is_fullscreen()? {
+                window.set_fullscreen(true)?;
+                FOCUS_MADE_FULLSCREEN.store(true, std::sync::atomic::Ordering::Relaxed);
+            }
+        }
+        ("main", "fullscreen_off") => {
+            if FOCUS_MADE_FULLSCREEN.swap(false, std::sync::atomic::Ordering::Relaxed) && window.is_fullscreen()? {
+                window.set_fullscreen(false)?;
+            }
+        }
         (_, "show_main") => show_main(&app),
         _ => return Err(AppError::InvalidInput),
     }

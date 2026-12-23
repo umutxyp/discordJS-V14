@@ -645,3 +645,20 @@ fn the_low_end_follows_the_kick_not_the_cymbals() {
     let loud = measure(&tone(40.0, 1.0));
     assert!((0.0..=1.0).contains(&loud));
 }
+
+#[test]
+fn the_sound_effect_sits_after_the_eq_and_off_leaves_the_song_alone() {
+    use super::fx::Mode;
+    let mut h = harness();
+    h.load(song(Synth::new(RATE, 30.0, 0.4, false)));
+    let out = h.run(RATE / 2);
+    assert_eq!(out[out.len() - 2], 0.4);
+    // Wide at full: a centred song keeps only its middle, times c = 1/1.3.
+    h.cmd(Cmd::Fx(Mode::Wide, 100.0));
+    let out = h.run(RATE);
+    assert!((out[out.len() - 2] - 0.4 / 1.3).abs() < 1e-5, "{}", out[out.len() - 2]);
+    // Off again: after the crossfade, the very same samples.
+    h.cmd(Cmd::Fx(Mode::Off, 100.0));
+    let out = h.run(RATE);
+    assert!(out[out.len() - 4000..].iter().all(|v| *v == 0.4));
+}

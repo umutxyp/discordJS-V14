@@ -1,0 +1,1363 @@
+/* Focus mode (src/ui/FocusMode.tsx, src/ui/focus/): the whole window, full
+   screen, a large clock and the song, over one of the themes. Calm by
+   design: whatever moves is a transform or an opacity on a plain image
+   (moved by the compositor, never blurred or painted again), and a modest
+   device or "reduce motion" (.still) keeps everything still. Always dark,
+   whatever the app's theme. */
+
+/* The cover's colours (FocusMode.tsx writes them), registered so that a new
+   song's colours glide in instead of jumping. */
+@property --p1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #3a4f6e;
+}
+@property --p2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #6b5a7a;
+}
+@property --p3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #7a5a5a;
+}
+@property --p4 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #4a6a6a;
+}
+@property --deep {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0c1018;
+}
+
+.focus-view {
+  position: fixed;
+  inset: 0;
+  /* Above the window buttons, the menus, the dialogs. */
+  z-index: 450;
+  overflow: hidden;
+  outline: none;
+  background: #000;
+  color-scheme: dark;
+  color: #fff;
+  --text: #ffffff;
+  --text-2: rgba(235, 235, 245, 0.7);
+  --text-3: rgba(235, 235, 245, 0.4);
+  --focus-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --pad: clamp(24px, 4.4vw, 72px);
+  --bar-space: clamp(96px, 13vh, 128px);
+  user-select: none;
+  -webkit-user-select: none;
+  /* In with an animation as it mounts (no frame to wait for), out with a fade. */
+  animation: focus-in 700ms ease both;
+  transition:
+    opacity 360ms ease,
+    --p1 1.8s ease,
+    --p2 1.8s ease,
+    --p3 1.8s ease,
+    --p4 1.8s ease,
+    --deep 1.8s ease;
+}
+.focus-view.leaving {
+  opacity: 0;
+}
+@keyframes focus-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes focus-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+/* A message (a picture that could not be used) shows over focus mode too. */
+html:has(.focus-view) .toasts {
+  z-index: 470;
+}
+
+/* Quiet for a few seconds: the pointer and the controls fade away. */
+.focus-view.idle,
+.focus-view.idle * {
+  cursor: none !important;
+}
+
+/* ── Clock fonts (focus-fonts.css loads the files) ──────────────────────── */
+
+.focus-view,
+.font-system {
+  --clock-font: var(--font-display);
+  --clock-weight: 200;
+  --clock-track: -0.035em;
+  --clock-scale: 1;
+}
+.font-serif {
+  --clock-font: "Focus Serif", var(--font-display);
+  --clock-weight: 400;
+  --clock-track: -0.01em;
+  --clock-scale: 0.9;
+}
+.font-mono {
+  --clock-font: "Focus Mono", ui-monospace, var(--font-display);
+  --clock-weight: 200;
+  --clock-track: -0.06em;
+  --clock-scale: 0.84;
+}
+.font-poster {
+  --clock-font: "Focus Poster", var(--font-display);
+  --clock-weight: 400;
+  --clock-track: 0.01em;
+  --clock-scale: 1.24;
+}
+.font-soft {
+  --clock-font: "Focus Soft", var(--font-display);
+  --clock-weight: 400;
+  --clock-track: -0.02em;
+  --clock-scale: 0.94;
+}
+.font-thin {
+  --clock-font: "Focus Thin", var(--font-display);
+  --clock-weight: 100;
+  --clock-track: -0.03em;
+  --clock-scale: 1;
+}
+
+/* ── Backgrounds (ui/focus/backdrop.tsx) ──────────────────────────────── */
+
+.fb {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  contain: strict;
+  pointer-events: none;
+}
+/* Fine film grain: no banding in the soft fields, a printed look. 2–4 %. */
+.fb-grain,
+.fb-flip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Cover: the cover blurred (once, small, ui/focus/ambient-core.ts) into soft
+   fields of its colours, three layers of it turning and drifting each its
+   own way at a walking pace of a few minutes a turn. Under them, until the
+   first is ready (or where a cover cannot be read), the palette as a still
+   gradient. */
+.fb-ambient {
+  background:
+    radial-gradient(120% 90% at 28% 18%, color-mix(in srgb, var(--p1) 42%, #000), transparent 70%),
+    radial-gradient(110% 90% at 80% 90%, color-mix(in srgb, var(--p2) 30%, #000), transparent 70%),
+    var(--deep);
+}
+.amb-gen {
+  position: absolute;
+  inset: 0;
+}
+.amb-gen.amb-in {
+  animation: focus-in 1.8s ease both;
+}
+.amb-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  will-change: transform;
+}
+.amb-1 {
+  --s: 170vmax;
+  animation: amb-turn 160s linear infinite;
+}
+.amb-2 {
+  --s: 125vmax;
+  opacity: 0.9;
+  animation: amb-orbit-a 115s linear infinite;
+}
+.amb-3 {
+  --s: 100vmax;
+  opacity: 0.8;
+  animation: amb-orbit-b 85s linear infinite;
+}
+@keyframes amb-turn {
+  from {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.08);
+  }
+  to {
+    transform: rotate(360deg) scale(1);
+  }
+}
+@keyframes amb-orbit-a {
+  from {
+    transform: rotate(0deg) translateX(16vmax) rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg) translateX(16vmax) rotate(0deg);
+  }
+}
+@keyframes amb-orbit-b {
+  from {
+    transform: rotate(0deg) translateX(-20vmax) rotate(0deg) scaleX(-1);
+  }
+  to {
+    transform: rotate(360deg) translateX(-20vmax) rotate(360deg) scaleX(-1);
+  }
+}
+/* A soft vignette and a touch of shade, so white words read on any cover. */
+.amb-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 72% at 50% 48%, transparent 34%, rgba(0, 0, 0, 0.36) 100%),
+    rgba(0, 0, 0, 0.06);
+}
+
+/* A photograph: half a minute closer and across, half a minute back. */
+.fb-photo {
+  background: #000;
+}
+.fb-photo-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.06);
+  transform-origin: var(--kb-origin, 50% 50%);
+  transition: opacity 1.4s ease;
+  will-change: transform;
+  animation: kenburns var(--kb-time, 36s) ease-in-out infinite alternate;
+}
+.fb-photo.ready .fb-photo-img {
+  opacity: 1;
+}
+@keyframes kenburns {
+  from {
+    transform: scale(1.06) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(var(--kb-scale, 1.14)) translate3d(var(--kb-x, -1.4%), var(--kb-y, -0.8%), 0);
+  }
+}
+/* Each photograph moves towards what it shows. */
+.kb-dawn {
+  --kb-origin: 52% 46%;
+  --kb-x: -1.2%;
+  --kb-y: 0.6%;
+  --kb-time: 38s;
+}
+.kb-city {
+  --kb-origin: 46% 62%;
+  --kb-x: 1.4%;
+  --kb-y: -0.4%;
+  --kb-scale: 1.12;
+  --kb-time: 34s;
+}
+.kb-milkyway {
+  --kb-origin: 62% 38%;
+  --kb-x: -1.6%;
+  --kb-y: 1%;
+  --kb-time: 40s;
+}
+/* The cover's main colour, laid softly over the photograph; it changes with the song. */
+.fb-tint {
+  position: absolute;
+  inset: 0;
+  background: var(--p1);
+  mix-blend-mode: soft-light;
+  opacity: 0.3;
+}
+/* Shade where the words are: the clock above, the song below. */
+.fb-photo-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.12) 34%, transparent 50%, transparent 62%, rgba(0, 0, 0, 0.55)),
+    radial-gradient(ellipse 50% 32% at 50% 24%, rgba(0, 0, 0, 0.16), transparent 75%);
+}
+.kb-dawn .fb-photo-shade {
+  background:
+    linear-gradient(to bottom, rgba(6, 12, 28, 0.55), rgba(6, 12, 28, 0.22) 36%, transparent 52%, transparent 62%, rgba(0, 0, 0, 0.6)),
+    radial-gradient(ellipse 50% 32% at 50% 24%, rgba(0, 0, 0, 0.18), transparent 75%);
+}
+
+/* A little more shade in the corner where the song is. */
+.fb-photo-shade::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 42% 30% at var(--song-corner, 0%) 100%, rgba(0, 0, 0, 0.5), transparent 75%);
+}
+html[dir="rtl"] .fb-photo-shade {
+  --song-corner: 100%;
+}
+
+/* Flip clock: a dark room, the cards lit from a little above. */
+.fb-flip {
+  background: radial-gradient(ellipse 85% 70% at 50% 34%, #1c1c1f 0%, #0e0e10 52%, #050506 100%);
+}
+.fb-flip::after {
+  opacity: 0.03;
+}
+.fb-minimal {
+  background: #000;
+}
+
+/* ── The content: clock, cover, song ──────────────────────────────────── */
+
+.focus-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  padding: clamp(48px, 7vh, 80px) var(--pad) var(--bar-space);
+  /* The burn-in shift (FocusMode.tsx) glides over a few seconds. */
+  transition: transform 8s ease-in-out;
+}
+.focus-clockbox {
+  grid-area: clock;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  animation: focus-rise 1.1s var(--focus-ease) 80ms both;
+}
+.focus-info {
+  grid-area: info;
+  min-width: 0;
+  animation: focus-rise 1.1s var(--focus-ease) 220ms both;
+}
+.focus-bigart {
+  grid-area: art;
+  position: relative;
+  width: var(--art);
+  height: var(--art);
+  animation: focus-rise 1.1s var(--focus-ease) 140ms both;
+}
+
+.focus-time {
+  display: inline-flex;
+  align-items: baseline;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: var(--clock-font);
+  font-size: calc(var(--clock-size) * var(--clock-scale));
+  font-weight: var(--clock-weight);
+  line-height: 0.95;
+  letter-spacing: var(--clock-track);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum", "lnum";
+  color: rgba(255, 255, 255, 0.96);
+  text-shadow: 0 2px 36px rgba(0, 0, 0, 0.2);
+  white-space: nowrap;
+}
+.focus-time.period-first {
+  flex-direction: row-reverse;
+}
+/* The colon breathes, about once a second each way. */
+.focus-colon {
+  display: inline-block;
+  padding: 0 0.02em;
+  animation: focus-colon 2s ease-in-out infinite;
+}
+@keyframes focus-colon {
+  50% {
+    opacity: 0.55;
+  }
+}
+.focus-period {
+  margin-inline-start: 0.16em;
+  font-size: 0.22em;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.66);
+}
+.focus-time.period-first .focus-period {
+  margin-inline: 0 0.16em;
+}
+.focus-date {
+  margin-top: clamp(6px, 1.6vh, 18px);
+  font-family: var(--font-display);
+  font-size: clamp(15px, 0.85vw + 9px, 26px);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.78);
+  text-shadow: 0 1px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* The song */
+.focus-song {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.focus-art {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 7px;
+  overflow: hidden;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 6px 18px rgba(0, 0, 0, 0.32);
+}
+.focus-song-text {
+  min-width: 0;
+}
+.focus-title,
+.focus-artist {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.focus-title {
+  font-size: clamp(15px, 0.35vw + 12px, 18px);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.35);
+}
+.focus-artist {
+  margin-top: 2px;
+  font-size: clamp(13px, 0.25vw + 11px, 15px);
+  color: var(--text-2);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
+}
+.focus-nothing {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-2);
+  text-align: center;
+}
+.focus-progress {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+.focus-progress > span:first-child {
+  text-align: end;
+  min-width: 3.2em;
+}
+.focus-line {
+  height: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.2);
+}
+.focus-line > div {
+  height: 100%;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.9);
+  transform-origin: left center;
+  will-change: transform;
+}
+html[dir="rtl"] .focus-line > div {
+  transform-origin: right center;
+}
+.focus-line > div.glide {
+  transition: transform 1s linear;
+}
+
+/* The big cover (the Cover theme): sharp, with the soft shadow of a print lying on a surface. */
+.focus-bigart-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: clamp(8px, 0.9vw, 14px);
+  overflow: hidden;
+  box-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.16),
+    0 4px 8px rgba(0, 0, 0, 0.14),
+    0 14px 28px rgba(0, 0, 0, 0.2),
+    0 36px 72px -12px rgba(0, 0, 0, 0.42);
+}
+.focus-bigart-frame > .focus-bigart-img,
+.focus-bigart-sharp {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.focus-bigart-sharp {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.focus-bigart-sharp.ready {
+  opacity: 1;
+}
+
+/* The photograph's credit, small in a corner. */
+.focus-credit {
+  position: absolute;
+  z-index: 2;
+  bottom: clamp(10px, 1.6vh, 16px);
+  inset-inline-end: clamp(14px, 2vw, 28px);
+  font-size: 10.5px;
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.42);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+/* ── Layouts ──────────────────────────────────────────────────────────── */
+
+/* Center (Flip clock): the clock in the middle, the song along the bottom. */
+.layout-center .focus-stage {
+  grid-template: "clock" minmax(0, 1fr) "info" auto / minmax(0, 1fr);
+  --clock-size: clamp(76px, min(17vw, 30vh), 300px);
+}
+.layout-center .focus-clockbox {
+  align-self: center;
+  margin-top: clamp(16px, 4vh, 56px);
+}
+.layout-center .focus-info {
+  justify-self: center;
+  width: min(640px, 100%);
+}
+.layout-center.empty .focus-info {
+  width: auto;
+}
+
+/* Split (Cover): the cover on the left with the song under it, the clock on the right. */
+.layout-split .focus-stage {
+  --art: min(46vh, 31vw);
+  --clock-size: clamp(64px, min(11.5vw, 25vh), 230px);
+  grid-template: "art clock" auto "info clock" auto / var(--art) auto;
+  align-content: center;
+  justify-content: center;
+  column-gap: clamp(56px, 8vw, 144px);
+  row-gap: clamp(20px, 3.2vh, 34px);
+  padding-top: var(--bar-space);
+}
+.layout-split .focus-clockbox {
+  align-self: center;
+  align-items: flex-start;
+}
+.layout-split .focus-date {
+  padding-inline-start: 0.2em;
+}
+.layout-split .focus-info {
+  width: var(--art);
+}
+.layout-split .focus-title {
+  font-size: clamp(17px, 0.5vw + 13px, 22px);
+  font-weight: 650;
+}
+.layout-split .focus-artist {
+  font-size: clamp(14px, 0.3vw + 12px, 17px);
+}
+
+/* Photo (the photographs, the listener's picture): as a lock screen, the
+   date over a large clock near the top, the song low on the left. */
+.layout-photo .focus-stage {
+  grid-template: "clock" auto "." minmax(0, 1fr) "info" auto / minmax(0, 1fr);
+  --clock-size: clamp(72px, min(13.5vw, 23vh), 240px);
+  padding-top: clamp(44px, 9vh, 104px);
+  padding-bottom: clamp(36px, 6.5vh, 64px);
+}
+.layout-photo .focus-clockbox {
+  flex-direction: column-reverse;
+  justify-self: center;
+}
+.layout-photo .focus-date {
+  margin: 0 0 clamp(2px, 0.6vh, 8px);
+  font-size: clamp(15px, 0.7vw + 10px, 24px);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.86);
+}
+.layout-photo .focus-time {
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.28);
+}
+.layout-photo.font-system,
+.layout-photo .font-system {
+  --clock-weight: 300;
+}
+.layout-photo .focus-info {
+  justify-self: start;
+  width: min(400px, 100%);
+}
+.layout-photo.empty .focus-info {
+  justify-self: center;
+  width: auto;
+}
+.layout-photo .focus-progress {
+  margin-top: 12px;
+}
+
+/* Minimal: pure black, the clock thin and dim, one line of song. */
+.layout-minimal .focus-stage {
+  grid-template: "clock" auto "info" auto / minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  row-gap: clamp(20px, 4vh, 40px);
+  --clock-size: clamp(60px, min(13vw, 24vh), 220px);
+}
+.theme-minimal .focus-time {
+  color: rgba(255, 255, 255, 0.6);
+  text-shadow: none;
+}
+.theme-minimal.font-system,
+.theme-minimal .font-system {
+  --clock-weight: 100;
+}
+.theme-minimal .focus-date {
+  color: rgba(255, 255, 255, 0.38);
+  text-shadow: none;
+}
+.layout-minimal .focus-song-text {
+  display: flex;
+  gap: 0.6em;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.42);
+}
+.layout-minimal .focus-title {
+  font-size: inherit;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.52);
+  text-shadow: none;
+}
+.layout-minimal .focus-artist {
+  margin: 0;
+  font-size: inherit;
+  color: inherit;
+  text-shadow: none;
+}
+.layout-minimal .focus-artist::before {
+  content: "·";
+  margin-inline-end: 0.6em;
+}
+
+/* ── Flip clock: split-flap cards ─────────────────────────────────────── */
+
+.flip-clock {
+  display: flex;
+  gap: 0.1em;
+  direction: ltr;
+  font-family: var(--clock-font);
+  font-size: calc(clamp(78px, min(15vw, 28vh), 262px) * var(--clock-scale));
+  font-weight: max(400, var(--clock-weight));
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum", "lnum";
+  letter-spacing: var(--clock-track);
+}
+.font-system .flip-clock,
+.font-thin .flip-clock,
+.font-mono .flip-clock {
+  font-weight: 500;
+}
+.flip-card {
+  position: relative;
+  width: 1.42em;
+  height: 1.3em;
+  perspective: 3.4em;
+  border-radius: 0.075em;
+  /* The leaves stacked under the front one, then the card's shadow on the table. */
+  box-shadow:
+    0 0.012em 0 #0c0c0d,
+    0 0.024em 0 #080809,
+    0 0.034em 0.012em rgba(0, 0, 0, 0.7),
+    0 0.12em 0.22em rgba(0, 0, 0, 0.5),
+    0 0.34em 0.6em -0.12em rgba(0, 0, 0, 0.55);
+}
+.flip-half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  color: #ececed;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-half span {
+  display: block;
+  height: 1.3em;
+  line-height: 1.3em;
+  text-align: center;
+  text-shadow: 0 0.008em 0 rgba(0, 0, 0, 0.55);
+}
+.flip-half.top {
+  top: 0;
+  border-radius: 0.075em 0.075em 0 0;
+  background: linear-gradient(#303034, #27272b);
+  box-shadow: inset 0 0.006em 0 rgba(255, 255, 255, 0.09);
+}
+.flip-half.bottom {
+  bottom: 0;
+  border-radius: 0 0 0.075em 0.075em;
+  background: linear-gradient(#202023, #19191c);
+}
+.flip-half.bottom span {
+  margin-top: -0.65em;
+}
+/* The top leaf darkens towards the hinge; just under it, the shade of the leaf above. */
+.flip-half.top::after,
+.flip-half.bottom::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+.flip-half.top::after {
+  bottom: 0;
+  height: 34%;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.2));
+}
+.flip-half.bottom::after {
+  top: 0;
+  height: 22%;
+  background: linear-gradient(rgba(0, 0, 0, 0.38), transparent);
+}
+.flip-turn {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform-style: preserve-3d;
+}
+/* The old top leaf falls towards you, quicker as it goes, turning from the light. */
+.flip-half.leaf.top {
+  transform-origin: 50% 100%;
+  animation: flip-fall 0.3s cubic-bezier(0.55, 0.05, 0.85, 0.35) forwards;
+}
+/* The new bottom leaf comes down, strikes the stop, bounces once and settles. */
+.flip-half.leaf.bottom {
+  transform-origin: 50% 0;
+  transform: rotateX(90deg);
+  animation: flip-land 0.46s linear 0.3s forwards;
+}
+.flip-half.leaf::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+.flip-half.leaf.top::before {
+  animation: leaf-dim 0.3s ease-in forwards;
+}
+.flip-half.leaf.bottom::before {
+  opacity: 0.45;
+  animation: leaf-light 0.3s ease-out 0.3s forwards;
+}
+@keyframes flip-fall {
+  to {
+    transform: rotateX(-90deg);
+  }
+}
+@keyframes flip-land {
+  0% {
+    transform: rotateX(90deg);
+    animation-timing-function: cubic-bezier(0.35, 0, 0.75, 0.6);
+  }
+  62% {
+    transform: rotateX(0deg);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  80% {
+    transform: rotateX(8deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1);
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}
+@keyframes leaf-dim {
+  to {
+    opacity: 0.6;
+  }
+}
+@keyframes leaf-light {
+  to {
+    opacity: 0;
+  }
+}
+/* The falling leaf's shadow: off the new top as it uncovers it, over the old bottom until the new leaf lands. */
+.flip-shade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+.flip-shade.top {
+  top: 0;
+  border-radius: 0.075em 0.075em 0 0;
+  animation: shade-uncover 0.3s ease-out forwards;
+}
+.flip-shade.bottom {
+  bottom: 0;
+  border-radius: 0 0 0.075em 0.075em;
+  animation: shade-cast 0.6s ease-in-out forwards;
+}
+@keyframes shade-uncover {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes shade-cast {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.42;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* The gap between the leaves, and the pins they turn on at each side. */
+.flip-hinge {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 0.016em;
+  margin-top: -0.008em;
+  background: #050506;
+  box-shadow: 0 0.006em 0 rgba(255, 255, 255, 0.045);
+}
+.flip-hinge i {
+  position: absolute;
+  top: 50%;
+  width: 0.05em;
+  height: 0.16em;
+  margin-top: -0.08em;
+  border-radius: 0.018em;
+  background: linear-gradient(90deg, #141416, #3a3a3f 45%, #1b1b1e);
+  box-shadow: 0 0.01em 0.02em rgba(0, 0, 0, 0.7);
+}
+.flip-hinge i:first-child {
+  left: -0.028em;
+}
+.flip-hinge i:last-child {
+  right: -0.028em;
+}
+.flip-period {
+  position: absolute;
+  z-index: 3;
+  left: 0.12em;
+  bottom: 0.1em;
+  font-family: var(--font-display);
+  font-size: 0.11em;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.5);
+}
+.theme-flip .focus-date {
+  margin-top: clamp(22px, 4.4vh, 44px);
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  font-size: clamp(12px, 0.45vw + 9px, 16px);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.5);
+  text-shadow: none;
+}
+
+/* ── Controls ─────────────────────────────────────────────────────────── */
+
+.focus-bar {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: clamp(16px, 3vh, 32px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: rgba(16, 16, 20, 0.46);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  transform: translateX(-50%);
+  transition: opacity 600ms ease;
+}
+html[data-power="lite"] .focus-bar {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgba(16, 16, 20, 0.86);
+}
+.focus-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.focus-btn {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.88);
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+.focus-btn:hover:not(:disabled),
+.focus-btn.on {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.focus-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.focus-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.focus-btn.focus-play {
+  width: 48px;
+  height: 48px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #111;
+}
+.focus-btn.focus-play:hover:not(:disabled) {
+  background: #fff;
+  color: #000;
+  transform: scale(1.04);
+}
+.focus-btn .spinner {
+  border-color: rgba(0, 0, 0, 0.2);
+  border-top-color: #111;
+}
+.focus-controls + .focus-custom-btn {
+  margin-inline-start: 6px;
+  position: relative;
+}
+.focus-controls + .focus-custom-btn::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -7px;
+  top: 10px;
+  bottom: 10px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.focus-btn:focus-visible,
+.focus-exit:focus-visible,
+.fc-theme:focus-visible .fc-swatch,
+.fc-font:focus-visible,
+.fc-picture-main:focus-visible,
+.fc-link:focus-visible,
+.fc-close:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 2px;
+}
+
+.focus-exit {
+  position: absolute;
+  z-index: 3;
+  top: clamp(14px, 2.4vh, 26px);
+  inset-inline-end: clamp(14px, 2vw, 28px);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px 0 11px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(20, 20, 24, 0.4);
+  color: rgba(255, 255, 255, 0.9);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    opacity 600ms ease;
+}
+.focus-exit:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.focus-view.idle .focus-bar,
+.focus-view.idle .focus-exit {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 1200ms;
+}
+
+/* ── Customise ────────────────────────────────────────────────────────── */
+
+.focus-custom {
+  position: absolute;
+  z-index: 4;
+  inset-inline-end: clamp(14px, 2vw, 28px);
+  bottom: calc(clamp(16px, 3vh, 32px) + 72px);
+  width: min(440px, calc(100vw - 28px));
+  max-height: min(76vh, 700px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px 18px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  background: rgba(22, 22, 28, 0.82);
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  backdrop-filter: blur(30px) saturate(160%);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+  animation: fc-in 220ms var(--focus-ease) both;
+  scrollbar-width: thin;
+}
+html[data-power="lite"] .focus-custom {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgb(26, 26, 32);
+}
+@keyframes fc-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+.fc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.fc-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+.fc-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+}
+.fc-close:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.focus-custom h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 0 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+.fc-hint {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgba(255, 255, 255, 0.4);
+}
+.fc-themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 10px;
+}
+.fc-theme,
+.fc-font,
+.fc-picture-main {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: center;
+}
+.fc-swatch {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #111;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition:
+    outline-color 160ms ease,
+    transform 160ms ease;
+}
+.fc-theme:hover .fc-swatch {
+  transform: translateY(-1px);
+}
+.fc-theme.on .fc-swatch {
+  outline-color: #fff;
+}
+.fc-swatch > * {
+  position: absolute;
+  inset: 0;
+}
+.fc-name {
+  display: block;
+  margin-top: 6px;
+  overflow: hidden;
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: rgba(255, 255, 255, 0.62);
+}
+.fc-theme.on .fc-name,
+.fc-font.on .fc-name {
+  color: #fff;
+}
+/* The swatches: each theme's likeness. */
+.sw-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sw-ambient {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(120% 100% at 30% 20%, color-mix(in srgb, var(--p1) 50%, #000), var(--deep));
+}
+.sw-ambient > img:first-child:not(.sw-ambient-art) {
+  position: absolute;
+  inset: -20%;
+  width: 140%;
+  height: 140%;
+}
+.sw-ambient-art {
+  position: relative;
+  width: 40%;
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 3px;
+  object-fit: cover;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 4px 10px rgba(0, 0, 0, 0.35);
+}
+.sw-flip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: radial-gradient(ellipse 90% 80% at 50% 30%, #1d1d20, #060607);
+}
+.sw-flip b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 31%;
+  height: 58%;
+  border-radius: 3px;
+  background: linear-gradient(#303034 50%, #1d1d20 50%);
+  font: 600 19px/1 var(--font-display);
+  color: #ececed;
+  box-shadow:
+    0 1px 0 #0b0b0c,
+    0 3px 6px rgba(0, 0, 0, 0.55);
+}
+.sw-flip b::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: #050506;
+}
+.sw-minimal {
+  display: grid;
+  place-items: center;
+  background: #000;
+  font: 200 21px/1 var(--font-display);
+  color: rgba(255, 255, 255, 0.55);
+}
+/* The listener's own picture, under the themes. */
+.fc-picture {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.fc-picture.on {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+}
+.fc-picture-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  border-radius: 8px;
+  text-align: start;
+}
+.fc-picture-thumb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 64px;
+  height: 40px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.5px dashed rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.7);
+}
+.fc-picture-thumb:has(img) {
+  border: 0;
+}
+.fc-picture-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fc-picture-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.fc-picture-name {
+  font-size: 13px;
+  font-weight: 550;
+}
+.fc-picture-sub {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+}
+.fc-picture-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  padding-inline-end: 4px;
+}
+.fc-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text-dark, #5aa2ff);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.fc-link:hover {
+  text-decoration: underline;
+}
+.fc-fonts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.fc-font {
+  padding: 12px 6px 9px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition: background-color 160ms ease;
+}
+.fc-font:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+.fc-font.on {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+}
+.fc-sample {
+  display: block;
+  font-family: var(--clock-font);
+  font-weight: var(--clock-weight);
+  font-size: calc(32px * var(--clock-scale));
+  line-height: 1.15;
+  letter-spacing: var(--clock-track);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: #fff;
+}
+.fc-font .fc-name {
+  margin-top: 4px;
+}
+
+/* ── Still: a modest device, or less motion asked for ─────────────────── */
+
+.focus-view.still .amb-layer,
+.focus-view.still .fb-photo-img,
+.focus-view.still .focus-colon {
+  animation: none;
+}
+.focus-view.still .amb-3 {
+  transform: translateX(-20vmax) scaleX(-1);
+}
+.focus-view.still .amb-2 {
+  transform: translateX(16vmax);
+}
+
+/* ── Smaller windows ──────────────────────────────────────────────────── */
+
+@media (max-width: 860px) {
+  .layout-split .focus-stage {
+    --art: min(30vh, 46vw);
+    grid-template: "clock" auto "art" auto "info" auto / minmax(0, 1fr);
+    justify-items: center;
+    row-gap: 18px;
+    padding-top: 40px;
+  }
+  .layout-split .focus-clockbox {
+    align-items: center;
+  }
+  .focus-exit span {
+    display: none;
+  }
+  .focus-exit {
+    padding: 0;
+    width: 34px;
+    justify-content: center;
+  }
+}
+
+/* Less motion asked for: nothing drifts or pulses; things simply appear. */
+@media (prefers-reduced-motion: reduce) {
+  .focus-view *,
+  .focus-view {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .focus-line > div.glide,
+  .focus-stage {
+    transition: none;
+  }
+}

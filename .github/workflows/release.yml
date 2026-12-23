@@ -181,7 +181,15 @@ jobs:
           # The program is named after the product (productName): Beatra, Beatra.exe.
           dir="src-tauri/target/${TARGET:+$TARGET/}release"
           for app in "$dir/Beatra.exe" "$dir/Beatra"; do
-            if [ -f "$app" ]; then echo "program=$app" >> "$GITHUB_OUTPUT"; ls -l "$app"; exit 0; fi
+            if [ -f "$app" ]; then
+              echo "program=$app" >> "$GITHUB_OUTPUT"; ls -l "$app"
+              # Linux: the NVIDIA frame pacing (src-tauri/src/vblank.rs) needs its
+              # drmWaitVBlank in the program's dynamic symbols (build.rs).
+              if [ "$RUNNER_OS" = Linux ] && ! nm -D --defined-only "$app" | grep -w drmWaitVBlank > /dev/null; then
+                echo "::warning::drmWaitVBlank is not exported from $app: the NVIDIA frame pacing will not take effect"
+              fi
+              exit 0
+            fi
           done
           echo "The compiled program was not found in $dir."; ls -l "$dir"; exit 1
 

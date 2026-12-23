@@ -28,7 +28,7 @@
   "localFolderInvalid": "Folder ini tidak bisa digunakan. Pilih folder tempat musikmu berada.",
   "localFolderRemoved": "Folder dihapus dari daftar. File-mu tetap di tempatnya.",
   "localLibraryCount": "{songs} di koleksi lokalmu",
-  "localUnsupported": "File Opus yang belum bisa diputar: {count}",
+  "localUnsupported": "File yang tidak bisa diputar: {count}",
   "localLimited": "Hanya 50.000 file musik pertama yang ditambahkan.",
   "localCantPlay": "File ini tidak bisa diputar. Mungkin sudah dipindahkan, atau formatnya tidak didukung.",
   "localNeedsNative": "File lokal memerlukan mesin audio Beatra sendiri, yang saat ini tidak tersedia di komputer ini.",
@@ -383,7 +383,8 @@
     "shortcuts": "Pintasan keyboard",
     "close": "Tutup jendela atau menu",
     "keySpace": "Spasi",
-    "keyEsc": "Esc"
+    "keyEsc": "Esc",
+    "focusMode": "Aktifkan atau nonaktifkan mode fokus"
   },
   "whatsNewTitle": "Yang baru di Beatra {version}",
   "whatsNewNotes": "Catatan rilis lengkap",
@@ -852,5 +853,63 @@
   "inviteHint": "Bagikan tautanmu. Teman yang masuk ke Beatra di komputer mereka untuk pertama kalinya lewat tautan ini dihitung di sini.",
   "inviteLinkLabel": "Tautan undanganmu",
   "inviteJoined": "Teman yang bergabung: {count}",
-  "inviteActive": "Masih mendengarkan: {count}"
+  "inviteActive": "Masih mendengarkan: {count}",
+  "focusMode": "Mode fokus",
+  "focusModeExit": "Keluar dari mode fokus",
+  "focusModePremium": "Mode fokus adalah bagian dari Premium.",
+  "focusNothing": "Tidak ada yang diputar. Musikmu akan muncul di sini saat mulai diputar.",
+  "focusCustomise": "Sesuaikan",
+  "focusTheme": "Tema",
+  "focusThemeHint": "Tekan T untuk mengganti",
+  "focusClockFont": "Font jam",
+  "focusThemes": {
+    "ambient": "Sampul",
+    "dawn": "Fajar di gunung",
+    "city": "Kota di malam hari",
+    "milkyway": "Bima Sakti",
+    "flip": "Jam flip",
+    "minimal": "Minimalis",
+    "picture": "Gambarmu"
+  },
+  "focusFonts": {
+    "system": "Klasik",
+    "serif": "Elegan",
+    "mono": "Mono",
+    "poster": "Poster",
+    "soft": "Lembut",
+    "thin": "Tipis"
+  },
+  "focusPictureChoose": "Pilih gambar…",
+  "focusPictureChange": "Ganti gambar…",
+  "focusPictureRemove": "Hapus gambar",
+  "focusPictureTitle": "Pilih gambar latar",
+  "focusPhotoCredit": "Foto: {name}",
+  "focusPictureFailed": "Gambar itu tidak bisa digunakan. Coba JPEG atau PNG di bawah 40 MB.",
+  "eqAndEffects": "Equalizer dan efek",
+  "effects": "Efek",
+  "effectsHint": "Ubah ruang tempat musikmu diputar.",
+  "fxIntensity": "Intensitas",
+  "fxPremium": "Efek suara adalah bagian dari Premium.",
+  "fxModes": {
+    "off": "Mati",
+    "8d": "Audio 8D",
+    "hall": "Gedung Konser",
+    "wide": "Stereo Lebar",
+    "karaoke": "Karaoke",
+    "lofi": "Radio Lo-fi",
+    "nextroom": "Pesta Tetangga"
+  },
+  "fxHints": {
+    "off": "Musik apa adanya",
+    "8d": "Suara berputar di sekeliling kepalamu",
+    "hall": "Seperti nonton konser langsung",
+    "wide": "Suara lebih luas dan lega",
+    "karaoke": "Vokal dikecilkan",
+    "lofi": "Hangat, seperti radio jadul",
+    "nextroom": "Musik dari balik dinding"
+  },
+  "perkEffects": "Efek suara",
+  "perkEffectsText": "Audio 8D, gedung konser, karaoke, dan lainnya.",
+  "perkFocus": "Mode fokus",
+  "perkFocusText": "Jam layar penuh bersama musikmu."
 }

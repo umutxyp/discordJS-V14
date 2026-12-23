@@ -7,7 +7,7 @@
 //!  media.rs download ─▶ ProgressiveReader ─▶ Symphonia (AAC/MP4) ─▶ resampler ─┐  deck threads
 //!  local.rs file ──────┘   (MP3, FLAC, ALAC, Vorbis, WAV, AIFF too)            │
 //!                                                                               ▼
-//!  mixer thread: deck gains (crossfade, loudness) ─▶ EQ ─▶ limiter ─▶ ring ─▶ cpal callback ─▶ device
+//!  mixer thread: deck gains (crossfade, loudness) ─▶ EQ ─▶ effect ─▶ limiter ─▶ ring ─▶ cpal callback ─▶ device
 //! ```
 //!
 //! Commands come in as `audio_*` (validated here), the state goes out as the
@@ -17,6 +17,7 @@
 pub mod deck;
 pub mod decode;
 pub mod dsp;
+pub mod fx;
 pub mod mixer;
 pub mod output;
 pub mod resample;
@@ -352,12 +353,14 @@ pub struct AudioStatus {
     channels: u16,
     format: Option<String>,
     error: Option<String>,
+    /// Opus (WebM, YouTube's best stream) decodes here (decode.rs): Premium fetches it.
+    opus: bool,
 }
 
 #[tauri::command(async)]
 pub async fn audio_status(engine: State<'_, AudioEngine>) -> AppResult<AudioStatus> {
     if engine.disabled {
-        return Ok(AudioStatus { available: false, disabled: true, device: None, rate: 0, channels: 0, format: None, error: Some("disabled".into()) });
+        return Ok(AudioStatus { available: false, disabled: true, device: None, rate: 0, channels: 0, format: None, error: Some("disabled".into()), opus: false });
     }
     engine.sender()?;
     let status = engine.status.clone();
@@ -377,6 +380,7 @@ pub async fn audio_status(engine: State<'_, AudioEngine>) -> AppResult<AudioStat
         channels: s.channels,
         format: s.format,
         error: if s.tried { s.error } else { Some("no answer from the audio device".into()) },
+        opus: true,
     })
 }
 
@@ -581,6 +585,13 @@ pub fn audio_set_eq(engine: State<'_, AudioEngine>, enabled: bool, bands: Vec<f6
         return Err(AppError::InvalidInput);
     }
     engine.send(Cmd::Eq(enabled, bands))
+}
+
+/// The sound effect (one of fx::FX_MODES, "off" for none) and its amount 0..100.
+#[tauri::command(async)]
+pub fn audio_set_fx(engine: State<'_, AudioEngine>, mode: String, amount: f64) -> AppResult<()> {
+    let mode = fx::Mode::parse(&mode).ok_or(AppError::InvalidInput)?;
+    engine.send(Cmd::Fx(mode, finite_in(amount, 0.0, 100.0)?))
 }
 
 /// Revive: the same song from a fresh reader, from the same spot.

@@ -606,8 +606,14 @@ impl MediaManager {
             return Ok(Prepared { mime: e.mime, size: e.size, loudness_db: e.loudness_db, duration_sec: e.duration_sec, cached: true });
         }
         if let Some(dl) = self.active.lock().map_err(|_| AppError::Internal)?.get(video_id).cloned() {
-            // A download being stopped as unwanted is not one to join: a new one starts.
-            if dl.state.load(Ordering::Acquire) != FAILED && !dl.cancel.load(Ordering::Acquire) {
+            if prefer == "aac" && dl.mime.starts_with("audio/webm") {
+                // Of no use to a player that asks for AAC (as `cached` says;
+                // or the native engine could not decode it, native.ts): it
+                // stops, and the song is fetched again as AAC.
+                log::info!("prepare {video_id}: stopping a WebM download, AAC asked for");
+                dl.cancel.store(true, Ordering::Release);
+            } else if dl.state.load(Ordering::Acquire) != FAILED && !dl.cancel.load(Ordering::Acquire) {
+                // A download being stopped as unwanted is not one to join: a new one starts.
                 log::info!("prepare {video_id}: already downloading {} ({} bytes)", dl.mime, dl.total);
                 return Ok(Prepared {
                     mime: dl.mime.clone(),

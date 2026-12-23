@@ -1,12 +1,12 @@
 [package]
 name = "beatra-player"
-version = "0.3.19"
+version = "0.3.20"
 description = "Beatra for Windows, macOS and Linux"
 authors = ["Beatra"]
 license = "MIT"
 repository = "https://github.com/umutxyp/beatra-player"
 edition = "2021"
-rust-version = "1.87"
+rust-version = "1.88"
 
 # The executable is "Beatra": it is the name the Dock, the taskbar, Task
 # Manager and Linux window lists show.
@@ -51,13 +51,18 @@ gethostname = "1.1"
 tauri-plugin-updater = "2"
 sys-locale = "0.3"
 # The native audio engine (src/audio): output through the system's audio API,
-# AAC/MP4 decoding, resampling to the device rate, and the lock-free ring
-# between the mixer thread and the real-time callback. The other formats are
-# for the listener's own files (local.rs): MP3, FLAC, ALAC, Ogg Vorbis, WAV
-# and AIFF. Opus has no pure-Rust decoder in Symphonia: those files are listed
-# as not supported.
+# AAC/MP4 and Opus/WebM decoding, resampling to the device rate, and the
+# lock-free ring between the mixer thread and the real-time callback. The other
+# formats are for the listener's own files (local.rs): MP3, FLAC, ALAC, Ogg
+# Vorbis, Ogg Opus, WAV and AIFF.
 cpal = "0.18"
-symphonia = { version = "0.6", default-features = false, features = ["isomp4", "aac", "alac", "flac", "mp3", "ogg", "vorbis", "wav", "aiff", "pcm", "id3v2"] }
+symphonia = { version = "0.6", default-features = false, features = ["isomp4", "mkv", "aac", "alac", "flac", "mp3", "ogg", "vorbis", "wav", "aiff", "pcm", "id3v2"] }
+# Opus (YouTube's itag 251 in WebM, and .opus files): Symphonia has no Opus
+# decoder. opus-pure is a pure-Rust port of libopus (BSD-3-Clause, no C, no
+# build script, no dependencies); it passes the RFC 6716/8251 test vectors in
+# stereo, where its range coder ends every packet exactly as libopus's does.
+# Always decoded to stereo (decode.rs): its mono downmix is not conformant.
+opus-pure = "0.2.6"
 rubato = { version = "5", default-features = false }
 rtrb = "0.4"
 # The listener's own music files (local.rs): tags, length and embedded
@@ -79,6 +84,11 @@ tauri-plugin-dialog = "2"
 # Free disk space, so the song cache never fills the disk (media.rs).
 fs4 = "1.1"
 
+# macOS: windows.rs turns off WKWebView's 60 FPS preference (Objective-C
+# messages). Already in the tree through tauri and wry, same version.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+
 [target.'cfg(windows)'.dependencies]
 windows-version = "0.101"
 # A hidden or minimised main window asks WebView2 to keep its memory low
@@ -97,6 +107,9 @@ webkit2gtk = "=3.1.0"
 # dlsym, for WebKitGTK calls newer than the oldest supported version (windows.rs
 # render_at_display_rate). Already in the tree, same version.
 libc = "0.2"
+# Focus mode keeps the screen from dimming (awake.rs): the ScreenSaver
+# service on the session bus. Already in the tree (souvlaki, keyring), same version.
+dbus = "0.9"
 
 [profile.release]
 # Small and fast: one codegen unit, LTO, symbols stripped. A panic unwinds,
@@ -132,6 +145,10 @@ opt-level = 3
 [profile.release.package.symphonia-format-ogg]
 opt-level = 3
 [profile.release.package.symphonia-format-riff]
+opt-level = 3
+[profile.release.package.symphonia-format-mkv]
+opt-level = 3
+[profile.release.package.opus-pure]
 opt-level = 3
 [profile.release.package.rubato]
 opt-level = 3
