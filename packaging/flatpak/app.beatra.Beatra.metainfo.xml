@@ -108,6 +108,15 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.21" date="2026-12-23">
+      <description>
+        <p>Sound effects and focus mode open right away for Premium.</p>
+        <ul>
+          <li>After updating, Premium listeners no longer see sound effects and focus mode locked</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.21</url>
+    </release>
     <release version="0.3.20" date="2026-12-23">
       <description>
         <p>Sound effects, a full-screen focus mode, Premium sound in Opus, and Linux that uses your system's WebKitGTK and your monitor's full refresh rate.</p>

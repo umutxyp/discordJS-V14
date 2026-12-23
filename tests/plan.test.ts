@@ -110,3 +110,31 @@ test("country codes must be two capital letters", () => {
   assert.equal(parsePlan({ ...monetizedFree, country: "<script>" }).country, null)
   assert.equal(parsePlan({ ...monetizedFree, country: "DE" }).country, "DE")
 })
+
+test("a plan saved by 0.3.19 (no effects or focus mode yet) reads as its plan allows", () => {
+  const oldLimits = { maxBitrateKbps: null, cacheLimitMb: 51200, customEq: true, crossfade: true, playlistLimit: null, tracksPerPlaylist: null }
+  // Premium: everything, as the server says now.
+  const premium = parsePlan({ monetized: true, country: "TR", premium: true, tier: "standard", ads: null, limits: oldLimits, package: null, checkoutUrl: null })
+  assert.equal(premium.limits.effects, true)
+  assert.equal(premium.limits.focusMode, true)
+  // Premium mode off: free for all.
+  const off = parsePlan({ ...FREE_FOR_ALL, limits: oldLimits })
+  assert.equal(off.limits.effects, true)
+  assert.equal(off.limits.focusMode, true)
+  // A free account where Premium mode applies: not until the server says so.
+  const free = parsePlan({ monetized: true, country: "TR", premium: false, tier: "free", ads: { intervalMinutes: 30, firstPlay: true }, limits: { ...oldLimits, maxBitrateKbps: 128, cacheLimitMb: 1024, customEq: false, crossfade: false }, package: { monthly: "4.99", yearly: "39.99", currency: "USD" }, checkoutUrl: "https://beatra.app/tr/desktop/premium?from=app" })
+  assert.equal(free.limits.effects, false)
+  assert.equal(free.limits.focusMode, false)
+})
+
+test("reading a parsed plan again changes nothing", () => {
+  const answers = [
+    { monetized: false },
+    { monetized: true, country: "DE", premium: true, tier: "plus", limits: {} },
+    { monetized: true, country: "US", premium: false, tier: "free", ads: { intervalMinutes: 45, firstPlay: false }, limits: { maxBitrateKbps: 128, cacheLimitMb: 2048, customEq: true, crossfade: false, effects: true, focusMode: false, playlistLimit: 10, tracksPerPlaylist: 200 }, package: { monthly: "4.99", yearly: "39.99", currency: "EUR" }, checkoutUrl: "https://beatra.app/de/desktop/premium?from=app" },
+  ]
+  for (const raw of answers) {
+    const once = parsePlan(raw)
+    assert.deepEqual(parsePlan(JSON.parse(JSON.stringify(once))), once)
+  }
+})

@@ -22,7 +22,13 @@ import { FREE_FOR_ALL, parsePlan, type Plan } from "./plan-core"
 export { FREE_FOR_ALL, parsePlan, safeCheckoutUrl, type Plan, type PlanLimits } from "./plan-core"
 
 const KEY = "plan"
-export const planStore = createStore<Plan>(peek<Plan>(KEY) ?? FREE_FOR_ALL)
+// A plan saved by an earlier version may lack limits added since (effects and
+// focus mode came in 0.3.20): it is read again by the same rules as a fresh
+// answer, so a missing switch follows the plan (on with Premium, or where
+// Premium mode is off) instead of reading as "not allowed".
+const revive = (saved: Plan | undefined): Plan | undefined => (saved && typeof saved === "object" ? parsePlan(saved) : undefined)
+
+export const planStore = createStore<Plan>(revive(peek<Plan>(KEY)) ?? FREE_FOR_ALL)
 
 onWipe(() => planStore.set(FREE_FOR_ALL))
 
@@ -35,14 +41,19 @@ export async function refreshPlan(force = false): Promise<Plan> {
   // comes (offline it is kept, cache.ts), instead of being thrown away first.
   const policy = force ? { fresh: 0, keep: 0, persist: true } : { fresh: 10 * MINUTE, keep: DAY, persist: true }
   try {
+    const asked = authStore.get().user?.id
     const plan = await cached(KEY, policy, async () => {
       const res = await ipc.api("GET", "/api/desktop/v1/plan", { query: { locale: langStore.get() } })
       // A server without Premium mode yet (404) means free for all, like "off".
-      if (res.status === 404) return FREE_FOR_ALL
-      if (res.status < 200 || res.status >= 300) throw new Error(`http_${res.status}`)
-      return parsePlan(res.data)
+      const fresh = res.status === 404 ? FREE_FOR_ALL : res.status >= 200 && res.status < 300 ? parsePlan(res.data) : null
+      if (!fresh) throw new Error(`http_${res.status}`)
+      // The answer shows at once, also when it arrives in the background
+      // after a saved one was returned (cache.ts: kept while revalidating).
+      // (Not if the account changed meanwhile: a signed-out one's plan stays out.)
+      if (authStore.get().user?.id === asked) planStore.set(fresh)
+      return fresh
     })
-    planStore.set(plan)
+    planStore.set(revive(plan) ?? FREE_FOR_ALL)
   } catch {
     /* keep what we have */
   }

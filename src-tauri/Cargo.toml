@@ -1,6 +1,6 @@
 [package]
 name = "beatra-player"
-version = "0.3.20"
+version = "0.3.21"
 description = "Beatra for Windows, macOS and Linux"
 authors = ["Beatra"]
 license = "MIT"
