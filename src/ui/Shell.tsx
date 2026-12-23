@@ -11,7 +11,7 @@ import type { PlaylistSummary } from "../lib/types"
 import { Art } from "./common"
 import { planStore, showPremium } from "../lib/plan"
 import { openCreatePlaylist, openEditPlaylist } from "./Dialog"
-import { Chart, ChevronLeft, ChevronRight, Clock, Download, Gear, Heart, Home, ListMusic, Mic, Plus, Search } from "./icons"
+import { BeatraMark, Chart, ChevronLeft, ChevronRight, Clock, Download, Gear, Heart, Home, ListMusic, Mic, Plus, Search } from "./icons"
 import { FolderIcon } from "../pages/LocalFiles"
 import { openImport } from "../lib/import/store"
 import { AnnouncementBar } from "./AnnouncementBar"
@@ -57,7 +57,7 @@ export function Sidebar({ inert }: { inert?: boolean }) {
     <nav className="sidebar" inert={inert}>
       <div className="sidebar-top drag" data-tauri-drag-region>
         <div className="brand" data-tauri-drag-region>
-          <img src="/brand-wave.png" alt="" />
+          <BeatraMark className="brand-mark" />
           Beatra
         </div>
       </div>

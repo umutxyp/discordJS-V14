@@ -29,7 +29,7 @@ import { SleepTimer } from "./SleepTimer"
 import { QuickEq } from "./QuickEq"
 import { contextName, contextRoute } from "./Panels"
 import { MoreButton } from "./NowPlaying"
-import { Focus, Heart, Mini, Next, Pause, Play, Prev, Quote, QueueIcon, Radio, Repeat, Shuffle, Volume } from "./icons"
+import { BeatraMark, Focus, Heart, Mini, Next, Pause, Play, Prev, Quote, QueueIcon, Radio, Repeat, Shuffle, Volume } from "./icons"
 import { openFocusMode } from "./FocusMode"
 
 /** The keyboard shortcuts, as the tooltips name them (the keys themselves are App's). */
@@ -92,7 +92,7 @@ export function PlayerBar() {
         {track && !ad ? `${t.nowPlaying}: ${track.title}${track.artist ? `, ${track.artist}` : ""}` : ""}
       </div>
       <div className="np">
-        {!track && !ad && <img className="np-idle" src="/brand-wave.png" alt="" draggable={false} />}
+        {!track && !ad && <BeatraMark className="np-idle" />}
         {ad && (
           <div className="np-ad" role="status" aria-live="polite">
             <span className="ad-badge">{t.adLabel}</span>

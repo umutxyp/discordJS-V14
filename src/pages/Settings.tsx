@@ -18,6 +18,7 @@ import { Page } from "../ui/Shell"
 import { OutputDevicePicker } from "../ui/OutputDevicePicker"
 import { EffectsPicker } from "../ui/EffectsPicker"
 import { Select } from "../ui/Select"
+import { BeatraMark } from "../ui/icons"
 import { GlobalShortcutsSetting } from "../ui/GlobalShortcutsSetting"
 import { AppearanceSetting } from "../ui/AppearanceSetting"
 import { ImportSetting } from "../ui/ImportDialog"
@@ -438,7 +439,7 @@ export function Settings() {
 
           <Section id="about" title={t.about}>
             <div className="setting">
-              <img className="about-mark" src="/brand-wave.png" alt="" draggable={false} />
+              <BeatraMark className="about-mark" />
               <div className="s-text">
                 <div style={{ fontWeight: 650 }}>Beatra</div>
                 <div className="s-hint">

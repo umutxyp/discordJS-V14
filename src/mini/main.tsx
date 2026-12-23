@@ -9,7 +9,7 @@ import { invoke } from "@tauri-apps/api/core"
 import { detectPlatform } from "../lib/platform"
 import { artworkAt, cachedImage, formatTime } from "../lib/format"
 import type { Track } from "../lib/types"
-import { Expand, Heart, Next, Pause, Play, Prev } from "../ui/icons"
+import { BeatraMark, Expand, Heart, Next, Pause, Play, Prev } from "../ui/icons"
 import { setLanguage, useT } from "../lib/i18n"
 import "@fontsource-variable/inter"
 import "./mini.css"
@@ -69,7 +69,7 @@ function Mini() {
     <div className={`mini ${lyrics ? "has-lyrics" : ""}`} data-tauri-drag-region>
       {art && <img className="mini-bg" src={cachedImage(art) ?? art} alt="" referrerPolicy="no-referrer" />}
       <div className="mini-art" data-tauri-drag-region>
-        {art ? <img src={cachedImage(art) ?? art} alt="" referrerPolicy="no-referrer" draggable={false} /> : <img src="/brand-wave.png" alt="" className="logo" />}
+        {art ? <img src={cachedImage(art) ?? art} alt="" referrerPolicy="no-referrer" draggable={false} /> : <BeatraMark className="logo" />}
       </div>
       <div className="mini-body" data-tauri-drag-region>
         <div className="mini-text" data-tauri-drag-region>

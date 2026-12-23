@@ -492,9 +492,10 @@ html[data-platform="macos"] .sidebar-top .brand {
   font-weight: 600;
   font-size: 14px;
 }
-.brand img {
-  width: 30px;
+.brand .brand-mark {
+  width: 28px;
   height: auto;
+  flex-shrink: 0;
 }
 
 .search-field {
@@ -1983,8 +1984,8 @@ html[data-density="compact"] .q-row {
 .np-idle {
   width: 30px;
   height: auto;
+  flex-shrink: 0;
   opacity: 0.35;
-  filter: grayscale(1);
   margin-left: 6px;
 }
 .np-title {
@@ -4680,7 +4681,7 @@ html[dir="rtl"] .select-menu [role="option"] {
 /* ── End of drop-down choices ──────────────────────────────────────────── */
 
 .about-mark {
-  width: 40px;
+  width: 36px;
   height: auto;
   flex-shrink: 0;
 }
@@ -4810,7 +4811,7 @@ html[data-platform="macos"] .welcome {
   text-align: center;
 }
 .welcome .logo {
-  width: clamp(84px, 9vw, 112px);
+  width: clamp(76px, 8vw, 100px);
   height: auto;
 }
 .welcome h1 {

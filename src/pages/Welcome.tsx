@@ -4,7 +4,7 @@ import { ipc, errorCode } from "../lib/ipc"
 import { authStore, signIn as startSignIn } from "../lib/app"
 import { imageUrl } from "../lib/format"
 import { WindowControls } from "../ui/Shell"
-import { Download, ListMusic, Quote } from "../ui/icons"
+import { BeatraMark, Download, ListMusic, Quote } from "../ui/icons"
 import { AnnouncementBar } from "../ui/AnnouncementBar"
 import { SignInLink } from "../ui/SignInLink"
 import { markWelcomed } from "../ui/WhatsNew"
@@ -68,7 +68,7 @@ export function Welcome() {
         <AnnouncementBar />
       </div>
       <div className="sheet">
-        <img className="logo" src="/brand-wave.png" alt="Beatra" draggable={false} />
+        <BeatraMark className="logo" label="Beatra" />
         <h1>{t.welcomeTitle}</h1>
         <p className="welcome-lead">{t.welcomeExisting}</p>
         <div className="features">

@@ -136,10 +136,9 @@ html[data-platform="windows"] .mini {
   object-fit: cover;
   pointer-events: none;
 }
-.mini-art img.logo {
+.mini-art .logo {
   width: 46px;
-  height: 46px;
-  object-fit: contain;
+  height: auto;
 }
 .mini-body {
   flex: 1;

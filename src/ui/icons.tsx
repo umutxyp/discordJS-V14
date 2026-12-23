@@ -313,3 +313,17 @@ export const FxDoor = (p: P) => (
     <path d="M17.5 9.5a3.5 3.5 0 0 1 0 5M20 7.5a6.5 6.5 0 0 1 0 9" />
   </Svg>
 )
+
+/** Beatra's mark: the seven bars of the app icon, in the text colour (white on
+ *  the dark theme), with no tile behind it. The tile is only the app icon. */
+export const BeatraMark = ({ className, label }: { className?: string; label?: string }) => (
+  <svg className={className} viewBox="0 0 252 130" fill="currentColor" role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} focusable="false">
+    <rect x="0" y="48" width="28" height="48" rx="7" />
+    <rect x="37" y="34" width="28" height="83" rx="7" />
+    <rect x="75" y="14" width="28" height="116" rx="7" />
+    <rect x="112" y="19" width="28" height="89" rx="7" />
+    <rect x="149" y="0" width="28" height="101" rx="7" />
+    <rect x="187" y="24" width="28" height="82" rx="7" />
+    <rect x="224" y="48" width="28" height="48" rx="7" />
+  </svg>
+)
