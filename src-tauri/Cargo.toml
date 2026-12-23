@@ -1,6 +1,6 @@
 [package]
 name = "beatra-player"
-version = "0.3.18"
+version = "0.3.19"
 description = "Beatra for Windows, macOS and Linux"
 authors = ["Beatra"]
 license = "MIT"
@@ -91,8 +91,12 @@ windows-core = "0.62"
 # Already used by the opener plugin; this is the same version.
 [target.'cfg(target_os = "linux")'.dependencies]
 open = "5.4"
-# The web view under Tauri (the same version), for windows.rs's troubleshooting switch.
+# The web view under Tauri (the same version), for windows.rs's troubleshooting
+# switch and main.rs's renderer choice (its version).
 webkit2gtk = "=3.1.0"
+# dlsym, for WebKitGTK calls newer than the oldest supported version (windows.rs
+# render_at_display_rate). Already in the tree, same version.
+libc = "0.2"
 
 [profile.release]
 # Small and fast: one codegen unit, LTO, symbols stripped. A panic unwinds,

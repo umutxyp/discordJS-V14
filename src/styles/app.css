@@ -5011,17 +5011,6 @@ html[data-platform="macos"] .welcome {
   color: var(--text-2);
   max-width: 46ch;
 }
-.premium-crown {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  display: grid;
-  place-items: center;
-  font-size: 28px;
-  color: var(--on-accent);
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  box-shadow: 0 10px 30px rgba(var(--accent-rgb), 0.35);
-}
 .premium-perks {
   list-style: none;
   margin: 0;
@@ -5135,6 +5124,59 @@ html[data-platform="macos"] .welcome {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+}
+/* The ad, said above the player bar (PlayerBar.tsx AdNotice). Toasts stay above it. */
+.ad-notice {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--bar-h) + 14px);
+  transform: translateX(-50%);
+  z-index: 390;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(560px, calc(100vw - 48px));
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--toast);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--toast-ring), var(--shadow-toast);
+  animation: ad-notice-in 0.25s ease-out;
+}
+.ad-notice-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.ad-notice-text b {
+  font-weight: 600;
+}
+.ad-notice-text span,
+.ad-notice-text .link-btn {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  padding: 0;
+  text-align: start;
+}
+.ad-notice-text .link-btn {
+  color: var(--accent);
+}
+.ad-notice-count {
+  flex: none;
+  min-width: 3.2em;
+  padding: 4px 8px;
+  border-radius: var(--r-sm);
+  background: var(--fill-2);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: center;
+}
+@keyframes ad-notice-in {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad-notice { animation: none; }
 }
 .np-ad .link-btn {
   font-size: var(--fs-sm);

@@ -347,6 +347,38 @@ const Quality = memo(function Quality() {
   )
 })
 
+/**
+ * While an ad plays, a card above the player bar says so where it can be
+ * seen: what is playing, how long until the music comes back, and the way to
+ * Premium where it is on sale. Every line is one the player bar already
+ * uses, so it reads the same in every language.
+ */
+export const AdNotice = memo(function AdNotice() {
+  const t = useT()
+  const ad = useStore(adStore, (a) => !!a)
+  const remaining = useStore(adStore, (a) => a?.remaining ?? 0)
+  const upsell = useStore(planStore, (p) => showPremium(p))
+  if (!ad) return null
+  return (
+    <aside className="ad-notice" aria-label={t.adLabel}>
+      <span className="ad-badge">{t.adLabel}</span>
+      <div className="ad-notice-text">
+        <b>{t.adPlaying}</b>
+        {upsell ? (
+          <button className="link-btn" onClick={() => navigate({ name: "premium" })}>
+            {t.adUpsell}
+          </button>
+        ) : (
+          <span>{t.adThanks}</span>
+        )}
+      </div>
+      <span className="ad-notice-count" aria-hidden="true">
+        {formatTime(remaining)}
+      </span>
+    </aside>
+  )
+})
+
 /** The ad's progress: it cannot be skipped or seeked. */
 const AdTimeline = memo(function AdTimeline() {
   const t = useT()

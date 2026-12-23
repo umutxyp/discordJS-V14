@@ -45,7 +45,6 @@ export function Premium() {
     return (
       <Page title={t.premium}>
         <section className="premium-done">
-          <div className="premium-crown" aria-hidden="true">★</div>
           <h2>{t.premiumActiveTitle}</h2>
           <p>{t.premiumActiveText}</p>
           <button className="btn primary" onClick={() => navigate({ name: "home" })}>
@@ -104,7 +103,6 @@ export function Premium() {
     <Page title={t.premium}>
       <section className="premium">
         <header className="premium-hero">
-          <div className="premium-crown" aria-hidden="true">★</div>
           <h1>{t.premiumTitle}</h1>
           <p>{t.premiumSubtitle}</p>
         </header>

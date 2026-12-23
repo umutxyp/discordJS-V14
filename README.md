@@ -151,6 +151,18 @@ view as much as by the app.
 | Linux `.rpm` | Fedora 36 or newer | The same. |
 | Linux AppImage | A distribution with glibc 2.35 or newer (Ubuntu 22.04's) and FUSE 2 (`libfuse2`) | It is built on Ubuntu 22.04 and runs where that system's libraries would. |
 
+**Linux with an NVIDIA graphics card:** smooth scrolling depends on the
+WebKitGTK version. The AppImage carries Ubuntu 22.04's older WebKitGTK, which
+cannot draw on NVIDIA's driver with the graphics card, so the window is drawn on
+the processor and scrolling can stutter. The `.deb` and `.rpm` packages use your
+system's WebKitGTK instead, and so does the Arch package in
+[packaging/aur/beatra-bin](packaging/aur/beatra-bin) (`makepkg -si` there): with
+WebKitGTK 2.54 or newer on Wayland, Beatra draws on the graphics card. On NVIDIA,
+prefer one of those over the AppImage. GTK 3 and NVIDIA's driver may still hold
+scrolling near 60 frames a second on faster monitors (GTK 3 paces such windows
+with a fixed 16.7 ms frame clock, and nvidia-drm has no vertical-blank wait);
+those are limits of the system, not of Beatra.
+
 Windows 10 versions before 1709 may work but are not supported by WebView2.
 Windows installs the WebView2 runtime by itself on almost every Windows 10
 computer; where it is missing, the installer downloads and installs it, which

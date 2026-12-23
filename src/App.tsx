@@ -4,7 +4,7 @@ import { useT } from "./lib/i18n"
 import { authStore, navStore, toastStore, goBack, goForward, navigate, currentRoute, dismissToast, holdToasts, type Route, type Toast } from "./lib/app"
 import { toggle, next, previous, seek, timeStore, setVolume, playerStore, like, currentTrack, toggleShuffle, cycleRepeat, toggleMute } from "./player/player"
 import { Sidebar, WindowControls } from "./ui/Shell"
-import { PlayerBar } from "./ui/PlayerBar"
+import { AdNotice, PlayerBar } from "./ui/PlayerBar"
 import { SidePanel } from "./ui/Panels"
 import { togglePanel, uiStore } from "./ui/ui"
 import { NowPlaying } from "./ui/NowPlaying"
@@ -175,6 +175,7 @@ function Main() {
       <NowPlayingPart />
       <WindowControlsPart />
       <PlayerBarPart />
+      <AdNotice />
       <TrackMenuPart />
       <UpdateCardPart />
       <ShortcutsSheetPart />

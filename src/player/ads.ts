@@ -142,7 +142,11 @@ function listen(url: string, duration: number): Promise<boolean> {
     cancelAd = () => finish(false)
     // However it goes, the music comes back: a stalled ad ends on its own.
     let guard = setTimeout(() => finish(false), (duration + 45) * 1000)
+    // Every listener checks `finished`: clearing the element at the end (load()
+    // below) fires one more timeupdate, which used to put the ad back on the
+    // player bar for good, over the song that followed.
     el.addEventListener("timeupdate", () => {
+      if (finished) return
       const total = Number.isFinite(el.duration) ? el.duration : duration
       adStore.set({ remaining: Math.max(0, Math.ceil(total - el.currentTime)), duration: Math.round(total), paused: el.paused })
     })
@@ -152,6 +156,7 @@ function listen(url: string, duration: number): Promise<boolean> {
       adStore.set((s) => (s ? { ...s, paused: true } : s))
     })
     el.addEventListener("play", () => {
+      if (finished) return
       adStore.set((s) => (s ? { ...s, paused: false } : s))
       // Paused ads do not time out; the guard restarts on play.
       clearTimeout(guard)

@@ -161,12 +161,74 @@ pub fn create_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         use webkit2gtk::{SettingsExt, WebViewExt};
         if let Some(settings) = webview.inner().settings() {
             settings.set_enable_smooth_scrolling(true);
+            render_at_display_rate(&settings);
         }
     });
     // "system": the colour the system is in now, and whenever it changes.
     paint_solid(&window);
     follow_system_theme(&window);
     Ok(window)
+}
+
+/// WebKitGTK 2.42 and newer can hold a page near 60 frames a second even on
+/// a faster display ("PreferPageRenderingUpdatesNear60FPS", on by default in
+/// some versions): scrolling then stops at 60 on a 144 or 240 Hz monitor.
+/// Turned off on the main window. The feature calls are looked up at run
+/// time, so an older WebKitGTK, which has none of them, simply skips this
+/// (linking them would stop the app from starting there).
+#[cfg(target_os = "linux")]
+fn render_at_display_rate(settings: &webkit2gtk::Settings) {
+    use std::ffi::{c_char, c_void, CStr};
+    use webkit2gtk::glib::translate::ToGlibPtr;
+
+    const FEATURE: &CStr = c"PreferPageRenderingUpdatesNear60FPS";
+    type GetAll = unsafe extern "C" fn() -> *mut c_void;
+    type Length = unsafe extern "C" fn(*mut c_void) -> usize;
+    type Get = unsafe extern "C" fn(*mut c_void, usize) -> *mut c_void;
+    type Unref = unsafe extern "C" fn(*mut c_void);
+    type Identifier = unsafe extern "C" fn(*mut c_void) -> *const c_char;
+    type SetEnabled = unsafe extern "C" fn(*mut webkit2gtk::ffi::WebKitSettings, *mut c_void, i32);
+
+    fn symbol(name: &CStr) -> *mut c_void {
+        // SAFETY: a lookup in the libraries already loaded; null when absent.
+        unsafe { libc::dlsym(libc::RTLD_DEFAULT, name.as_ptr()) }
+    }
+    let found = [
+        symbol(c"webkit_settings_get_all_features"),
+        symbol(c"webkit_feature_list_get_length"),
+        symbol(c"webkit_feature_list_get"),
+        symbol(c"webkit_feature_list_unref"),
+        symbol(c"webkit_feature_get_identifier"),
+        symbol(c"webkit_settings_set_feature_enabled"),
+    ];
+    if found.iter().any(|p| p.is_null()) {
+        return;
+    }
+    // SAFETY: each pointer is the named WebKitGTK function (2.42+), with the
+    // signature its documentation gives; the list is released once, and the
+    // features it holds are not used after that.
+    unsafe {
+        let get_all: GetAll = std::mem::transmute(found[0]);
+        let length: Length = std::mem::transmute(found[1]);
+        let get: Get = std::mem::transmute(found[2]);
+        let unref: Unref = std::mem::transmute(found[3]);
+        let identifier: Identifier = std::mem::transmute(found[4]);
+        let set_enabled: SetEnabled = std::mem::transmute(found[5]);
+        let list = get_all();
+        if list.is_null() {
+            return;
+        }
+        for i in 0..length(list) {
+            let feature = get(list, i);
+            let id = if feature.is_null() { std::ptr::null() } else { identifier(feature) };
+            if !id.is_null() && CStr::from_ptr(id) == FEATURE {
+                set_enabled(settings.to_glib_none().0, feature, 0);
+                log::info!("webkit: {} off", FEATURE.to_string_lossy());
+                break;
+            }
+        }
+        unref(list);
+    }
 }
 
 fn mini_position_file(app: &AppHandle) -> Option<std::path::PathBuf> {

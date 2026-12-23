@@ -152,6 +152,22 @@ export function installPreview() {
   if (lang) settings.language = lang
   const signedIn = !location.hash.includes("welcome")
   let cb = 0
+  // ?ad=1 shows a 15-second ad (the card, the player bar), then the song again.
+  if (new URLSearchParams(location.hash.split("?")[1] ?? "").get("ad")) {
+    setTimeout(async () => {
+      const { adStore } = await import("../player/ads")
+      const duration = 15
+      let left = duration
+      adStore.set({ remaining: left, duration, paused: false })
+      const tick = setInterval(() => {
+        left -= 1
+        if (left < 0) {
+          clearInterval(tick)
+          adStore.set(null)
+        } else adStore.set({ remaining: left, duration, paused: false })
+      }, 1000)
+    }, 1500)
+  }
   ;(window as any).__TAURI_INTERNALS__ = {
     transformCallback: () => ++cb,
     unregisterCallback: () => {},
@@ -198,6 +214,10 @@ export function installPreview() {
           return { available: true, connected: settings.discordPresence }
         case "link_info":
           return { title: "Midnight City", artist: "Preview Artist" }
+        case "open_external":
+          // The browser stands in for the system's: checkout and other links open in a new tab.
+          window.open(String(args?.url ?? ""), "_blank", "noopener")
+          return null
         case "dev_logs":
           return "Beatra 0.1.0 diagnostic log (preview)\n12:00:00.000 INFO  [lib] Beatra 0.1.0 on macos (aarch64)\n"
         default:

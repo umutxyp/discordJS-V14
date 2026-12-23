@@ -108,6 +108,17 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.19" date="2026-12-23">
+      <description>
+        <p>Ads that never get stuck, a clear notice while one plays, and smoother scrolling on Linux with NVIDIA.</p>
+        <ul>
+          <li>The song comes back on the player bar as soon as an ad ends</li>
+          <li>A card above the player bar shows when an ad is playing and when the music continues</li>
+          <li>On Wayland with WebKitGTK 2.54 or newer, NVIDIA systems draw on the graphics card and scroll at the monitor's rate</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.19</url>
+    </release>
     <release version="0.3.18" date="2026-12-23">
       <description>
         <p>What you play in the app now shows live on your beatra.app profile.</p>
