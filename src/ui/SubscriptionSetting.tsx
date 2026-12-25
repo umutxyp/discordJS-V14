@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { createStore, useStore } from "../lib/store"
 import { fill, langStore, useT, type Dict } from "../lib/i18n"
-import { toast } from "../lib/app"
+import { openLink, toast } from "../lib/app"
 import {
   CHURN_REASONS,
   MAX_NOTE_LENGTH,
@@ -9,12 +9,16 @@ import {
   formatMoney,
   keepsUntil,
   offerFor,
+  prepaidEndingSoon,
+  prepaidUntil,
   refreshSubscription,
+  renewUrl,
   runSubscriptionAction,
   stopRequest,
   subscriptionStore,
   updatePaymentMethod,
   type ChurnReason,
+  type Prepaid,
   type Subscription,
   type SubscriptionError,
 } from "../lib/membership"
@@ -27,9 +31,13 @@ import { Check, External } from "./icons"
  * managed here the way the website's manage page does it (status, renewal
  * date and price, pause, resume, cancel, the renewal reminder; the payment
  * method on PayPal's own page). Shown only when Beatra's server says there is
- * such a subscription: Premium from an admin grant, a gift code, a one-time
- * purchase, lifetime, Discord's store or a booster has nothing to manage and
- * shows nothing here.
+ * such a subscription: Premium from an admin grant, a gift code, lifetime,
+ * Discord's store or a booster has nothing to manage and shows nothing here.
+ *
+ * Premium paid ahead (bank transfer, crypto, a one-time payment), when the
+ * server describes it, shows until when it lasts, that it doesn't renew by
+ * itself, and a way to buy more time on beatra.app: nothing else, since there
+ * is no billing to pause or cancel.
  */
 
 type S = Dict["subscription"]
@@ -82,8 +90,11 @@ function statusLine(sub: Subscription, s: S, lang: string): string {
   }
 }
 
-/** Whether the section belongs on the page: a subscription to show, or one that could not be loaded for a Premium account. */
-export function useSubscriptionSection(signedIn: boolean, premium: boolean): boolean {
+/**
+ * Whether the section belongs on the page, and as what: a subscription to show
+ * (or one that could not be loaded for a Premium account), or Premium paid ahead.
+ */
+export function useSubscriptionSection(signedIn: boolean, premium: boolean): "subscription" | "prepaid" | null {
   const view = useStore(subscriptionStore)
   // Read fresh whenever Settings opens, and when the window comes back (from PayPal's page, the website).
   useEffect(() => {
@@ -93,7 +104,10 @@ export function useSubscriptionSection(signedIn: boolean, premium: boolean): boo
     window.addEventListener("focus", onFocus)
     return () => window.removeEventListener("focus", onFocus)
   }, [signedIn])
-  return signedIn && (!!view.sub || (view.status === "error" && premium))
+  if (!signedIn) return null
+  if (view.sub) return "subscription"
+  if (prepaidUntil(view.prepaid) != null) return "prepaid"
+  return view.status === "error" && premium ? "subscription" : null
 }
 
 export function SubscriptionSetting() {
@@ -103,6 +117,8 @@ export function SubscriptionSetting() {
   const view = useStore(subscriptionStore)
   const [busy, setBusy] = useState<string | null>(null)
   const sub = view.sub
+
+  if (!sub && view.prepaid) return <PrepaidSetting prepaid={view.prepaid} />
 
   if (!sub) {
     return (
@@ -228,6 +244,43 @@ export function SubscriptionSetting() {
           </button>
         </div>
       )}
+    </>
+  )
+}
+
+/** Premium paid ahead: until when, that it doesn't renew, and where to buy more. */
+function PrepaidSetting({ prepaid }: { prepaid: Prepaid }) {
+  const t = useT()
+  const s = t.subscription
+  const lang = useStore(langStore)
+  const until = prepaidUntil(prepaid)
+  if (until == null) return null
+  const soon = prepaidEndingSoon(prepaid)
+  const plan = prepaid.tier === "plus" ? s.planPlus : s.planStandard
+
+  return (
+    <>
+      <div className="setting sub-head">
+        <div className="s-text">
+          <div className="sub-plan">
+            <span>{plan}</span>
+            <span className="sub-state prepaid">{s.statePrepaid}</span>
+          </div>
+          <div className="s-hint">{fill(s.prepaidUntil, { date: formatDay(until, lang) })}</div>
+          <div className="s-hint">{s.prepaidHint}</div>
+        </div>
+      </div>
+
+      <div className="setting">
+        <div className="s-text">
+          <div>{s.renew}</div>
+          <div className={`s-hint ${soon ? "s-warn" : ""}`}>{soon ? s.renewSoonHint : s.renewHint}</div>
+        </div>
+        <button type="button" className={`btn ${soon ? "primary" : ""}`} data-action="renew" onClick={() => openLink(renewUrl(lang))}>
+          {s.renewButton}
+          <External size={11} />
+        </button>
+      </div>
     </>
   )
 }

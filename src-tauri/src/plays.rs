@@ -229,7 +229,14 @@ impl Play {
         v
     }
 
-    /// Still worth sending at `now`, signed in as `me` (None: not known yet).
+    /// May go out now, signed in as `me`. While it is not known who is signed in
+    /// (just after a sign-in), a play that has an owner waits: it could be the
+    /// account before's.
+    fn sendable(&self, me: Option<&str>) -> bool {
+        self.owner.is_none() || self.owner.as_deref() == me
+    }
+
+    /// Still worth keeping at `now`, signed in as `me` (None: not known yet).
     fn keep(&self, now: i64, me: Option<&str>) -> bool {
         let fresh = now - self.played_at <= MAX_AGE_MS;
         let theirs = match (me, self.owner.as_deref()) {
@@ -452,6 +459,9 @@ impl Plays {
             self.save_queue();
         }
         let Some(play) = next else { return Ok(false) };
+        if !play.sendable(me.as_deref()) {
+            return Err(());
+        }
         let result = match crate::api::request(app, &state, Method::POST, PATH, None, Some(&play.body())).await {
             Ok(res) => outcome(res.status, &res.data),
             Err(_) => Outcome::Retry(None),
@@ -754,6 +764,10 @@ mod tests {
         // Another account's play is never sent as this one's.
         assert!(!p.keep(NOW, Some("u2")));
         assert!(play("b", NOW, None).keep(NOW, Some("u2")));
+        // Kept while nobody knows who is signed in, but not sent then.
+        assert!(p.keep(NOW, None) && !p.sendable(None));
+        assert!(p.sendable(Some("u1")) && !p.sendable(Some("u2")));
+        assert!(play("b", NOW, None).sendable(None));
     }
 
     #[test]

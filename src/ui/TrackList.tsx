@@ -4,7 +4,7 @@ import { useStore } from "../lib/store"
 import { appearanceStore } from "../lib/theme"
 import { formatTime, trackKey } from "../lib/format"
 import { fill, plural, useT } from "../lib/i18n"
-import type { Sort, SortBy } from "../lib/collection-core"
+import { followRows, type Sort, type SortBy } from "../lib/collection-core"
 import type { Track } from "../lib/types"
 import { playerStore, playTracks, queueMany, like, toggle, currentTrack, warm, cancelWarm, type PlayContext } from "../player/player"
 import { menuStore, openTrackMenu } from "./ui"
@@ -34,6 +34,7 @@ interface RowActions {
   play(i: number): void
   select(i: number, e: React.MouseEvent): boolean
   press(i: number, e: React.PointerEvent): void
+  menu(i: number, e: Parameters<typeof openTrackMenu>[0], above?: number): void
 }
 
 /**
@@ -64,12 +65,12 @@ export function TrackList({
   onPlayTrack?: (track: Track, index: number) => void
   /**
    * A sorted or filtered view: row i is song `indexes[i]` of the list as it
-   * is saved, which its menu ("Remove from this playlist") goes by.
+   * is saved, which `onRemove` is told.
    */
   indexes?: number[]
   /** Rows can be dragged to another place: song `from` goes to the gap `line` (0 to the length). */
   onReorder?: (from: number, line: number) => void
-  /** Takes the chosen songs (their saved indexes) out of the list. */
+  /** Takes songs (their saved indexes) out of the list: those chosen, or a row's by its menu. */
   onRemove?: (saved: number[]) => void
   selectable?: boolean
 }) {
@@ -133,14 +134,22 @@ export function TrackList({
     }
   }, [windowed, rowH, tracks.length])
 
-  // Another list (or the list shortened): the choice starts over.
+  // Another list: the choice starts over.
   useEffect(() => {
     setSelected(new Set())
     anchor.current = -1
   }, [context])
-  useEffect(() => {
-    setSelected((s) => ([...s].some((i) => i >= tracks.length) ? new Set([...s].filter((i) => i < tracks.length)) : s))
-  }, [tracks.length])
+  // The same list with other rows (a refresh, a change made elsewhere): the
+  // choice is of songs, not of places, so it stays on them, and "Remove" never
+  // means whatever moved up into the row.
+  const chosenIn = useRef(tracks)
+  useLayoutEffect(() => {
+    const now = followRows(chosenIn.current, tracks, selected, trackKey)
+    chosenIn.current = tracks
+    if (now === selected) return
+    setSelected(now)
+    anchor.current = -1
+  }, [tracks])
 
   // With songs chosen: Escape, or a click somewhere else, lets go of them.
   const hasSelection = selected.size > 0
@@ -182,8 +191,8 @@ export function TrackList({
   }, [tracks, currentKey, rowH])
 
   // The latest of everything the rows' actions need, read when they run.
-  const latest = useRef({ tracks, currentKey, onPlayTrack, onReorder, selected, selectable, rowH, playContext })
-  latest.current = { tracks, currentKey, onPlayTrack, onReorder, selected, selectable, rowH, playContext }
+  const latest = useRef({ tracks, currentKey, onPlayTrack, onReorder, onRemove, saved, keyOf, selected, selectable, rowH, playContext })
+  latest.current = { tracks, currentKey, onPlayTrack, onReorder, onRemove, saved, keyOf, selected, selectable, rowH, playContext }
   const actions = useMemo<RowActions>(
     () => ({
       play(i) {
@@ -249,6 +258,15 @@ export function TrackList({
           }
         })
       },
+      // The menu keeps the page's removal of now, which knows the list this row is in.
+      menu(i, e, above) {
+        const { tracks, onRemove, saved, keyOf } = latest.current
+        const remove = onRemove && (() => {
+          setSelected(new Set())
+          onRemove([saved(i)])
+        })
+        openTrackMenu(e, tracks[i], keyOf(i), above, remove)
+      },
     }),
     [],
   )
@@ -297,7 +315,6 @@ export function TrackList({
           return (
             <Row
               key={key}
-              rowKey={key}
               track={track}
               index={i}
               top={windowed ? i * rowH : undefined}
@@ -406,7 +423,6 @@ const Row = memo(function Row({
   menuOpen,
   selected,
   handle,
-  rowKey,
   actions,
 }: {
   track: Track
@@ -421,7 +437,6 @@ const Row = memo(function Row({
   selected: boolean
   /** In the listener's own playlist: a grip shows that rows can be dragged. */
   handle: boolean
-  rowKey: string
   actions: RowActions
 }) {
   const t = useT()
@@ -468,7 +483,7 @@ const Row = memo(function Row({
         slid.current = false
         cancelWarm()
       }}
-      onContextMenu={(e) => openTrackMenu(e, track, rowKey)}
+      onContextMenu={(e) => actions.menu(index, e)}
     >
       {handle && (
         <span className="t-handle" aria-hidden="true" title={t.dragToSort}>
@@ -519,7 +534,7 @@ const Row = memo(function Row({
           // A second click closes the menu it opened (TrackMenu leaves this click to it).
           if (menuOpen) return menuStore.set(null)
           const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
-          openTrackMenu({ clientX: r.left - 180, clientY: r.bottom + 4, preventDefault() {} }, track, rowKey, r.top - 4)
+          actions.menu(index, { clientX: r.left - 180, clientY: r.bottom + 4, preventDefault() {} }, r.top - 4)
         }}
       >
         <More size={17} />

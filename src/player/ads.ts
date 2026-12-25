@@ -61,6 +61,11 @@ export function playAdIfDue(videoId: string | null): Promise<void> {
   return running
 }
 
+/** Resolves when an ad under way (asked for, or playing) is over; at once when there is none. Asks for none. */
+export function adOver(): Promise<void> {
+  return running ?? Promise.resolve()
+}
+
 /** The server turned a request down until an ad is heard: play one now. */
 export function adRequired(): Promise<void> {
   forced = true

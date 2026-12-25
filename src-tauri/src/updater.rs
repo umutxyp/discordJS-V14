@@ -497,10 +497,12 @@ pub async fn update_restart(app: AppHandle, state: State<'_, AppState>) -> AppRe
         let pending = state.updater.inner.lock().await.pending.take();
         if let Some((update, bytes)) = pending {
             // Runs the installer and ends this process; it starts Beatra again.
-            update.install(&bytes).map_err(|e| {
+            if let Err(e) = update.install(&bytes) {
                 log::error!("updater: install failed: {e}");
-                AppError::Internal
-            })?;
+                // Kept, so Restart can be tried again (and quitting still installs it).
+                state.updater.inner.lock().await.pending = Some((update, bytes));
+                return Err(AppError::Internal);
+            }
         }
         let _ = app;
         return Ok(());

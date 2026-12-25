@@ -80,12 +80,14 @@ export interface MenuState {
   key: string
   /** Opened from a button: its top edge, where the menu opens upwards from when it does not fit below. */
   above?: number
+  /** In the listener's own playlist: takes the song out of it. */
+  onRemove?: () => void
 }
 
 export const menuStore = createStore<MenuState | null>(null)
 addLayer({ isOpen: () => !!menuStore.get(), close: () => menuStore.set(null) })
 
-export function openTrackMenu(e: { clientX: number; clientY: number; preventDefault(): void }, track: Track, key: string, above?: number) {
+export function openTrackMenu(e: { clientX: number; clientY: number; preventDefault(): void }, track: Track, key: string, above?: number, onRemove?: () => void) {
   e.preventDefault()
-  menuStore.set({ x: e.clientX, y: e.clientY, track, key, above })
+  menuStore.set({ x: e.clientX, y: e.clientY, track, key, above, onRemove })
 }

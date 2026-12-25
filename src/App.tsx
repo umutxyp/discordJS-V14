@@ -103,7 +103,8 @@ function pageFor(route: Route) {
     case "local":
       return <LocalFiles />
     case "playlist":
-      return <PlaylistPage id={route.id} />
+      // Keyed: the changes under way, and the list they show, are one playlist's.
+      return <PlaylistPage key={route.id} id={route.id} />
     case "settings":
       return <Settings />
     case "premium":

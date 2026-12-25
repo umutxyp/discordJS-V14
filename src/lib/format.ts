@@ -1,7 +1,7 @@
 import { convertFileSrc } from "@tauri-apps/api/core"
 import type { Track } from "./types"
 import { localDigits } from "./i18n"
-import { bytesText, clockText, seconds } from "./format-core"
+import { bytesText, clockText, isLocalCover, seconds } from "./format-core"
 import { artworkSize } from "./artwork-core"
 
 export { bytesText, clockText, seconds }
@@ -12,7 +12,8 @@ const SITE = "https://beatra.app"
 /**
  * The site serves images through its own paths (/images/discord/…, /images/yt/…).
  * In the browser those resolve against beatra.app; in the app they must be made
- * absolute or they would point inside the app. Only https images are kept.
+ * absolute or they would point inside the app. Only https images are kept, and
+ * the covers of the listener's own files.
  */
 export function imageUrl(value: unknown): string | null {
   if (typeof value !== "string") return null
@@ -22,7 +23,7 @@ export function imageUrl(value: unknown): string | null {
   if (!v || v.startsWith("data:")) return null
   if (v.startsWith("//")) return `https:${v}`
   if (v.startsWith("/")) return SITE + v
-  return /^https:\/\//i.test(v) ? v : null
+  return /^https:\/\//i.test(v) || isLocalCover(v) ? v : null
 }
 
 /** Image hosts the app keeps on disk (mirrors host_allowed in src-tauri/src/images.rs). */

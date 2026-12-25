@@ -51,7 +51,7 @@ export function Settings() {
   const update = useStore(updateStore)
   const discord = useDiscordStatus(!!s?.discordPresence)
   const radio = useStore(playerStore, (p) => p.radio)
-  // Settings → Premium subscription: only for a real subscription the account pays for (the server decides).
+  // Settings → Premium subscription: only for a real subscription the account pays for, or Premium paid ahead (the server decides).
   const subscription = useSubscriptionSection(!!user, !!(plan.premium || user?.plan.isPremium))
   useSettingsTarget(!!s)
 
@@ -85,7 +85,7 @@ export function Settings() {
 
   const sections: { id: SectionId; label: string }[] = [
     ...(user ? [{ id: "account" as const, label: t.account }] : []),
-    ...(subscription ? [{ id: "subscription" as const, label: t.subscription.title }] : []),
+    ...(subscription ? [{ id: "subscription" as const, label: subscription === "prepaid" ? t.premium : t.subscription.title }] : []),
     { id: "playback", label: t.playback },
     { id: "audio", label: t.audio },
     { id: "storage", label: t.storage },
@@ -163,7 +163,7 @@ export function Settings() {
           )}
 
           {subscription && (
-            <Section id="subscription" title={t.subscription.title}>
+            <Section id="subscription" title={subscription === "prepaid" ? t.premium : t.subscription.title}>
               <SubscriptionSetting />
             </Section>
           )}

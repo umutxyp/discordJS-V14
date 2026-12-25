@@ -8,6 +8,9 @@
 //! - now-playing.json: title, artist, album, artwork URL, duration, position, playing;
 //! - cover.jpg: the cover, when it is a JPEG from the image cache.
 //!
+//! A folder that already holds files by these names that are not Beatra's (an
+//! album's own cover.jpg) is left alone: a "Beatra" folder in it is used.
+//!
 //! Every file is written whole beside its place, then renamed over it, so a
 //! reader never sees half a file. The position alone changes the JSON at most
 //! once a second; a new song, play or pause are written at once.
@@ -234,6 +237,26 @@ fn write_cover(app: &AppHandle, dir: PathBuf, artwork: Option<String>, seq: u64)
     });
 }
 
+/// The folder the files go in, for the one the listener picked: that folder,
+/// or a "Beatra" folder in it when it holds a cover.jpg or now-playing.txt of
+/// someone else's, which the next song would replace and a stop delete.
+/// (now-playing.json is always written, so its absence says Beatra was not here.)
+fn folder_for(picked: &Path) -> std::io::Result<PathBuf> {
+    let foreign = |dir: &Path| {
+        let there = |name: &str| dir.join(name).symlink_metadata().is_ok();
+        !there(JSON_FILE) && (there(COVER_FILE) || there(TEXT_FILE))
+    };
+    if !foreign(picked) {
+        return Ok(picked.to_path_buf());
+    }
+    let own = picked.join("Beatra");
+    std::fs::create_dir_all(&own)?;
+    if foreign(&own) {
+        return Err(std::io::ErrorKind::AlreadyExists.into());
+    }
+    Ok(own)
+}
+
 fn stopped() -> NowFile {
     NowFile { title: String::new(), artist: None, album: None, artwork: None, duration: 0.0, position: 0.0, playing: false, stopped: true }
 }
@@ -297,10 +320,14 @@ pub async fn now_playing_file_pick_folder(app: AppHandle, title: String) -> AppR
     });
     let Some(picked) = rx.await.map_err(|_| AppError::Internal)? else { return Ok(None) };
     let path = picked.into_path().map_err(|_| AppError::InvalidInput)?;
-    let dir = path.to_str().filter(|d| dir_ok(d)).ok_or(AppError::InvalidInput)?.to_string();
     if !path.is_dir() {
         return Err(AppError::InvalidInput);
     }
+    let path = folder_for(&path).map_err(|e| {
+        log::warn!("now playing file: the folder cannot be used: {e}");
+        AppError::InvalidInput
+    })?;
+    let dir = path.to_str().filter(|d| dir_ok(d)).ok_or(AppError::InvalidInput)?.to_string();
     // The files of the old folder are emptied before the new one is used.
     clear(&app);
     let next = state.settings.set_now_playing_dir(Some(dir))?;
@@ -393,6 +420,25 @@ mod tests {
         assert_eq!(s.artwork.as_deref(), Some("https://i.ytimg.com/vi/x/hq.jpg"));
         let evil = NowFile { artwork: Some("file:///etc/passwd".into()), ..now };
         assert_eq!(json_state(&evil).artwork, None);
+    }
+
+    #[test]
+    fn a_folder_with_its_own_cover_is_left_alone() {
+        let root = std::env::temp_dir().join(format!("beatra-np-folder-{}", std::process::id()));
+        let album = root.join("Album");
+        std::fs::create_dir_all(&album).unwrap();
+        // An empty folder is used as it is.
+        assert_eq!(folder_for(&album).unwrap(), album);
+        // One with a cover of its own: a folder inside it, the cover untouched.
+        std::fs::write(album.join(COVER_FILE), b"mine").unwrap();
+        assert_eq!(folder_for(&album).unwrap(), album.join("Beatra"));
+        assert_eq!(std::fs::read(album.join(COVER_FILE)).unwrap(), b"mine");
+        // Picked again once Beatra has written there: the same folder.
+        std::fs::write(album.join("Beatra").join(JSON_FILE), b"{}").unwrap();
+        std::fs::write(album.join("Beatra").join(COVER_FILE), b"ours").unwrap();
+        assert_eq!(folder_for(&album).unwrap(), album.join("Beatra"));
+        assert_eq!(folder_for(&album.join("Beatra")).unwrap(), album.join("Beatra"));
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]

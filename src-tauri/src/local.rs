@@ -300,10 +300,16 @@ impl LocalLibrary {
 
     fn save(&self, entries: &HashMap<String, Entry>) {
         let Some(path) = &self.index_path else { return };
-        let mut list: Vec<Entry> = entries.values().cloned().collect();
+        // JSON holds text only: a file whose name is not (possible on Linux) is
+        // left out and read again at the next start, instead of the whole index
+        // failing to be written.
+        let mut list: Vec<Entry> = entries.values().filter(|e| e.path.to_str().is_some()).cloned().collect();
         list.sort_by(|a, b| a.path.cmp(&b.path));
         let file = IndexFile { version: INDEX_VERSION, entries: list };
-        let Ok(bytes) = serde_json::to_vec(&file) else { return };
+        let bytes = match serde_json::to_vec(&file) {
+            Ok(bytes) => bytes,
+            Err(e) => return log::warn!("local files: the index could not be saved ({e})"),
+        };
         if let Some(dir) = path.parent() {
             let _ = std::fs::create_dir_all(dir);
         }

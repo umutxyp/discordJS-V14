@@ -103,6 +103,108 @@ export function moveItem<T>(list: readonly T[], from: number, line: number): { l
   return { list: next, to }
 }
 
+/**
+ * The rows of `next` that hold the songs chosen in `before` (`key` tells songs
+ * apart), when a list changes under a choice: a refresh, a change made on
+ * another device. A song that is gone is let go. `chosen` itself when nothing
+ * moved.
+ */
+export function followRows<T>(before: readonly T[], next: readonly T[], chosen: ReadonlySet<number>, key: (row: T) => string): ReadonlySet<number> {
+  if (!chosen.size) return chosen
+  const places = new Map<string, number[]>()
+  next.forEach((row, i) => {
+    const k = key(row)
+    const at = places.get(k)
+    if (at) at.push(i)
+    else places.set(k, [i])
+  })
+  // A song that is in the list more than once: the first stays the first, the second the second.
+  const nth = new Map<string, number>()
+  const now = new Set<number>()
+  before.forEach((row, i) => {
+    const k = key(row)
+    const n = nth.get(k) ?? 0
+    nth.set(k, n + 1)
+    const at = chosen.has(i) ? places.get(k) : undefined
+    if (at) now.add(at[Math.min(n, at.length - 1)])
+  })
+  return now.size === chosen.size && [...now].every((i) => chosen.has(i)) ? chosen : now
+}
+
+// ── Taking songs out of a playlist ───────────────────────────────────────────
+
+/** What tells a playlist's songs apart. */
+interface Song {
+  videoId: string | null
+  lookedUp?: true
+  title: string
+  artist: string | null
+}
+
+/** The video id the server has for a song of a playlist, if it has one. */
+const savedId = (song: Song) => (song.lookedUp ? null : song.videoId)
+
+function sameSong(a: Song, b: Song): boolean {
+  const id = savedId(a)
+  return id || savedId(b) ? id === savedId(b) : a.title === b.title && a.artist === b.artist
+}
+
+/** The server holds another song at that place, or none: the playlist was changed elsewhere, and nothing was deleted. */
+function trackMoved(e: unknown): boolean {
+  const { status, data } = (e ?? {}) as { status?: number; data?: { code?: string } }
+  return status === 400 || (status === 409 && data?.code === "TRACK_MOVED")
+}
+
+export interface PlaylistOnServer<T> {
+  /** Deletes the song at `index`, unless it is another one than `expect`. */
+  remove(index: number, expect: string | null): Promise<unknown>
+  /** The songs as the server has them now. */
+  read(): Promise<T[]>
+}
+
+/**
+ * Takes songs out of a playlist by their places in `rows`, the list as the
+ * app has it. The server is told which song each place should hold; when it
+ * holds another, or `rows` cannot be relied on (`outdated`, or a song the
+ * server has no video id of to compare), the list is read again and the songs
+ * are taken out where they are now. One that is there more often than was
+ * asked for stays: which one was meant cannot be told.
+ *
+ * Resolves to null when the page's own list is right (the server had the songs
+ * of `rows`), otherwise to the list as it is now and how many of the songs
+ * stayed in it.
+ */
+export async function removeSongs<T extends Song>(rows: readonly T[], places: readonly number[], server: PlaylistOnServer<T>, outdated = false): Promise<{ list: T[]; stayed: number } | null> {
+  // From the last to the first, so the places still to go stay right.
+  const left = [...new Set(places)].sort((a, b) => b - a)
+  const removeAll = async (list: readonly T[]) => {
+    for (; left.length; left.shift()) await server.remove(left[0], savedId(list[left[0]]))
+  }
+  if (!outdated && left.every((i) => savedId(rows[i]))) {
+    try {
+      await removeAll(rows)
+      return null
+    } catch (e) {
+      if (!trackMoved(e)) throw e
+    }
+  }
+  const asked = left.map((i) => ({ song: rows[i], place: i }))
+  const now = await server.read()
+  const found = new Set<number>()
+  let stayed = 0
+  for (const { song, place } of asked) {
+    const at = now.flatMap((row, i) => (sameSong(row, song) ? [i] : []))
+    if (at.includes(place)) found.add(place)
+    else if (at.length <= asked.filter((x) => sameSong(x.song, song)).length) at.forEach((i) => found.add(i))
+    else stayed++
+  }
+  left.splice(0, left.length, ...[...found].sort((a, b) => b - a))
+  await removeAll(now)
+  // Outdated: the page has gone on to another list than `rows`, so it always needs this one.
+  if (!outdated && now.length === rows.length && now.every((row, i) => sameSong(row, rows[i]))) return null
+  return { list: now.filter((_, i) => !found.has(i)), stayed }
+}
+
 // ── Share links ──────────────────────────────────────────────────────────────
 
 /** Ids the website's links are made of (catalogue songs, artists, playlists). */

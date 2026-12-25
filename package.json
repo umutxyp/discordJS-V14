@@ -1,7 +1,7 @@
 {
   "name": "beatra-player",
   "private": true,
-  "version": "0.3.23",
+  "version": "0.3.24",
   "description": "Beatra for Windows, macOS and Linux — a fast, native music player for your Beatra library.",
   "license": "MIT",
   "type": "module",

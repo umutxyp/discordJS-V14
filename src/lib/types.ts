@@ -2,6 +2,8 @@
 export interface Track {
   /** YouTube video id — what is downloaded and played. Null until resolved. */
   videoId: string | null
+  /** The app looked `videoId` up itself: the server's copy of the song has none. */
+  lookedUp?: true
   /** Beatra catalogue id, when the song is in the catalogue. */
   trackId: string | null
   songId: string | null

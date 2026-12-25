@@ -158,8 +158,11 @@ pub fn parse_link(input: &str) -> Option<Link> {
     if text.is_empty() || text.len() > MAX_INPUT || text.chars().any(char::is_whitespace) {
         return None;
     }
-    if text.len() > 8 && text[..8].eq_ignore_ascii_case("spotify:") {
-        return spotify_uri(&format!("spotify:{}", &text[8..]));
+    // `get`: the eighth byte can fall inside a character.
+    if let Some((head, rest)) = text.get(..8).zip(text.get(8..)) {
+        if !rest.is_empty() && head.eq_ignore_ascii_case("spotify:") {
+            return spotify_uri(&format!("spotify:{rest}"));
+        }
     }
     let lower = text.to_ascii_lowercase();
     let with_scheme = if lower.starts_with("https://") || lower.starts_with("http://") { text.to_string() } else { format!("https://{text}") };
@@ -240,7 +243,8 @@ fn link_in_page(html: &str) -> Option<Target> {
         while let Some(at) = text[from..].find(start) {
             let begin = from + at;
             let end = text[begin..].find(|c: char| matches!(c, '"' | '\'' | '<' | '>' | '\\' | '`') || c.is_whitespace()).map_or(text.len(), |e| begin + e);
-            if let Some(Link::Target(t)) = parse_link(&text[begin..end.min(begin + MAX_INPUT)]) {
+            // One too long is no link of theirs (and cut, it could end inside a character).
+            if let Some(Link::Target(t)) = text.get(begin..end).filter(|link| link.len() <= MAX_INPUT).and_then(parse_link) {
                 return Some(t);
             }
             from = begin + start.len();

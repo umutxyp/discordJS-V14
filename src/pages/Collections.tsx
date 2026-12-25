@@ -3,7 +3,7 @@ import { useStore } from "../lib/store"
 import { fill, plural, useT, langStore } from "../lib/i18n"
 import { api, cacheKeys, failText, isPlaylistLimit, likedProgressStore } from "../lib/api"
 import { formatTime, shuffle, trackKey } from "../lib/format"
-import { moveItem, nextSort, parseSort, playlistLink, sortToString, totalMinutes, viewOrder, type Sort } from "../lib/collection-core"
+import { moveItem, nextSort, parseSort, playlistLink, removeSongs, sortToString, totalMinutes, viewOrder, type Sort } from "../lib/collection-core"
 import type { Track } from "../lib/types"
 import { playTracks, markLiked, type PlayContext } from "../player/player"
 import { Page } from "../ui/Shell"
@@ -268,21 +268,20 @@ export function PlaylistPage({ id }: { id: string }) {
   useEffect(() => {
     if (!pending.current) setLocal(null)
   }, [data])
-  useEffect(() => setLocal(null), [id])
   const tracks = local ?? data?.tracks ?? null
   const link = data?.isPublic ? playlistLink(data.id) : null
 
   // One change at a time, in order: each one is told to the server after the one before.
-  // Goes up when a change fails: the changes queued after it were worked out on a list
-  // the server never had (their places in it are wrong), so they are dropped, not sent.
+  // Goes up when a change fails, or finds that the server has another list: the changes
+  // queued after it (`outdated`) were worked out on a list the server never had, so the
+  // places they name are wrong. A move is then dropped; a removal looks its songs up.
   const round = useRef(0)
-  const queue = (work: () => Promise<unknown>, failed: (e: unknown) => void) => {
+  const queue = (work: (outdated: boolean) => Promise<unknown> | undefined, failed: (e: unknown) => void) => {
     pending.current++
     const mine = round.current
     chain.current = chain.current
-      .then(() => (mine === round.current ? work() : undefined))
+      .then(() => work(mine !== round.current))
       .catch((e) => {
-        if (mine !== round.current) return
         round.current++
         failed(e)
         // Back to what the server has.
@@ -300,7 +299,10 @@ export function PlaylistPage({ id }: { id: string }) {
     if (!moved) return
     setLocal(moved.list)
     queue(
-      () => api.movePlaylistTrack(id, from, moved.to),
+      (outdated) => {
+        if (!outdated) return api.movePlaylistTrack(id, from, moved.to)
+        toast(t.reorderFailed)
+      },
       (e) => toast(failText(e, t.reorderFailed)),
     )
   }
@@ -311,10 +313,14 @@ export function PlaylistPage({ id }: { id: string }) {
     const drop = new Set(saved)
     setLocal(base.filter((_, i) => !drop.has(i)))
     queue(
-      async () => {
-        // From the last to the first, so the indexes still to go stay right.
-        for (const i of [...drop].sort((a, b) => b - a)) await api.removeFromPlaylist(id, i)
-        toast(drop.size === 1 ? t.removedFromPlaylist : fill(t.removedSongsFromPlaylist, { songs: plural(t.songCount, drop.size) }))
+      async (outdated) => {
+        const server = { read: () => api.playlistNow(id), remove: (index: number, expect: string | null) => api.removeFromPlaylist(id, index, expect) }
+        const other = await removeSongs(base, saved, server, outdated)
+        if (other) {
+          round.current++
+          setLocal(other.list)
+        }
+        toast(other?.stayed ? t.somethingWrong : drop.size === 1 ? t.removedFromPlaylist : fill(t.removedSongsFromPlaylist, { songs: plural(t.songCount, drop.size) }))
         void loadMyPlaylists()
       },
       (e) => toast(failText(e, t.somethingWrong)),

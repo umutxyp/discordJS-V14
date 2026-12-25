@@ -9,7 +9,8 @@ import { Segmented } from "../ui/common"
 /**
  * The Premium package, inside the app. It appears only where Premium mode is
  * on for the listener (the server decides, per country). Paying happens on
- * beatra.app in the browser, through PayPal; the app then notices the new plan
+ * beatra.app in the browser (card, PayPal, bank transfer or crypto, whichever
+ * that page offers in the listener's country); the app then notices the new plan
  * by itself (it asks every few seconds while it waits, and when it is focused).
  */
 export function Premium() {
@@ -137,7 +138,7 @@ export function Premium() {
             <span>{chosen === "yearly" ? t.perYear : t.perMonth}</span>
           </div>
           <button className="btn primary big" onClick={buy} disabled={waiting}>
-            {waiting ? t.waitingForPayment : t.continueToPayPal}
+            {waiting ? t.waitingForPayment : t.continueToPayment}
           </button>
           <p className="premium-fine">{waiting ? t.waitingForPaymentText : t.premiumFine}</p>
           {waiting && (

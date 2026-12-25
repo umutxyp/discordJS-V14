@@ -11,7 +11,8 @@
  * So at the start every one of those is decided once, for the final width:
  * the container queries are set aside (.main.reflowing) and the same rules
  * are read from data-cq, written here for the width the column will have;
- * grids that fit as many columns as they can are held at their final count.
+ * grids that fit as many columns as they can are held at their final count,
+ * and so are rows that wrap.
  * Then whatever that moved glides from where it was to its new place (FLIP):
  * cards slide and scale, larger blocks slide, what appears fades in and what
  * goes fades out where it was. A song list's columns ease to their new widths
@@ -47,7 +48,9 @@ export function contentWidth(el: HTMLElement): number {
 }
 
 /** Grids that fit as many columns as they can (auto-fill): held at their final count. */
-const AUTO_GRIDS = ".grid, .mood-grid, .premium-perks"
+const AUTO_GRIDS = ".grid, .mood-grid"
+/** Rows that wrap, their boxes as wide as --per-row says (app.css): held at their final number per row. */
+const WRAP_ROWS = ".premium-perks"
 /** Cards in rows and grids: they glide and scale to their new place. */
 const CARDS = ".shelf > *, .grid > *, .mood-grid > *, .quick-grid > *"
 /** Larger parts a breakpoint moves (a header that stacks, a side list that comes or goes): they glide, unscaled. */
@@ -119,7 +122,8 @@ export function reflowMain(delta: number, ms: number) {
   main.dataset.cq = containerTokens(finalWidth)
   const locked: { el: HTMLElement; prop: string }[] = []
   const grids = [...main.querySelectorAll<HTMLElement>(AUTO_GRIDS)]
-  if (grids.length) {
+  const wraps = [...main.querySelectorAll<HTMLElement>(WRAP_ROWS)]
+  if (grids.length || wraps.length) {
     // Their column counts at the final width, measured with the column at that
     // width for a moment (nothing is drawn in between; scroll positions kept).
     const scrollers = [...main.querySelectorAll<HTMLElement>(".scroll")].map((el) => ({ el, top: el.scrollTop }))
@@ -128,12 +132,23 @@ export function reflowMain(delta: number, ms: number) {
       const tracks = getComputedStyle(grid).gridTemplateColumns
       return tracks && tracks !== "none" ? tracks.trim().split(/\s+/).length : 0
     })
+    const perRow = wraps.map((row) => {
+      const boxes = [...row.children] as HTMLElement[]
+      return boxes.filter((box) => box.offsetTop === boxes[0].offsetTop).length
+    })
     main.style.removeProperty("width")
     for (const { el, top } of scrollers) if (el.scrollTop !== top) el.scrollTop = top
     grids.forEach((grid, i) => {
       if (!counts[i]) return
       grid.style.setProperty("grid-template-columns", `repeat(${counts[i]}, minmax(0, 1fr))`)
       locked.push({ el: grid, prop: "grid-template-columns" })
+    })
+    wraps.forEach((row, i) => {
+      if (!perRow[i]) return
+      // A little under its share, so rounding never pushes the last one to the next row.
+      const gap = parseFloat(getComputedStyle(row).columnGap) || 0
+      row.style.setProperty("--per-row", `calc((100% - ${(perRow[i] - 1) * gap}px) / ${perRow[i]} - 1px)`)
+      locked.push({ el: row, prop: "--per-row" })
     })
   }
 

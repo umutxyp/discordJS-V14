@@ -108,6 +108,18 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.24" date="2026-12-26">
+      <description>
+        <p>Premium paid in advance in Settings, more ways to pay, and fixes for playlists and playback.</p>
+        <ul>
+          <li>Settings shows the day prepaid Premium ends, with a button to add more time</li>
+          <li>Depending on your country, pay by card, PayPal, bank transfer or crypto on beatra.app</li>
+          <li>Removing songs from a playlist only ever removes the songs you chose</li>
+          <li>Songs that fail to load, covers of your own files and the now-playing files work reliably</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.24</url>
+    </release>
     <release version="0.3.23" date="2026-12-24">
       <description>
         <p>Beatra's new logo, in the app and in your Discord status.</p>

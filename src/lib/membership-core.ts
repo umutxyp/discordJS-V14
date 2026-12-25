@@ -8,6 +8,13 @@
  * account pays for comes back as `manageable`. An admin grant, a gift code, a
  * one-time purchase, lifetime, Discord's store or a booster's Premium comes
  * back as `{ manageable: false }`, and the app shows nothing for it.
+ *
+ * One exception, when the server tells it: Premium paid ahead for a number of
+ * months (bank transfer, crypto, a one-time card payment) comes back as
+ * `{ manageable: false, prepaid: { tier, paidThrough } }`. Nothing renews, so
+ * there is nothing to cancel; the app shows until when it lasts and a way to
+ * buy more time. A server that does not send `prepaid` (or sends it for a date
+ * already past) gets the old behaviour: nothing shown.
  */
 
 export type SubscriptionState = "active" | "suspended" | "renewal_failed" | "cancelled"
@@ -32,6 +39,13 @@ export interface Subscription {
   memberSince: number | null
   renewalReminder: boolean
   actions: SubscriptionActions
+}
+
+/** Premium paid ahead that does not renew by itself (bank transfer, crypto, a one-time payment). */
+export interface Prepaid {
+  tier: "standard" | "plus"
+  /** Where the paid time ends (ms). */
+  paidThrough: number
 }
 
 /** The same list, in the same order, as the website's cancel question (lib/churn-reasons.ts there). */
@@ -94,6 +108,43 @@ export function parseSubscription(data: unknown): Subscription | null {
       updatePayment: a.updatePayment === true && (state === "active" || state === "renewal_failed"),
     },
   }
+}
+
+/**
+ * Prepaid Premium from the same answer, or null. Only beside
+ * `manageable: false` (a subscription to manage always wins) and only with a
+ * real end date: Premium "until" nothing would be a promise the app can't keep.
+ */
+export function parsePrepaid(data: unknown): Prepaid | null {
+  if (!data || typeof data !== "object") return null
+  const d = data as Record<string, unknown>
+  if (d.manageable !== false || !d.prepaid || typeof d.prepaid !== "object") return null
+  const p = d.prepaid as Record<string, unknown>
+  const paidThrough = time(p.paidThrough)
+  if (paidThrough == null) return null
+  return { tier: p.tier === "plus" ? "plus" : "standard", paidThrough }
+}
+
+/** The date prepaid Premium lasts to, when it is still ahead. */
+export function prepaidUntil(p: Prepaid | null, now: number = Date.now()): number | null {
+  return p && p.paidThrough > now ? p.paidThrough : null
+}
+
+/** A week or less left: the moment to offer more time first. */
+export function prepaidEndingSoon(p: Prepaid | null, now: number = Date.now()): boolean {
+  const until = prepaidUntil(p, now)
+  return until != null && until - now <= 7 * 864e5
+}
+
+/**
+ * Where more time is bought: beatra.app's desktop Premium page, in the app's
+ * language (the same page the plan's checkoutUrl points to, which the server
+ * leaves out while Premium is active). Opened through Rust, which allows
+ * beatra.app only.
+ */
+export function renewUrl(lang: string): string {
+  const locale = /^[a-z]{2,3}(-[A-Z]{2})?$/.test(lang) ? lang : "en"
+  return `https://beatra.app/${locale}/desktop/premium?from=app`
 }
 
 /** What an action asks of the server (the server checks it all again). */

@@ -667,7 +667,7 @@ export const api = {
    * them a page at a time; the pages are asked for one after another, and
    * `likedProgress` shows what has come so far (the first page at once).
    */
-  liked: (): Promise<Track[]> => cached("liked", { fresh: MINUTE, keep: 7 * DAY, persist: true }, loadAllLiked),
+  liked: (): Promise<Track[]> => cached("liked", { fresh: MINUTE, keep: 7 * DAY, persist: true, restarts: true }, loadAllLiked),
 
   myPlaylists: (): Promise<PlaylistSummary[]> =>
     cached("playlists", { fresh: MINUTE, keep: 7 * DAY, persist: true }, async () => {
@@ -755,8 +755,12 @@ export const api = {
       markStale(`playlist:${id}`)
     }),
 
-  removeFromPlaylist: (id: string, index: number) =>
-    call("DELETE", `/api/playlists/${encodeURIComponent(id)}/tracks`, { body: { trackIndex: index } }).finally(() => {
+  /** The songs of a playlist as the server has them now, past the saved answer. */
+  playlistNow: (id: string): Promise<Track[]> => loadPlaylist(id).then((p) => p.tracks),
+
+  /** `expect`: the video id of the song that should be at `index`; with another one there the server deletes nothing (409 TRACK_MOVED). */
+  removeFromPlaylist: (id: string, index: number, expect: string | null) =>
+    call("DELETE", `/api/playlists/${encodeURIComponent(id)}/tracks`, { body: { trackIndex: index, expect: expect ?? undefined } }).finally(() => {
       markStale("playlists")
       markStale(`playlist:${id}`)
     }),

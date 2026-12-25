@@ -147,8 +147,20 @@ export function PlaylistDialog() {
         const created: PlaylistSummary = await api.createPlaylist(name, isPublic, description)
         // One at a time, in order: the server takes one song per request.
         let added = 0
+        let failed = 0
+        let why = ""
         for (const track of state.addTracks ?? []) {
-          if (await api.addToPlaylist(created.id, track).then(() => true, () => false)) added++
+          try {
+            await api.addToPlaylist(created.id, track)
+            added++
+          } catch (e: any) {
+            // Already in it (the same song chosen twice): nothing went wrong.
+            if (e?.status === 409) continue
+            failed++
+            // At the plan's limit, or offline, the rest cannot be added either: said instead of how many.
+            why = isPlaylistLimit(e) ? t.playlistLimitReached : failText(e, "")
+            if (why) break
+          }
         }
         toast(
           !added
@@ -157,6 +169,7 @@ export function PlaylistDialog() {
               ? fill(t.addedToPlaylist, { name: created.name })
               : fill(t.addedSongsToPlaylist, { songs: plural(t.songCount, added), name: created.name }),
         )
+        if (failed) toast(why || fill(t.importFailed, { count: failed }), { kind: "error" })
         close()
         void loadMyPlaylists()
         if (!state.addTracks) navigate({ name: "playlist", id: created.id })

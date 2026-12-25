@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { useStore } from "../lib/store"
 import { useT } from "../lib/i18n"
-import { api } from "../lib/api"
-import { toast } from "../lib/app"
 import { songLink } from "../lib/collection-core"
 import { addToQueue, playNext, startRadio, like, notForMe, playerStore, removeFromQueue } from "../player/player"
 import { menuStore, loadMyPlaylists } from "./ui"
@@ -75,9 +73,7 @@ function SongMenu() {
   }, [live, sub])
 
   if (!menu) return null
-  const { track } = menu
-  // A row of one of the listener's own playlists: it can be taken out of it.
-  const own = menu.key.match(/^own:(.+):(\d+)$/)
+  const { track, onRemove } = menu
   // A song waiting in the queue (not the one playing): it can be taken out.
   const queued = menu.key.match(/^queue:(\d+)$/)
   const queuedAt = queued ? Number(queued[1]) : -1
@@ -134,21 +130,10 @@ function SongMenu() {
               <LinkIcon size={16} /> {t.copySongLink}
             </button>
           )}
-          {own && (
+          {onRemove && (
             <>
               <hr />
-              <button
-                role="menuitem"
-                onClick={run(() =>
-                  api.removeFromPlaylist(own[1], Number(own[2])).then(
-                    () => {
-                      toast(t.removedFromPlaylist)
-                      void loadMyPlaylists()
-                    },
-                    () => toast(t.somethingWrong),
-                  ),
-                )}
-              >
+              <button role="menuitem" onClick={run(onRemove)}>
                 <Close size={16} /> {t.removeFromPlaylist}
               </button>
             </>

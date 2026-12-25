@@ -215,8 +215,10 @@ function api(path: string): unknown {
 
 /**
  * Settings → Premium subscription: ?sub=active|suspended|failed|cancelled
- * shows one (with ?plan=premium); without it, nothing to manage. Actions
- * change it here as the server would.
+ * shows one (with ?plan=premium); ?sub=prepaid (or prepaid-plus, or
+ * prepaid-soon, a few days left) Premium paid ahead by bank transfer or
+ * crypto; without it, nothing to manage. Actions change it here as the server
+ * would.
  */
 const subVariant = () => new URLSearchParams(location.hash.split("?")[1] ?? "").get("sub")
 const day = (n: number) => new Date(Date.now() + n * 86400_000).toISOString()
@@ -242,6 +244,9 @@ function subActions(state: string) {
 }
 function membership(method: string, body: any): unknown {
   if (!subVariant()) return { manageable: false }
+  if (subVariant() === "prepaid") return { manageable: false, prepaid: { tier: "standard", paidThrough: day(74) } }
+  if (subVariant() === "prepaid-plus") return { manageable: false, prepaid: { tier: "plus", paidThrough: day(74) } }
+  if (subVariant() === "prepaid-soon") return { manageable: false, prepaid: { tier: "standard", paidThrough: day(4) } }
   if (method === "POST") {
     if (body?.action === "cancel") previewSub.state = "cancelled"
     else if (body?.action === "suspend") previewSub.state = "suspended"

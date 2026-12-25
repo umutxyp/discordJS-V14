@@ -7,7 +7,11 @@ import {
   formatMoney,
   keepsUntil,
   offerFor,
+  parsePrepaid,
   parseSubscription,
+  prepaidEndingSoon,
+  prepaidUntil,
+  renewUrl,
   stopRequest,
   subscriptionError,
   type Subscription,
@@ -134,4 +138,48 @@ test("Premium kept until: only a date still ahead", () => {
   assert.equal(keepsUntil(sub, NOW), Date.parse("2027-01-20T00:00:00.000Z"))
   assert.equal(keepsUntil(sub, Date.parse("2027-02-01T00:00:00Z")), null)
   assert.equal(keepsUntil({ ...sub, paidThrough: null }, NOW), null)
+})
+
+test("Premium paid ahead: only beside manageable:false, only with a real end date", () => {
+  const until = "2027-03-08T00:00:00.000Z"
+  assert.deepEqual(parsePrepaid({ manageable: false, prepaid: { tier: "standard", paidThrough: until } }), { tier: "standard", paidThrough: Date.parse(until) })
+  assert.deepEqual(parsePrepaid({ manageable: false, prepaid: { tier: "plus", paidThrough: until } }), { tier: "plus", paidThrough: Date.parse(until) })
+  assert.equal(parsePrepaid({ manageable: false, prepaid: { tier: "ultra", paidThrough: until } })!.tier, "standard")
+  // Today's server (and any answer without the field): nothing, as before.
+  assert.equal(parsePrepaid({ manageable: false }), null)
+  assert.equal(parsePrepaid(null), null)
+  assert.equal(parsePrepaid("prepaid"), null)
+  // A subscription to manage wins; manageable must be exactly false.
+  assert.equal(parsePrepaid({ ...answer(), prepaid: { paidThrough: until } }), null)
+  assert.equal(parsePrepaid({ prepaid: { paidThrough: until } }), null)
+  assert.equal(parsePrepaid({ manageable: "false", prepaid: { paidThrough: until } }), null)
+  // No end date, or not a date: no promise.
+  for (const paidThrough of [null, undefined, "", "soon", 1767225600000, "x".repeat(60)]) {
+    assert.equal(parsePrepaid({ manageable: false, prepaid: { tier: "standard", paidThrough } }), null, String(paidThrough))
+  }
+  assert.equal(parsePrepaid({ manageable: false, prepaid: true }), null)
+  // The subscription parser is not fooled by it either.
+  assert.equal(parseSubscription({ manageable: false, prepaid: { paidThrough: until } }), null)
+})
+
+test("prepaid Premium: until when, and when it ends soon", () => {
+  const p = { tier: "standard" as const, paidThrough: NOW + 30 * 864e5 }
+  assert.equal(prepaidUntil(p, NOW), p.paidThrough)
+  assert.equal(prepaidUntil(p, p.paidThrough), null)
+  assert.equal(prepaidUntil(null, NOW), null)
+  assert.equal(prepaidEndingSoon(p, NOW), false)
+  assert.equal(prepaidEndingSoon(p, p.paidThrough - 8 * 864e5), false)
+  assert.equal(prepaidEndingSoon(p, p.paidThrough - 7 * 864e5), true)
+  assert.equal(prepaidEndingSoon(p, p.paidThrough - 3600_000), true)
+  // Already over: not "soon", just over (the section goes away).
+  assert.equal(prepaidEndingSoon(p, p.paidThrough + 1), false)
+  assert.equal(prepaidEndingSoon(null, NOW), false)
+})
+
+test("renewing opens beatra.app's desktop Premium page in the app's language", () => {
+  assert.equal(renewUrl("tr"), "https://beatra.app/tr/desktop/premium?from=app")
+  assert.equal(renewUrl("zh-CN"), "https://beatra.app/zh-CN/desktop/premium?from=app")
+  assert.equal(renewUrl("fil"), "https://beatra.app/fil/desktop/premium?from=app")
+  // Anything odd falls back to English rather than going into the path.
+  for (const bad of ["", "../x", "en/../../evil", "EN", "auto", "a?b"]) assert.equal(renewUrl(bad), "https://beatra.app/en/desktop/premium?from=app", bad)
 })

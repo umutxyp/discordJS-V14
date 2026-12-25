@@ -79,6 +79,8 @@ pub struct AuthState {
     cancel: std::sync::Mutex<Option<oneshot::Sender<()>>>,
     /// One token refresh at a time, held without `inner` (see access_token).
     refreshing: Mutex<()>,
+    /// One keychain write at a time (see save_session).
+    keychain: Mutex<()>,
     /// Where the profile is kept; None: nowhere (tests).
     dir: Option<PathBuf>,
     /// The last sign-in check could not reach the server.
@@ -302,6 +304,20 @@ impl AuthState {
             .unwrap_or(Err(AppError::Internal))
     }
 
+    /// Puts the keychain in step with the sign-in held in memory: its token, or
+    /// none. Every change of the sign-in calls this after it, never the keychain
+    /// itself. One at a time, each writing what holds at that moment, so a slow
+    /// write of an older sign-in cannot land over a newer one, or bring back a
+    /// sign-in that was signed out meanwhile.
+    async fn save_session(&self) {
+        let _one = self.keychain.lock().await;
+        let token = self.inner.lock().await.refresh.clone();
+        match token {
+            Some(token) => keyring_set(token).await,
+            None => keyring_delete().await,
+        }
+    }
+
     /// An access token good for a while is at hand (no refresh would be needed).
     pub async fn has_valid_access(&self) -> bool {
         Self::valid_access(&*self.inner.lock().await).is_some()
@@ -328,13 +344,13 @@ impl AuthState {
             RefreshOutcome::Ok(tokens) => {
                 Self::store(&mut inner, &tokens);
                 drop(inner);
-                keyring_set(tokens.refresh_token.clone()).await;
+                self.save_session().await;
                 Ok(tokens.access_token)
             }
             RefreshOutcome::Rejected => {
                 *inner = Inner { loaded: true, ..Default::default() };
                 drop(inner);
-                keyring_delete().await;
+                self.save_session().await;
                 self.forget_account();
                 crate::saved_pages::clear(app);
                 let _ = app.emit("auth:changed", json!({ "signedIn": false }));
@@ -641,7 +657,7 @@ pub async fn auth_sign_in(app: AppHandle, window: tauri::WebviewWindow, state: S
         AuthState::store(&mut inner, &tokens);
         previous
     };
-    keyring_set(tokens.refresh_token).await;
+    state.auth.save_session().await;
     // The profile kept for offline may be another account's: /me below writes this one's.
     state.auth.forget_account();
     if let Some(token) = previous {
@@ -683,7 +699,7 @@ pub async fn auth_sign_out(app: AppHandle, state: State<'_, AppState>) -> AppRes
         *inner = Inner { loaded: true, ..Default::default() };
         token
     };
-    keyring_delete().await;
+    state.auth.save_session().await;
     state.auth.forget_account();
     state.auth.offline.store(false, Ordering::SeqCst);
     crate::saved_pages::clear(&app);

@@ -141,6 +141,94 @@ test("markStale keeps the answer on screen but fetches a new one next time", asy
   assert.equal(calls, 3)
 })
 
+test("marked stale while a request is on its way: its answer may be from before the change, so it is asked again", async () => {
+  clearCache()
+  const { markStale, DAY } = cache
+  const policy = { fresh: DAY, keep: 7 * DAY, persist: true }
+  // The server's list, and answers that come when they are let go.
+  let list = ["a", "b", "c"]
+  const waiting: (() => void)[] = []
+  const load = () => {
+    const now = [...list]
+    return new Promise<string[]>((r) => waiting.push(() => r(now)))
+  }
+  const seen: unknown[] = []
+  const off = subscribe("playlist:1", (v) => seen.push(v))
+  const first = cached("playlist:1", policy, load)
+  list = ["a", "c"]
+  markStale("playlist:1")
+  // A page asks again at once (onStale): still one request at a time.
+  const second = cached("playlist:1", policy, load)
+  assert.equal(waiting.length, 1)
+  waiting[0]()
+  await tick()
+  assert.equal(waiting.length, 2, "asked again")
+  assert.deepEqual(seen, [], "the old answer is never shown")
+  // Twice more: it is the last one that counts.
+  list = ["c"]
+  markStale("playlist:")
+  markStale("")
+  waiting[1]()
+  await tick()
+  waiting[2]()
+  assert.deepEqual(await first, ["c"], "whoever waited gets the new answer")
+  assert.deepEqual(await second, ["c"])
+  await tick()
+  assert.deepEqual(seen, [["c"]])
+  assert.equal(waiting.length, 3)
+  // And it counts as fresh again.
+  assert.deepEqual(await cached("playlist:1", policy, load), ["c"])
+  assert.equal(waiting.length, 3)
+  off()
+})
+
+test("marked stale by what the answer sets off: the next look asks the server", async () => {
+  clearCache()
+  const { markStale } = cache
+  const policy = { fresh: MINUTE, keep: MINUTE }
+  let calls = 0
+  const load = async () => ++calls
+  let looked: Promise<number> | undefined
+  const off = subscribe("playlists", () => {
+    off()
+    markStale("playlists")
+    looked = cached("playlists", policy, load)
+  })
+  await cached("playlists", policy, load)
+  await looked
+  await tick()
+  assert.equal(calls, 2)
+  assert.equal(peek("playlists"), 2)
+})
+
+test("marked stale: a request for something else, or one that looks out for changes itself, is not asked again", async () => {
+  clearCache()
+  const { markStale } = cache
+  const policy = { fresh: MINUTE, keep: MINUTE }
+  let calls = 0
+  const slow = () => new Promise<number>((r) => setTimeout(() => r(++calls), 5))
+  const other = cached("home:en", policy, slow)
+  const own = cached("liked", { ...policy, restarts: true }, slow)
+  markStale("playlist:")
+  markStale("liked")
+  await Promise.all([other, own])
+  assert.equal(calls, 2)
+})
+
+test("marked stale, then signed out: the old account's request is not made again", async () => {
+  clearCache()
+  const { markStale } = cache
+  let calls = 0
+  let release!: (v: string) => void
+  const slow = cached("playlists", { fresh: MINUTE, keep: MINUTE, persist: true }, () => (calls++, new Promise<string>((r) => (release = r))))
+  markStale("playlists")
+  clearCache()
+  release("theirs")
+  await slow
+  assert.equal(calls, 1)
+  assert.equal(peek("playlists"), undefined)
+})
+
 test("unreachable: the last answer is shown however old, but a refusal is not hidden", async () => {
   clearCache()
   const { DAY } = cache

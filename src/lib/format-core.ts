@@ -19,6 +19,15 @@ export function seconds(value: unknown): number {
   return s <= MAX_SECONDS ? s : 0
 }
 
+/**
+ * The cover of one of the listener's own files, as the app itself addresses it
+ * (localCoverUrl in ipc.ts): the scheme on macOS and Linux, the http form of it
+ * on Windows, and the file's id.
+ */
+export function isLocalCover(url: string): boolean {
+  return /^(?:localcover:\/\/localhost|http:\/\/localcover\.localhost)\/[0-9a-f]{32}$/.test(url)
+}
+
 /** 3:07, or 1:02:05 past an hour (digits in Latin; format.ts localises them). */
 export function clockText(sec: number): string {
   if (!Number.isFinite(sec) || sec < 0) sec = 0

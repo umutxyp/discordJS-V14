@@ -12,7 +12,7 @@ import { HybridEngine } from "./native"
 import { OPUS_UNSUPPORTED } from "./codec"
 import { RemoteDeck } from "./remote"
 import { analyzeCapture, featuresOf } from "../analysis/features"
-import { adPlaying, adStore, playAdIfDue, stopAd, toggleAd } from "./ads"
+import { adOver, adPlaying, adStore, playAdIfDue, stopAd, toggleAd } from "./ads"
 import { planStore } from "../lib/plan"
 import { EQ_PRESETS } from "./dsp"
 import { FX_DEFAULT_AMOUNT, isFxMode } from "./dsp-fx"
@@ -205,8 +205,9 @@ async function ensureVideoId(track: Track): Promise<string | null> {
   const id = await api.resolve(track).catch(() => null)
   if (id) {
     // Remember it in the queue, so a replay or "previous" doesn't resolve again.
-    playerStore.set((s) => ({ ...s, queue: s.queue.map((q) => (q === track ? { ...q, videoId: id } : q)) }))
+    playerStore.set((s) => ({ ...s, queue: s.queue.map((q) => (q === track ? { ...q, videoId: id, lookedUp: true } : q)) }))
     track.videoId = id
+    track.lookedUp = true
   }
   return id
 }
@@ -290,6 +291,8 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
   // A song the listener asked for: the one playing goes quiet now, not once the
   // new one is ready. A crossfade keeps it: it fades out under the new song.
   if (!opts.fade) out().hush()
+  // An ad playing now is followed by this song, not by the one it interrupted.
+  resumeAfterAd = false
   // The song the app was closed on starts again where it was left.
   const startAt = resumeAt && sameTrack(resumeAt.track, track) ? resumeAt.position : 0
   resumeAt = null
@@ -326,6 +329,8 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     if (!prepared && isOffline()) throw new Error(OFFLINE)
     devlog.info("load", videoId, prepared ? `native, ${prepared.cached ? "cached" : "downloading"}, ${prepared.mime}, ${prepared.size} bytes` : "native failed → embed fallback")
     await ad
+    // (Or one the server asked for meanwhile.)
+    await adOver()
     loadingBehindAd = false
     if (token !== loadToken) return
     played.add(videoId)
@@ -405,6 +410,8 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
       set({ loading: false, waiting: false, playing: false })
       return
     }
+    // The song before may still be on the deck, or a dead embed: with neither, Play tries this song again.
+    clearDecks()
     if (code === OFFLINE) {
       set({ loading: false, waiting: false, playing: false })
       void skipOffline(index, token, wantPlay)
@@ -419,10 +426,20 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     const after = index + 1 < queue.length ? index + 1 : repeat === "all" && queue.length > 1 ? 0 : null
     if (failures < 3 && after != null && after !== index) {
       setTimeout(() => token === loadToken && void loadIndex(after), 1200)
+    } else {
+      pushControls(false)
+      broadcast(true)
     }
   } finally {
     if (switching === token) switching = 0
   }
+}
+
+/** Neither the engine nor the embed holds a song any more. */
+function clearDecks() {
+  engine.stop()
+  remote.stop()
+  usingRemote = false
 }
 
 /**
@@ -464,6 +481,7 @@ async function skipOffline(index: number, token: number, autoplay = true) {
 // lookup, no download, no play report, no SponsorBlock, no radio seed.
 // Ads: a local song neither plays one nor counts toward when the next is due
 // (playAdIfDue is not asked), so streamed songs keep their cadence as before.
+// One already under way is waited for, as by any other song.
 
 /** The load failed because only the web engine is there, which cannot read the listener's files. */
 const LOCAL_NEEDS_NATIVE = "local_needs_native"
@@ -479,8 +497,10 @@ async function nativeAvailable(): Promise<boolean> {
 
 async function loadLocal(track: Track, token: number, opts: { autoplay?: boolean; fade?: boolean; auto?: boolean }, startAt: number) {
   const id = track.localId!
-  loadingBehindAd = false
+  loadingBehindAd = true
   const [native, info] = await Promise.all([nativeAvailable(), localIpc.track(id).catch(() => null)])
+  await adOver()
+  loadingBehindAd = false
   if (token !== loadToken) return
   if (!native) throw new Error(LOCAL_NEEDS_NATIVE)
   // No longer in the library: moved, deleted, or its folder was removed.
@@ -663,6 +683,7 @@ async function rescue(networkDown: boolean) {
   } catch {
     devlog.error("rescue", id, "failed: the embed could not play it either")
     if (token !== loadToken) return
+    clearDecks()
     set({ loading: false, waiting: false, playing: false })
     toast(t().unavailable)
     void advance(true)
@@ -895,6 +916,9 @@ function onOutput(type: EngineEvent) {
         return
       }
       toast(isLocal(currentTrack()) ? t().localCantPlay : t().unavailable)
+      reportListen("skipped")
+      clearDecks()
+      set({ playing: false, waiting: false })
       void advance(true)
       break
   }
@@ -1221,9 +1245,7 @@ function stopEverything(forget = true) {
   keptFading = keptCurrent = null
   keepDownloads()
   cancelWarm()
-  engine.stop()
-  remote.stop()
-  usingRemote = false
+  clearDecks()
   stopAd()
   resumeAt = null
   if (forget) forgetSession()
@@ -1397,6 +1419,12 @@ async function advance(auto: boolean) {
   const nextIndex = upcomingIndex()
   // Repeat one, or repeat all with a single song: the same song again, from the start.
   if (auto && nextIndex === index) {
+    // It could not be played: not over and over by itself. Play tries it again.
+    if (!usingRemote && !engine.hasSource) {
+      pushControls(false)
+      broadcast(true)
+      return
+    }
     crossfadeArmed = false
     seekedTo = null
     void out().seek(0)
@@ -1412,9 +1440,7 @@ async function advance(auto: boolean) {
     // Another song or list was picked while the radio was asked: that one plays, it is not skipped.
     if (gen !== queueGen || after.index !== index) return
     if (after.index + 1 < after.queue.length) return loadIndex(after.index + 1, { auto })
-    engine.stop()
-    remote.stop()
-    usingRemote = false
+    clearDecks()
     set({ playing: false })
     pushControls(false)
     broadcast(true)
@@ -1662,7 +1688,7 @@ export function toggle() {
 
 export async function next() {
   if (adPlaying()) return
-  reportListen("skipped")
+  // (The song is reported as skipped by the load that replaces it: with nothing to go on to, it plays on.)
   const { index, queue, repeat } = playerStore.get()
   if (index + 1 < queue.length) return loadIndex(index + 1)
   if (repeat === "all" && queue.length) return loadIndex(0)

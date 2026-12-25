@@ -7,10 +7,12 @@
  *   is fetched in the background (subscribers get it when it arrives).
  * - otherwise the request waits for the server.
  *
- * Two identical requests at the same moment share one network call. Entries
- * with `persist` are also saved in localStorage (within a size budget, oldest
- * dropped first) so they survive a restart. Everything is the signed-in
- * listener's own data, and it is wiped on sign-out or when the account changes.
+ * Two identical requests at the same moment share one network call; when
+ * something changes while it is on its way (markStale), the server is asked
+ * again before anyone is given the answer. Entries with `persist` are also
+ * saved in localStorage (within a size budget, oldest dropped first) so they
+ * survive a restart. Everything is the signed-in listener's own data, and it
+ * is wiped on sign-out or when the account changes.
  *
  * Offline: the library pages (setDiskStore's prefixes) are also kept on disk
  * by the app (src-tauri/src/saved_pages.rs), where a long Liked list fits that
@@ -31,6 +33,8 @@ export interface CachePolicy {
   fresh: number
   keep: number
   persist?: boolean
+  /** The loader looks out for changes itself and starts over: its answer is never asked for again here. */
+  restarts?: boolean
 }
 
 const PREFIX = "beatra:c:"
@@ -47,6 +51,8 @@ export function setMemoryLimit(entries: number) {
 
 const memory = new Map<string, Entry>()
 const inflight = new Map<string, Promise<unknown>>()
+/** Keys marked stale while a request for them was on its way. */
+const changed = new Set<string>()
 const listeners = new Map<string, Set<(value: unknown) => void>>()
 /** Bumped on every wipe, so an answer that was on its way for the old account is dropped. */
 let generation = 0
@@ -235,12 +241,21 @@ function fetchOnce<T>(key: string, policy: CachePolicy, loader: () => Promise<T>
   const running = inflight.get(key)
   if (running) return running as Promise<T>
   const gen = generation
-  const p = loader()
-    .then((value) => {
-      if (gen === generation) put(key, value, policy.persist)
-      return value
-    })
-    .finally(() => inflight.delete(key))
+  changed.delete(key)
+  const ask = async () => {
+    let value = await loader()
+    // Something changed meanwhile, and the server may have answered before it: asked again.
+    while (gen === generation && changed.delete(key) && !policy.restarts) value = await loader()
+    if (gen === generation) {
+      // No longer on its way: a change from here on asks anew.
+      inflight.delete(key)
+      put(key, value, policy.persist)
+    }
+    return value
+  }
+  const p = ask().finally(() => {
+    if (inflight.get(key) === p) inflight.delete(key)
+  })
   inflight.set(key, p)
   return p
 }
@@ -315,9 +330,11 @@ export function onStale(fn: (prefix: string) => void): () => void {
 /**
  * Something changed on the server (a play, a like, an edit): entries under
  * `prefix` stay on screen but count as old, so the next look fetches a new
- * answer, and pages showing them now refetch at once (see onStale).
+ * answer, and pages showing them now refetch at once (see onStale). Answers
+ * on their way are asked for again (fetchOnce).
  */
 export function markStale(prefix: string) {
+  for (const k of inflight.keys()) if (k.startsWith(prefix)) changed.add(k)
   for (const [k, e] of memory) if (k.startsWith(prefix)) e.s = true
   const store = storage()
   if (store) {

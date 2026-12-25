@@ -65,8 +65,9 @@ idles at a fraction of the memory of an Electron app.
   → Premium subscription shows your plan, the next renewal and its price, and
   lets you pause, resume or cancel it, turn on a reminder before each renewal,
   or change the payment method on PayPal's own page, without leaving the app.
-  Premium from a gift code, a one-time purchase or Discord has nothing to manage
-  and shows no such section.
+  Premium paid in advance (bank transfer, crypto or a one-time payment) shows
+  the day it ends and a button to add more time on beatra.app. Premium from a
+  gift code or Discord has nothing to manage and shows no such section.
 - **Radio** – keeps going with recommendations once the queue ends. Songs whose
   tempo and key follow the current one move up a little, so transitions feel
   natural.
